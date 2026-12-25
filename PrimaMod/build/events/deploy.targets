@@ -1,0 +1,8 @@
+<Project>
+    <!-- dotnet build -c IL2CPP -p:Deploy=true : copia solo questa DLL nella cartella Mods -->
+    <Target Name="DeployMod" AfterTargets="Build" Condition="'$(Deploy)' == 'true'">
+        <Error Condition="!Exists('$(S1ExePath)')" Text="Gioco non trovato in $(S1Dir): correggi build/paths.props" />
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(S1ModsDir)" />
+        <Message Text="Mod copiata in $(S1ModsDir)" Importance="high" />
+    </Target>
+</Project>

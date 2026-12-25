@@ -1,0 +1,9 @@
+﻿<Project>
+    <PropertyGroup>
+        <!-- Paths and conditions -->
+        <S1MonoDir>C:\S1-modding\Schedule I Mono</S1MonoDir>
+        <S1CPPDir>C:\Program Files (x86)\Steam\steamapps\common\Schedule I</S1CPPDir>
+        <!-- OnBuildSuccess riattiva lo script originale: chiude il gioco, svuota Mods e richiede uv -->
+        <RunPostBuildEvent>Never</RunPostBuildEvent>
+    </PropertyGroup>
+</Project>

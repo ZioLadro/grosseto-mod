@@ -1,0 +1,159 @@
+# Piano della mod "Grosseto" (Fase 0)
+
+Data dell'analisi: 25 dicembre 2026. Nessun codice della mod è stato scritto.
+
+Legenda delle prove:
+- **[A]** firma trovata negli assembly installati sul PC (gioco o S1API 3.3.0)
+- **[D]** documentazione o sorgente su GitHub
+- **[?]** ipotesi, da provare in gioco
+
+Una firma presente dimostra che il metodo esiste, non che si comporti come serve. Nulla di questo piano è stato provato in gioco.
+
+## 1. Ambiente
+
+| Voce | Valore rilevato | Stato |
+|---|---|---|
+| Cartella del gioco | `C:\Program Files (x86)\Steam\steamapps\common\Schedule I` | OK |
+| Versione | 0.4.8f10 (da `Latest.log`), Unity 2022.3.62f2 | OK |
+| Ramo Steam | predefinito, IL2CPP | OK |
+| MelonLoader | 0.7.3 Open-Beta, carica già `PrimaMod` senza errori | OK |
+| S1API | 3.3.0 nella cache NuGet, usata da `PrimaMod.csproj` | **non installata nel gioco** |
+| S1MAPI | ultima 2.0.1 (23 luglio 2026) | **non installata**, compatibilità 0.4.8 non dichiarata |
+| .NET SDK | 8.0.301 | OK |
+| Node.js | 26.14.0 | OK, lo userei per lo script della mappa |
+| Python | assente | gli script `.py` del modello non funzionano: li sostituirei |
+| Git | installato, ma la cartella non è un repository | da inizializzare in Fase 1 |
+| Multiplayer | non indicato nel prompt | **da decidere** |
+
+**S1API supporta la 0.4.8**: la 3.3.0 è uscita il 24 dicembre 2026 proprio per questa versione, sia Mono sia IL2CPP [D]. Non serve quindi aspettare, tornare a una versione precedente o scrivere un adattatore completo.
+
+Il gioco 0.4.9 è già in beta (0.4.9f5 su `alternate-beta`) [D]. Quando arriverà sul ramo predefinito, la mod potrebbe rompersi.
+
+## 2. Fattibilità
+
+| Funzione | Giudizio | Motivo principale |
+|---|---|---|
+| Video poker | Fattibile | Denaro, oggetto posizionabile e negozi hanno API |
+| Messaggi e clienti | Fattibile, rischio medio | Interfaccia di vendita riutilizzabile solo con un `Customer` vero |
+| Trappole | Fattibile | È logica pura più messaggi |
+| Raid | Fattibile, rischio medio-alto | Nessuna API per un raid su una proprietà: va costruito |
+| Gatti | Fattibile, rischio medio | Nessun animale nel gioco: modello, animazioni e movimento da creare |
+| Mappa di Grosseto | Fattibile, **rischio alto** | NavMesh a runtime, prestazioni, molto lavoro artistico |
+| Appartamento | Fattibile, rischio medio | S1API registra proprietà personalizzate, ma l'oggetto va costruito da noi |
+| Mappa sul telefono | Fattibile come app separata | Meglio di una modifica alla mappa originale |
+| Co-op | Possibile, costo alto | S1API non ha ancora un canale messaggi per le mod (richiesta aperta) [D] |
+
+Non ho trovato funzioni impossibili.
+
+### 2.1 Video poker
+- Denaro: `Money.GetCashBalance`, `Money.ChangeCashBalance` [A].
+- Portatile: `FurnitureCreator.CreateBuilder()`, con modello, ingombro, prezzo e icona [A][D]. Vendita con `ShopManager.AddToShops` [A].
+- Interfaccia: `UIFactory` di S1API [A], mouse e input con `PlayerCamera.FreeMouse`, `LockMouse`, `AddActiveUIElement`, uscita con `GameInput.RegisterExitListener` [A].
+- Per una mano interrotta non serve salvare lo stato: la puntata è già scalata. Il salvataggio durante una mano può essere bloccato con `GameLifecycle.AddSaveVeto` [A].
+
+### 2.2 Clienti a domicilio
+- NPC: classe `NPC` e `NPCPrefabBuilder` (identità, aspetto, valori del cliente) [A].
+- Messaggi con risposte: `NPC.SendTextMessage(testo, Response[], ritardo, rete)` [A]. Copre accetta, rifiuta, altro prezzo e altro orario.
+- Movimento: `NPCMovement.SetDestination`, `Warp`, `CanGetTo` [A]. Punto alla porta: `PropertyWrapper.ExteriorSpawnPosition` [A], da controllare proprietà per proprietà [?].
+- Scambio: `HandoverScreen.Open_Offer(Customer, …)` e `Open_Contract(Contract, …)` [A]. Richiedono componenti nativi, quindi gli otto NPC devono essere `Customer` veri.
+- **Conseguenza:** il gioco genererebbe per loro anche affari normali. Va bloccato con una patch su `Customer.ShouldTryGenerateDeal` e `ShouldTryApproachPlayer` [A], limitata ai nostri NPC.
+- **Rischio IL2CPP:** alcuni metodi sono incorporati nel codice compilato e la patch non scatta. È già successo a S1API sulla 0.4.8 [D]. Riserva: impostare ordini minimi e intercettare più a monte; se non basta, finestra di scambio nostra.
+- Difetto noto aperto: sulla 0.4.8 i ritratti degli NPC personalizzati non vengono generati [D]. Fornirei icone nostre.
+- Difetto noto aperto: `Player.LocalPlayerSpawned` scatta solo al primo salvataggio caricato nella sessione [D]. Userei `GameLifecycle.OnLoadComplete`.
+
+### 2.3 Trappole e raid
+- Il numero sconosciuto è un NPC non fisico, con solo messaggi [D].
+- "Blocca e segnala": `LevelManager.AddXP` [A].
+- Contenuto dei depositi: `StorageInstance.GetItems`, `RemoveItem`, `TryRemoveQuantity` [A].
+- `LawManager.CallPolice` e `PoliceStation.Dispatch` mandano agenti contro **il giocatore**, non contro una proprietà [A]. Per il raid userei agenti messi in scena da noi e il sequestro calcolato a parte, senza dipendere da ciò che gli agenti riescono a fare.
+- **Transazione:** calcolo dell'elenco, blocco del salvataggio con `AddSaveVeto`, rimozione, registrazione dell'esito, sblocco. Se il gioco si chiude a metà, su disco resta lo stato precedente e il raid si ripete da capo. Il tempo di blocco è di pochi istanti.
+- **Prima versione:** sequestro solo dai contenitori. Merce dentro stazioni di lavoro, vasi o in mano ai dipendenti esclusa, per non corrompere le lavorazioni.
+
+### 2.4 Gatti
+- Nel gioco non risultano classi per animali [A]. Farei un modello procedurale con parti articolate e animazioni da codice: nessun problema di licenza né AssetBundle da creare con Unity.
+- Movimento: `NavMeshAgent` negli esterni; dentro le proprietà va verificato che ci sia NavMesh [?].
+- Ciotola: `FurnitureCreator`. Cibo: oggetto venduto con `ShopManager` [A].
+- Fuga e ritrovamento "nel centro storico" dipendono dalla mappa, che arriva dopo. Fino alla Fase 6 il gatto si ritrova in una zona della mappa originale. Lo stesso vale per l'adozione.
+
+### 2.5 Mappa
+Dati OpenStreetMap verificati oggi, nel riquadro 42.7555-42.7645 N, 11.1080-11.1200 E:
+- 829 edifici e 632 strade.
+- I sei bastioni ci sono: Garibaldi, Mulino a Vento, Maiano, Cavallerizza, Rimembranza, Fortezza.
+- Trovati anche Piazza Dante, Monumento a Canapone, Cattedrale di San Lorenzo, Palazzo Aldobrandeschi, Corso Carducci, Cassero Senese, chiesa e piazza di San Francesco.
+- "Porta Nuova" e "Porta Vecchia" compaiono **due volte** ciascuna. Userei quelle sulle mura (42.7626 N e 42.7586 N) e non le omonime più lontane.
+- Il pozzo di San Francesco non è emerso per nome (c'è un "Pozzo della Fortezza"): lo collocherei a mano.
+- Il centro misura circa 600 m, quindi circa 300 m in scala 0,5.
+
+Costruzione:
+- `NavMeshSurface.BuildNavMesh` e `NavMeshBuilder.UpdateNavMeshDataAsync` sono presenti [A], ma resta da provare che funzionino nel gioco compilato [?]. **È il rischio più grande**: lo proverei con un test minimo già in Fase 1.
+- S1MAPI offre mesh, muri, tetti e GLTF, e dichiara di non dipendere dalle classi del gioco [D]. La navigazione degli interni usa però una patch su `NPCMovement.SetDestination` [D], quindi qualche dipendenza c'è.
+- S1MAPI usa la licenza **GPL v3**: se distribuisci una mod che la usa, in pratica devi pubblicare anche il sorgente con licenza compatibile. S1API è MIT.
+- Difetti noti di S1MAPI: pioggia negli edifici e clienti che a volte rientrano uscendo [D].
+- Viaggio: `PlayerMovement.Teleport` [A].
+- Appartamento: `PropertyManager.Register(CustomPropertyDefinition)`. `KeepSaveWhenMissing` è attivo di base e conserva i dati se la proprietà manca [A].
+
+## 3. Scelte che propongo rispetto al prompt
+
+1. **Generazione mesh:** usare S1MAPI solo se accetti la GPL v3; altrimenti scrivo un piccolo generatore nostro. Consiglio il generatore nostro: gli edifici generici sono sagome estruse, e si toglie una dipendenza non dichiarata compatibile con la 0.4.8.
+2. **Test NavMesh anticipato** alla Fase 1, dietro `DebugMode`. Se fallisce, lo sappiamo prima di costruire la città.
+3. **Progetto esistente:** partire da `PrimaMod`, che compila e si carica, rinominandolo `GrossetoMod`. La vecchia DLL va tolta da `Mods`.
+4. **Script di layout in Node**, visto che Python manca.
+5. **Rimozione della mod:** S1API conserva i dati a parte, ma non è dimostrato che il gioco ignori senza danni un oggetto sconosciuto (portatile, ciotola) in un salvataggio [?]. Lo proverei in Fase 2 su una copia. Riserva: un comando "prepara disinstallazione" che rimuove gli oggetti della mod.
+
+## 4. Architettura
+
+```
+GrossetoMod.Core      logica pura, senza Unity (poker, fame, messaggi, indizi, calcolo del sequestro)
+GrossetoMod.Tests     test unitari di Core
+GrossetoMod           mod MelonLoader
+  Game/               unico punto di accesso agli interni del gioco e alle patch Harmony
+  Modules/            Map, Clients, PoliceSting, Pets, VideoPoker (ciascuno disattivabile)
+  Save/               classi Saveable con numero di versione
+  Localization/       it.json, en.json
+tools/osm-layout      script Node: OpenStreetMap -> layout.json
+```
+
+- I numeri di bilanciamento stanno in `MelonPreferences`; i profili dei clienti in un file JSON.
+- Se un modulo fallisce all'avvio viene disattivato con un messaggio nel log, senza fermare gli altri.
+
+## 5. Valori proposti per i clienti
+
+| Cliente | Budget settimanale | Qualità | Preferenza principale | Prezzo offerto rispetto al mercato | Puntualità | Attesa prima di offendersi |
+|---|---|---|---|---|---|---|
+| GG | 300-700 $ | Moderata | Metanfetamina | 100% | 85% | 40 min |
+| Dude | 150-400 $ | Bassa | Marijuana | 95% | 40% | 120 min |
+| Horseman | 250-600 $ | Moderata | Funghi | 100% | 90% | 60 min |
+| Zladro | 300-900 $ | Bassa | Cocaina | 75%, tratta fino a 100% | 70% | 45 min |
+| Gyallus | 800-2000 $ | Molto alta | Cocaina | 125% | 95% | 30 min |
+| B8 | 400-900 $ | Alta | MDMA | 110% | 80% | 30 min |
+| Blackmouth | 200-500 $ | Bassa | Marijuana | 100% | 65% | 75 min |
+| Fedem | 250-500 $ | Moderata | Marijuana | 105% | 100% | 90 min |
+
+I tipi esistono tutti in `DrugType` [A]. Che siano già ottenibili dal giocatore nella 0.4.8 va verificato [?]: un cliente chiederà solo prodotti che il giocatore ha già scoperto.
+
+## 6. Fasi e prove
+
+| Fase | Contenuto | Come la verifichiamo |
+|---|---|---|
+| 1 | Git, progetto, moduli vuoti, configurazione, test NavMesh | Compila; log d'avvio; un NPC cammina su una piattaforma di prova |
+| 2 | Video poker | Test su 2.598.960 mani; denaro corretto; salva e ricarica; prova di rimozione |
+| 3 | Fedem, poi gli altri sette | Visita completa, rifiuto, attesa a vuoto; clienti originali intatti |
+| 4 | Trappole e raid | Raid forzato; chiusura del gioco a metà; nessuna duplicazione |
+| 5 | Gatti | Fame a tempo accelerato; fuga e ritrovamento |
+| 6a | Solo Piazza Dante | **Approvazione dello stile con screenshot** |
+| 6b-6d | Mura e strade, monumenti, NavMesh e appartamento | FPS misurati nello stesso punto e alla stessa ora, con e senza area |
+| 7 | Rifinitura e pacchetto | 30 minuti di gioco senza eccezioni della mod |
+
+Ogni fase si chiude con un commit e aspetta la tua conferma.
+
+## 7. Prima della Fase 1
+
+Decisioni:
+1. **Multiplayer:** solo giocatore singolo (consigliato per la prima versione) o anche co-op?
+2. **S1MAPI:** generatore nostro (consigliato) o S1MAPI con GPL v3?
+
+Autorizzazioni e preparazione:
+3. **Installare S1API 3.3.0 nel gioco**: scaricare lo zip dalla pagina ufficiale https://github.com/ifBars/S1API/releases/tag/v3.3.0 e copiarne le cartelle `Mods`, `Plugins` e `UserLibs`.
+4. **Copia dei salvataggi**: `%USERPROFILE%\AppData\LocalLow\TVGS\Schedule I\Saves` contiene `SaveGame_1`, `SaveGame_2` e `SaveGame_3`. La copia va fatta a gioco chiuso, fuori da quella cartella. I test vanno su una partita nuova.
+5. **Aggiornamenti di Steam**: impostare "Aggiorna solo all'avvio" riduce, ma non elimina, il rischio di passare alla 0.4.9 a metà lavoro.
+6. **OneDrive**: il progetto è in una cartella sincronizzata, che può bloccare file durante la compilazione. Consiglio di spostarlo, per esempio in `C:\Dev\GrossetoMod`.

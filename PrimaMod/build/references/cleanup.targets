@@ -1,0 +1,12 @@
+<Project>
+    <!-- Non copiare le DLL del gioco in bin -->
+    <ItemDefinitionGroup>
+        <Reference><Private>false</Private></Reference>
+    </ItemDefinitionGroup>
+    <!-- Ignora i riferimenti del template a DLL assenti in questa versione del gioco -->
+    <Target Name="RemoveMissingGameReferences" BeforeTargets="ResolveAssemblyReferences" Condition="Exists('$(S1Dir)')">
+        <ItemGroup>
+            <Reference Remove="@(Reference)" Condition="'%(Reference.HintPath)' != '' and !Exists('%(Reference.HintPath)')" />
+        </ItemGroup>
+    </Target>
+</Project>
