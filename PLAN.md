@@ -168,13 +168,20 @@ Autorizzazioni e preparazione:
 - Limite: funziona solo tra giocatori Steam. Il gioco contiene anche una lobby Xbox, che questo canale non raggiunge.
 - Tutti i giocatori devono avere la mod: NPC e oggetti nuovi vanno registrati uguali su ogni PC.
 
-**Fase 1: codice pronto, in attesa della prova in gioco**
+**Fase 1: provata in gioco in single player il 25 dicembre 2026**
 - Codice in `src/GrossetoMod` (mod) e `src/GrossetoMod.Core` (logica pura, compilata dentro la stessa DLL). Test in `tests/GrossetoMod.Tests`, senza pacchetti esterni.
 - `PrimaMod` è rimasto intatto: la mod nuova è un progetto a parte, non una rinomina.
 - S1API non è ancora usata: servirà dalla Fase 2.
 - Comandi: `dotnet run --project tests/GrossetoMod.Tests` per i test; `dotnet build src/GrossetoMod -c Release` compila e copia la DLL in `Mods` (a gioco chiuso).
 
 Da confermare in gioco:
-- [ ] la mod si carica e i cinque moduli vuoti si avviano
-- [ ] test NavMesh (F9 con `DebugMode`): `RESULT: OK` nel log
+- [x] la mod si carica e i cinque moduli vuoti si avviano e si fermano
+- [x] test NavMesh: `RESULT: OK`, tre percorsi attorno al muro in 7,2-7,7 s, con `NavMeshBuilder` e agente di tipo 0
 - [ ] co-op: i due giocatori si riconoscono (servono due PC e due account Steam)
+
+**Fase 2: iniziata**
+- [x] regole, pagamenti e mescolata del video poker, con il conteggio di tutte le 2.598.960 mani
+- [ ] installare S1API 3.3.0 nel gioco (serve autorizzazione)
+- [ ] portatile acquistabile e posizionabile, interfaccia, suoni
+- [ ] prova in gioco: denaro, salvataggio, rimozione della mod
+- [ ] co-op: decidere dove si calcola la mano (il prompt chiede l'host)
