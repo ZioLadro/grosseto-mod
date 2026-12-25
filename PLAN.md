@@ -183,7 +183,9 @@ Da confermare in gioco:
 - [x] regole, pagamenti e mescolata del video poker, con il conteggio di tutte le 2.598.960 mani
 - [x] S1API 3.3.0 copiata nel gioco (SHA-256 dello zip verificato); caricata in gioco senza errori
 - [x] portatile acquistabile e posizionabile, interfaccia, suoni e animazioni: codice scritto e compilato, versione 0.2.0
-- [ ] prova in gioco: registrazione, negozi, posizionamento, gioco, denaro, salvataggio e ricaricamento, rimozione della mod
+- [x] prova in gioco (giocatore singolo, 25 dicembre 2026): registrazione, piazzamento, uso, apertura del poker, salvataggio e ricaricamento
+- [ ] conferma dell'utente su aspetto, pagamenti, uscita a metà mano e acquisto in un negozio
+- [ ] caricare una copia del salvataggio senza la mod
 - [x] co-op: la mano si calcola sul PC di chi gioca (deciso il 25 dicembre 2026, al posto dell'host indicato nel prompt)
 
 Comandi di prova (solo con `DebugMode`): F9 test NavMesh, F10 apre il portatile ovunque, F11 aggiunge un portatile e $1000.
