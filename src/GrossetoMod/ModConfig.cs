@@ -11,6 +11,9 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<string> _language;
     private readonly MelonPreferences_Entry<bool> _debugMode;
     private readonly MelonPreferences_Entry<Key> _navMeshKey;
+    private readonly MelonPreferences_Entry<Key> _laptopKey;
+    private readonly MelonPreferences_Entry<Key> _giveKey;
+    private readonly MelonPreferences_Entry<float> _laptopPrice;
 
     public ModConfig()
     {
@@ -21,12 +24,18 @@ internal sealed class ModConfig
             if (id != ModuleId.None) _modules[id] = category.CreateEntry("Enable" + id, true);
         _debugMode = category.CreateEntry("DebugMode", false, description: "Test commands. Use them on a copy of your save.");
         _navMeshKey = category.CreateEntry("DebugNavMeshKey", Key.F9);
+        _laptopKey = category.CreateEntry("DebugLaptopKey", Key.F10, description: "Opens the laptop anywhere");
+        _giveKey = category.CreateEntry("DebugGiveKey", Key.F11, description: "Gives a laptop and $1000");
+        _laptopPrice = category.CreateEntry("LaptopPrice", 400f);
         category.SaveToFile(false);
     }
 
     public string Language => _language.Value;
     public bool DebugMode => _debugMode.Value;
     public Key NavMeshKey => _navMeshKey.Value;
+    public Key LaptopKey => _laptopKey.Value;
+    public Key GiveKey => _giveKey.Value;
+    public float LaptopPrice => Math.Max(1f, _laptopPrice.Value);
 
     public ModuleId EnabledModules
     {

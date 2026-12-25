@@ -1,10 +1,12 @@
 using GrossetoMod.Core.Net;
 using Il2CppScheduleOne;
+using Il2CppScheduleOne.Audio;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Networking;
 using Il2CppScheduleOne.Persistence;
 using Il2CppScheduleOne.PlayerScripts;
 using Il2CppScheduleOne.UI;
+using S1API.Money;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
@@ -75,4 +77,39 @@ internal static class GameApi
         var keyboard = Keyboard.current;
         return key != Key.None && keyboard != null && !GameInput.IsTyping && keyboard[key].wasPressedThisFrame;
     }
+
+    public static float Cash => Money.GetCashBalance();
+
+    /// <summary>Takes the money, or takes nothing and returns false.</summary>
+    public static bool TryTakeCash(int amount)
+    {
+        if (amount <= 0 || Money.GetCashBalance() < amount) return false;
+        Money.ChangeCashBalance(-amount, true, false);
+        return true;
+    }
+
+    public static void GiveCash(int amount) => Money.ChangeCashBalance(amount, true, false);
+
+    public static bool TryGiveItem(Il2CppScheduleOne.ItemFramework.ItemInstance item)
+    {
+        var inventory = PlayerSingleton<PlayerInventory>.Instance;
+        if (!inventory.CanItemFitInInventory(item, 1)) return false;
+        inventory.AddItemToInventory(item);
+        return true;
+    }
+
+    /// <summary>Dead, arrested, unconscious or asleep: our screens must close.</summary>
+    public static bool PlayerIncapacitated
+    {
+        get
+        {
+            var player = Player.Local;
+            return !player.Health.IsAlive || player.IsArrested || player.IsUnconscious || player.IsSleeping;
+        }
+    }
+
+    public static float MasterVolume =>
+        Singleton<AudioManager>.InstanceExists ? Singleton<AudioManager>.Instance.MasterVolume : 1f;
+
+    public static string Clock => S1API.GameTime.TimeManager.GetFormatted12HourTime();
 }

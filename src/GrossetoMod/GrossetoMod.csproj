@@ -6,7 +6,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
+    <!-- We build for IL2CPP only, so direct game types are fine. -->
+    <NoWarn>$(NoWarn);S1IC050</NoWarn>
     <!-- Override from the command line with -p:GameDir="..." -->
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Schedule I</GameDir>
     <!-- Use -p:Deploy=false to build without touching the game folder. -->
@@ -40,6 +42,17 @@
     <Reference Include="$(Interop)\UnityEngine.CoreModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.AIModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.PhysicsModule.dll" />
+    <Reference Include="$(Interop)\UnityEngine.UI.dll" />
+    <Reference Include="$(Interop)\UnityEngine.UIModule.dll" />
+    <Reference Include="$(Interop)\UnityEngine.TextRenderingModule.dll" />
+    <Reference Include="$(Interop)\UnityEngine.AudioModule.dll" />
+    <!-- IL2CPP build from the S1API.Forked 3.3.0 package, the same file players install in Mods. -->
+    <Reference Include="$(PkgS1API_Forked)\build\il2cpp\S1API.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Downloads the package; its default (Mono) reference is not used. -->
+    <PackageReference Include="S1API.Forked" Version="3.3.0" ExcludeAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
 
   <Target Name="CheckGame" BeforeTargets="ResolveAssemblyReferences">

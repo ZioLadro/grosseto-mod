@@ -1,0 +1,160 @@
+using GrossetoMod.Core.Localization;
+using Il2CppScheduleOne.DevUtilities;
+using Il2CppScheduleOne.Interaction;
+using MelonLoader;
+using S1API.Building;
+using S1API.Interaction;
+using S1API.Items;
+using S1API.Items.Buildable;
+using S1API.Shops;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace GrossetoMod.Game;
+
+/// <summary>
+/// The laptop as a shop item and as a placed object. It is registered even when the
+/// video poker is switched off, or saves that contain one would refer to an unknown item.
+/// </summary>
+internal sealed class LaptopItem
+{
+    /// <summary>Written into save files: never change it.</summary>
+    public const string Id = "grossetomod:laptop";
+    private const string ScreenName = "GrossetoLaptopScreen";
+
+    private readonly MelonLogger.Instance _log;
+    private readonly Localizer _texts;
+    private readonly float _price;
+    private readonly Action _onUsed;
+    private readonly HashSet<int> _wired = new();
+    private S1API.Items.Buildable.BuildableItemDefinition? _definition;
+    private GameObject? _model;
+
+    public LaptopItem(MelonLogger.Instance log, Localizer texts, float price, Action onUsed)
+    {
+        _log = log;
+        _texts = texts;
+        _price = price;
+        _onUsed = onUsed;
+        BuildEvents.OnBuildableItemInitialized += OnBuilt;
+    }
+
+    public bool Registered => _definition != null;
+
+    /// <summary>Must run after the game's item registry exists and before the save's objects load.</summary>
+    public void Register(string moment)
+    {
+        try
+        {
+            if (_definition != null)
+            {
+                ItemManager.EnsureItemRegistered(_definition);
+                return;
+            }
+            if (_model == null) _model = BuildModel();
+            _definition = FurnitureCreator.CreateBuilder()
+                .WithBasicInfo(Id, _texts.Get("laptop.name"), _texts.Get("laptop.description"))
+                .WithModel(_model)
+                .WithPlacement(FurniturePlacementMode.Grid)
+                .WithFootprint(2, 1)
+                .WithBuildSound(S1API.Items.Buildable.BuildSoundType.Wood)
+                .WithPricing(_price, 0.5f)
+                .WithStackLimit(1)
+                .WithGeneratedIcon(256)
+                .Build();
+            _log.Msg($"Laptop registered ({moment})");
+        }
+        catch (Exception e)
+        {
+            _log.Error($"Laptop registration failed ({moment}): {e}");
+        }
+    }
+
+    public void AddToShops()
+    {
+        if (_definition == null) return;
+        var added = ShopManager.AddToCompatibleShops(_definition);
+        var sellers = string.Join(", ", ShopManager.FindShopsByItem(Id).Select(s => s.Name));
+        _log.Msg($"Laptop added to {added} shops. Sold by: {(sellers.Length == 0 ? "nobody" : sellers)}");
+    }
+
+    public bool GiveToPlayer() => _definition != null && GameApi.TryGiveItem(_definition.CreateInstance(1).ToS1());
+
+    /// <summary>Placed objects die with their save.</summary>
+    public void ForgetPlaced() => _wired.Clear();
+
+    private void OnBuilt(BuildEventArgs args)
+    {
+        if (args.ItemId != Id || args.GameObject == null || !_wired.Add(args.GameObject.GetInstanceID())) return;
+        var target = args.GameObject;
+        var screen = target.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == ScreenName);
+        EnsureReachable(target);
+        var builder = InteractionPrompt.CreateBuilder(target)
+            .WithMessage(_texts.Get("laptop.use"))
+            .WithRange(3f)
+            .WithPriority(5)
+            .OnInteractionStarted(_onUsed);
+        if (screen != null) builder.WithDisplayLocation(screen);
+        builder.Build();
+        _log.Msg("Laptop placed in the world and ready to use");
+    }
+
+    /// <summary>The game only finds colliders on certain layers; adds one there if ours is not.</summary>
+    private void EnsureReachable(GameObject target)
+    {
+        if (!Singleton<InteractionManager>.InstanceExists) return;
+        var mask = Singleton<InteractionManager>.Instance.InteractionMask.value;
+        var solid = target.GetComponentsInChildren<BoxCollider>(true).Where(c => c.enabled && !c.isTrigger).ToList();
+        if (solid.Count == 0 || solid.Any(c => (mask & (1 << c.gameObject.layer)) != 0)) return;
+
+        var layer = Enumerable.Range(0, 32).FirstOrDefault(l => (mask & (1 << l)) != 0);
+        var reach = new GameObject("GrossetoLaptopReach") { layer = layer };
+        reach.transform.SetParent(target.transform, false);
+        var box = reach.AddComponent<BoxCollider>();
+        box.center = solid[0].center;
+        box.size = solid[0].size;
+        _log.Msg($"Laptop collider added on layer {layer}");
+    }
+
+    private static GameObject BuildModel()
+    {
+        var root = new GameObject("GrossetoLaptopModel");
+        Object.DontDestroyOnLoad(root);
+        root.SetActive(false);
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        var wood = new Color(0.45f, 0.3f, 0.18f);
+        var metal = new Color(0.25f, 0.26f, 0.28f);
+        var shell = new Color(0.16f, 0.17f, 0.2f);
+
+        Box(root, shader, wood, new Vector3(0f, 0.7f, 0f), new Vector3(0.94f, 0.04f, 0.46f));
+        foreach (var x in new[] { -0.43f, 0.43f })
+        foreach (var z in new[] { -0.19f, 0.19f })
+            Box(root, shader, metal, new Vector3(x, 0.34f, z), new Vector3(0.04f, 0.68f, 0.04f));
+
+        Box(root, shader, shell, new Vector3(0f, 0.732f, -0.04f), new Vector3(0.38f, 0.024f, 0.26f));
+        Box(root, shader, new Color(0.08f, 0.08f, 0.1f), new Vector3(0f, 0.746f, -0.02f), new Vector3(0.33f, 0.006f, 0.14f));
+        var tilt = Quaternion.Euler(12f, 0f, 0f);
+        Box(root, shader, shell, new Vector3(0f, 0.865f, 0.115f), new Vector3(0.38f, 0.25f, 0.014f)).localRotation = tilt;
+        var screen = Box(root, shader, new Color(0.12f, 0.45f, 0.4f), new Vector3(0f, 0.865f, 0.106f), new Vector3(0.34f, 0.21f, 0.008f));
+        screen.localRotation = tilt;
+        screen.name = ScreenName;
+        return root;
+    }
+
+    private static Transform Box(GameObject root, Shader shader, Color color, Vector3 position, Vector3 size)
+    {
+        var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        // S1API adds one collider around the whole model.
+        Object.DestroyImmediate(box.GetComponent<BoxCollider>());
+        box.transform.SetParent(root.transform, false);
+        box.transform.localPosition = position;
+        box.transform.localScale = size;
+        if (shader != null)
+        {
+            var material = new Material(shader);
+            material.SetColor("_BaseColor", color);
+            box.GetComponent<MeshRenderer>().sharedMaterial = material;
+        }
+        return box.transform;
+    }
+}

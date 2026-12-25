@@ -5,9 +5,11 @@ using GrossetoMod.Debugging;
 using GrossetoMod.Game;
 using GrossetoMod.Modules;
 using MelonLoader;
+using S1API.Lifecycle;
 
 [assembly: MelonInfo(typeof(GrossetoMod.GrossetoMelon), "GrossetoMod", GrossetoMod.BuildInfo.Version, "ZioLadro")]
 [assembly: MelonGame("TVGS", "Schedule I")]
+[assembly: MelonAdditionalDependencies("S1API")]
 [assembly: MelonPlatformDomain(MelonPlatformDomainAttribute.CompatibleDomains.IL2CPP)]
 
 namespace GrossetoMod;
@@ -15,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.1.0";
+    public const string Version = "0.2.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -24,6 +26,7 @@ public sealed class GrossetoMelon : MelonMod
     private ModuleHost _modules = null!;
     private Session _session = null!;
     private NavMeshProbe _probe = null!;
+    private VideoPokerModule _videoPoker = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -31,8 +34,12 @@ public sealed class GrossetoMelon : MelonMod
         _config = new ModConfig();
         var texts = new Localizer(ReadText(_config.Language) ?? ReadText("en")!, ReadText("en")!);
         _modules = new ModuleHost((id, phase, e) => LoggerInstance.Error($"Module {id} switched off, error in {phase}: {e}"));
-        foreach (var id in Enum.GetValues<ModuleId>())
-            if (id != ModuleId.None) _modules.Register(new PlaceholderModule(id, LoggerInstance));
+        foreach (var id in new[] { ModuleId.Map, ModuleId.Clients, ModuleId.PoliceSting, ModuleId.Pets })
+            _modules.Register(new PlaceholderModule(id, LoggerInstance));
+        _videoPoker = new VideoPokerModule(LoggerInstance, texts, _config);
+        _modules.Register(_videoPoker);
+        // Saved laptops load right after this event, so the item must exist by then.
+        GameLifecycle.OnPreLoad += () => _videoPoker.RegisterItems("pre-load");
         _session = new Session(LoggerInstance, texts, () => _config.EnabledModules);
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
@@ -56,6 +63,8 @@ public sealed class GrossetoMelon : MelonMod
 
         if (!_config.DebugMode) return;
         if (GameApi.KeyPressed(_config.NavMeshKey)) _probe.Toggle();
+        if (GameApi.KeyPressed(_config.LaptopKey)) _videoPoker.OpenLaptop();
+        if (GameApi.KeyPressed(_config.GiveKey)) _videoPoker.DebugGive();
         _probe.Update();
     }
 
@@ -63,6 +72,7 @@ public sealed class GrossetoMelon : MelonMod
     {
         _probe.Discard();
         _modules.Shutdown();
+        _videoPoker.ForgetPlacedItems();
     }
 
     private static string? ReadText(string language)

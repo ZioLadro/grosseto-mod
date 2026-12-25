@@ -171,7 +171,7 @@ Autorizzazioni e preparazione:
 **Fase 1: provata in gioco in single player il 25 dicembre 2026**
 - Codice in `src/GrossetoMod` (mod) e `src/GrossetoMod.Core` (logica pura, compilata dentro la stessa DLL). Test in `tests/GrossetoMod.Tests`, senza pacchetti esterni.
 - `PrimaMod` è rimasto intatto: la mod nuova è un progetto a parte, non una rinomina.
-- S1API non è ancora usata: servirà dalla Fase 2.
+- Dalla versione 0.2.0 la mod richiede S1API 3.3.0.
 - Comandi: `dotnet run --project tests/GrossetoMod.Tests` per i test; `dotnet build src/GrossetoMod -c Release` compila e copia la DLL in `Mods` (a gioco chiuso).
 
 Da confermare in gioco:
@@ -182,6 +182,9 @@ Da confermare in gioco:
 **Fase 2: iniziata**
 - [x] regole, pagamenti e mescolata del video poker, con il conteggio di tutte le 2.598.960 mani
 - [x] S1API 3.3.0 copiata nel gioco (SHA-256 dello zip verificato); caricata in gioco senza errori
-- [ ] portatile acquistabile e posizionabile, interfaccia, suoni
-- [ ] prova in gioco: denaro, salvataggio, rimozione della mod
-- [ ] co-op: decidere dove si calcola la mano (il prompt chiede l'host)
+- [x] portatile acquistabile e posizionabile, interfaccia, suoni e animazioni: codice scritto e compilato, versione 0.2.0
+- [ ] prova in gioco: registrazione, negozi, posizionamento, gioco, denaro, salvataggio e ricaricamento, rimozione della mod
+- [x] co-op: la mano si calcola sul PC di chi gioca (deciso il 25 dicembre 2026, al posto dell'host indicato nel prompt)
+
+Comandi di prova (solo con `DebugMode`): F9 test NavMesh, F10 apre il portatile ovunque, F11 aggiunge un portatile e $1000.
+Il portatile resta registrato anche con il modulo spento, per non lasciare oggetti sconosciuti nei salvataggi.

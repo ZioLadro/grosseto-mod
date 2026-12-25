@@ -26,3 +26,14 @@ public static class LocalizationTests
         Check.Equal("c", texts.Get("c"));
     }
 }
+
+public static class HandNameTests
+{
+    public static void EveryPayingHandHasAName()
+    {
+        var texts = Localizer.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Localization", "it.json")));
+        foreach (var rank in Enum.GetValues<GrossetoMod.Core.Poker.HandRank>())
+            if (rank != GrossetoMod.Core.Poker.HandRank.Nothing)
+                Check.True(texts.ContainsKey("hand." + rank), $"no name for {rank}");
+    }
+}
