@@ -17,7 +17,7 @@ Una firma presente dimostra che il metodo esiste, non che si comporti come serve
 | Versione | 0.4.8f10 (da `Latest.log`), Unity 2022.3.62f2 | OK |
 | Ramo Steam | predefinito, IL2CPP | OK |
 | MelonLoader | 0.7.3 Open-Beta, carica già `PrimaMod` senza errori | OK |
-| S1API | 3.3.0, installata il 25 dicembre 2026 | da confermare in gioco |
+| S1API | 3.3.0, installata il 25 dicembre 2026, caricata senza errori | OK |
 | S1MAPI | ultima 2.0.1 (23 luglio 2026) | **non installata**, compatibilità 0.4.8 non dichiarata |
 | .NET SDK | 8.0.301 | OK |
 | Node.js | 26.14.0 | OK, lo userei per lo script della mappa |
@@ -181,7 +181,7 @@ Da confermare in gioco:
 
 **Fase 2: iniziata**
 - [x] regole, pagamenti e mescolata del video poker, con il conteggio di tutte le 2.598.960 mani
-- [x] S1API 3.3.0 copiata nel gioco (SHA-256 dello zip verificato); caricamento da confermare al prossimo avvio
+- [x] S1API 3.3.0 copiata nel gioco (SHA-256 dello zip verificato); caricata in gioco senza errori
 - [ ] portatile acquistabile e posizionabile, interfaccia, suoni
 - [ ] prova in gioco: denaro, salvataggio, rimozione della mod
 - [ ] co-op: decidere dove si calcola la mano (il prompt chiede l'host)
