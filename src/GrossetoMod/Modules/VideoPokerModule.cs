@@ -54,7 +54,11 @@ internal sealed class VideoPokerModule : IGameModule
         _log.Msg("Module VideoPoker: started");
     }
 
-    public void OnUpdate() => _screen.Update();
+    public void OnUpdate()
+    {
+        _laptop.Update();
+        _screen.Update();
+    }
 
     public void OnStop()
     {

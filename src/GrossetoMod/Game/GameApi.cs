@@ -78,6 +78,26 @@ internal static class GameApi
         return key != Key.None && keyboard != null && !GameInput.IsTyping && keyboard[key].wasPressedThisFrame;
     }
 
+    /// <summary>Objects placed in the owned properties and businesses, as (item id, object).</summary>
+    public static IEnumerable<(string id, GameObject item)> PlacedItems()
+    {
+        var places = new List<Il2CppScheduleOne.Property.Property>();
+        var properties = Il2CppScheduleOne.Property.Property.OwnedProperties;
+        for (var i = 0; properties != null && i < properties.Count; i++) places.Add(properties[i]);
+        var businesses = Il2CppScheduleOne.Property.Business.OwnedBusinesses;
+        for (var i = 0; businesses != null && i < businesses.Count; i++) places.Add(businesses[i]);
+
+        foreach (var place in places)
+        {
+            var items = place == null ? null : place.BuildableItems;
+            for (var i = 0; items != null && i < items.Count; i++)
+            {
+                var item = items[i];
+                if (item != null && item.ItemInstance != null) yield return (item.ItemInstance.ID, item.gameObject);
+            }
+        }
+    }
+
     public static float Cash => Money.GetCashBalance();
 
     /// <summary>Takes the money, or takes nothing and returns false.</summary>

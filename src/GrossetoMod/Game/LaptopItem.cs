@@ -20,6 +20,7 @@ internal sealed class LaptopItem
 {
     /// <summary>Written into save files: never change it.</summary>
     public const string Id = "grossetomod:laptop";
+    private const float ScanSeconds = 1f;
     private const string ScreenName = "GrossetoLaptopScreen";
 
     private readonly MelonLogger.Instance _log;
@@ -29,6 +30,7 @@ internal sealed class LaptopItem
     private readonly HashSet<int> _wired = new();
     private S1API.Items.Buildable.BuildableItemDefinition? _definition;
     private GameObject? _model;
+    private float _nextScan;
 
     public LaptopItem(MelonLogger.Instance log, Localizer texts, float price, Action onUsed)
     {
@@ -83,10 +85,40 @@ internal sealed class LaptopItem
     /// <summary>Placed objects die with their save.</summary>
     public void ForgetPlaced() => _wired.Clear();
 
+    /// <summary>
+    /// Finds placed laptops that S1API did not announce: its event relies on patching a game
+    /// method, which can be skipped when the IL2CPP compiler inlines the call.
+    /// </summary>
+    public void Update()
+    {
+        if (Time.unscaledTime < _nextScan) return;
+        _nextScan = Time.unscaledTime + ScanSeconds;
+        foreach (var (id, item) in GameApi.PlacedItems())
+            if (id == Id) Wire(item, "scan");
+    }
+
     private void OnBuilt(BuildEventArgs args)
     {
-        if (args.ItemId != Id || args.GameObject == null || !_wired.Add(args.GameObject.GetInstanceID())) return;
-        var target = args.GameObject;
+        if (args.ItemId == Id && args.GameObject != null) Wire(args.GameObject, "event");
+    }
+
+    private void Wire(GameObject target, string source)
+    {
+        if (!_wired.Add(target.GetInstanceID())) return;
+        try
+        {
+            AddPrompt(target);
+            _log.Msg($"Laptop ready to use at {target.transform.position} (found by {source})");
+        }
+        catch (Exception e)
+        {
+            // One unusable laptop must not switch the whole module off.
+            _log.Error($"Laptop found by {source} cannot be used: {e}");
+        }
+    }
+
+    private void AddPrompt(GameObject target)
+    {
         var screen = target.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == ScreenName);
         EnsureReachable(target);
         var builder = InteractionPrompt.CreateBuilder(target)
@@ -96,7 +128,6 @@ internal sealed class LaptopItem
             .OnInteractionStarted(_onUsed);
         if (screen != null) builder.WithDisplayLocation(screen);
         builder.Build();
-        _log.Msg("Laptop placed in the world and ready to use");
     }
 
     /// <summary>The game only finds colliders on certain layers; adds one there if ours is not.</summary>
