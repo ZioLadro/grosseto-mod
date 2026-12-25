@@ -1,3 +1,4 @@
+using GrossetoMod.Core.Clients;
 using GrossetoMod.Core.Net;
 using Il2CppScheduleOne;
 using Il2CppScheduleOne.Audio;
@@ -5,6 +6,7 @@ using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Networking;
 using Il2CppScheduleOne.Persistence;
 using Il2CppScheduleOne.PlayerScripts;
+using Il2CppScheduleOne.Property;
 using Il2CppScheduleOne.UI;
 using S1API.Money;
 using UnityEngine;
@@ -81,21 +83,38 @@ internal static class GameApi
     /// <summary>Objects placed in the owned properties and businesses, as (item id, object).</summary>
     public static IEnumerable<(string id, GameObject item)> PlacedItems()
     {
-        var places = new List<Il2CppScheduleOne.Property.Property>();
-        var properties = Il2CppScheduleOne.Property.Property.OwnedProperties;
-        for (var i = 0; properties != null && i < properties.Count; i++) places.Add(properties[i]);
-        var businesses = Il2CppScheduleOne.Property.Business.OwnedBusinesses;
-        for (var i = 0; businesses != null && i < businesses.Count; i++) places.Add(businesses[i]);
-
-        foreach (var place in places)
+        foreach (var place in OwnedPlaces())
         {
-            var items = place == null ? null : place.BuildableItems;
+            var items = place.BuildableItems;
             for (var i = 0; items != null && i < items.Count; i++)
             {
                 var item = items[i];
                 if (item != null && item.ItemInstance != null) yield return (item.ItemInstance.ID, item.gameObject);
             }
         }
+    }
+
+    /// <summary>Owned properties and businesses.</summary>
+    public static List<Property> OwnedPlaces()
+    {
+        var places = new List<Property>();
+        var properties = Property.OwnedProperties;
+        for (var i = 0; properties != null && i < properties.Count; i++) places.Add(properties[i]);
+        var businesses = Business.OwnedBusinesses;
+        for (var i = 0; businesses != null && i < businesses.Count; i++) places.Add(businesses[i]);
+        places.RemoveAll(p => p == null);
+        return places.GroupBy(p => p.PropertyCode).Select(g => g.First()).ToList();
+    }
+
+    /// <summary>Absolute game minutes, see <see cref="GameClock"/>.</summary>
+    public static int Minute => GameClock.Absolute(S1API.GameTime.TimeManager.ElapsedDays, S1API.GameTime.TimeManager.CurrentTime);
+
+    /// <summary>What the player has put on sale in the phone's product app, or everything discovered if nothing is.</summary>
+    public static List<ProductOption> ProductsOnSale()
+    {
+        var products = S1API.Products.ProductManager.ListedProducts;
+        if (products.Length == 0) products = S1API.Products.ProductManager.DiscoveredProducts;
+        return products.Select(p => new ProductOption(p.ID, p.Name, p.PrimaryDrugType.ToString(), p.MarketValue)).ToList();
     }
 
     public static float Cash => Money.GetCashBalance();

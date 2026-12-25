@@ -1,0 +1,14 @@
+[
+  {
+    "Id": "fedem",
+    "WeeklyBudgetMin": 250,
+    "WeeklyBudgetMax": 500,
+    "MinQuality": 2,
+    "Drugs": [ "Marijuana" ],
+    "PriceFactor": 1.05,
+    "MaxPriceFactor": 1.2,
+    "PunctualityPercent": 100,
+    "PatienceMinutes": 90,
+    "VisitsPerWeek": 3
+  }
+]

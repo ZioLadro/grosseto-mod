@@ -34,6 +34,19 @@ internal sealed class Sfx
         }
     }
 
+    /// <summary>Three knocks on wood. The caller plays it in the world.</summary>
+    public static AudioClip Knock()
+    {
+        var clip = Clip("knock", 0.75f, t =>
+        {
+            var local = t % 0.25f;
+            return ((float)Math.Sin(2.0 * Math.PI * 170.0 * local) + 0.5f * (float)Math.Sin(2.0 * Math.PI * 410.0 * local))
+                * (float)Math.Exp(-local * 38f) * 0.6f;
+        });
+        clip.hideFlags = HideFlags.HideAndDontSave;
+        return clip;
+    }
+
     public void Card() => Play(_card);
     public void Hold() => Play(_hold);
     public void Win() => Play(_win);

@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.2.0";
+    public const string Version = "0.3.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -27,6 +27,7 @@ public sealed class GrossetoMelon : MelonMod
     private Session _session = null!;
     private NavMeshProbe _probe = null!;
     private VideoPokerModule _videoPoker = null!;
+    private ClientsModule _clients = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -34,12 +35,15 @@ public sealed class GrossetoMelon : MelonMod
         _config = new ModConfig();
         var texts = new Localizer(ReadText(_config.Language) ?? ReadText("en")!, ReadText("en")!);
         _modules = new ModuleHost((id, phase, e) => LoggerInstance.Error($"Module {id} switched off, error in {phase}: {e}"));
-        foreach (var id in new[] { ModuleId.Map, ModuleId.Clients, ModuleId.PoliceSting, ModuleId.Pets })
+        foreach (var id in new[] { ModuleId.Map, ModuleId.PoliceSting, ModuleId.Pets })
             _modules.Register(new PlaceholderModule(id, LoggerInstance));
         _videoPoker = new VideoPokerModule(LoggerInstance, texts, _config);
         _modules.Register(_videoPoker);
+        _clients = new ClientsModule(LoggerInstance, texts, _config, ReadText("clients")!);
+        _modules.Register(_clients);
         // Saved laptops load right after this event, so the item must exist by then.
         GameLifecycle.OnPreLoad += () => _videoPoker.RegisterItems("pre-load");
+        GameLifecycle.OnPreLoad += ClientsSave.Reset;
         _session = new Session(LoggerInstance, texts, () => _config.EnabledModules);
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
@@ -60,11 +64,13 @@ public sealed class GrossetoMelon : MelonMod
 
         _modules.Apply(_session.AllowedModules(_config.EnabledModules));
         _modules.Update();
+        _clients.KeepHiddenWhileOff();
 
         if (!_config.DebugMode) return;
         if (GameApi.KeyPressed(_config.NavMeshKey)) _probe.Toggle();
         if (GameApi.KeyPressed(_config.LaptopKey)) _videoPoker.OpenLaptop();
         if (GameApi.KeyPressed(_config.GiveKey)) _videoPoker.DebugGive();
+        if (GameApi.KeyPressed(_config.ClientKey)) _clients.DebugRequest();
         _probe.Update();
     }
 
@@ -75,9 +81,9 @@ public sealed class GrossetoMelon : MelonMod
         _videoPoker.ForgetPlacedItems();
     }
 
-    private static string? ReadText(string language)
+    private static string? ReadText(string name)
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(language + ".json");
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name + ".json");
         if (stream == null) return null;
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();

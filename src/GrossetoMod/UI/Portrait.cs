@@ -1,0 +1,45 @@
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using UnityEngine;
+
+namespace GrossetoMod.UI;
+
+/// <summary>A simple drawn face for the phone.</summary>
+internal static class Portrait
+{
+    private const int Size = 128;
+
+    public static Sprite Create(Color skin, Color hair, Color shirt)
+    {
+        var background = new Color(0.78f, 0.84f, 0.82f);
+        var dark = new Color(0.12f, 0.1f, 0.1f);
+        var pixels = new Il2CppStructArray<Color>(Size * Size);
+        for (var py = 0; py < Size; py++)
+        for (var px = 0; px < Size; px++)
+        {
+            var x = (px + 0.5f) / Size * 2f - 1f;
+            var y = (py + 0.5f) / Size * 2f - 1f;
+            var color = background;
+            if (Oval(x, y, 0f, -1.05f, 0.78f, 0.55f)) color = shirt;
+            if (Math.Abs(x) < 0.17f && y is > -0.65f and < -0.2f) color = skin;
+            if (Oval(x, y, 0f, 0.2f, 0.52f, 0.6f)) color = hair;
+            if (Oval(x, y, 0f, 0.05f, 0.42f, 0.52f) && y < 0.38f - 0.25f * x) color = skin;
+            if (Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.13f, 0.12f) && !Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.1f, 0.09f)) color = dark;
+            if (Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.04f, 0.045f)) color = dark;
+            if (Oval(x, y, 0f, -0.17f, 0.18f, 0.11f) && y < -0.19f) color = new Color(0.62f, 0.22f, 0.2f);
+            pixels[py * Size + px] = color;
+        }
+        var texture = new Texture2D(Size, Size) { hideFlags = HideFlags.HideAndDontSave };
+        texture.SetPixels(pixels);
+        texture.Apply();
+        var sprite = Sprite.Create(texture, new Rect(0f, 0f, Size, Size), new Vector2(0.5f, 0.5f));
+        sprite.hideFlags = HideFlags.HideAndDontSave;
+        return sprite;
+    }
+
+    private static bool Oval(float x, float y, float cx, float cy, float rx, float ry)
+    {
+        var dx = (x - cx) / rx;
+        var dy = (y - cy) / ry;
+        return dx * dx + dy * dy <= 1f;
+    }
+}

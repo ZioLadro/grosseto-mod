@@ -1,0 +1,326 @@
+namespace GrossetoMod.Core.Clients;
+
+public enum VisitStage { Offered, ChoosingPlace, Scheduled, Waiting }
+
+/// <summary>Saved with the game: only add members, and raise ClientsState.Version if a meaning changes.</summary>
+public sealed class Visit
+{
+    public string ClientId { get; set; } = "";
+    public VisitStage Stage { get; set; }
+    public string ProductId { get; set; } = "";
+    public string ProductName { get; set; } = "";
+    public int Quantity { get; set; }
+    public int MinQuality { get; set; }
+    public int Price { get; set; }
+    public double MarketValue { get; set; }
+    /// <summary>The time agreed with the player.</summary>
+    public int ArrivalMinute { get; set; }
+    /// <summary>When the client really turns up.</summary>
+    public int ActualArrivalMinute { get; set; }
+    /// <summary>End of the answer time first, end of the wait at the door later.</summary>
+    public int DeadlineMinute { get; set; }
+    public string PlaceCode { get; set; } = "";
+    public bool PriceDiscussed { get; set; }
+    public bool TimeDiscussed { get; set; }
+}
+
+/// <summary>Everything the clients module saves.</summary>
+public sealed class ClientsState
+{
+    public int Version { get; set; } = 1;
+    public int LastMinute { get; set; }
+    public int CountedDay { get; set; }
+    public int RequestsThatDay { get; set; }
+    public Dictionary<string, int> NextRequest { get; set; } = new();
+    public List<Visit> Visits { get; set; } = new();
+}
+
+public sealed record ProductOption(string Id, string Name, string Drug, double MarketValue);
+
+public sealed record Place(string Code, string Name);
+
+/// <summary>A reply button. Text is used as it is when there is no key.</summary>
+public sealed record Choice(string Label, string TextKey, string Text = "");
+
+public interface IVisitOutput
+{
+    /// <param name="textKey">Looked up as "clientId.textKey".</param>
+    void Say(string clientId, string textKey, object[] args, IReadOnlyList<Choice> choices);
+
+    /// <summary>The buttons on the phone no longer apply.</summary>
+    void ClearChoices(string clientId);
+
+    void AddRelation(string clientId, double change);
+}
+
+/// <summary>What the clients can see of the game right now.</summary>
+public sealed record Surroundings(int Minute, IReadOnlyList<ProductOption> Products, IReadOnlyList<Place> Places);
+
+/// <summary>
+/// Requests, bargaining and appointments. It knows nothing about walking or screens:
+/// the caller reports arrivals and deals, and shows what comes out of <see cref="IVisitOutput"/>.
+/// </summary>
+public sealed class VisitDesk
+{
+    public const string Accept = "accept";
+    public const string Reject = "reject";
+    public const string HigherPrice = "price";
+    public const string LaterTime = "later";
+    public const string PlacePrefix = "place:";
+
+    private const int AnswerMinutes = 240;
+    private const double AskedIncrease = 1.1;
+
+    private readonly Dictionary<string, ClientProfile> _profiles;
+    private readonly ClientsState _state;
+    private readonly IVisitOutput _output;
+    private readonly int _maxActive;
+    private readonly int _maxPerDay;
+    private readonly Func<int, int> _random;
+
+    /// <param name="randomBelow">Returns 0..n-1.</param>
+    public VisitDesk(IEnumerable<ClientProfile> profiles, ClientsState state, IVisitOutput output,
+        int maxActive, int maxPerDay, Func<int, int> randomBelow)
+    {
+        _profiles = profiles.ToDictionary(p => p.Id);
+        _state = state;
+        _output = output;
+        _maxActive = maxActive;
+        _maxPerDay = maxPerDay;
+        _random = randomBelow;
+    }
+
+    public Visit? VisitOf(string clientId) => _state.Visits.Find(v => v.ClientId == clientId);
+
+    /// <param name="relation">0 (hates the player) to 1 (best friend).</param>
+    public void Tick(Surroundings now, Func<string, double> relation)
+    {
+        _state.LastMinute = now.Minute;
+        foreach (var visit in _state.Visits.ToList()) ExpireIfLate(visit, now);
+
+        if (_state.CountedDay != GameClock.DayOf(now.Minute))
+        {
+            _state.CountedDay = GameClock.DayOf(now.Minute);
+            _state.RequestsThatDay = 0;
+        }
+        foreach (var profile in _profiles.Values)
+        {
+            if (VisitOf(profile.Id) != null) continue;
+            if (!_state.NextRequest.TryGetValue(profile.Id, out var due))
+            {
+                // A new save: the first message comes soon, so the player meets the client.
+                _state.NextRequest[profile.Id] = now.Minute + 60 + _random(120);
+                continue;
+            }
+            if (now.Minute < due) continue;
+            var time = now.Minute % GameClock.Day;
+            if (time < 9 * 60 || time > 19 * 60) continue;
+            if (_state.Visits.Count >= _maxActive || _state.RequestsThatDay >= _maxPerDay) continue;
+            var arrival = GameClock.NextVisitTime(now.Minute + 120 + _random(180));
+            if (!TryRequest(profile, now, arrival)) continue;
+            _state.RequestsThatDay++;
+            ScheduleNext(profile, now.Minute, relation(profile.Id), 1);
+        }
+    }
+
+    /// <summary>Debug: a request at once, for a visit within the hour. False if nothing can be asked for.</summary>
+    public bool Force(string clientId, Surroundings now) =>
+        VisitOf(clientId) == null && TryRequest(_profiles[clientId], now, now.Minute + 60);
+
+    /// <summary>Debug: the client leaves home now.</summary>
+    public bool Hurry(string clientId, int minute)
+    {
+        var visit = VisitOf(clientId);
+        if (visit is not { Stage: VisitStage.Scheduled }) return false;
+        visit.ArrivalMinute = visit.ActualArrivalMinute = minute;
+        return true;
+    }
+
+    /// <summary>The player pressed a reply button. Buttons that no longer apply do nothing.</summary>
+    public void Choose(string clientId, string label, Surroundings now)
+    {
+        var visit = VisitOf(clientId);
+        if (visit == null) return;
+        if (visit.Stage == VisitStage.Offered)
+        {
+            switch (label)
+            {
+                case Accept: AcceptOffer(visit, now); break;
+                case Reject:
+                    _output.AddRelation(clientId, -0.05);
+                    End(visit, "rejected");
+                    break;
+                case HigherPrice when !visit.PriceDiscussed: AskHigherPrice(visit); break;
+                case LaterTime when !visit.TimeDiscussed: AskLaterTime(visit); break;
+            }
+        }
+        else if (visit.Stage == VisitStage.ChoosingPlace && label.StartsWith(PlacePrefix))
+        {
+            var code = label[PlacePrefix.Length..];
+            var place = now.Places.FirstOrDefault(p => p.Code == code);
+            if (place != null) Schedule(visit, place, now.Minute);
+            else AskPlace(visit, now);
+        }
+    }
+
+    /// <summary>The client is at the door.</summary>
+    public void Arrived(string clientId, int minute)
+    {
+        var visit = VisitOf(clientId);
+        if (visit is not { Stage: VisitStage.Scheduled }) return;
+        visit.Stage = VisitStage.Waiting;
+        visit.DeadlineMinute = minute + _profiles[clientId].PatienceMinutes;
+        _output.Say(clientId, "door", new object[] { GameClock.Format(visit.DeadlineMinute) }, Array.Empty<Choice>());
+    }
+
+    /// <param name="quality">The lowest quality handed over.</param>
+    public void Sold(string clientId, int quality)
+    {
+        var visit = VisitOf(clientId);
+        if (visit is not { Stage: VisitStage.Waiting }) return;
+        _output.AddRelation(clientId, quality > visit.MinQuality ? 0.25 : 0.15);
+        End(visit, "sold");
+    }
+
+    /// <summary>The player refused at the door.</summary>
+    public void SentAway(string clientId)
+    {
+        var visit = VisitOf(clientId);
+        if (visit is not { Stage: VisitStage.Waiting }) return;
+        Offend(visit, 0.3, "sentAway");
+    }
+
+    /// <summary>The visit cannot go on and it is nobody's fault, or the client was hurt.</summary>
+    public void Cancel(string clientId)
+    {
+        var visit = VisitOf(clientId);
+        if (visit != null) End(visit, "cancelled");
+    }
+
+    private bool TryRequest(ClientProfile profile, Surroundings now, int arrival)
+    {
+        if (now.Places.Count == 0) return false;
+        var product = PickProduct(profile, now.Products);
+        if (product == null) return false;
+
+        var weekly = profile.WeeklyBudgetMin + _random(profile.WeeklyBudgetMax - profile.WeeklyBudgetMin + 1);
+        var unit = product.MarketValue * profile.PriceFactor;
+        var quantity = Math.Clamp((int)(weekly / (double)profile.VisitsPerWeek / unit), 1, 20);
+        var visit = new Visit
+        {
+            ClientId = profile.Id,
+            Stage = VisitStage.Offered,
+            ProductId = product.Id,
+            ProductName = product.Name,
+            Quantity = quantity,
+            MinQuality = profile.MinQuality,
+            MarketValue = product.MarketValue * quantity,
+            Price = Math.Max(1, (int)Math.Round(unit * quantity)),
+            ArrivalMinute = arrival,
+            // No answer is an answer once the time has come.
+            DeadlineMinute = Math.Min(now.Minute + AnswerMinutes, arrival),
+        };
+        _state.Visits.Add(visit);
+        Offer(visit, "offer" + (1 + _random(3)), now.Minute);
+        return true;
+    }
+
+    private ProductOption? PickProduct(ClientProfile profile, IReadOnlyList<ProductOption> products)
+    {
+        var usable = products.Where(p => p.MarketValue > 0).ToList();
+        foreach (var drug in profile.Drugs)
+        {
+            var liked = usable.Where(p => p.Drug == drug).ToList();
+            if (liked.Count > 0) return liked[_random(liked.Count)];
+        }
+        return usable.Count == 0 ? null : usable[_random(usable.Count)];
+    }
+
+    private void Offer(Visit visit, string textKey, int minute)
+    {
+        var tomorrow = GameClock.DayOf(visit.ArrivalMinute) > GameClock.DayOf(minute);
+        var choices = new List<Choice> { new(Accept, "reply.accept") };
+        if (!visit.PriceDiscussed) choices.Add(new Choice(HigherPrice, "reply.price"));
+        if (!visit.TimeDiscussed) choices.Add(new Choice(LaterTime, "reply.later"));
+        choices.Add(new Choice(Reject, "reply.reject"));
+        _output.Say(visit.ClientId, textKey + (tomorrow ? ".tomorrow" : ".today"),
+            new object[] { visit.Quantity, visit.ProductName, visit.Price, GameClock.Format(visit.ArrivalMinute) }, choices);
+    }
+
+    private void AskHigherPrice(Visit visit)
+    {
+        visit.PriceDiscussed = true;
+        var asked = (int)Math.Ceiling(visit.Price * AskedIncrease);
+        var agreed = asked <= visit.MarketValue * _profiles[visit.ClientId].MaxPriceFactor;
+        if (agreed) visit.Price = asked;
+        Offer(visit, agreed ? "priceYes" : "priceNo", _state.LastMinute);
+    }
+
+    private void AskLaterTime(Visit visit)
+    {
+        visit.TimeDiscussed = true;
+        visit.ArrivalMinute = GameClock.NextVisitTime(visit.ArrivalMinute + 180);
+        Offer(visit, "laterYes", _state.LastMinute);
+    }
+
+    private void AcceptOffer(Visit visit, Surroundings now)
+    {
+        if (now.Places.Count == 0) End(visit, "cancelled");
+        else if (now.Places.Count == 1) Schedule(visit, now.Places[0], now.Minute);
+        else AskPlace(visit, now);
+    }
+
+    private void AskPlace(Visit visit, Surroundings now)
+    {
+        visit.Stage = VisitStage.ChoosingPlace;
+        _output.Say(visit.ClientId, "where", Array.Empty<object>(),
+            now.Places.Select(p => new Choice(PlacePrefix + p.Code, "", p.Name)).ToList());
+    }
+
+    private void Schedule(Visit visit, Place place, int minute)
+    {
+        visit.Stage = VisitStage.Scheduled;
+        visit.PlaceCode = place.Code;
+        visit.ArrivalMinute = Math.Max(visit.ArrivalMinute, minute + 15);
+        var late = _random(100) >= _profiles[visit.ClientId].PunctualityPercent;
+        visit.ActualArrivalMinute = visit.ArrivalMinute + (late ? 15 + _random(45) : 0);
+        _output.Say(visit.ClientId, "confirmed", new object[] { GameClock.Format(visit.ArrivalMinute), place.Name }, Array.Empty<Choice>());
+    }
+
+    private void ExpireIfLate(Visit visit, Surroundings now)
+    {
+        switch (visit.Stage)
+        {
+            case VisitStage.Offered or VisitStage.ChoosingPlace when now.Minute >= visit.DeadlineMinute:
+                _output.ClearChoices(visit.ClientId);
+                End(visit, "noAnswer");
+                break;
+            case VisitStage.Waiting when now.Minute >= visit.DeadlineMinute:
+            // The time jumped past the whole visit, usually because the player slept.
+            case VisitStage.Scheduled when now.Minute > visit.ActualArrivalMinute + _profiles[visit.ClientId].PatienceMinutes:
+                Offend(visit, 0.5, "stoodUp");
+                break;
+        }
+    }
+
+    private void Offend(Visit visit, double relationLoss, string textKey)
+    {
+        _output.AddRelation(visit.ClientId, -relationLoss);
+        // An offended client takes about twice as long to write again.
+        ScheduleNext(_profiles[visit.ClientId], _state.LastMinute, 0.5, 2);
+        End(visit, textKey);
+    }
+
+    private void End(Visit visit, string textKey)
+    {
+        _state.Visits.Remove(visit);
+        _output.Say(visit.ClientId, textKey, Array.Empty<object>(), Array.Empty<Choice>());
+    }
+
+    private void ScheduleNext(ClientProfile profile, int minute, double relation, int factor)
+    {
+        var average = 7 * GameClock.Day / profile.VisitsPerWeek;
+        var mood = 1.4 - 0.8 * Math.Clamp(relation, 0, 1);
+        _state.NextRequest[profile.Id] = minute + (int)(average * mood * factor * (75 + _random(51)) / 100);
+    }
+}

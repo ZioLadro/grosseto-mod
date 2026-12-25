@@ -189,8 +189,19 @@ Da confermare in gioco:
 - [ ] salvare e ricaricare senza la mod (nella prova la partita non è stata salvata)
 - [x] co-op: la mano si calcola sul PC di chi gioca (deciso il 25 dicembre 2026, al posto dell'host indicato nel prompt)
 
-Comandi di prova (solo con `DebugMode`): F9 test NavMesh, F10 apre il portatile ovunque, F11 aggiunge un portatile e $1000.
+Comandi di prova (solo con `DebugMode`): F7 richiesta di Fedem (dopo averla accettata, F7 lo fa partire subito), F9 test NavMesh, F10 apre il portatile ovunque, F11 aggiunge un portatile e $1000.
 Il portatile resta registrato anche con il modulo spento, per non lasciare oggetti sconosciuti nei salvataggi.
 
 Nota: su Schedule I 0.4.8f10 `InteractionPrompt` di S1API 3.3.0 non funziona sugli oggetti creati a runtime (`InteractableObject.Awake` fallisce perché manca `_defaultMessage` e Unity disattiva il componente). Usare `Game/UsePrompt.cs`.
 Gli errori interni al gioco finiscono in `Player.log`, non in `Latest.log`: controllare entrambi.
+
+**Fase 3: iniziata, solo Fedem (versione 0.3.0)**
+- [x] logica di richieste, trattativa, limiti, attesa e scelta delle confezioni, con test
+- [x] Fedem, percorso fino alla porta, consegna, salvataggio: codice scritto e compilato
+- [ ] prova in gioco: aspetto, messaggi, arrivo alla porta, consegna, rifiuto, attesa a vuoto
+- [ ] salvataggio e ricaricamento a visita in corso
+- [ ] caricamento di una copia senza la mod
+- [ ] altri sette clienti
+- [ ] co-op: consegna anche per i giocatori non host (per ora solo l'host tratta con Fedem)
+
+Fedem non è un `Customer` del gioco, così il gioco non gli assegna affari suoi. Di conseguenza la schermata di vendita originale, che richiede un `Customer`, non è riutilizzabile: la consegna usa una finestra della mod.

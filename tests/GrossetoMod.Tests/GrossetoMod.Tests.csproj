@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\GrossetoMod.Core\GrossetoMod.Core.csproj" />
+    <None Include="..\..\src\GrossetoMod\Data\*.json" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\src\GrossetoMod\Localization\*.json" LinkBase="Localization" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
