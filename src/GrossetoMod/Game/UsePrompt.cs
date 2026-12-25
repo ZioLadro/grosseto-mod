@@ -39,11 +39,6 @@ internal sealed class UsePrompt
         holder.SetActive(true);
     }
 
-    /// <summary>False once the object it belongs to has been destroyed.</summary>
-    public bool Exists => _prompt != null;
-
     /// <summary>False if the game's component failed to start: the prompt would never appear.</summary>
     public bool Works => _prompt != null && _prompt.enabled;
-
-    public Vector3 Position => _prompt.transform.position;
 }

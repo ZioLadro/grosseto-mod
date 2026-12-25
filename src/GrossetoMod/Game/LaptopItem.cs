@@ -27,19 +27,15 @@ internal sealed class LaptopItem
     private readonly float _price;
     private readonly Action _onUsed;
     private readonly HashSet<int> _wired = new();
-    private readonly List<UsePrompt> _prompts = new();
-    private readonly bool _debug;
-    private string _lastDiagnosis = "";
     private S1API.Items.Buildable.BuildableItemDefinition? _definition;
     private GameObject? _model;
     private float _nextScan;
 
-    public LaptopItem(MelonLogger.Instance log, Localizer texts, float price, bool debug, Action onUsed)
+    public LaptopItem(MelonLogger.Instance log, Localizer texts, float price, Action onUsed)
     {
         _log = log;
         _texts = texts;
         _price = price;
-        _debug = debug;
         _onUsed = onUsed;
         BuildEvents.OnBuildableItemInitialized += OnBuilt;
     }
@@ -86,11 +82,7 @@ internal sealed class LaptopItem
     public bool GiveToPlayer() => _definition != null && GameApi.TryGiveItem(_definition.CreateInstance(1).ToS1());
 
     /// <summary>Placed objects die with their save.</summary>
-    public void ForgetPlaced()
-    {
-        _wired.Clear();
-        _prompts.Clear();
-    }
+    public void ForgetPlaced() => _wired.Clear();
 
     /// <summary>
     /// Finds placed laptops that S1API did not announce: its event relies on patching a game
@@ -102,9 +94,6 @@ internal sealed class LaptopItem
         _nextScan = Time.unscaledTime + ScanSeconds;
         foreach (var (id, item) in GameApi.PlacedItems())
             if (id == Id) Wire(item, "scan");
-
-        _prompts.RemoveAll(p => !p.Exists);
-        if (_debug) Diagnose();
     }
 
     private void OnBuilt(BuildEventArgs args)
@@ -146,7 +135,6 @@ internal sealed class LaptopItem
 
         var prompt = new UsePrompt(reach, _texts.Get("laptop.use"), 3.5f, screen, _onUsed);
         if (!prompt.Works) throw new InvalidOperationException("the game's prompt component did not start");
-        _prompts.Add(prompt);
         _log.Msg($"Laptop collider: layer {layer} ({LayerMask.LayerToName(layer)}), trigger {trigger}, screen found {screen != null}");
     }
 
@@ -161,30 +149,6 @@ internal sealed class LaptopItem
             .OrderByDescending(g => g.Count())
             .FirstOrDefault();
         return usual?.Key ?? (Enumerable.Range(0, 32).FirstOrDefault(l => (mask & (1 << l)) != 0), false);
-    }
-
-    /// <summary>Debug only: near a laptop, logs what the player is aiming at and what the game selected.</summary>
-    private void Diagnose()
-    {
-        var camera = Camera.main;
-        if (camera == null) return;
-        var eye = camera.transform;
-        if (!_prompts.Any(p => Vector3.Distance(p.Position, eye.position) < 4f)) return;
-
-        var manager = Singleton<InteractionManager>.Instance;
-        var mask = manager.InteractionMask.value;
-        var hits = Physics.RaycastAll(eye.position, eye.forward, 5f, ~0, QueryTriggerInteraction.Collide)
-            .OrderBy(h => h.distance).Take(8)
-            .Select(h => $"{h.collider.name}[{LayerMask.LayerToName(h.collider.gameObject.layer)}"
-                + $"{((mask & (1 << h.collider.gameObject.layer)) != 0 ? "" : ", not searched")}{(h.collider.isTrigger ? ", trigger" : "")}]");
-        var hovered = manager.HoveredInteractableObject;
-        var valid = manager.HoveredValidInteractableObject;
-        var text = $"Aim: {string.Join(" > ", hits)} | hovered: {(hovered == null ? "none" : hovered.name)}"
-            + $" | usable: {(valid == null ? "none" : valid.name)} | blocked: {manager.IsAnythingBlockingInteraction()}"
-            + $" | prompts working: {_prompts.Count(p => p.Works)}/{_prompts.Count}";
-        if (text == _lastDiagnosis) return;
-        _lastDiagnosis = text;
-        _log.Msg(text);
     }
 
     private static GameObject BuildModel()
