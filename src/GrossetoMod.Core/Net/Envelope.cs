@@ -1,0 +1,41 @@
+namespace GrossetoMod.Core.Net;
+
+public enum MessageType : byte
+{
+    Hello = 1,
+}
+
+/// <summary>Outer frame of every mod message: "GR", protocol version, type, payload.</summary>
+public static class Envelope
+{
+    public const byte ProtocolVersion = 1;
+    public const int MaxSize = 64 * 1024;
+    private const int HeaderSize = 4;
+
+    public static byte[] Encode(MessageType type, byte[] payload)
+    {
+        if (payload.Length + HeaderSize > MaxSize)
+            throw new ArgumentException("Payload too large", nameof(payload));
+        var data = new byte[HeaderSize + payload.Length];
+        data[0] = (byte)'G';
+        data[1] = (byte)'R';
+        data[2] = ProtocolVersion;
+        data[3] = (byte)type;
+        payload.CopyTo(data, HeaderSize);
+        return data;
+    }
+
+    /// <summary>Data comes from other machines: false for anything that is not ours.</summary>
+    public static bool TryDecode(byte[] data, out byte protocol, out MessageType type, out byte[] payload)
+    {
+        protocol = 0;
+        type = 0;
+        payload = Array.Empty<byte>();
+        if (data.Length < HeaderSize || data.Length > MaxSize || data[0] != 'G' || data[1] != 'R')
+            return false;
+        protocol = data[2];
+        type = (MessageType)data[3];
+        payload = data[HeaderSize..];
+        return true;
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "peer.ready": "{0} has the Grosseto mod, version {1}.",
+  "peer.mismatch": "{0} has a different version of the Grosseto mod ({1}). You need the same one.",
+  "peer.silent": "{0} is not answering: they probably do not have the Grosseto mod.",
+  "probe.running": "NavMesh test started. Press the key again to go back.",
+  "probe.ok": "NavMesh test passed.",
+  "probe.failed": "NavMesh test failed: {0}"
+}

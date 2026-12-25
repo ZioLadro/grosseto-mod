@@ -22,8 +22,8 @@ Una firma presente dimostra che il metodo esiste, non che si comporti come serve
 | .NET SDK | 8.0.301 | OK |
 | Node.js | 26.14.0 | OK, lo userei per lo script della mappa |
 | Python | assente | gli script `.py` del modello non funzionano: li sostituirei |
-| Git | installato, ma la cartella non è un repository | da inizializzare in Fase 1 |
-| Multiplayer | non indicato nel prompt | **da decidere** |
+| Git | repository locale creato in Fase 1 | OK |
+| Multiplayer | single player e co-op (deciso il 25 dicembre 2026) | OK |
 
 **S1API supporta la 0.4.8**: la 3.3.0 è uscita il 24 dicembre 2026 proprio per questa versione, sia Mono sia IL2CPP [D]. Non serve quindi aspettare, tornare a una versione precedente o scrivere un adattatore completo.
 
@@ -157,3 +157,24 @@ Autorizzazioni e preparazione:
 4. **Copia dei salvataggi**: `%USERPROFILE%\AppData\LocalLow\TVGS\Schedule I\Saves` contiene `SaveGame_1`, `SaveGame_2` e `SaveGame_3`. La copia va fatta a gioco chiuso, fuori da quella cartella. I test vanno su una partita nuova.
 5. **Aggiornamenti di Steam**: impostare "Aggiorna solo all'avvio" riduce, ma non elimina, il rischio di passare alla 0.4.9 a metà lavoro.
 6. **OneDrive**: il progetto è in una cartella sincronizzata, che può bloccare file durante la compilazione. Consiglio di spostarlo, per esempio in `C:\Dev\GrossetoMod`.
+
+## 8. Decisioni e stato
+
+**Decisioni del 25 dicembre 2026:** piano approvato con co-op; mesh con un generatore nostro, senza S1MAPI.
+
+**Co-op**
+- L'host decide. Un client usa solo i moduli attivi anche sull'host, e nessuno finché l'host non ha risposto con la stessa versione della mod.
+- I messaggi passano dalle API Steam già incluse nel gioco (`SteamNetworkingMessages`), su un canale separato. Nessuna libreria aggiuntiva.
+- Limite: funziona solo tra giocatori Steam. Il gioco contiene anche una lobby Xbox, che questo canale non raggiunge.
+- Tutti i giocatori devono avere la mod: NPC e oggetti nuovi vanno registrati uguali su ogni PC.
+
+**Fase 1: codice pronto, in attesa della prova in gioco**
+- Codice in `src/GrossetoMod` (mod) e `src/GrossetoMod.Core` (logica pura, compilata dentro la stessa DLL). Test in `tests/GrossetoMod.Tests`, senza pacchetti esterni.
+- `PrimaMod` è rimasto intatto: la mod nuova è un progetto a parte, non una rinomina.
+- S1API non è ancora usata: servirà dalla Fase 2.
+- Comandi: `dotnet run --project tests/GrossetoMod.Tests` per i test; `dotnet build src/GrossetoMod -c Release` compila e copia la DLL in `Mods` (a gioco chiuso).
+
+Da confermare in gioco:
+- [ ] la mod si carica e i cinque moduli vuoti si avviano
+- [ ] test NavMesh (F9 con `DebugMode`): `RESULT: OK` nel log
+- [ ] co-op: i due giocatori si riconoscono (servono due PC e due account Steam)

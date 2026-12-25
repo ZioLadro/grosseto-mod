@@ -1,0 +1,26 @@
+namespace GrossetoMod.Core.Modules;
+
+/// <summary>Bit flags, sent over the network: never renumber.</summary>
+[Flags]
+public enum ModuleId : ushort
+{
+    None = 0,
+    Map = 1,
+    Clients = 2,
+    PoliceSting = 4,
+    Pets = 8,
+    VideoPoker = 16,
+}
+
+public interface IGameModule
+{
+    ModuleId Id { get; }
+
+    /// <summary>A save is loaded and the module may touch the world.</summary>
+    void OnStart();
+
+    void OnUpdate();
+
+    /// <summary>The save is closing, or the module is being switched off.</summary>
+    void OnStop();
+}

@@ -1,0 +1,75 @@
+using System.Reflection;
+using GrossetoMod.Core.Localization;
+using GrossetoMod.Core.Modules;
+using GrossetoMod.Debugging;
+using GrossetoMod.Game;
+using GrossetoMod.Modules;
+using MelonLoader;
+
+[assembly: MelonInfo(typeof(GrossetoMod.GrossetoMelon), "GrossetoMod", GrossetoMod.BuildInfo.Version, "ZioLadro")]
+[assembly: MelonGame("TVGS", "Schedule I")]
+[assembly: MelonPlatformDomain(MelonPlatformDomainAttribute.CompatibleDomains.IL2CPP)]
+
+namespace GrossetoMod;
+
+internal static class BuildInfo
+{
+    /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
+    public const string Version = "0.1.0";
+}
+
+public sealed class GrossetoMelon : MelonMod
+{
+    private ModConfig _config = null!;
+    private ModuleHost _modules = null!;
+    private Session _session = null!;
+    private NavMeshProbe _probe = null!;
+    private bool _inGame;
+
+    public override void OnInitializeMelon()
+    {
+        _config = new ModConfig();
+        var texts = new Localizer(ReadText(_config.Language) ?? ReadText("en")!, ReadText("en")!);
+        _modules = new ModuleHost((id, phase, e) => LoggerInstance.Error($"Module {id} switched off, error in {phase}: {e}"));
+        foreach (var id in Enum.GetValues<ModuleId>())
+            if (id != ModuleId.None) _modules.Register(new PlaceholderModule(id, LoggerInstance));
+        _session = new Session(LoggerInstance, texts, () => _config.EnabledModules);
+        _probe = new NavMeshProbe(LoggerInstance, texts);
+        LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
+    }
+
+    public override void OnUpdate()
+    {
+        _session.Update();
+
+        var inGame = GameApi.InGame;
+        if (inGame != _inGame)
+        {
+            _inGame = inGame;
+            if (inGame) LoggerInstance.Msg($"Save loaded, role: {GameApi.Role}");
+            else LeaveGame();
+        }
+        if (!inGame) return;
+
+        _modules.Apply(_session.AllowedModules(_config.EnabledModules));
+        _modules.Update();
+
+        if (!_config.DebugMode) return;
+        if (GameApi.KeyPressed(_config.NavMeshKey)) _probe.Toggle();
+        _probe.Update();
+    }
+
+    private void LeaveGame()
+    {
+        _probe.Discard();
+        _modules.Shutdown();
+    }
+
+    private static string? ReadText(string language)
+    {
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(language + ".json");
+        if (stream == null) return null;
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+}

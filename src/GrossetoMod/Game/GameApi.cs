@@ -1,0 +1,78 @@
+using GrossetoMod.Core.Net;
+using Il2CppScheduleOne;
+using Il2CppScheduleOne.DevUtilities;
+using Il2CppScheduleOne.Networking;
+using Il2CppScheduleOne.Persistence;
+using Il2CppScheduleOne.PlayerScripts;
+using Il2CppScheduleOne.UI;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.InputSystem;
+
+namespace GrossetoMod.Game;
+
+/// <summary>
+/// The only door to the game's own classes (with SteamChannel for the network).
+/// A game update should break this folder and nothing else.
+/// </summary>
+internal static class GameApi
+{
+    /// <summary>A save is loaded and the local player exists.</summary>
+    public static bool InGame =>
+        Singleton<LoadManager>.InstanceExists
+        && Singleton<LoadManager>.Instance.IsGameLoaded
+        && PlayerSingleton<PlayerMovement>.InstanceExists
+        && Player.Local != null;
+
+    public static bool InLobby => Singleton<Lobby>.InstanceExists && Singleton<Lobby>.Instance.IsInLobby;
+
+    public static SessionRole Role =>
+        !InLobby ? SessionRole.SinglePlayer
+        : Singleton<Lobby>.Instance.IsHost ? SessionRole.Host
+        : SessionRole.Client;
+
+    public static ulong LobbyId => Singleton<Lobby>.Instance.LobbyID;
+
+    /// <summary>Raw ids: Steam ids are numbers, other platforms may use something else.</summary>
+    public static List<string> LobbyMemberIds()
+    {
+        var result = new List<string>();
+        var ids = Singleton<Lobby>.Instance.GetLobbyMemberIDs();
+        if (ids == null) return result;
+        for (var i = 0; i < ids.Count; i++) result.Add(ids[i]);
+        return result;
+    }
+
+    public static Vector3 PlayerPosition => Player.Local.PlayerBasePosition;
+
+    public static void TeleportPlayer(Vector3 position) =>
+        PlayerSingleton<PlayerMovement>.Instance.Teleport(position, true);
+
+    /// <summary>The navigation agent type used by the game's own NPCs.</summary>
+    public static bool TryGetNpcAgentType(out int agentTypeId)
+    {
+        agentTypeId = 0;
+        var npcs = Il2CppScheduleOne.NPCs.NPCManager.NPCRegistry;
+        if (npcs == null) return false;
+        for (var i = 0; i < npcs.Count; i++)
+        {
+            var agent = npcs[i] == null ? null : npcs[i].GetComponentInChildren<NavMeshAgent>(true);
+            if (agent == null) continue;
+            agentTypeId = agent.agentTypeID;
+            return true;
+        }
+        return false;
+    }
+
+    public static void Notify(string text)
+    {
+        if (Singleton<NotificationsManager>.InstanceExists)
+            Singleton<NotificationsManager>.Instance.SendNotification("Grosseto", text, null, 6f, true);
+    }
+
+    public static bool KeyPressed(Key key)
+    {
+        var keyboard = Keyboard.current;
+        return key != Key.None && keyboard != null && !GameInput.IsTyping && keyboard[key].wasPressedThisFrame;
+    }
+}
