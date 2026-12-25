@@ -3,7 +3,6 @@ using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Interaction;
 using MelonLoader;
 using S1API.Building;
-using S1API.Interaction;
 using S1API.Items;
 using S1API.Items.Buildable;
 using S1API.Shops;
@@ -28,7 +27,7 @@ internal sealed class LaptopItem
     private readonly float _price;
     private readonly Action _onUsed;
     private readonly HashSet<int> _wired = new();
-    private readonly List<InteractionPrompt> _prompts = new();
+    private readonly List<UsePrompt> _prompts = new();
     private readonly bool _debug;
     private string _lastDiagnosis = "";
     private S1API.Items.Buildable.BuildableItemDefinition? _definition;
@@ -104,9 +103,7 @@ internal sealed class LaptopItem
         foreach (var (id, item) in GameApi.PlacedItems())
             if (id == Id) Wire(item, "scan");
 
-        _prompts.RemoveAll(p => p.IsRemoved);
-        // The game's component can reset its text when it starts, after we have set it.
-        foreach (var prompt in _prompts) prompt.SetMessage(_texts.Get("laptop.use"));
+        _prompts.RemoveAll(p => !p.Exists);
         if (_debug) Diagnose();
     }
 
@@ -139,6 +136,7 @@ internal sealed class LaptopItem
         var screen = target.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == ScreenName);
         var (layer, trigger) = UsualColliderSetup();
         var reach = new GameObject("GrossetoLaptopReach") { layer = layer };
+        reach.SetActive(false);
         reach.transform.SetParent(screen != null ? screen.parent : target.transform, false);
         var box = reach.AddComponent<BoxCollider>();
         // Slightly larger than the model, so it is hit first, and still inside the 1 x 0.5 m footprint.
@@ -146,13 +144,9 @@ internal sealed class LaptopItem
         box.size = new Vector3(0.98f, 1.02f, 0.49f);
         box.isTrigger = trigger;
 
-        var builder = InteractionPrompt.CreateBuilder(reach)
-            .WithMessage(_texts.Get("laptop.use"))
-            .WithRange(3.5f)
-            .WithPriority(5)
-            .OnInteractionStarted(_onUsed);
-        if (screen != null) builder.WithDisplayLocation(screen);
-        _prompts.Add(builder.Build());
+        var prompt = new UsePrompt(reach, _texts.Get("laptop.use"), 3.5f, screen, _onUsed);
+        if (!prompt.Works) throw new InvalidOperationException("the game's prompt component did not start");
+        _prompts.Add(prompt);
         _log.Msg($"Laptop collider: layer {layer} ({LayerMask.LayerToName(layer)}), trigger {trigger}, screen found {screen != null}");
     }
 
@@ -175,7 +169,7 @@ internal sealed class LaptopItem
         var camera = Camera.main;
         if (camera == null) return;
         var eye = camera.transform;
-        if (!_prompts.Any(p => Vector3.Distance(p.Target.transform.position, eye.position) < 4f)) return;
+        if (!_prompts.Any(p => Vector3.Distance(p.Position, eye.position) < 4f)) return;
 
         var manager = Singleton<InteractionManager>.Instance;
         var mask = manager.InteractionMask.value;
@@ -186,7 +180,8 @@ internal sealed class LaptopItem
         var hovered = manager.HoveredInteractableObject;
         var valid = manager.HoveredValidInteractableObject;
         var text = $"Aim: {string.Join(" > ", hits)} | hovered: {(hovered == null ? "none" : hovered.name)}"
-            + $" | usable: {(valid == null ? "none" : valid.name)} | blocked: {manager.IsAnythingBlockingInteraction()}";
+            + $" | usable: {(valid == null ? "none" : valid.name)} | blocked: {manager.IsAnythingBlockingInteraction()}"
+            + $" | prompts working: {_prompts.Count(p => p.Works)}/{_prompts.Count}";
         if (text == _lastDiagnosis) return;
         _lastDiagnosis = text;
         _log.Msg(text);

@@ -43,6 +43,7 @@
     <Reference Include="$(Interop)\UnityEngine.AIModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.PhysicsModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.UI.dll" />
+    <Reference Include="$(Interop)\Unity.Localization.dll" />
     <Reference Include="$(Interop)\UnityEngine.UIModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.TextRenderingModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.AudioModule.dll" />

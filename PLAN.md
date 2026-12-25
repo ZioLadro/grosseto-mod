@@ -188,3 +188,6 @@ Da confermare in gioco:
 
 Comandi di prova (solo con `DebugMode`): F9 test NavMesh, F10 apre il portatile ovunque, F11 aggiunge un portatile e $1000.
 Il portatile resta registrato anche con il modulo spento, per non lasciare oggetti sconosciuti nei salvataggi.
+
+Nota: su Schedule I 0.4.8f10 `InteractionPrompt` di S1API 3.3.0 non funziona sugli oggetti creati a runtime (`InteractableObject.Awake` fallisce perché manca `_defaultMessage` e Unity disattiva il componente). Usare `Game/UsePrompt.cs`.
+Gli errori interni al gioco finiscono in `Player.log`, non in `Latest.log`: controllare entrambi.
