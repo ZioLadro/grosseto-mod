@@ -23,7 +23,7 @@ internal sealed class VideoPokerModule : IGameModule
         _log = log;
         _texts = texts;
         _screen = new LaptopScreen(log, texts);
-        _laptop = new LaptopItem(log, texts, config.LaptopPrice, OpenLaptop);
+        _laptop = new LaptopItem(log, texts, config.LaptopPrice, config.DebugMode, OpenLaptop);
     }
 
     public ModuleId Id => ModuleId.VideoPoker;
