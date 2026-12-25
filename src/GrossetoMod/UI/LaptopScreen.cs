@@ -29,11 +29,17 @@ internal sealed class LaptopScreen
 
     public void Open()
     {
-        if (_root != null || GameApi.PlayerIncapacitated || !_control.TryTake()) return;
+        if (_root != null) return;
+        if (GameApi.PlayerIncapacitated || !_control.TryTake())
+        {
+            _log.Msg("Laptop screen refused: player busy or another screen is open");
+            return;
+        }
         _backRequested = false;
         try
         {
             Build();
+            _log.Msg($"Laptop screen opened, cash {GameApi.Cash:0}");
         }
         catch (Exception e)
         {
@@ -67,7 +73,11 @@ internal sealed class LaptopScreen
         ClosePoker();
         _sfx?.Dispose();
         _sfx = null;
-        if (_root != null) Object.Destroy(_root);
+        if (_root != null)
+        {
+            Object.Destroy(_root);
+            _log.Msg("Laptop screen closed");
+        }
         _root = null;
         _control.Release();
     }
