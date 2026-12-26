@@ -28,7 +28,7 @@ internal static class Doorstep
             source = $"door {door.name}";
             return true;
         }
-        lookAt = entry;
+        lookAt = property.InteriorSpawnPoint != null ? property.InteriorSpawnPoint.position : property.transform.position;
         source = "spawn point";
         if (TryAround(property, agent, entry, property.transform.position, out spot)) return true;
         source = "NPC spawn point";

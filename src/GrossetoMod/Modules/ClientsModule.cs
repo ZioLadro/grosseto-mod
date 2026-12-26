@@ -20,6 +20,9 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     private const string Fedem = "fedem";
     private const float TickSeconds = 0.5f;
 
+    /// <summary>Just after loading the game reports him at the origin and unconscious for a moment.</summary>
+    private const float SettleSeconds = 3f;
+
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
     private readonly ModConfig _config;
@@ -31,7 +34,11 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     private HomeVisitor? _visitor;
     private AudioClip? _knock;
     private float _nextTick;
+    private float _readyAt;
+    private float _consciousAt;
     private bool _missingReported;
+    private bool _dressingFailed;
+    private float _nextDressing;
 
     public ClientsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, string profilesJson)
     {
@@ -42,6 +49,22 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         _sale = new DoorSaleScreen(log, texts);
         // Handled in OnUpdate: the game is still busy with the conversation when a button is pressed.
         FedemNpc.ReplyChosen += label => { if (_desk != null) _replies.Enqueue(label); };
+    }
+
+    /// <summary>On every PC and with the module on or off: Fedem exists either way.</summary>
+    public void Dress()
+    {
+        if (_dressingFailed || Time.unscaledTime < _nextDressing) return;
+        _nextDressing = Time.unscaledTime + 1f;
+        try
+        {
+            FedemNpc.EnsureDressed();
+        }
+        catch (Exception e)
+        {
+            _dressingFailed = true;
+            _log.Error($"Fedem could not be dressed: {e}");
+        }
     }
 
     /// <summary>S1API creates and shows Fedem even when this module is off: keep him out of sight.</summary>
@@ -82,7 +105,9 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
 
         var now = Look();
         _desk.Tick(now, _ => npc.Relationship.Normalized);
-        if (_visitor!.Hurt)
+        if (!_visitor!.Hurt) _consciousAt = Time.unscaledTime;
+        else if (Time.unscaledTime - _consciousAt < SettleSeconds) return;
+        else
         {
             if (_desk.VisitOf(Fedem) is { Stage: VisitStage.Waiting or VisitStage.Scheduled }) _desk.Cancel(Fedem);
             return;
@@ -105,12 +130,14 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         _log.Msg("Module Clients: stopped");
     }
 
-    /// <summary>First press: a request. Once it is accepted, a second press makes him leave at once.</summary>
+    /// <summary>First press: a request. Once accepted: he leaves at once. While he waits: the goods he asked for.</summary>
     public void DebugRequest()
     {
         if (_desk == null) return;
         var now = Look();
-        var result = _desk.Hurry(Fedem, now.Minute) ? "clients.hurried" : _desk.Force(Fedem, now) ? "clients.forced" : "clients.cannot";
+        var waiting = _desk.VisitOf(Fedem) is { Stage: VisitStage.Waiting } visit ? visit : null;
+        var result = waiting != null && ProductStock.TryGive(waiting.ProductId, waiting.Quantity, waiting.MinQuality) ? "clients.goods"
+            : _desk.Hurry(Fedem, now.Minute) ? "clients.hurried" : _desk.Force(Fedem, now) ? "clients.forced" : "clients.cannot";
         _log.Msg($"Debug client key: {result}, {now.Products.Count} products, {now.Places.Count} properties");
         GameApi.Notify(_texts.Get(result));
     }
@@ -142,9 +169,10 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         if (_visitor is not { Usable: true })
         {
             _visitor = new HomeVisitor(npc, _texts.Get("sale.use", npc.FirstName), OpenSale, _log);
-            _log.Msg($"Fedem found at {npc.Position}, relation {npc.Relationship.Delta:0.0}");
+            _log.Msg($"Fedem found, relation {npc.Relationship.Delta:0.0}");
+            _readyAt = _consciousAt = Time.unscaledTime + SettleSeconds;
         }
-        return true;
+        return Time.unscaledTime >= _readyAt;
     }
 
     private void OpenSale()

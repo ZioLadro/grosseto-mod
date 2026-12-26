@@ -13,6 +13,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _navMeshKey;
     private readonly MelonPreferences_Entry<Key> _laptopKey;
     private readonly MelonPreferences_Entry<Key> _giveKey;
+    private readonly MelonPreferences_Entry<Key> _saveKey;
     private readonly MelonPreferences_Entry<Key> _clientKey;
     private readonly MelonPreferences_Entry<float> _laptopPrice;
     private readonly MelonPreferences_Entry<int> _clientsMaxActive;
@@ -29,6 +30,7 @@ internal sealed class ModConfig
         _navMeshKey = category.CreateEntry("DebugNavMeshKey", Key.F9);
         _laptopKey = category.CreateEntry("DebugLaptopKey", Key.F10, description: "Opens the laptop anywhere");
         _giveKey = category.CreateEntry("DebugGiveKey", Key.F11, description: "Gives a laptop and $1000");
+        _saveKey = category.CreateEntry("DebugSaveKey", Key.F6, description: "Saves the game at once");
         _clientKey = category.CreateEntry("DebugClientKey", Key.F7, description: "Fedem writes; once accepted, he comes at once");
         _clientsMaxActive = category.CreateEntry("ClientsMaxActive", 2);
         _clientsMessagesPerDay = category.CreateEntry("ClientsMessagesPerDay", 4);
@@ -41,6 +43,7 @@ internal sealed class ModConfig
     public Key NavMeshKey => _navMeshKey.Value;
     public Key LaptopKey => _laptopKey.Value;
     public Key GiveKey => _giveKey.Value;
+    public Key SaveKey => _saveKey.Value;
     public Key ClientKey => _clientKey.Value;
     public int ClientsMaxActive => _clientsMaxActive.Value;
     public int ClientsMessagesPerDay => _clientsMessagesPerDay.Value;

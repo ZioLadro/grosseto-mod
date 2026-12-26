@@ -28,6 +28,18 @@ internal sealed class ProductStock
         }
     }
 
+    /// <summary>Debug: puts single packaged doses in the inventory.</summary>
+    public static bool TryGive(string productId, int quantity, int quality)
+    {
+        var definition = Il2CppScheduleOne.Registry.GetItem(productId)?.TryCast<ProductDefinition>();
+        var packaging = definition?.ValidPackaging.FirstOrDefault(p => p != null && p.Quantity == 1);
+        var product = definition?.GetDefaultInstance(quantity)?.TryCast<ProductItemInstance>();
+        if (packaging == null || product == null) return false;
+        product.SetQuality((EQuality)quality);
+        product.SetPackaging(packaging);
+        return GameApi.TryGiveItem(product);
+    }
+
     public int[]? Plan(int needed, int minQuality) => HandoverPlan.Find(_stacks, needed, minQuality);
 
     public string Describe(int[] plan) =>

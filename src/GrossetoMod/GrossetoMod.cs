@@ -65,11 +65,13 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Apply(_session.AllowedModules(_config.EnabledModules));
         _modules.Update();
         _clients.KeepHiddenWhileOff();
+        _clients.Dress();
 
         if (!_config.DebugMode) return;
         if (GameApi.KeyPressed(_config.NavMeshKey)) _probe.Toggle();
         if (GameApi.KeyPressed(_config.LaptopKey)) _videoPoker.OpenLaptop();
         if (GameApi.KeyPressed(_config.GiveKey)) _videoPoker.DebugGive();
+        if (GameApi.KeyPressed(_config.SaveKey)) LoggerInstance.Msg($"Debug save requested: {ClientsSave.RequestGameSave()}");
         if (GameApi.KeyPressed(_config.ClientKey)) _clients.DebugRequest();
         _probe.Update();
     }

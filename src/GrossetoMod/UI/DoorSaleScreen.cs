@@ -94,6 +94,6 @@ internal sealed class DoorSaleScreen
             Close();
             onSentAway();
         });
-        Ui.Button(window, _texts.Get("sale.close"), 24, new Color(0.2f, 0.24f, 0.32f), 600f, y, buttonWidth, buttonHeight, Close);
+        Ui.Button(window, _texts.Get("sale.close"), 24, new Color(0.2f, 0.24f, 0.32f), 600f, y, buttonWidth, buttonHeight, () => _closeRequested = true);
     }
 }

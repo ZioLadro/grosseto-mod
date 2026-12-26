@@ -1,9 +1,12 @@
 using GrossetoMod.Core.Clients;
+using Il2CppScheduleOne.Dialogue;
+using Il2CppScheduleOne.Interaction;
 using Il2CppScheduleOne.Property;
 using MelonLoader;
 using S1API.Entities;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Events;
 
 namespace GrossetoMod.Game;
 
@@ -19,7 +22,10 @@ internal sealed class HomeVisitor
 
     private readonly NPC _npc;
     private readonly MelonLogger.Instance _log;
-    private readonly GameObject _prompt;
+    private readonly string _promptText;
+    private readonly Action _onUsed;
+    private InteractableObject? _prompt;
+    private UnityEvent? _oldHovered, _oldStarted;
     private Step _step;
     private Vector3 _door, _lookAt, _start;
     private float _stepStarted, _nextOrder;
@@ -28,17 +34,8 @@ internal sealed class HomeVisitor
     {
         _npc = npc;
         _log = log;
-        // Layer and trigger as on most of the game's own interactable objects.
-        _prompt = new GameObject("GrossetoVisitorPrompt") { layer = 0 };
-        _prompt.SetActive(false);
-        _prompt.transform.SetParent(npc.gameObject.transform, false);
-        var box = _prompt.AddComponent<BoxCollider>();
-        box.center = new Vector3(0f, 0.95f, 0f);
-        box.size = new Vector3(0.9f, 1.9f, 0.9f);
-        box.isTrigger = true;
-        var prompt = new UsePrompt(_prompt, promptText, 3.5f, null, onUsed);
-        if (!prompt.Works) _log.Error($"{npc.ID}: the prompt at the door did not start");
-        _prompt.SetActive(false);
+        _promptText = promptText;
+        _onUsed = onUsed;
     }
 
     public bool Usable => _npc != null && _npc.gameObject != null;
@@ -65,8 +62,9 @@ internal sealed class HomeVisitor
             case Step.Walking:
                 return Walk();
             case Step.AtDoor:
+                RefreshPrompt();
                 if (Distance(_door) > 2.5f) Order(_door);
-                else if (!_npc.Movement.IsMoving) _npc.Movement.FacePoint(_lookAt);
+                else if (!_npc.Movement.IsMoving) _npc.Movement.FacePoint(LookTarget());
                 return false;
             default:
                 if (Distance(_start) < 3f || Time.time - _stepStarted > LeaveLimit) Hide();
@@ -77,7 +75,7 @@ internal sealed class HomeVisitor
 
     public void Hide()
     {
-        _prompt.SetActive(false);
+        ReturnPrompt();
         _npc.Movement.Stop();
         _npc.Movement.Warp(FedemNpc.Home);
         SetVisible(false);
@@ -122,8 +120,8 @@ internal sealed class HomeVisitor
             _npc.Movement.Warp(_door);
         }
         _npc.Movement.Stop();
-        _npc.Movement.FacePoint(_lookAt);
-        _prompt.SetActive(true);
+        _npc.Movement.FacePoint(LookTarget());
+        TakePrompt();
         _step = Step.AtDoor;
         _log.Msg($"{_npc.ID}: at the door after {Time.time - _stepStarted:0}s");
         return true;
@@ -131,10 +129,43 @@ internal sealed class HomeVisitor
 
     private void Leave()
     {
-        _prompt.SetActive(false);
+        ReturnPrompt();
         _step = Step.Leaving;
         _stepStarted = Time.time;
         _nextOrder = 0f;
+    }
+
+    /// <summary>
+    /// Uses the game's own talk prompt on the character, which works at any distance, and points it
+    /// at our screen instead of the usual small talk.
+    /// </summary>
+    private void TakePrompt()
+    {
+        if (_prompt != null) return;
+        var controller = _npc.gameObject.GetComponentInChildren<DialogueController>(true);
+        _prompt = controller == null ? null : controller._interactable;
+        if (_prompt == null) throw new InvalidOperationException($"{_npc.ID} has no talk prompt");
+        _oldHovered = _prompt.onHovered;
+        _oldStarted = _prompt.onInteractStart;
+        _prompt.onHovered = new UnityEvent();
+        _prompt.onInteractStart = new UnityEvent();
+        _prompt.onInteractStart.AddListener((UnityAction)_onUsed);
+        RefreshPrompt();
+    }
+
+    private void RefreshPrompt()
+    {
+        if (_prompt == null) return;
+        _prompt.SetMessage(_promptText);
+        _prompt.SetInteractableState(InteractableObject.EInteractableState.Default);
+    }
+
+    private void ReturnPrompt()
+    {
+        if (_prompt == null) return;
+        _prompt.onHovered = _oldHovered;
+        _prompt.onInteractStart = _oldStarted;
+        _prompt = null;
     }
 
     /// <summary>Repeated now and then: the game's own behaviours can interrupt a walk.</summary>
@@ -144,6 +175,8 @@ internal sealed class HomeVisitor
         _nextOrder = Time.time + 2f;
         _npc.Movement.SetDestination(destination);
     }
+
+    private Vector3 LookTarget() => Distance(GameApi.PlayerPosition) < 6f ? GameApi.PlayerPosition : _lookAt;
 
     private float Distance(Vector3 point) => Vector3.Distance(_npc.Movement.FootPosition, point);
 
