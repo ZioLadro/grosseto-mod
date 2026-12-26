@@ -3,8 +3,8 @@
   { "Id": "dude", "WeeklyBudgetMin": 150, "WeeklyBudgetMax": 400, "MinQuality": 1, "Drugs": [ "Marijuana", "Shrooms" ], "PriceFactor": 0.95, "MaxPriceFactor": 1.1, "PunctualityPercent": 40, "PatienceMinutes": 120, "VisitsPerWeek": 2 },
   { "Id": "horseman", "WeeklyBudgetMin": 250, "WeeklyBudgetMax": 600, "MinQuality": 2, "Drugs": [ "Shrooms", "Marijuana" ], "PriceFactor": 1, "MaxPriceFactor": 1.1, "PunctualityPercent": 90, "PatienceMinutes": 60, "VisitsPerWeek": 2 },
   { "Id": "zladro", "WeeklyBudgetMin": 300, "WeeklyBudgetMax": 900, "MinQuality": 1, "Drugs": [ "Cocaine", "Methamphetamine" ], "PriceFactor": 0.75, "MaxPriceFactor": 1, "PunctualityPercent": 70, "PatienceMinutes": 45, "VisitsPerWeek": 3, "PriceRounds": 3 },
-  { "Id": "gyallus", "WeeklyBudgetMin": 800, "WeeklyBudgetMax": 2000, "MinQuality": 4, "Drugs": [ "Cocaine" ], "PriceFactor": 1.25, "MaxPriceFactor": 1.45, "PunctualityPercent": 95, "PatienceMinutes": 30, "VisitsPerWeek": 2 },
-  { "Id": "b8", "WeeklyBudgetMin": 400, "WeeklyBudgetMax": 900, "MinQuality": 3, "Drugs": [ "MDMA", "Methamphetamine" ], "PriceFactor": 1.1, "MaxPriceFactor": 1.25, "PunctualityPercent": 80, "PatienceMinutes": 30, "VisitsPerWeek": 2 },
+  { "Id": "gyallus", "WeeklyBudgetMin": 800, "WeeklyBudgetMax": 2000, "MinQuality": 4, "Drugs": [ "Cocaine" ], "PriceFactor": 1.25, "MaxPriceFactor": 1.45, "PunctualityPercent": 95, "PatienceMinutes": 60, "VisitsPerWeek": 2 },
+  { "Id": "b8", "WeeklyBudgetMin": 400, "WeeklyBudgetMax": 900, "MinQuality": 3, "Drugs": [ "MDMA", "Methamphetamine" ], "PriceFactor": 1.1, "MaxPriceFactor": 1.25, "PunctualityPercent": 80, "PatienceMinutes": 60, "VisitsPerWeek": 2 },
   { "Id": "blackmouth", "WeeklyBudgetMin": 200, "WeeklyBudgetMax": 500, "MinQuality": 1, "Drugs": [ "Marijuana" ], "PriceFactor": 1, "MaxPriceFactor": 1.1, "PunctualityPercent": 65, "PatienceMinutes": 75, "VisitsPerWeek": 3 },
   { "Id": "fedem", "WeeklyBudgetMin": 250, "WeeklyBudgetMax": 500, "MinQuality": 2, "Drugs": [ "Marijuana" ], "PriceFactor": 1.05, "MaxPriceFactor": 1.2, "PunctualityPercent": 100, "PatienceMinutes": 90, "VisitsPerWeek": 3 }
 ]

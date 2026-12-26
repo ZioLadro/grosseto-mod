@@ -114,7 +114,7 @@ public static class ClientTests
         for (var late = 0; late <= 75; late++) desk.Tick(At(visit.ActualArrivalMinute + late), _ => 0.5);
         desk.Arrived("gyallus", visit.ActualArrivalMinute + 75);
         Check.Equal("door", output.Last);
-        desk.Tick(At(visit.ActualArrivalMinute + 75 + 29), _ => 0.5);
+        desk.Tick(At(visit.ActualArrivalMinute + 75 + 59), _ => 0.5);
         Check.Equal("door", output.Last);
     }
 

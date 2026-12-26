@@ -124,8 +124,8 @@ tools/osm-layout      script Node: OpenStreetMap -> layout.json
 | Dude | 150-400 $ | Bassa | Marijuana | 95% | 40% | 120 min |
 | Horseman | 250-600 $ | Moderata | Funghi | 100% | 90% | 60 min |
 | Zladro | 300-900 $ | Bassa | Cocaina | 75%, tratta fino a 100% | 70% | 45 min |
-| Gyallus | 800-2000 $ | Molto alta | Cocaina | 125% | 95% | 30 min |
-| B8 | 400-900 $ | Alta | MDMA | 110% | 80% | 30 min |
+| Gyallus | 800-2000 $ | Molto alta | Cocaina | 125% | 95% | 60 min |
+| B8 | 400-900 $ | Alta | MDMA | 110% | 80% | 60 min |
 | Blackmouth | 200-500 $ | Bassa | Marijuana | 100% | 65% | 75 min |
 | Fedem | 250-500 $ | Moderata | Marijuana | 105% | 100% | 90 min |
 
@@ -208,7 +208,7 @@ Gli errori interni al gioco finiscono in `Player.log`, non in `Latest.log`: cont
 - [x] salvataggio e ricaricamento con tre clienti alla porta; caricamento della stessa partita senza la mod (senza salvarla)
 - [x] corretto: chi aspetta solo 30 minuti si offendeva mentre stava ancora arrivando
 - [ ] non provati in gioco: consegna a GG, Horseman, Zladro, Gyallus e B8 (stesso codice degli altri); prodotti diversi dalla marijuana (nella partita di prova non ci sono)
-- [ ] da decidere: 30 minuti di attesa (B8, Gyallus) sono 30 secondi reali, pochi anche con la merce pronta
+- [x] attesa di B8 e Gyallus portata da 30 a 60 minuti (deciso il 26/12/2026: 30 secondi reali erano troppo pochi); non riprovata in gioco
 - [ ] co-op: consegna anche per i giocatori non host (per ora solo l'host tratta con i clienti)
 
 I clienti non sono `Customer` del gioco, così il gioco non assegna loro affari suoi. Di conseguenza la schermata di vendita originale, che richiede un `Customer`, non è riutilizzabile: la consegna usa una finestra della mod.
