@@ -52,6 +52,16 @@ internal static class GameApi
     public static void TeleportPlayer(Vector3 position) =>
         PlayerSingleton<PlayerMovement>.Instance.Teleport(position, true);
 
+    /// <param name="degrees">0 is north, 90 is east.</param>
+    public static void TeleportPlayer(Vector3 position, float degrees) =>
+        PlayerSingleton<PlayerMovement>.Instance.Teleport(position, Quaternion.Euler(0f, degrees, 0f), true);
+
+    /// <summary>Straight ahead. The game's LookAt ends up staring at the sky or at the ground after a long jump.</summary>
+    public static void LevelCamera() => PlayerSingleton<PlayerCamera>.Instance.ResetRotation();
+
+    /// <summary>When the street lamps are on.</summary>
+    public static bool IsDark => NetworkSingleton<Il2CppScheduleOne.GameTime.TimeManager>.Instance.CurrentTime is >= 1830 or < 630;
+
     /// <summary>The navigation agent type used by the game's own NPCs.</summary>
     public static bool TryGetNpcAgentType(out int agentTypeId)
     {

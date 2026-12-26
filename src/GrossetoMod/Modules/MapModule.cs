@@ -1,0 +1,74 @@
+using GrossetoMod.Core.Localization;
+using GrossetoMod.Core.Map;
+using GrossetoMod.Core.Modules;
+using GrossetoMod.Debugging;
+using GrossetoMod.Game;
+using MelonLoader;
+using UnityEngine;
+
+namespace GrossetoMod.Modules;
+
+/// <summary>The historic centre of Grosseto. For now only Piazza Dante, to agree on the style.</summary>
+internal sealed class MapModule : IGameModule
+{
+    private readonly MelonLogger.Instance _log;
+    private readonly Localizer _texts;
+    private readonly string _layout;
+    private readonly TownWorld _town;
+    private readonly TownTravel _travel = new();
+    private readonly FrameMeter _meter;
+
+    public MapModule(MelonLogger.Instance log, Localizer texts, string layout)
+    {
+        _log = log;
+        _texts = texts;
+        _layout = layout;
+        _town = new TownWorld(log);
+        _meter = new FrameMeter(log, _town.Show);
+    }
+
+    public ModuleId Id => ModuleId.Map;
+
+    public void OnStart()
+    {
+        _travel.AddStop(TownTravel.HylandStop, new Vector3(1.3f, 2.8f, 0.3f), _texts.Get("map.go"), GoToTown);
+        _log.Msg("Module Map: started");
+    }
+
+    public void OnUpdate()
+    {
+        _travel.Update();
+        _meter.Update();
+        if (!_town.Built) return;
+        var player = GameApi.PlayerPosition;
+        _town.Update(player, GameApi.IsDark);
+        // Nobody should get out of the town, but falling forever would ruin a game.
+        if (TownWorld.IsInside(player) && player.y < TownWorld.Origin.y - 4f) GameApi.TeleportPlayer(TownWorld.ToWorld(PiazzaDante.Arrival));
+    }
+
+    public void OnStop()
+    {
+        if (GameApi.InGame && TownWorld.IsInside(GameApi.PlayerPosition)) GameApi.TeleportPlayer(TownTravel.HylandArrival);
+        _travel.Discard();
+        _town.Discard();
+        _log.Msg("Module Map: stopped");
+    }
+
+    /// <summary>There and back, from anywhere.</summary>
+    public void DebugTravel()
+    {
+        if (TownWorld.IsInside(GameApi.PlayerPosition)) GoHome();
+        else GoToTown();
+    }
+
+    public void DebugMeasure() => _meter.Start();
+
+    private void GoToTown() => _travel.Go(TownWorld.ToWorld(PiazzaDante.Arrival), PiazzaDante.ArrivalDegrees, () =>
+    {
+        if (_town.Built) return;
+        _town.Build(_layout);
+        _travel.AddStop(TownWorld.ToWorld(PiazzaDante.BusStop), new Vector3(0.8f, 2.8f, 0.8f), _texts.Get("map.back"), GoHome);
+    });
+
+    private void GoHome() => _travel.Go(TownTravel.HylandArrival, 0f, () => { });
+}

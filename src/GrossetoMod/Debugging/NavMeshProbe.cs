@@ -19,7 +19,7 @@ internal sealed class NavMeshProbe
     private const float Size = 30f;
     private const float LegTimeout = 30f;
     private const int LegsNeeded = 3;
-    private static readonly Vector3 Origin = new(3000f, 50f, 3000f);
+    private static readonly Vector3 Origin = new(3000f, 50f, 4000f);
     private static readonly Vector3[] Stops = { new(0f, 0f, -10f), new(0f, 0f, 10f) };
 
     private readonly MelonLogger.Instance _log;

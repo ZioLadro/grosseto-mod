@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.7.0";
+    public const string Version = "0.8.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -30,6 +30,7 @@ public sealed class GrossetoMelon : MelonMod
     private ClientsModule _clients = null!;
     private StingModule _sting = null!;
     private PetsModule _pets = null!;
+    private MapModule _map = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -37,7 +38,8 @@ public sealed class GrossetoMelon : MelonMod
         _config = new ModConfig();
         var texts = new Localizer(ReadText(_config.Language) ?? ReadText("en")!, ReadText("en")!);
         _modules = new ModuleHost((id, phase, e) => LoggerInstance.Error($"Module {id} switched off, error in {phase}: {e}"));
-        _modules.Register(new PlaceholderModule(ModuleId.Map, LoggerInstance));
+        _map = new MapModule(LoggerInstance, texts, ReadText("map")!);
+        _modules.Register(_map);
         _videoPoker = new VideoPokerModule(LoggerInstance, texts, _config);
         _modules.Register(_videoPoker);
         // Saved laptops load right after this event, so the item must exist by then.
@@ -89,6 +91,9 @@ public sealed class GrossetoMelon : MelonMod
         if (GameApi.KeyPressed(_config.HungerKey)) _pets.DebugHunger();
         if (GameApi.KeyPressed(_config.HomeKey)) _pets.DebugGoHome();
         if (GameApi.KeyPressed(_config.NoonKey)) S1API.GameTime.TimeManager.SetTime(1200);
+        if (GameApi.KeyPressed(_config.TownKey)) _map.DebugTravel();
+        if (GameApi.KeyPressed(_config.MeasureKey)) _map.DebugMeasure();
+        if (GameApi.KeyPressed(_config.NightKey)) S1API.GameTime.TimeManager.SetTime(2200);
         _probe.Update();
     }
 

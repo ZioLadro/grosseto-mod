@@ -23,6 +23,9 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _hungerKey;
     private readonly MelonPreferences_Entry<Key> _noonKey;
     private readonly MelonPreferences_Entry<Key> _homeKey;
+    private readonly MelonPreferences_Entry<Key> _townKey;
+    private readonly MelonPreferences_Entry<Key> _nightKey;
+    private readonly MelonPreferences_Entry<Key> _measureKey;
     private readonly MelonPreferences_Entry<bool> _petsCanDie;
     private readonly MelonPreferences_Entry<float> _bowlPrice;
     private readonly MelonPreferences_Entry<float> _catFoodPrice;
@@ -55,6 +58,9 @@ internal sealed class ModConfig
         _hungerKey = category.CreateEntry("DebugHungerKey", Key.PageUp, description: "Six hours of hunger at once");
         _noonKey = category.CreateEntry("DebugNoonKey", Key.End, description: "Sets the clock to noon");
         _homeKey = category.CreateEntry("DebugHomeKey", Key.Home, description: "Takes you inside the first property");
+        _townKey = category.CreateEntry("DebugTownKey", Key.Delete, description: "Takes you to Grosseto and back");
+        _measureKey = category.CreateEntry("DebugMeasureKey", Key.F1, description: "Measures the frame rate with and without the town");
+        _nightKey = category.CreateEntry("DebugNightKey", Key.Backspace, description: "Sets the clock to ten in the evening");
         _petsCanDie = category.CreateEntry("PetsCanDie", true, description: "A runaway cat that nobody finds dies. If false, another family adopts it");
         _bowlPrice = category.CreateEntry("CatBowlPrice", 20f);
         _catFoodPrice = category.CreateEntry("CatFoodPrice", 8f);
@@ -80,6 +86,9 @@ internal sealed class ModConfig
     public Key HungerKey => _hungerKey.Value;
     public Key NoonKey => _noonKey.Value;
     public Key HomeKey => _homeKey.Value;
+    public Key TownKey => _townKey.Value;
+    public Key MeasureKey => _measureKey.Value;
+    public Key NightKey => _nightKey.Value;
     public bool PetsCanDie => _petsCanDie.Value;
     public float BowlPrice => _bowlPrice.Value;
     public float CatFoodPrice => _catFoodPrice.Value;

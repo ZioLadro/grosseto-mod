@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.7.0</Version>
+    <Version>0.8.0</Version>
     <!-- We build for IL2CPP only, so direct game types are fine. -->
     <NoWarn>$(NoWarn);S1IC050</NoWarn>
     <!-- Override from the command line with -p:GameDir="..." -->

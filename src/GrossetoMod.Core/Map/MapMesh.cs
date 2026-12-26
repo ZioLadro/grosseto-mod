@@ -1,0 +1,141 @@
+using System.Numerics;
+
+namespace GrossetoMod.Core.Map;
+
+/// <summary>What a face is made of.</summary>
+public enum Surface
+{
+    Plain,
+    /// <summary>Window panes that light up in the evening.</summary>
+    Window,
+    /// <summary>Lamps: brighter than the windows at night.</summary>
+    Lamp,
+}
+
+/// <summary>
+/// Collects flat-coloured faces. Knows nothing about Unity, so the map can be tested and previewed outside the game.
+/// A face looks towards cross(b - a, c - a), which is also Unity's rule.
+/// </summary>
+public sealed class MapMesh
+{
+    public readonly record struct Triangle(Vector3 A, Vector3 B, Vector3 C, int Color, Surface Surface);
+
+    private readonly Dictionary<uint, int> _palette = new();
+
+    public List<Triangle> Triangles { get; } = new();
+
+    /// <summary>Corners of the triangles that stop the player, three by three.</summary>
+    public List<Vector3> Solid { get; } = new();
+
+    /// <summary>Colours as 0xRRGGBB, in the order of <see cref="Triangle.Color"/>.</summary>
+    public List<uint> Colors { get; } = new();
+
+    /// <summary>Places for the few real lights of the night.</summary>
+    public List<Vector3> Lights { get; } = new();
+
+    /// <summary>A flat convex face, turned towards <paramref name="towards"/> whatever the order of its corners.</summary>
+    public void Face(Vector3 towards, uint color, bool solid, Surface surface, params Vector3[] corners)
+    {
+        if (corners.Length < 3) return;
+        var normal = Vector3.Zero;
+        for (var i = 1; i + 1 < corners.Length; i++) normal += Vector3.Cross(corners[i] - corners[0], corners[i + 1] - corners[0]);
+        var flip = Vector3.Dot(normal, towards) < 0f;
+        for (var i = 1; i + 1 < corners.Length; i++)
+            Add(corners[0], corners[flip ? i + 1 : i], corners[flip ? i : i + 1], color, solid, surface);
+    }
+
+    public void Face(Vector3 towards, uint color, params Vector3[] corners) => Face(towards, color, false, Surface.Plain, corners);
+
+    public void Add(Vector3 a, Vector3 b, Vector3 c, uint color, bool solid, Surface surface = Surface.Plain)
+    {
+        // Slivers have no direction, and would confuse lighting and collisions.
+        if (Vector3.Cross(b - a, c - a).LengthSquared() < 1e-9f) return;
+        if (!_palette.TryGetValue(color, out var index))
+        {
+            _palette[color] = index = Colors.Count;
+            Colors.Add(color);
+        }
+        Triangles.Add(new Triangle(a, b, c, index, surface));
+        if (solid) Block(a, b, c);
+    }
+
+    /// <summary>Stops the player without being seen.</summary>
+    public void Block(Vector3 a, Vector3 b, Vector3 c)
+    {
+        Solid.Add(a);
+        Solid.Add(b);
+        Solid.Add(c);
+    }
+}
+
+/// <summary>A place and three directions: drawing in here is like drawing on a sheet hung anywhere.</summary>
+public readonly record struct Frame(Vector3 Origin, Vector3 Right, Vector3 Up, Vector3 Out)
+{
+    /// <summary>Standing on the ground, looking towards an angle in degrees (0 = north, clockwise).</summary>
+    public static Frame Standing(Vector3 at, float degrees = 0f)
+    {
+        var angle = degrees * MathF.PI / 180f;
+        var forward = new Vector3(MathF.Sin(angle), 0f, MathF.Cos(angle));
+        return new Frame(at, new Vector3(forward.Z, 0f, -forward.X), Vector3.UnitY, forward);
+    }
+
+    public Vector3 At(float x, float y, float z = 0f) => Origin + Right * x + Up * y + Out * z;
+    public Frame Moved(float x, float y, float z = 0f) => this with { Origin = At(x, y, z) };
+}
+
+/// <summary>Simple solids in a frame.</summary>
+public static class Shapes
+{
+    public static Vector3 Ground(Vector2 p, float y = 0f) => new(p.X, y, p.Y);
+
+    /// <param name="back">False leaves out the side that leans on a wall.</param>
+    public static void Box(this MapMesh mesh, Frame f, float x0, float y0, float z0, float x1, float y1, float z1, uint color, bool solid = false, bool back = true, Surface surface = Surface.Plain)
+    {
+        Vector3 a = f.At(x0, y0, z1), b = f.At(x1, y0, z1), c = f.At(x1, y1, z1), d = f.At(x0, y1, z1);
+        Vector3 e = f.At(x0, y0, z0), g = f.At(x1, y0, z0), h = f.At(x1, y1, z0), i = f.At(x0, y1, z0);
+        mesh.Face(f.Out, color, solid, surface, a, b, c, d);
+        if (back) mesh.Face(-f.Out, color, solid, surface, e, g, h, i);
+        mesh.Face(-f.Right, color, solid, surface, a, d, i, e);
+        mesh.Face(f.Right, color, solid, surface, b, c, h, g);
+        mesh.Face(f.Up, color, solid, surface, d, c, h, i);
+        mesh.Face(-f.Up, color, solid, surface, a, b, g, e);
+    }
+
+    /// <summary>A cross-section of a turned shape: height, centre and radii.</summary>
+    public readonly record struct Ring(float Y, float Rx, float Rz, float X = 0f, float Z = 0f);
+
+    /// <summary>Joins rings from the bottom up: columns, vases, bodies, spires.</summary>
+    public static void Turned(this MapMesh mesh, Frame f, uint color, int sides, bool solid, params Ring[] rings) =>
+        mesh.Turned(f, color, sides, solid, Surface.Plain, rings);
+
+    public static void Turned(this MapMesh mesh, Frame f, uint color, int sides, bool solid, Surface surface, params Ring[] rings)
+    {
+        Vector3 Point(Ring r, int side)
+        {
+            var angle = (side + 0.5f) * 2f * MathF.PI / sides;
+            return f.At(r.X + MathF.Cos(angle) * r.Rx, r.Y, r.Z + MathF.Sin(angle) * r.Rz);
+        }
+
+        for (var i = 0; i + 1 < rings.Length; i++)
+        for (var side = 0; side < sides; side++)
+        {
+            Vector3 a = Point(rings[i], side), b = Point(rings[i], side + 1), c = Point(rings[i + 1], side + 1), d = Point(rings[i + 1], side);
+            var middle = (f.At(rings[i].X, rings[i].Y, rings[i].Z) + f.At(rings[i + 1].X, rings[i + 1].Y, rings[i + 1].Z)) / 2f;
+            var out_ = (a + b + c + d) / 4f - middle;
+            // Flat rings (a step, a brim) look up or down.
+            if (MathF.Abs(rings[i + 1].Y - rings[i].Y) < 1e-4f) out_ = f.Up * (rings[i + 1].Rx < rings[i].Rx ? 1f : -1f);
+            mesh.Face(out_, color, solid, surface, a, b, c);
+            mesh.Face(out_, color, solid, surface, a, c, d);
+        }
+        mesh.Face(-f.Up, color, solid, surface, Enumerable.Range(0, sides).Select(s => Point(rings[0], s)).ToArray());
+        mesh.Face(f.Up, color, solid, surface, Enumerable.Range(0, sides).Select(s => Point(rings[^1], s)).ToArray());
+    }
+
+    /// <summary>A thin round bar between two points.</summary>
+    public static void Rod(this MapMesh mesh, Vector3 from, Vector3 to, float radius, uint color, int sides = 5)
+    {
+        var up = Vector3.Normalize(to - from);
+        var right = Vector3.Normalize(Vector3.Cross(MathF.Abs(up.Y) > 0.9f ? Vector3.UnitX : Vector3.UnitY, up));
+        mesh.Turned(new Frame(from, right, up, Vector3.Cross(right, up)), color, sides, false, new Ring(0f, radius, radius), new Ring((to - from).Length(), radius, radius));
+    }
+}

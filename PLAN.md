@@ -244,3 +244,19 @@ Nel camper i personaggi non hanno percorsi: i gatti passeggiano fuori e compaion
 Finché non c'è la nuova zona (Fase 6), i gatti da adottare stanno a Northtown e quelli scappati a Downtown. Un gatto perso non torna più in quella partita.
 Il cibo si vende nei due Gas-Mart, la ciotola in sei negozi.
 Tasti di prova in più: Pag↓ dà cibo e ciotola e porta dal gatto, Pag↑ fa passare sei ore di fame, Home porta alla ciotola o nella prima proprietà, Fine mette l'orologio a mezzogiorno.
+
+**Fase 6a: Piazza Dante, versione 0.8.0**
+- [x] pianta da OpenStreetMap: `tools/osm-layout.mjs` scrive `src/GrossetoMod/Data/map.json` (91 edifici)
+- [x] palazzi dal kit modulare; modelli dedicati per Duomo, campanile, Palazzo Aldobrandeschi, Canapone e colonna dei bandi; arredo della piazza
+- [x] anteprima senza aprire il gioco: `dotnet run -c Release --project tools/MapPreview -- <cartella>`
+- [x] pianta in scala 0,6 e non 0,5: con 0,5 la piazza era troppo stretta rispetto a porte e portici a misura di giocatore
+- [x] autobus dal cartellone della pensilina vicino al parcheggio di Downtown, andata e ritorno con dissolvenza
+- [x] chi salva a Grosseto viene scritto alla pensilina di Hyland Point: la partita si carica anche senza la mod (provato, senza salvarla)
+- [x] prova in gioco (26/12/2026, un giocatore): viaggio, collisioni, portici, barriera invisibile in fondo a una strada, luci serali, gatto che segue fino in piazza
+- [x] fotogrammi nello stesso punto, con e senza l'area disegnata: 94 contro 99 a mezzogiorno (−5%); alle 22, 97 contro 101 (−4%) e in una seconda misura 103 contro 115 (−10%)
+- [ ] **approvazione dello stile**
+- [ ] non provati: co-op, personaggi del gioco sul NavMesh nuovo, resto della barriera (controllata solo dai test), pioggia, poliziotti e coprifuoco in piazza, notte passata a Grosseto
+- [ ] rinviati alle fasi 6b-6d: strade oltre la piazza (oggi finiscono nel vuoto, dietro una barriera), mura, altri monumenti, appartamento, LOD, mappa sul telefono
+
+Tasti di prova in più: Canc porta a Grosseto e ritorno, Backspace mette l'orologio alle 22, F1 misura i fotogrammi con e senza la città.
+`PlayerCamera.LookAt` del gioco dopo un teletrasporto lungo finisce per guardare il cielo o il suolo: girare il giocatore con `Teleport` e poi `ResetRotation`.
