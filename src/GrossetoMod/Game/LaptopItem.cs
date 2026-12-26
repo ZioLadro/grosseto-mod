@@ -1,6 +1,4 @@
 using GrossetoMod.Core.Localization;
-using Il2CppScheduleOne.DevUtilities;
-using Il2CppScheduleOne.Interaction;
 using MelonLoader;
 using S1API.Building;
 using S1API.Items;
@@ -116,39 +114,13 @@ internal sealed class LaptopItem
         }
     }
 
-    /// <summary>
-    /// The prompt goes on its own object, together with the collider the player aims at,
-    /// so it does not matter whether the game looks for it on the collider or on its parents.
-    /// </summary>
     private void AddPrompt(GameObject target)
     {
+        ReachBox.RemoveHiddenTemplate(target);
         var screen = target.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == ScreenName);
-        var (layer, trigger) = UsualColliderSetup();
-        var reach = new GameObject("GrossetoLaptopReach") { layer = layer };
-        reach.SetActive(false);
-        reach.transform.SetParent(screen != null ? screen.parent : target.transform, false);
-        var box = reach.AddComponent<BoxCollider>();
         // Slightly larger than the model, so it is hit first, and still inside the 1 x 0.5 m footprint.
-        box.center = new Vector3(0f, 0.5f, 0f);
-        box.size = new Vector3(0.98f, 1.02f, 0.49f);
-        box.isTrigger = trigger;
-
-        var prompt = new UsePrompt(reach, _texts.Get("laptop.use"), 3.5f, screen, _onUsed);
-        if (!prompt.Works) throw new InvalidOperationException("the game's prompt component did not start");
-        _log.Msg($"Laptop collider: layer {layer} ({LayerMask.LayerToName(layer)}), trigger {trigger}, screen found {screen != null}");
-    }
-
-    /// <summary>Copies the layer and collider kind that most of the game's own interactable objects use.</summary>
-    private static (int layer, bool trigger) UsualColliderSetup()
-    {
-        var mask = Singleton<InteractionManager>.Instance.InteractionMask.value;
-        var usual = Object.FindObjectsOfType<InteractableObject>()
-            .Select(i => i.GetComponent<Collider>())
-            .Where(c => c != null && c.enabled && (mask & (1 << c.gameObject.layer)) != 0)
-            .GroupBy(c => (c.gameObject.layer, c.isTrigger))
-            .OrderByDescending(g => g.Count())
-            .FirstOrDefault();
-        return usual?.Key ?? (Enumerable.Range(0, 32).FirstOrDefault(l => (mask & (1 << l)) != 0), false);
+        ReachBox.Add(screen != null ? screen.parent : target.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.98f, 1.02f, 0.49f),
+            _texts.Get("laptop.use"), 3.5f, screen, _onUsed);
     }
 
     private static GameObject BuildModel()

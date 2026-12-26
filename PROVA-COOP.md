@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.6.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.7.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte.
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva. Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -28,6 +28,9 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 9. Con un cliente alla porta, chi non è host esce e rientra: ritrova il cliente e può vendergli.
 10. L'host salva, uscite, ricaricate: i clienti in attesa sono ancora lì.
 11. L'host va in una proprietà con uno scaffale, preme F2 e poi F3: entrambi sentono le sirene. Dopo 30 secondi, merce e contanti calano allo stesso modo su entrambi i PC e tutti e due vedono il riepilogo.
+12. L'host preme Pag↓: è accanto a un gatto. Lo adotta e gli dà un nome: entrambi vedono lo stesso gatto, nello stesso posto e con lo stesso nome.
+13. **Chi non è host** apre la finestra del gatto e preme «Accarezza», «Seguimi» e «Dai cibo»: il gatto segue lui, e la lattina sparisce dal suo inventario.
+14. Chi non è host riempie una ciotola: l'host la vede piena. L'host preme Pag↑ più volte: gli avvisi arrivano a entrambi.
 
 ## Dopo
 

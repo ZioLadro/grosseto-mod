@@ -106,6 +106,9 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     /// <summary>Set by the police module: takes some requests over. See <see cref="VisitDesk.Divert"/>.</summary>
     public Func<Visit, int, bool>? Divert { get; set; }
 
+    /// <summary>A client knocks, at this position.</summary>
+    public event Action<Vector3>? SomeoneArrived;
+
     /// <summary>A visit agreed through the unknown number.</summary>
     public bool Book(Visit visit, Place place) => _desk?.Book(visit, place) ?? false;
 
@@ -333,6 +336,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
 
     private void Knock(Vector3 position)
     {
+        SomeoneArrived?.Invoke(position);
         try
         {
             if (_knock == null) _knock = Sfx.Knock();

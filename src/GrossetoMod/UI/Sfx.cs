@@ -56,6 +56,41 @@ internal sealed class Sfx
         return ((float)Math.Sin(angle) + 0.35f * (float)Math.Sin(3.0 * angle)) * 0.45f;
     });
 
+    /// <summary>The caller frees it.</summary>
+    /// <param name="low">The long, hoarse voice of a siamese.</param>
+    public static AudioClip Meow(bool low)
+    {
+        var length = low ? 0.95f : 0.65f;
+        double angle = 0;
+        return Clip("meow", length, t =>
+        {
+            var progress = t / length;
+            // Up quickly, then slowly down; the mouth opens and closes with it.
+            var bend = progress < 0.25f ? progress / 0.25f : 1f - (progress - 0.25f) / 0.75f * 0.8f;
+            var frequency = (low ? 330f : 520f) + (low ? 230f : 300f) * bend + 9f * (float)Math.Sin(2.0 * Math.PI * 7.0 * t);
+            angle += 2.0 * Math.PI * frequency / Rate;
+            var open = (float)Math.Sin(Math.PI * Math.Min(1f, progress * 1.1f));
+            var wave = Math.Sin(angle) + 0.7 * open * Math.Sin(2 * angle) + 0.45 * open * Math.Sin(3 * angle) + (low ? 0.35 : 0.12) * Math.Sin(4 * angle);
+            var volume = Math.Min(1f, t / 0.05f) * Math.Min(1f, (length - t) / 0.18f);
+            return (float)wave * volume * 0.28f;
+        });
+    }
+
+    /// <summary>The caller frees it.</summary>
+    public static AudioClip Purr()
+    {
+        var noise = new System.Random(3);
+        var smooth = 0f;
+        return Clip("purr", 3.2f, t =>
+        {
+            smooth += (((float)noise.NextDouble() * 2f - 1f) - smooth) * 0.06f;
+            var beat = 0.5f + 0.5f * (float)Math.Sin(2.0 * Math.PI * 25.0 * t);
+            // In and out with the breath.
+            var breath = 0.65f + 0.35f * (float)Math.Sin(2.0 * Math.PI * 0.62 * t);
+            return (smooth * 2.2f + 0.25f * (float)Math.Sin(2.0 * Math.PI * 52.0 * t)) * beat * breath * Math.Min(1f, Math.Min(t, 3.2f - t) / 0.3f);
+        });
+    }
+
     public void Card() => Play(_card);
     public void Hold() => Play(_hold);
     public void Win() => Play(_win);

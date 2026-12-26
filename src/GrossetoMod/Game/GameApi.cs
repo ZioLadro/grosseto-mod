@@ -94,6 +94,59 @@ internal static class GameApi
         }
     }
 
+    /// <summary>Placed objects of one kind, as (their own id, property code, object). The id is the same on every PC and in the save.</summary>
+    public static List<(string id, string placeCode, GameObject item)> PlacedWithId(string itemId)
+    {
+        var result = new List<(string, string, GameObject)>();
+        foreach (var place in OwnedPlaces())
+        {
+            var items = place.BuildableItems;
+            for (var i = 0; items != null && i < items.Count; i++)
+                if (items[i] != null && !items[i].IsDestroyed && items[i].ItemInstance != null && items[i].ItemInstance.ID == itemId)
+                    result.Add((items[i].GUID.ToString(), place.PropertyCode, items[i].gameObject));
+        }
+        return result;
+    }
+
+    /// <summary>The Steam id, as the game writes it.</summary>
+    public static string PlayerId => Player.Local.PlayerCode ?? "";
+
+    public static Player? PlayerWithId(string id)
+    {
+        if (Player.Local != null && Player.Local.PlayerCode == id) return Player.Local;
+        var players = Player.PlayerList;
+        for (var i = 0; players != null && i < players.Count; i++)
+            if (players[i] != null && players[i].PlayerCode == id) return players[i];
+        return null;
+    }
+
+    public static void IgnorePlayer(Collider collider) =>
+        Physics.IgnoreCollision(collider, PlayerSingleton<PlayerMovement>.Instance.Controller);
+
+    public static void LookAt(Vector3 point) => PlayerSingleton<PlayerCamera>.Instance.LookAt(point);
+
+    /// <summary>For the log: what the player's crosshair would meet on the way to a point, nearest first.</summary>
+    public static string InTheWay(Vector3 point)
+    {
+        var from = PlayerSingleton<PlayerCamera>.Instance.transform.position;
+        var mask = Singleton<Il2CppScheduleOne.Interaction.InteractionManager>.Instance.InteractionMask.value;
+        var hits = Physics.RaycastAll(from, (point - from).normalized, 5f, mask, QueryTriggerInteraction.Collide);
+        return string.Join("; ", hits.OrderBy(h => h.distance).Select(h => $"{h.collider.name} under {h.collider.transform.root.name}, layer {h.collider.gameObject.layer}, trigger {h.collider.isTrigger}, at {h.distance:0.00}"));
+    }
+
+    /// <summary>While true, the game's shortcuts ignore the keyboard.</summary>
+    public static void SetTyping(bool typing) => GameInput.IsTyping = typing;
+
+    public static int CountItem(string id) => (int)PlayerSingleton<PlayerInventory>.Instance.GetAmountOfItem(id);
+
+    /// <summary>Takes one from the player's pockets.</summary>
+    public static bool TryTakeItem(string id)
+    {
+        if (CountItem(id) == 0) return false;
+        PlayerSingleton<PlayerInventory>.Instance.RemoveAmountOfItem(id, 1);
+        return true;
+    }
+
     /// <summary>Owned properties and businesses.</summary>
     public static List<Property> OwnedPlaces()
     {

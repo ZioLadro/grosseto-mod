@@ -39,6 +39,8 @@ internal sealed class UsePrompt
         holder.SetActive(true);
     }
 
+    public void SetText(string message) => _prompt.SetMessage(message);
+
     /// <summary>False if the game's component failed to start: the prompt would never appear.</summary>
     public bool Works => _prompt != null && _prompt.enabled;
 }

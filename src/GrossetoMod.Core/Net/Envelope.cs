@@ -8,6 +8,9 @@ public enum MessageType : byte
     Doors = 3,
     Deal = 4,
     Raid = 5,
+    Pets = 6,
+    PetAct = 7,
+    PetWarning = 8,
 }
 
 /// <summary>Outer frame of every mod message: "GR", protocol version, type, payload.</summary>

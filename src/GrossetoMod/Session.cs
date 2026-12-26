@@ -24,6 +24,8 @@ internal sealed class Session
 
     public ulong HostId => _hostId;
 
+    public bool HasReadyPeers => _peers.Peers.Any(p => p.Status == PeerStatus.Ready);
+
     public bool IsReady(ulong id) => _peers.Get(id) is { Status: PeerStatus.Ready };
 
     public void Send(ulong to, MessageType type, byte[] payload)

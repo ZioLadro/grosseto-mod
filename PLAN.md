@@ -228,3 +228,19 @@ I clienti non sono `Customer` del gioco, così il gioco non assegna loro affari 
 
 Il sequestro non tocca stazioni di lavoro, vasi e oggetti in mano ai dipendenti: toglierli lì potrebbe rompere una lavorazione.
 Tasti di prova in più: F2 mette 10 dosi e $500 in un contenitore della proprietà più vicina, F3 retata immediata lì, F4 messaggio trappola (dopo averlo accettato, F4 fa partire la retata).
+
+**Fase 5: i gatti, versione 0.7.0**
+- [x] Sphinx e Siamese con modelli e animazioni generati dal codice; adozione, nome, casa, "Seguimi", carezze
+- [x] ciotola (quattro porzioni) e cibo (una lattina, due porzioni); fame 100→0 in 24 ore di gioco per lo Sphinx e 36 per il Siamese; sotto 50 mangiano da soli dalla ciotola di casa
+- [x] un gatto che segue qualcuno torna a mangiare a casa solo sotto 30, se la ciotola ha cibo
+- [x] sotto 30 avviso; a 0 debilitato; dopo 24 ore a 0 scappa; tre giorni per ritrovarlo con del cibo; poi muore, o è adottato da altri con `PetsCanDie` spento
+- [x] prova in gioco (26/12/2026, un giocatore, camper): adozione, nome, carezza, "Seguimi", cibo dato a mano, ciotola posata, riempita e usata, tutti gli avvisi, fuga, ritrovamento, morte, salvataggio e ricaricamento
+- [x] corretto: S1API costruisce i mobili sulla pendola del gioco e ne lascia attivo il collider, invisibile; copriva la ciotola e intralciava il giocatore. Ora si disattiva, anche sul portatile
+- [x] partita con ciotole, cibo e portatile caricata senza la mod (senza salvarla): il gioco segnala gli oggetti sconosciuti, li omette e completa il caricamento
+- [ ] non provati in gioco: acquisto in negozio, `PetsCanDie` spento, case dove si cammina all'interno, posti caldi dello Sphinx, sonno, miagolio all'arrivo di qualcuno, raccogliere la ciotola; miagolio e fusa da giudicare a orecchio
+- [ ] co-op: scritto, mai provato
+
+Nel camper i personaggi non hanno percorsi: i gatti passeggiano fuori e compaiono alla ciotola per mangiare.
+Finché non c'è la nuova zona (Fase 6), i gatti da adottare stanno a Northtown e quelli scappati a Downtown. Un gatto perso non torna più in quella partita.
+Il cibo si vende nei due Gas-Mart, la ciotola in sei negozi.
+Tasti di prova in più: Pag↓ dà cibo e ciotola e porta dal gatto, Pag↑ fa passare sei ore di fame, Home porta alla ciotola o nella prima proprietà, Fine mette l'orologio a mezzogiorno.

@@ -19,6 +19,13 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _trapKey;
     private readonly MelonPreferences_Entry<Key> _raidKey;
     private readonly MelonPreferences_Entry<Key> _stockKey;
+    private readonly MelonPreferences_Entry<Key> _petKey;
+    private readonly MelonPreferences_Entry<Key> _hungerKey;
+    private readonly MelonPreferences_Entry<Key> _noonKey;
+    private readonly MelonPreferences_Entry<Key> _homeKey;
+    private readonly MelonPreferences_Entry<bool> _petsCanDie;
+    private readonly MelonPreferences_Entry<float> _bowlPrice;
+    private readonly MelonPreferences_Entry<float> _catFoodPrice;
     private readonly MelonPreferences_Entry<int> _stingPercent;
     private readonly MelonPreferences_Entry<float> _laptopPrice;
     private readonly MelonPreferences_Entry<int> _clientsMaxActive;
@@ -44,6 +51,13 @@ internal sealed class ModConfig
         _raidKey = category.CreateEntry("DebugRaidKey", Key.F3, description: "A raid on the nearest property");
         _stockKey = category.CreateEntry("DebugStockKey", Key.F2, description: "10 doses and $500 in a container of the nearest property");
         _stingPercent = category.CreateEntry("StingPercent", 10, description: "Police messages out of 100. As many again come from real clients with an unknown number");
+        _petKey = category.CreateEntry("DebugPetKey", Key.PageDown, description: "Gives cat food and a bowl, and takes you to a cat");
+        _hungerKey = category.CreateEntry("DebugHungerKey", Key.PageUp, description: "Six hours of hunger at once");
+        _noonKey = category.CreateEntry("DebugNoonKey", Key.End, description: "Sets the clock to noon");
+        _homeKey = category.CreateEntry("DebugHomeKey", Key.Home, description: "Takes you inside the first property");
+        _petsCanDie = category.CreateEntry("PetsCanDie", true, description: "A runaway cat that nobody finds dies. If false, another family adopts it");
+        _bowlPrice = category.CreateEntry("CatBowlPrice", 20f);
+        _catFoodPrice = category.CreateEntry("CatFoodPrice", 8f);
         _laptopPrice = category.CreateEntry("LaptopPrice", 400f);
         category.SaveToFile(false);
     }
@@ -62,6 +76,13 @@ internal sealed class ModConfig
     public Key RaidKey => _raidKey.Value;
     public Key StockKey => _stockKey.Value;
     public int StingPercent => _stingPercent.Value;
+    public Key PetKey => _petKey.Value;
+    public Key HungerKey => _hungerKey.Value;
+    public Key NoonKey => _noonKey.Value;
+    public Key HomeKey => _homeKey.Value;
+    public bool PetsCanDie => _petsCanDie.Value;
+    public float BowlPrice => _bowlPrice.Value;
+    public float CatFoodPrice => _catFoodPrice.Value;
     public float LaptopPrice => Math.Max(1f, _laptopPrice.Value);
 
     public ModuleId EnabledModules

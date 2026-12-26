@@ -55,6 +55,25 @@ internal static class Portrait
         return ToSprite(pixels);
     }
 
+    /// <summary>A tin with a paw on the label.</summary>
+    public static Sprite CatFood()
+    {
+        var pixels = new Il2CppStructArray<Color>(Size * Size);
+        for (var py = 0; py < Size; py++)
+        for (var px = 0; px < Size; px++)
+        {
+            var x = (px + 0.5f) / Size * 2f - 1f;
+            var y = (py + 0.5f) / Size * 2f - 1f;
+            var color = new Color(0f, 0f, 0f, 0f);
+            var tin = new Color(0.72f, 0.74f, 0.78f);
+            if (Math.Abs(x) < 0.72f && Math.Abs(y) < 0.45f || Oval(x, y, 0f, -0.45f, 0.72f, 0.2f)) color = Math.Abs(y + 0.05f) < 0.38f ? new Color(0.85f, 0.35f, 0.2f) : tin;
+            if (Oval(x, y, 0f, 0.45f, 0.72f, 0.2f)) color = Oval(x, y, 0f, 0.45f, 0.62f, 0.14f) ? new Color(0.85f, 0.87f, 0.9f) : tin;
+            if (Oval(x, y, 0f, -0.17f, 0.19f, 0.15f) || Oval(Math.Abs(x), y, 0.09f, 0.1f, 0.065f, 0.09f) || Oval(Math.Abs(x), y, 0.25f, 0.01f, 0.06f, 0.08f)) color = new Color(1f, 0.95f, 0.85f);
+            pixels[py * Size + px] = color;
+        }
+        return ToSprite(pixels);
+    }
+
     private static Sprite ToSprite(Il2CppStructArray<Color> pixels)
     {
         var texture = new Texture2D(Size, Size) { hideFlags = HideFlags.HideAndDontSave };
