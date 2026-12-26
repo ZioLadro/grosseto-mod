@@ -47,6 +47,15 @@ internal sealed class Sfx
         return clip;
     }
 
+    /// <summary>Two notes, seamless when repeated. The caller frees it.</summary>
+    public static AudioClip SirenLoop() => Clip("siren", 1.2f, t =>
+    {
+        // Whole numbers of cycles in each half, so the joins do not click.
+        var local = t % 0.6f;
+        var angle = 2.0 * Math.PI * (t < 0.6f ? 435.0 : 580.0) * local;
+        return ((float)Math.Sin(angle) + 0.35f * (float)Math.Sin(3.0 * angle)) * 0.45f;
+    });
+
     public void Card() => Play(_card);
     public void Hold() => Play(_hold);
     public void Win() => Play(_win);

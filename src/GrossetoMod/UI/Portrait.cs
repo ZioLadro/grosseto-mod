@@ -37,6 +37,26 @@ internal static class Portrait
                 || Oval(x, y, 0f, 0.38f, look.WideBrim ? 0.85f : 0.58f, 0.08f))) color = hat;
             pixels[py * Size + px] = color;
         }
+        return ToSprite(pixels);
+    }
+
+    /// <summary>A grey outline for a number that is not in the address book.</summary>
+    public static Sprite Unknown()
+    {
+        var pixels = new Il2CppStructArray<Color>(Size * Size);
+        for (var py = 0; py < Size; py++)
+        for (var px = 0; px < Size; px++)
+        {
+            var x = (px + 0.5f) / Size * 2f - 1f;
+            var y = (py + 0.5f) / Size * 2f - 1f;
+            var person = Oval(x, y, 0f, -1.05f, 0.78f, 0.6f) || Oval(x, y, 0f, 0.12f, 0.42f, 0.5f);
+            pixels[py * Size + px] = person ? new Color(0.42f, 0.45f, 0.5f) : new Color(0.75f, 0.77f, 0.8f);
+        }
+        return ToSprite(pixels);
+    }
+
+    private static Sprite ToSprite(Il2CppStructArray<Color> pixels)
+    {
         var texture = new Texture2D(Size, Size) { hideFlags = HideFlags.HideAndDontSave };
         texture.SetPixels(pixels);
         texture.Apply();

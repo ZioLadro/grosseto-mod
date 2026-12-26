@@ -16,6 +16,10 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _saveKey;
     private readonly MelonPreferences_Entry<Key> _clientKey;
     private readonly MelonPreferences_Entry<Key> _nextClientKey;
+    private readonly MelonPreferences_Entry<Key> _trapKey;
+    private readonly MelonPreferences_Entry<Key> _raidKey;
+    private readonly MelonPreferences_Entry<Key> _stockKey;
+    private readonly MelonPreferences_Entry<int> _stingPercent;
     private readonly MelonPreferences_Entry<float> _laptopPrice;
     private readonly MelonPreferences_Entry<int> _clientsMaxActive;
     private readonly MelonPreferences_Entry<int> _clientsMessagesPerDay;
@@ -36,6 +40,10 @@ internal sealed class ModConfig
         _nextClientKey = category.CreateEntry("DebugNextClientKey", Key.F5, description: "Chooses the next client for the key above");
         _clientsMaxActive = category.CreateEntry("ClientsMaxActive", 2);
         _clientsMessagesPerDay = category.CreateEntry("ClientsMessagesPerDay", 4);
+        _trapKey = category.CreateEntry("DebugTrapKey", Key.F4, description: "A police message; once accepted, the raid starts");
+        _raidKey = category.CreateEntry("DebugRaidKey", Key.F3, description: "A raid on the nearest property");
+        _stockKey = category.CreateEntry("DebugStockKey", Key.F2, description: "10 doses and $500 in a container of the nearest property");
+        _stingPercent = category.CreateEntry("StingPercent", 10, description: "Police messages out of 100. As many again come from real clients with an unknown number");
         _laptopPrice = category.CreateEntry("LaptopPrice", 400f);
         category.SaveToFile(false);
     }
@@ -50,6 +58,10 @@ internal sealed class ModConfig
     public Key NextClientKey => _nextClientKey.Value;
     public int ClientsMaxActive => _clientsMaxActive.Value;
     public int ClientsMessagesPerDay => _clientsMessagesPerDay.Value;
+    public Key TrapKey => _trapKey.Value;
+    public Key RaidKey => _raidKey.Value;
+    public Key StockKey => _stockKey.Value;
+    public int StingPercent => _stingPercent.Value;
     public float LaptopPrice => Math.Max(1f, _laptopPrice.Value);
 
     public ModuleId EnabledModules

@@ -71,6 +71,12 @@ internal sealed class Session
         }
     }
 
+    /// <summary>To every player with the same mod.</summary>
+    public void SendToAll(MessageType type, byte[] payload)
+    {
+        foreach (var peer in _peers.Peers.Where(p => p.Status == PeerStatus.Ready).ToList()) Send(peer.Id, type, payload);
+    }
+
     private void RefreshMembers(double now)
     {
         var me = SteamChannel.LocalId;

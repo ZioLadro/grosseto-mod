@@ -1,0 +1,244 @@
+using GrossetoMod.Core.Clients;
+
+namespace GrossetoMod.Core.Sting;
+
+/// <summary>A text to look up, with its arguments.</summary>
+public sealed record Line(string Key, params object[] Args);
+
+public interface IStingOutput
+{
+    /// <summary>One message from the unknown number. Returns it as the player reads it.</summary>
+    string Say(IReadOnlyList<Line> lines, IReadOnlyList<Choice> choices);
+
+    void ClearChoices();
+
+    /// <summary>After a report, never before: the player learns who it was.</summary>
+    void Reported(string clientId, bool police);
+
+    /// <summary>Adds an agreed visit. False if the client cannot come.</summary>
+    bool Book(Visit order, Place place);
+}
+
+/// <summary>
+/// The unknown number: sometimes the police, sometimes one of the clients for real.
+/// It only decides and remembers; the raid itself is carried out by the caller.
+/// </summary>
+public sealed class StingDesk
+{
+    public const string Verify = "verify";
+    public const string Block = "block";
+    public const string Ignore = "ignore";
+
+    public const int QuietDays = 5;
+    public const int DaysBetweenRaids = 4;
+    private const int WalkMinutes = 45;
+    /// <summary>A raid this late belongs to a time when the module was off.</summary>
+    private const int ForgetMinutes = 2 * GameClock.Day;
+
+    private readonly StingState _state;
+    private readonly IStingOutput _output;
+    private readonly int _percent;
+    private readonly Func<int, int> _random;
+
+    /// <param name="percent">How many messages out of a hundred come from the police. As many again are honest.</param>
+    /// <param name="randomBelow">Returns 0..n-1.</param>
+    public StingDesk(StingState state, IStingOutput output, int percent, Func<int, int> randomBelow)
+    {
+        _state = state;
+        _output = output;
+        _percent = Math.Clamp(percent, 0, 50);
+        _random = randomBelow;
+    }
+
+    public void Tick(int minute)
+    {
+        _state.FirstMinute ??= minute;
+        if (_state.Contact is { } contact && minute >= contact.Order.DeadlineMinute) End();
+        if (_state.Raid is { } raid && minute > raid.Minute + ForgetMinutes) _state.Raid = null;
+    }
+
+    /// <summary>A client is about to write. True if the message comes from the unknown number instead.</summary>
+    public bool Divert(Visit order, int minute)
+    {
+        if (_state.Contact != null) return false;
+        var roll = _random(100);
+        if (roll >= 2 * _percent) return false;
+        var police = roll < _percent;
+        if (police && !TrapAllowed(minute)) return false;
+        Open(order, police, minute);
+        return true;
+    }
+
+    public bool TrapAllowed(int minute) =>
+        _state.Raid == null
+        && _state.FirstMinute is { } first && minute >= first + QuietDays * GameClock.Day
+        && (_state.LastRaidMinute is not { } last || minute >= last + DaysBetweenRaids * GameClock.Day);
+
+    /// <summary>Debug: a police message now, whatever the calendar says.</summary>
+    public bool ForceTrap(Visit order, int minute)
+    {
+        if (_state.Contact != null || _state.Raid != null) return false;
+        Open(order, true, minute);
+        return true;
+    }
+
+    /// <summary>Debug: the planned raid, or one at this place, starts now.</summary>
+    public void ForceRaid(Place place, int minute)
+    {
+        _state.Raid ??= new Raid { PlaceCode = place.Code, PlaceName = place.Name };
+        _state.Raid.Minute = minute;
+    }
+
+    /// <summary>The player pressed a reply button. Buttons that no longer apply do nothing.</summary>
+    public void Choose(string label, Surroundings now)
+    {
+        if (_state.Contact is not { } contact) return;
+        if (contact.ChoosingPlace)
+        {
+            if (!label.StartsWith(VisitDesk.PlacePrefix)) return;
+            var code = label[VisitDesk.PlacePrefix.Length..];
+            if (now.Places.FirstOrDefault(p => p.Code == code) is { } place) Agree(contact, place, now.Minute);
+            else AskPlace(contact, now);
+            return;
+        }
+        switch (label)
+        {
+            case VisitDesk.Accept when now.Places.Count == 1: Agree(contact, now.Places[0], now.Minute); break;
+            case VisitDesk.Accept when now.Places.Count > 1: AskPlace(contact, now); break;
+            case Verify when !contact.Checked: Answer(contact); break;
+            case Block:
+                End();
+                _output.Reported(contact.Order.ClientId, contact.Police);
+                break;
+            case Ignore: End(); break;
+        }
+    }
+
+    public bool RaidDue(int minute) => _state.Raid is { } raid && minute >= raid.Minute;
+
+    /// <summary>Call it in the same frame that removes the goods, so that no save can hold one without the other.</summary>
+    public RaidReport RaidDone(int cash, IEnumerable<LostGoods> goods, int minute)
+    {
+        var raid = _state.Raid ?? throw new InvalidOperationException("no raid is going on");
+        _state.Raid = null;
+        _state.LastRaidMinute = minute;
+        return _state.Report = new RaidReport
+        {
+            PlaceName = raid.PlaceName,
+            Cash = cash,
+            Goods = goods.GroupBy(g => g.Name).Select(g => new LostGoods { Name = g.Key, Units = g.Sum(x => x.Units) })
+                .OrderByDescending(g => g.Units).ToList(),
+            Clues = raid.Clues,
+            Messages = raid.Messages,
+        };
+    }
+
+    public void CancelRaid() => _state.Raid = null;
+
+    public void ReportRead() => _state.Report = null;
+
+    private void Open(Visit order, bool police, int minute)
+    {
+        var contact = new Contact { Order = order, Police = police, Stranger = _random(2) == 0 };
+        contact.Clues = PickClues(contact);
+        if (contact.Clues.Contains(Clue.Price)) order.Price = (int)Math.Round(order.Price * (police ? 1.7 : 1.4));
+        if (contact.Clues.Contains(Clue.Quantity))
+        {
+            order.Quantity *= 4;
+            order.Price *= 4;
+        }
+        _state.Contact = contact;
+
+        var when = GameClock.DayOf(order.ArrivalMinute) > GameClock.DayOf(minute) ? ".tomorrow" : ".today";
+        var ownStyle = !contact.Stranger && !contact.Clues.Contains(Clue.Style);
+        var lines = new List<Line>
+        {
+            new((contact.Stranger ? "sting.stranger" : "sting.new") + Pick3(), ClientName(order)),
+            new((ownStyle ? order.ClientId + ".offer" : "sting.order") + Pick3() + when,
+                order.Quantity, order.ProductName, order.Price, GameClock.Format(order.ArrivalMinute)),
+        };
+        // The other clues show in the lines above.
+        lines.AddRange(contact.Clues
+            .Where(c => c is Clue.Questions or Clue.Bureaucratic or Clue.Hurry or Clue.WrongDetail)
+            .Select(c => new Line($"sting.{c}{Pick3()}")));
+        contact.Messages.Add(_output.Say(lines, Replies(contact)));
+    }
+
+    private List<Clue> PickClues(Contact contact)
+    {
+        var pool = new List<Clue> { Clue.Questions, Clue.Bureaucratic, Clue.Hurry, _random(2) == 0 ? Clue.Price : Clue.Quantity };
+        // Only somebody pretending to be the client can get these wrong.
+        if (contact.Police && !contact.Stranger) pool.AddRange(new[] { Clue.Style, Clue.WrongDetail });
+        // An honest client never asks for more than usual: the goods must really be delivered.
+        if (!contact.Police) pool.Remove(Clue.Quantity);
+        var count = contact.Police ? 2 + _random(2) : _random(2);
+        var clues = new List<Clue>();
+        while (clues.Count < count)
+        {
+            var clue = pool[_random(pool.Count)];
+            pool.Remove(clue);
+            clues.Add(clue);
+        }
+        return clues;
+    }
+
+    private void Answer(Contact contact)
+    {
+        contact.Checked = true;
+        var client = ClientName(contact.Order);
+        // One answer in five proves nothing either way.
+        Line line;
+        if (_random(100) >= 80) line = new Line("sting.vague" + Pick3());
+        else if (contact.Police)
+        {
+            line = new Line("sting.bad" + Pick3());
+            contact.Clues.Add(Clue.Answer);
+        }
+        else line = contact.Stranger ? new Line("sting.good" + Pick3(), client) : new Line(contact.Order.ClientId + ".check");
+        contact.Messages.Add(_output.Say(new[] { line }, Replies(contact)));
+    }
+
+    private void AskPlace(Contact contact, Surroundings now)
+    {
+        contact.ChoosingPlace = true;
+        _output.Say(new[] { new Line("sting.where") },
+            now.Places.Select(p => new Choice(VisitDesk.PlacePrefix + p.Code, "", p.Name)).ToList());
+    }
+
+    private void Agree(Contact contact, Place place, int minute)
+    {
+        var order = contact.Order;
+        order.ArrivalMinute = order.ActualArrivalMinute = Math.Max(order.ArrivalMinute, minute + WalkMinutes);
+        var agreed = contact.Police || _output.Book(order, place);
+        if (contact.Police)
+            _state.Raid = new Raid
+            {
+                PlaceCode = place.Code, PlaceName = place.Name, Minute = order.ArrivalMinute,
+                Clues = contact.Clues, Messages = contact.Messages,
+            };
+        _state.Contact = null;
+        // The same words in both cases: nothing gives the police away.
+        _output.Say(new[] { agreed ? new Line("sting.confirmed", GameClock.Format(order.ArrivalMinute), place.Name) : new Line("sting.cancelled") },
+            Array.Empty<Choice>());
+    }
+
+    private void End()
+    {
+        _state.Contact = null;
+        _output.ClearChoices();
+    }
+
+    private static List<Choice> Replies(Contact contact)
+    {
+        var replies = new List<Choice> { new(VisitDesk.Accept, "reply.accept") };
+        if (!contact.Checked) replies.Add(new Choice(Verify, "reply.verify"));
+        replies.Add(new Choice(Block, "reply.block"));
+        replies.Add(new Choice(Ignore, "reply.ignore"));
+        return replies;
+    }
+
+    /// <summary>The caller replaces it with the name.</summary>
+    private static string ClientName(Visit order) => "@" + order.ClientId;
+
+    private int Pick3() => 1 + _random(3);
+}

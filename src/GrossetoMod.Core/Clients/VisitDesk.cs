@@ -97,6 +97,9 @@ public sealed class VisitDesk
     /// <summary>Clients who cannot lose patience right now, because a sale is going on.</summary>
     public Func<string, bool> Busy { get; set; } = _ => false;
 
+    /// <summary>Offered every new request before it is written. True takes it over: the client stays silent.</summary>
+    public Func<Visit, int, bool> Divert { get; set; } = (_, _) => false;
+
     public Visit? VisitOf(string clientId) => _state.Visits.Find(v => v.ClientId == clientId);
 
     /// <param name="relation">0 (hates the player) to 1 (best friend), or null for a client who is not in this save.</param>
@@ -126,7 +129,8 @@ public sealed class VisitDesk
             if (time < 9 * 60 || time > 19 * 60) continue;
             if (_state.Visits.Count >= _maxActive || _state.RequestsThatDay >= _maxPerDay) continue;
             var arrival = GameClock.NextVisitTime(now.Minute + 120 + _random(180));
-            if (!TryRequest(profile, now, arrival)) continue;
+            if (Draft(profile, now, arrival) is not { } visit) continue;
+            if (!Divert(visit, now.Minute)) Request(visit, now.Minute);
             _state.RequestsThatDay++;
             ScheduleNext(profile, now.Minute, liking, 1);
         }
@@ -134,7 +138,20 @@ public sealed class VisitDesk
 
     /// <summary>Debug: a request at once, for a visit within the hour. False if nothing can be asked for.</summary>
     public bool Force(string clientId, Surroundings now) =>
-        VisitOf(clientId) == null && TryRequest(_profiles[clientId], now, now.Minute + 60);
+        VisitOf(clientId) == null && DraftNow(clientId, now) is { } visit && Request(visit, now.Minute);
+
+    /// <summary>Debug: what the client would ask for, for a visit within the hour. Nothing is written.</summary>
+    public Visit? DraftNow(string clientId, Surroundings now) => Draft(_profiles[clientId], now, now.Minute + 60);
+
+    /// <summary>A visit agreed elsewhere. False if the client is already busy with another one.</summary>
+    public bool Book(Visit visit, Place place)
+    {
+        if (VisitOf(visit.ClientId) != null) return false;
+        visit.Stage = VisitStage.Scheduled;
+        visit.PlaceCode = place.Code;
+        _state.Visits.Add(visit);
+        return true;
+    }
 
     /// <summary>Debug: the client leaves home now.</summary>
     public bool Hurry(string clientId, int minute)
@@ -206,16 +223,16 @@ public sealed class VisitDesk
         if (visit != null) End(visit, "cancelled");
     }
 
-    private bool TryRequest(ClientProfile profile, Surroundings now, int arrival)
+    private Visit? Draft(ClientProfile profile, Surroundings now, int arrival)
     {
-        if (now.Places.Count == 0) return false;
+        if (now.Places.Count == 0) return null;
         var product = PickProduct(profile, now.Products);
-        if (product == null) return false;
+        if (product == null) return null;
 
         var weekly = profile.WeeklyBudgetMin + _random(profile.WeeklyBudgetMax - profile.WeeklyBudgetMin + 1);
         var unit = product.MarketValue * profile.PriceFactor;
         var quantity = Math.Clamp((int)(weekly / (double)profile.VisitsPerWeek / unit), 1, 20);
-        var visit = new Visit
+        return new Visit
         {
             ClientId = profile.Id,
             Stage = VisitStage.Offered,
@@ -229,8 +246,12 @@ public sealed class VisitDesk
             // No answer is an answer once the time has come.
             DeadlineMinute = Math.Min(now.Minute + AnswerMinutes, arrival),
         };
+    }
+
+    private bool Request(Visit visit, int minute)
+    {
         _state.Visits.Add(visit);
-        Offer(visit, "offer" + (1 + _random(3)), now.Minute);
+        Offer(visit, "offer" + (1 + _random(3)), minute);
         return true;
     }
 

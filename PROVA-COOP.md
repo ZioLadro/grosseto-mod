@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.5.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.6.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte.
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva. Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -27,6 +27,7 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 8. Con un altro cliente ancora: chi non è host preme «Manda via». Il cliente se ne va per entrambi.
 9. Con un cliente alla porta, chi non è host esce e rientra: ritrova il cliente e può vendergli.
 10. L'host salva, uscite, ricaricate: i clienti in attesa sono ancora lì.
+11. L'host va in una proprietà con uno scaffale, preme F2 e poi F3: entrambi sentono le sirene. Dopo 30 secondi, merce e contanti calano allo stesso modo su entrambi i PC e tutti e due vedono il riepilogo.
 
 ## Dopo
 

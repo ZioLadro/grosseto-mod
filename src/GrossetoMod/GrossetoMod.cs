@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.5.0";
+    public const string Version = "0.6.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -28,6 +28,7 @@ public sealed class GrossetoMelon : MelonMod
     private NavMeshProbe _probe = null!;
     private VideoPokerModule _videoPoker = null!;
     private ClientsModule _clients = null!;
+    private StingModule _sting = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -35,16 +36,19 @@ public sealed class GrossetoMelon : MelonMod
         _config = new ModConfig();
         var texts = new Localizer(ReadText(_config.Language) ?? ReadText("en")!, ReadText("en")!);
         _modules = new ModuleHost((id, phase, e) => LoggerInstance.Error($"Module {id} switched off, error in {phase}: {e}"));
-        foreach (var id in new[] { ModuleId.Map, ModuleId.PoliceSting, ModuleId.Pets })
+        foreach (var id in new[] { ModuleId.Map, ModuleId.Pets })
             _modules.Register(new PlaceholderModule(id, LoggerInstance));
         _videoPoker = new VideoPokerModule(LoggerInstance, texts, _config);
         _modules.Register(_videoPoker);
         // Saved laptops load right after this event, so the item must exist by then.
         GameLifecycle.OnPreLoad += () => _videoPoker.RegisterItems("pre-load");
         GameLifecycle.OnPreLoad += ClientsSave.Reset;
+        GameLifecycle.OnPreLoad += StingSave.Reset;
         _session = new Session(LoggerInstance, texts, () => _config.EnabledModules);
         _clients = new ClientsModule(LoggerInstance, texts, _config, _session, ReadText("clients")!);
         _modules.Register(_clients);
+        _sting = new StingModule(LoggerInstance, texts, _config, _session, _clients);
+        _modules.Register(_sting);
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
     }
@@ -74,6 +78,9 @@ public sealed class GrossetoMelon : MelonMod
         if (GameApi.KeyPressed(_config.SaveKey)) LoggerInstance.Msg($"Debug save requested: {ClientsSave.RequestGameSave()}");
         if (GameApi.KeyPressed(_config.ClientKey)) _clients.DebugRequest();
         if (GameApi.KeyPressed(_config.NextClientKey)) _clients.DebugNextClient();
+        if (GameApi.KeyPressed(_config.TrapKey)) _sting.DebugTrap();
+        if (GameApi.KeyPressed(_config.RaidKey)) _sting.DebugRaid();
+        if (GameApi.KeyPressed(_config.StockKey)) _sting.DebugStock();
         _probe.Update();
     }
 

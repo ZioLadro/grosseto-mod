@@ -214,3 +214,17 @@ Gli errori interni al gioco finiscono in `Player.log`, non in `Latest.log`: cont
 - [ ] co-op, mai provato con due PC: vedi `PROVA-COOP.md`
 
 I clienti non sono `Customer` del gioco, così il gioco non assegna loro affari suoi. Di conseguenza la schermata di vendita originale, che richiede un `Customer`, non è riutilizzabile: la consegna usa una finestra della mod.
+
+**Fase 4: trappole e retata, versione 0.6.0**
+- [x] un contatto "Numero sconosciuto" scrive al posto di un cliente: 10 messaggi su 100 sono della polizia (`StingPercent`), altrettanti di clienti veri, così il numero sconosciuto da solo non tradisce la trappola
+- [x] almeno due indizi in ogni trappola, zero o uno nei messaggi veri; verifica, blocca e segnala (50 XP se è polizia, relazione −0,3 se è un cliente), ignora, accetta
+- [x] niente trappole nei primi 5 giorni, almeno 4 giorni tra due retate
+- [x] retata: sirene per 30 secondi, tre agenti, sequestro del 70% della merce e del 50% dei contanti nei contenitori della proprietà scelta, riepilogo con indizi e messaggio
+- [x] merce tolta e retata conclusa nello stesso istante, mai durante un salvataggio: nel file ci sono entrambe o nessuna
+- [x] prova in gioco (26/12/2026, un giocatore, camper): messaggio, verifica, accettazione, retata; 10 dosi e $500 diventano 3 e $250; uscita senza salvare e ricaricamento: merce tornata e retata di nuovo in programma; riepilogo non letto riproposto dopo il caricamento; segnalazione della polizia (+50 XP)
+- [ ] non provati in gioco: messaggi veri dal numero sconosciuto e loro visita, segnalazione di un cliente vero, "Ignora", trappola uscita da sola (senza tasto), retata all'ora fissata senza tasto, chiusura durante le sirene, contenitore aperto durante il sequestro, più proprietà; volume e suono delle sirene da giudicare a orecchio
+- [ ] caricamento senza la mod di una partita con il numero sconosciuto
+- [ ] co-op: sirene e riepilogo sugli altri PC scritti, mai provati
+
+Il sequestro non tocca stazioni di lavoro, vasi e oggetti in mano ai dipendenti: toglierli lì potrebbe rompere una lavorazione.
+Tasti di prova in più: F2 mette 10 dosi e $500 in un contenitore della proprietà più vicina, F3 retata immediata lì, F4 messaggio trappola (dopo averlo accettato, F4 fa partire la retata).

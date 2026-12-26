@@ -1,0 +1,270 @@
+using GrossetoMod.Core.Clients;
+using GrossetoMod.Core.Localization;
+using GrossetoMod.Core.Modules;
+using GrossetoMod.Core.Net;
+using GrossetoMod.Core.Sting;
+using GrossetoMod.Game;
+using GrossetoMod.UI;
+using Il2CppScheduleOne.Property;
+using MelonLoader;
+using UnityEngine;
+
+namespace GrossetoMod.Modules;
+
+/// <summary>
+/// Messages from an unknown number, some of them from the police, and the raid on whoever falls for it.
+/// The host decides and seizes; the other players hear the sirens and read the report.
+/// </summary>
+internal sealed class StingModule : IGameModule, IStingOutput
+{
+    private const float TickSeconds = 0.5f;
+    private const float WarningSeconds = 30f;
+    /// <summary>Containers close on every PC a moment before the seizure.</summary>
+    private const float ClosingSeconds = 1.5f;
+    private const float StaySeconds = 12f;
+    private const int ReportReward = 50;
+
+    private readonly MelonLogger.Instance _log;
+    private readonly Localizer _texts;
+    private readonly ModConfig _config;
+    private readonly Session _session;
+    private readonly ClientsModule _clients;
+    private readonly System.Random _random = new();
+    private readonly Queue<string> _replies = new();
+    private readonly Queue<RaidNews> _news = new();
+    private readonly RaidReportScreen _screen;
+    private readonly RaidCrew _crew;
+    private readonly Siren _siren;
+    private StingDesk? _desk;
+    private RaidReport? _guestReport;
+    private bool _guest;
+    private bool _warned, _closing;
+    private float _seizeAt, _leaveAt, _sirenEnds, _nextTick;
+
+    public StingModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, ClientsModule clients)
+    {
+        _log = log;
+        _texts = texts;
+        _config = config;
+        _session = session;
+        _clients = clients;
+        _screen = new RaidReportScreen(log, texts);
+        _crew = new RaidCrew(log);
+        _siren = new Siren(log);
+        UnknownNpc.DisplayName = texts.Get("sting.name");
+        UnknownNpc.ReplyChosen += label => { if (_desk != null) _replies.Enqueue(label); };
+        session.Received += (sender, type, payload) =>
+        {
+            if (_guest && type == MessageType.Raid && sender == session.HostId && RaidNews.TryDecode(payload, out var news)) _news.Enqueue(news);
+        };
+    }
+
+    public ModuleId Id => ModuleId.PoliceSting;
+
+    public void OnStart()
+    {
+        _guest = GameApi.Role == SessionRole.Client;
+        if (_guest)
+        {
+            _log.Msg("Module PoliceSting: started, the host decides the raids");
+            return;
+        }
+        var state = StingSave.State;
+        _desk = new StingDesk(state, this, _config.StingPercent, _random.Next);
+        _clients.Divert = _desk.Divert;
+        _log.Msg($"Module PoliceSting: started. {(state.Raid is { } raid ? $"Raid on {raid.PlaceCode} at {GameClock.Format(raid.Minute)}" : "No raid planned")}, "
+            + $"contact {(state.Contact == null ? "none" : "open")}, first day {state.FirstMinute / GameClock.Day}");
+    }
+
+    public void OnUpdate()
+    {
+        _screen.Update();
+        _siren.Update();
+        if (_sirenEnds > 0f && Time.time >= _sirenEnds)
+        {
+            _sirenEnds = 0f;
+            _siren.Stop();
+        }
+        if (_guest)
+        {
+            while (_news.TryDequeue(out var news)) Hear(news);
+            if (_guestReport is { } heard) _screen.TryOpen(heard, () => _guestReport = null);
+            return;
+        }
+        if (_desk == null) return;
+        while (_replies.TryDequeue(out var label))
+        {
+            _log.Msg($"Reply to the unknown number: {label}");
+            _desk.Choose(label, ClientsModule.Look());
+        }
+        _crew.Update();
+        if (_leaveAt > 0f && Time.time >= _leaveAt)
+        {
+            _leaveAt = 0f;
+            _crew.Dismiss();
+        }
+        RunRaid();
+        if (Time.unscaledTime < _nextTick) return;
+        _nextTick = Time.unscaledTime + TickSeconds;
+        _desk.Tick(GameApi.Minute);
+        if (_leaveAt == 0f && StingSave.State.Report is { } report) _screen.TryOpen(report, _desk.ReportRead);
+    }
+
+    public void OnStop()
+    {
+        _clients.Divert = null;
+        _screen.Close();
+        _siren.Stop();
+        // The officers are gone with the save, unless only the module is being switched off.
+        if (GameApi.InGame) _crew.Dismiss();
+        else _crew.Forget();
+        _replies.Clear();
+        _news.Clear();
+        _guestReport = null;
+        _desk = null;
+        _guest = _warned = _closing = false;
+        _leaveAt = _sirenEnds = 0f;
+        _log.Msg("Module PoliceSting: stopped");
+    }
+
+    /// <summary>First press: a trap message. Then, once accepted: the raid starts.</summary>
+    public void DebugTrap()
+    {
+        if (_desk == null) return;
+        if (StingSave.State.Raid is { } raid)
+        {
+            _desk.ForceRaid(new Place(raid.PlaceCode, raid.PlaceName), GameApi.Minute);
+            return;
+        }
+        var order = _clients.DebugDraft();
+        var sent = order != null && _desk.ForceTrap(order, GameApi.Minute);
+        GameApi.Notify(_texts.Get(sent ? "sting.forced" : "sting.cannot"));
+    }
+
+    /// <summary>10 doses and $500 in a container of the nearest property.</summary>
+    public void DebugStock()
+    {
+        var product = GameApi.ProductsOnSale().FirstOrDefault();
+        var done = _desk != null && product != null && NearestPlace() is { } place && Evidence.Stock(place, product.Id, 10, 500);
+        GameApi.Notify(_texts.Get(done ? "raid.stocked" : "raid.noRoom"));
+    }
+
+    private static Property? NearestPlace() =>
+        GameApi.OwnedPlaces().OrderBy(p => Vector3.Distance(p.transform.position, GameApi.PlayerPosition)).FirstOrDefault();
+
+    /// <summary>A raid on the nearest property, without a message.</summary>
+    public void DebugRaid()
+    {
+        if (_desk == null) return;
+        if (NearestPlace() is { } nearest) _desk.ForceRaid(new Place(nearest.PropertyCode, nearest.PropertyName), GameApi.Minute);
+    }
+
+    private void RunRaid()
+    {
+        if (_leaveAt > 0f || GameApi.PlayerIncapacitated && !_warned || !_desk!.RaidDue(GameApi.Minute)) return;
+        var raid = StingSave.State.Raid!;
+        var property = FindPlace(raid.PlaceCode);
+        if (property == null)
+        {
+            _log.Warning($"Raid cancelled: {raid.PlaceCode} is not the player's");
+            _desk.CancelRaid();
+            _warned = _closing = false;
+            return;
+        }
+        if (!_warned)
+        {
+            // Not saved: a game closed from here to the seizure starts the raid again from the sirens.
+            _warned = true;
+            _seizeAt = Time.time + WarningSeconds;
+            _log.Msg($"Raid on {raid.PlaceCode}: sirens. {Evidence.Describe(property)}");
+            Announce(new RaidNews { Step = RaidStep.Warning, PlaceCode = raid.PlaceCode, PlaceName = raid.PlaceName });
+            _crew.Send(property);
+        }
+        if (!_closing && Time.time >= _seizeAt - ClosingSeconds)
+        {
+            _closing = true;
+            Announce(new RaidNews { Step = RaidStep.Seizing, PlaceCode = raid.PlaceCode, PlaceName = raid.PlaceName });
+        }
+        if (Time.time < _seizeAt || Evidence.SaveInProgress) return;
+
+        Evidence.CloseContainer();
+        _warned = _closing = false;
+        _leaveAt = Time.time + StaySeconds;
+        // From here to RaidDone nothing may wait: goods and state change in the same frame.
+        var cash = 0;
+        var goods = new List<LostGoods>();
+        try
+        {
+            (cash, goods) = Evidence.Seize(property);
+        }
+        catch (Exception e)
+        {
+            _log.Error($"The seizure stopped halfway: {e}");
+        }
+        var report = _desk.RaidDone(cash, goods, GameApi.Minute);
+        _log.Msg($"Raid on {raid.PlaceCode}: took ${cash} and {string.Join(", ", report.Goods.Select(g => $"{g.Units} x {g.Name}"))}. Left: {Evidence.Describe(property)}");
+        _log.Msg($"Officers: {_crew.Describe()}");
+        Tell(new RaidNews { Step = RaidStep.Report, PlaceCode = raid.PlaceCode, PlaceName = raid.PlaceName, Report = report });
+    }
+
+    /// <summary>To everybody, this PC included.</summary>
+    private void Announce(RaidNews news)
+    {
+        Hear(news);
+        Tell(news);
+    }
+
+    private void Tell(RaidNews news) => _session.SendToAll(MessageType.Raid, news.Encode());
+
+    private void Hear(RaidNews news)
+    {
+        switch (news.Step)
+        {
+            case RaidStep.Warning:
+                GameApi.Notify(_texts.Get("raid.warning", news.PlaceName));
+                if (FindPlace(news.PlaceCode) is { } place)
+                {
+                    _siren.Start(place.SpawnPoint != null ? place.SpawnPoint.position : place.transform.position, WarningSeconds);
+                    _sirenEnds = Time.time + WarningSeconds + 4f;
+                }
+                break;
+            case RaidStep.Seizing:
+                Evidence.CloseContainer();
+                break;
+            case RaidStep.Report:
+                _guestReport = news.Report;
+                break;
+        }
+    }
+
+    string IStingOutput.Say(IReadOnlyList<Line> lines, IReadOnlyList<Choice> choices)
+    {
+        var text = string.Join(" ", lines.Select(l => _texts.Get(l.Key, l.Args.Select(Named).ToArray())));
+        var npc = UnknownNpc.Find();
+        if (npc == null)
+        {
+            _log.Warning("The unknown number is not in this save");
+            return text;
+        }
+        var replies = choices.Select(c => UnknownNpc.Reply(c.Label, c.TextKey.Length > 0 ? _texts.Get(c.TextKey) : c.Text)).ToArray();
+        npc.SendTextMessage(text, replies.Length > 0 ? replies : null);
+        // The log must not give the police away to a player who reads it.
+        _log.Msg("The unknown number wrote");
+        return text;
+    }
+
+    void IStingOutput.ClearChoices() => UnknownNpc.Find()?.ToS1().MSGConversation?.ClearResponses(true);
+
+    void IStingOutput.Reported(string clientId, bool police)
+    {
+        if (police) S1API.Leveling.LevelManager.AddXP(ReportReward);
+        else ClientNpc.Find(clientId)?.Relationship.Add(-0.3f);
+        GameApi.Notify(police ? _texts.Get("sting.reportedPolice", ReportReward) : _texts.Get("sting.reportedClient", ClientsModule.NameOf(clientId)));
+    }
+
+    bool IStingOutput.Book(Visit order, Place place) => _clients.Book(order, place);
+
+    private static object Named(object arg) => arg is string { Length: > 1 } text && text[0] == '@' ? ClientsModule.NameOf(text[1..]) : arg;
+
+    private static Property? FindPlace(string code) => GameApi.OwnedPlaces().FirstOrDefault(p => p.PropertyCode == code);
+}

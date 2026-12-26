@@ -7,6 +7,7 @@ public enum MessageType : byte
     AskDoors = 2,
     Doors = 3,
     Deal = 4,
+    Raid = 5,
 }
 
 /// <summary>Outer frame of every mod message: "GR", protocol version, type, payload.</summary>

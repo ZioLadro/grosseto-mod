@@ -103,6 +103,15 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
 
     public ModuleId Id => ModuleId.Clients;
 
+    /// <summary>Set by the police module: takes some requests over. See <see cref="VisitDesk.Divert"/>.</summary>
+    public Func<Visit, int, bool>? Divert { get; set; }
+
+    /// <summary>A visit agreed through the unknown number.</summary>
+    public bool Book(Visit visit, Place place) => _desk?.Book(visit, place) ?? false;
+
+    /// <summary>Debug: what the chosen client would ask for.</summary>
+    public Visit? DebugDraft() => _desk?.DraftNow(_profiles[_debugClient].Id, Look());
+
     public void OnStart()
     {
         if (GameApi.Role == SessionRole.Client)
@@ -114,6 +123,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         }
         _desk = new VisitDesk(_profiles, ClientsSave.State, this, _config.ClientsMaxActive, _config.ClientsMessagesPerDay, _random.Next);
         _sales = new SaleDesk(_desk);
+        _desk.Divert = (visit, minute) => Divert?.Invoke(visit, minute) ?? false;
         _desk.Busy = id => _sales.IsHeld(id, Time.unscaledTimeAsDouble);
         var visits = ClientsSave.State.Visits.Select(v => $"{v.ClientId} {v.Stage}, {v.Quantity} x {v.ProductId}").ToList();
         _log.Msg($"Module Clients: started. Visits: {(visits.Count == 0 ? "none" : string.Join("; ", visits))}");
@@ -316,9 +326,9 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         return new DoorPrompt(npc, _texts.Get("sale.use", npc.Look.Name), () => OpenSale(id));
     }
 
-    private static string NameOf(string id) => ClientNpc.Find(id)?.Look.Name ?? id;
+    internal static string NameOf(string id) => ClientNpc.Find(id)?.Look.Name ?? id;
 
-    private static Surroundings Look() => new(GameApi.Minute, GameApi.ProductsOnSale(),
+    internal static Surroundings Look() => new(GameApi.Minute, GameApi.ProductsOnSale(),
         GameApi.OwnedPlaces().Select(p => new Place(p.PropertyCode, p.PropertyName)).ToList());
 
     private void Knock(Vector3 position)
