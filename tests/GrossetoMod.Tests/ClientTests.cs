@@ -14,11 +14,15 @@ public static class ClientTests
     private sealed class Output : IVisitOutput
     {
         public readonly List<(string key, object[] args, string[] labels)> Said = new();
+        public readonly List<string> Clients = new();
         public double Relation;
         public int Cleared;
 
-        public void Say(string clientId, string textKey, object[] args, IReadOnlyList<Choice> choices) =>
+        public void Say(string clientId, string textKey, object[] args, IReadOnlyList<Choice> choices)
+        {
             Said.Add((textKey, args, choices.Select(c => c.Label).ToArray()));
+            Clients.Add(clientId);
+        }
 
         public void ClearChoices(string clientId) => Cleared++;
         public void AddRelation(string clientId, double change) => Relation += change;
@@ -28,11 +32,11 @@ public static class ClientTests
     private static List<ClientProfile> Profiles() =>
         ClientProfile.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "clients.json")));
 
-    private static (VisitDesk desk, ClientsState state, Output output) Desk(ClientsState? state = null, Func<int, int>? random = null)
+    private static (VisitDesk desk, ClientsState state, Output output) Desk(ClientsState? state = null, Func<int, int>? random = null, string? only = null)
     {
         state ??= new ClientsState();
         var output = new Output();
-        return (new VisitDesk(Profiles(), state, output, 2, 4, random ?? (_ => 0)), state, output);
+        return (new VisitDesk(Profiles().Where(p => only == null || p.Id == only), state, output, 2, 4, random ?? (_ => 0)), state, output);
     }
 
     private static Surroundings At(int minute, params Place[] places) =>
@@ -100,6 +104,20 @@ public static class ClientTests
         Check.True(output.Relation < 0 && state.Visits.Count == 0, "not offended");
     }
 
+    public static void ASlowWalkDoesNotOffend()
+    {
+        var (desk, _, output) = Desk(only: "gyallus");
+        desk.Force("gyallus", At(Noon));
+        desk.Choose("gyallus", VisitDesk.Accept, At(Noon + 55));
+        var visit = desk.VisitOf("gyallus")!;
+        Check.Equal(Noon + 100, visit.ArrivalMinute);
+        for (var late = 0; late <= 75; late++) desk.Tick(At(visit.ActualArrivalMinute + late), _ => 0.5);
+        desk.Arrived("gyallus", visit.ActualArrivalMinute + 75);
+        Check.Equal("door", output.Last);
+        desk.Tick(At(visit.ActualArrivalMinute + 75 + 29), _ => 0.5);
+        Check.Equal("door", output.Last);
+    }
+
     public static void SleepingThroughAVisitOffends()
     {
         var (desk, _, output) = Desk();
@@ -123,7 +141,7 @@ public static class ClientTests
     public static void RequestsRespectHoursAndLimits()
     {
         var random = new Random(3);
-        var (desk, state, output) = Desk(random: random.Next);
+        var (desk, state, output) = Desk(random: random.Next, only: "fedem");
         var requests = 0;
         for (var minute = 0; minute < 28 * GameClock.Day; minute++)
         {
@@ -174,14 +192,77 @@ public static class ClientTests
         Check.Equal("0,3", string.Join(",", HandoverPlan.Find(new[] { new PackageStack(5, 1, 2), new PackageStack(2, 3, 2) }, 6, 2)!));
     }
 
+    public static void EveryClientGetsATurn()
+    {
+        var random = new Random(5);
+        var (desk, state, output) = Desk(random: random.Next);
+        for (var minute = 0; minute < 28 * GameClock.Day; minute++)
+        {
+            desk.Tick(At(minute), _ => 0.5);
+            Check.True(state.Visits.Count <= 2 && state.RequestsThatDay <= 4, "limits exceeded");
+            Check.Equal(state.Visits.Count, state.Visits.Select(v => v.ClientId).Distinct().Count());
+        }
+        foreach (var profile in Profiles())
+        {
+            var offers = output.Said.Where((said, n) => said.key.StartsWith("offer") && output.Clients[n] == profile.Id).Count();
+            Check.True(offers >= 3, $"{profile.Id} wrote only {offers} times in four weeks");
+        }
+    }
+
+    public static void TwoVisitsDoNotMix()
+    {
+        var (desk, state, output) = Desk();
+        desk.Force("fedem", At(Noon));
+        desk.Force("gg", At(Noon));
+        Check.Equal("ogkush", desk.VisitOf("fedem")!.ProductId);
+        Check.Equal("meth", desk.VisitOf("gg")!.ProductId);
+        desk.Choose("gg", VisitDesk.Accept, At(Noon));
+        Check.Equal(VisitStage.Offered, desk.VisitOf("fedem")!.Stage);
+        desk.Arrived("gg", Noon + 60);
+        desk.Sold("gg", 2);
+        Check.Equal("gg", output.Clients[^1]);
+        Check.Equal("fedem", string.Join(",", state.Visits.Select(v => v.ClientId)));
+    }
+
+    public static void ZladroHagglesUpToTheMarketPrice()
+    {
+        var (desk, _, output) = Desk();
+        desk.Force("zladro", At(Noon));
+        var visit = desk.VisitOf("zladro")!;
+        var first = visit.Price;
+        for (var i = 0; i < 5; i++) desk.Choose("zladro", VisitDesk.HigherPrice, At(Noon));
+        Check.Equal(4, output.Said.Count);
+        Check.True(visit.Price >= first * 1.2 && visit.Price <= visit.MarketValue, $"{first} became {visit.Price} of {visit.MarketValue}");
+        Check.True(!output.Said[^1].labels.Contains(VisitDesk.HigherPrice), "still haggling");
+    }
+
+    public static void ClientsMissingFromTheSaveDoNotWrite()
+    {
+        var random = new Random(3);
+        var (desk, _, output) = Desk(random: random.Next);
+        for (var minute = 0; minute < 14 * GameClock.Day; minute += 5) desk.Tick(At(minute), id => id == "fedem" ? 0.5 : null);
+        Check.True(output.Clients.Count > 0 && output.Clients.All(c => c == "fedem"), "a missing client wrote");
+    }
+
     public static void EveryClientHasEveryText()
     {
-        var texts = Localizer.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Localization", "it.json")));
-        var keys = new List<string> { "where", "confirmed", "door", "sold", "sentAway", "stoodUp", "cancelled", "rejected", "noAnswer" };
+        var messages = new Dictionary<string, int> { ["where"] = 0, ["confirmed"] = 2, ["door"] = 1, ["sold"] = 0, ["sentAway"] = 0, ["stoodUp"] = 0, ["cancelled"] = 0, ["rejected"] = 0, ["noAnswer"] = 0 };
         foreach (var offer in new[] { "offer1", "offer2", "offer3", "priceYes", "priceNo", "laterYes" })
-            keys.AddRange(new[] { offer + ".today", offer + ".tomorrow" });
-        foreach (var profile in Profiles())
-        foreach (var key in keys)
-            Check.True(texts.ContainsKey($"{profile.Id}.{key}"), $"missing {profile.Id}.{key}");
+            messages[offer + ".today"] = messages[offer + ".tomorrow"] = 4;
+        foreach (var language in new[] { "it", "en" })
+        {
+            var texts = Localizer.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Localization", language + ".json")));
+            foreach (var profile in Profiles())
+            foreach (var (key, values) in messages.Concat(Enumerable.Range(2, profile.PriceRounds - 1)
+                .SelectMany(n => new[] { $"priceYes{n}.today", $"priceYes{n}.tomorrow" }).Select(k => KeyValuePair.Create(k, 4))))
+            {
+                Check.True(texts.TryGetValue($"{profile.Id}.{key}", out var text), $"{language}: missing {profile.Id}.{key}");
+                for (var i = 0; i < 4; i++)
+                    Check.True(text!.Contains($"{{{i}}}") == i < values, $"{language}: {profile.Id}.{key}, wrong use of {{{i}}}");
+            }
+        }
     }
+
+    public static void EightClientsAsPlanned() =>
+        Check.Equal("b8,blackmouth,dude,fedem,gg,gyallus,horseman,zladro", string.Join(",", Profiles().Select(p => p.Id).OrderBy(id => id, StringComparer.Ordinal)));
 }

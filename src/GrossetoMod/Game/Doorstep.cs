@@ -10,7 +10,7 @@ namespace GrossetoMod.Game;
 internal static class Doorstep
 {
     /// <summary>False if no walkable point was found near the property's entrance.</summary>
-    public static bool TryFind(Property property, NavMeshAgent agent, out Vector3 spot, out Vector3 lookAt, out string source)
+    public static bool TryFind(Property property, NavMeshAgent agent, IReadOnlyList<Vector3> taken, out Vector3 spot, out Vector3 lookAt, out string source)
     {
         var entry = property.SpawnPoint != null ? property.SpawnPoint.position : property.transform.position;
         var doors = Object.FindObjectsOfType<PropertyDoorController>()
@@ -23,17 +23,17 @@ internal static class Doorstep
             var inside = door.InteriorIntObjs != null && door.InteriorIntObjs.Length > 0 && door.InteriorIntObjs[0] != null
                 ? door.InteriorIntObjs[0].transform.position
                 : door.transform.position;
-            if (!TryAround(property, agent, outside, inside, out spot)) continue;
+            if (!TryAround(property, agent, taken, outside, inside, out spot)) continue;
             lookAt = outside;
             source = $"door {door.name}";
             return true;
         }
         lookAt = property.InteriorSpawnPoint != null ? property.InteriorSpawnPoint.position : property.transform.position;
         source = "spawn point";
-        if (TryAround(property, agent, entry, property.transform.position, out spot)) return true;
+        if (TryAround(property, agent, taken, entry, property.transform.position, out spot)) return true;
         source = "NPC spawn point";
         return property.NPCSpawnPoint != null
-            && TryAround(property, agent, property.NPCSpawnPoint.position, property.transform.position, out spot);
+            && TryAround(property, agent, taken, property.NPCSpawnPoint.position, property.transform.position, out spot);
     }
 
     /// <summary>A point some way off with a complete path to the door, out of the player's reach.</summary>
@@ -53,7 +53,7 @@ internal static class Doorstep
         return false;
     }
 
-    private static bool TryAround(Property property, NavMeshAgent agent, Vector3 center, Vector3 inside, out Vector3 spot)
+    private static bool TryAround(Property property, NavMeshAgent agent, IReadOnlyList<Vector3> taken, Vector3 center, Vector3 inside, out Vector3 spot)
     {
         spot = default;
         var best = -1f;
@@ -63,6 +63,7 @@ internal static class Doorstep
             {
                 var wanted = center + Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward * distance;
                 if (!TrySample(agent, wanted, 1.2f, out var point) || Math.Abs(point.y - center.y) > 2.5f) continue;
+                if (taken.Any(t => Vector3.Distance(t, point) < 1.4f)) continue;
                 if (property.DoBoundsContainPoint(point + Vector3.up * 0.5f)) continue;
                 var away = Vector3.Distance(point, inside);
                 if (away <= best) continue;

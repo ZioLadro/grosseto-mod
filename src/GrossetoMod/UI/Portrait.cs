@@ -1,3 +1,4 @@
+using GrossetoMod.Game;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 
@@ -8,8 +9,11 @@ internal static class Portrait
 {
     private const int Size = 128;
 
-    public static Sprite Create(Color skin, Color hair, Color shirt)
+    public static Sprite Create(ClientLook look)
     {
+        Color skin = look.Skin;
+        var hair = look.Hair;
+        var shirt = look.Clothes[0].Color;
         var background = new Color(0.78f, 0.84f, 0.82f);
         var dark = new Color(0.12f, 0.1f, 0.1f);
         var pixels = new Il2CppStructArray<Color>(Size * Size);
@@ -20,12 +24,17 @@ internal static class Portrait
             var y = (py + 0.5f) / Size * 2f - 1f;
             var color = background;
             if (Oval(x, y, 0f, -1.05f, 0.78f, 0.55f)) color = shirt;
+            if (look.LongHair && Math.Abs(x) < 0.5f && y is > -0.55f and < 0.2f) color = hair;
             if (Math.Abs(x) < 0.17f && y is > -0.65f and < -0.2f) color = skin;
             if (Oval(x, y, 0f, 0.2f, 0.52f, 0.6f)) color = hair;
             if (Oval(x, y, 0f, 0.05f, 0.42f, 0.52f) && y < 0.38f - 0.25f * x) color = skin;
-            if (Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.13f, 0.12f) && !Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.1f, 0.09f)) color = dark;
+            if (look.Glasses == Glasses.Clear && Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.13f, 0.12f) && !Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.1f, 0.09f)) color = dark;
             if (Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.04f, 0.045f)) color = dark;
+            if (look.Glasses == Glasses.Dark && Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.15f, 0.12f)) color = dark;
+            if (look.Moustache && Oval(x, y, 0f, -0.13f, 0.17f, 0.045f)) color = hair;
             if (Oval(x, y, 0f, -0.17f, 0.18f, 0.11f) && y < -0.19f) color = new Color(0.62f, 0.22f, 0.2f);
+            if (look.Hat is { } hat && ((Oval(x, y, 0f, 0.36f, 0.5f, 0.5f) && y > 0.36f)
+                || Oval(x, y, 0f, 0.38f, look.WideBrim ? 0.85f : 0.58f, 0.08f))) color = hat;
             pixels[py * Size + px] = color;
         }
         var texture = new Texture2D(Size, Size) { hideFlags = HideFlags.HideAndDontSave };

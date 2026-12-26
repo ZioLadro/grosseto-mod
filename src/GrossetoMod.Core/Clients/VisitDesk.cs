@@ -20,7 +20,9 @@ public sealed class Visit
     /// <summary>End of the answer time first, end of the wait at the door later.</summary>
     public int DeadlineMinute { get; set; }
     public string PlaceCode { get; set; } = "";
+    /// <summary>The client will not talk about the price any more.</summary>
     public bool PriceDiscussed { get; set; }
+    public int PriceRounds { get; set; }
     public bool TimeDiscussed { get; set; }
 }
 
@@ -69,6 +71,8 @@ public sealed class VisitDesk
     public const string PlacePrefix = "place:";
 
     private const int AnswerMinutes = 240;
+    /// <summary>Walking to the door takes about this long.</summary>
+    private const int WalkMinutes = 45;
     private const double AskedIncrease = 1.1;
 
     private readonly Dictionary<string, ClientProfile> _profiles;
@@ -92,8 +96,8 @@ public sealed class VisitDesk
 
     public Visit? VisitOf(string clientId) => _state.Visits.Find(v => v.ClientId == clientId);
 
-    /// <param name="relation">0 (hates the player) to 1 (best friend).</param>
-    public void Tick(Surroundings now, Func<string, double> relation)
+    /// <param name="relation">0 (hates the player) to 1 (best friend), or null for a client who is not in this save.</param>
+    public void Tick(Surroundings now, Func<string, double?> relation)
     {
         _state.LastMinute = now.Minute;
         foreach (var visit in _state.Visits.ToList()) ExpireIfLate(visit, now);
@@ -103,13 +107,14 @@ public sealed class VisitDesk
             _state.CountedDay = GameClock.DayOf(now.Minute);
             _state.RequestsThatDay = 0;
         }
-        foreach (var profile in _profiles.Values)
+        // Whoever has been waiting longest goes first, or the limits would always favour the same clients.
+        foreach (var profile in _profiles.Values.OrderBy(p => _state.NextRequest.GetValueOrDefault(p.Id, int.MaxValue)).ToList())
         {
-            if (VisitOf(profile.Id) != null) continue;
+            if (VisitOf(profile.Id) != null || relation(profile.Id) is not { } liking) continue;
             if (!_state.NextRequest.TryGetValue(profile.Id, out var due))
             {
-                // A new save: the first message comes soon, so the player meets the client.
-                _state.NextRequest[profile.Id] = now.Minute + 60 + _random(120);
+                // The first client comes soon, the others turn up over the following days.
+                _state.NextRequest[profile.Id] = now.Minute + 60 + _random(_state.NextRequest.Count == 0 ? 120 : 3 * GameClock.Day);
                 continue;
             }
             if (now.Minute < due) continue;
@@ -119,7 +124,7 @@ public sealed class VisitDesk
             var arrival = GameClock.NextVisitTime(now.Minute + 120 + _random(180));
             if (!TryRequest(profile, now, arrival)) continue;
             _state.RequestsThatDay++;
-            ScheduleNext(profile, now.Minute, relation(profile.Id), 1);
+            ScheduleNext(profile, now.Minute, liking, 1);
         }
     }
 
@@ -249,11 +254,15 @@ public sealed class VisitDesk
 
     private void AskHigherPrice(Visit visit)
     {
-        visit.PriceDiscussed = true;
+        var profile = _profiles[visit.ClientId];
         var asked = (int)Math.Ceiling(visit.Price * AskedIncrease);
-        var agreed = asked <= visit.MarketValue * _profiles[visit.ClientId].MaxPriceFactor;
+        var agreed = asked <= visit.MarketValue * profile.MaxPriceFactor;
         if (agreed) visit.Price = asked;
-        Offer(visit, agreed ? "priceYes" : "priceNo", _state.LastMinute);
+        visit.PriceRounds++;
+        visit.PriceDiscussed = !agreed || visit.PriceRounds >= profile.PriceRounds;
+        // "priceYes", then "priceYes2" and so on for those who go on haggling.
+        var yes = visit.PriceRounds > 1 ? $"priceYes{visit.PriceRounds}" : "priceYes";
+        Offer(visit, agreed ? yes : "priceNo", _state.LastMinute);
     }
 
     private void AskLaterTime(Visit visit)
@@ -281,7 +290,7 @@ public sealed class VisitDesk
     {
         visit.Stage = VisitStage.Scheduled;
         visit.PlaceCode = place.Code;
-        visit.ArrivalMinute = Math.Max(visit.ArrivalMinute, minute + 15);
+        visit.ArrivalMinute = Math.Max(visit.ArrivalMinute, minute + WalkMinutes);
         var late = _random(100) >= _profiles[visit.ClientId].PunctualityPercent;
         visit.ActualArrivalMinute = visit.ArrivalMinute + (late ? 15 + _random(45) : 0);
         _output.Say(visit.ClientId, "confirmed", new object[] { GameClock.Format(visit.ArrivalMinute), place.Name }, Array.Empty<Choice>());
@@ -296,8 +305,8 @@ public sealed class VisitDesk
                 End(visit, "noAnswer");
                 break;
             case VisitStage.Waiting when now.Minute >= visit.DeadlineMinute:
-            // The time jumped past the whole visit, usually because the player slept.
-            case VisitStage.Scheduled when now.Minute > visit.ActualArrivalMinute + _profiles[visit.ClientId].PatienceMinutes:
+            // The time jumped past the whole visit, usually because the player slept. A slow walk is not the player's fault.
+            case VisitStage.Scheduled when now.Minute > visit.ActualArrivalMinute + 2 * WalkMinutes + _profiles[visit.ClientId].PatienceMinutes:
                 Offend(visit, 0.5, "stoodUp");
                 break;
         }

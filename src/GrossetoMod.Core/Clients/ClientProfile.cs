@@ -14,6 +14,8 @@ public sealed class ClientProfile
     /// <summary>First offer, relative to the market value.</summary>
     public double PriceFactor { get; set; } = 1;
     public double MaxPriceFactor { get; set; } = 1;
+    /// <summary>How many times the player can ask for more.</summary>
+    public int PriceRounds { get; set; } = 1;
     public int PunctualityPercent { get; set; } = 100;
     public int PatienceMinutes { get; set; } = 60;
     public int VisitsPerWeek { get; set; } = 2;
@@ -23,7 +25,7 @@ public sealed class ClientProfile
         var profiles = JsonSerializer.Deserialize<List<ClientProfile>>(json) ?? new List<ClientProfile>();
         foreach (var p in profiles)
             if (p.Id.Length == 0 || p.WeeklyBudgetMin <= 0 || p.WeeklyBudgetMax < p.WeeklyBudgetMin || p.VisitsPerWeek <= 0
-                || p.PriceFactor <= 0 || p.MaxPriceFactor < p.PriceFactor || p.PatienceMinutes <= 0)
+                || p.PriceFactor <= 0 || p.MaxPriceFactor < p.PriceFactor || p.PatienceMinutes <= 0 || p.PriceRounds <= 0)
                 throw new FormatException($"clients.json: invalid values for '{p.Id}'");
         return profiles;
     }

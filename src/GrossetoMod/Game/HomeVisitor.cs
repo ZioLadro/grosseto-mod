@@ -24,14 +24,17 @@ internal sealed class HomeVisitor
     private readonly MelonLogger.Instance _log;
     private readonly string _promptText;
     private readonly Action _onUsed;
+    private readonly Func<IReadOnlyList<Vector3>> _othersAt;
     private InteractableObject? _prompt;
     private UnityEvent? _oldHovered, _oldStarted;
     private Step _step;
     private Vector3 _door, _lookAt, _start;
     private float _stepStarted, _nextOrder;
 
-    public HomeVisitor(NPC npc, string promptText, Action onUsed, MelonLogger.Instance log)
+    /// <param name="othersAt">Where other visitors are standing or heading.</param>
+    public HomeVisitor(NPC npc, string promptText, Action onUsed, Func<IReadOnlyList<Vector3>> othersAt, MelonLogger.Instance log)
     {
+        _othersAt = othersAt;
         _npc = npc;
         _log = log;
         _promptText = promptText;
@@ -39,6 +42,9 @@ internal sealed class HomeVisitor
     }
 
     public bool Usable => _npc != null && _npc.gameObject != null;
+
+    /// <summary>The place taken at a door, if any.</summary>
+    public Vector3? Spot => _step is Step.Walking or Step.AtDoor ? _door : null;
 
     public bool AtDoor => _step == Step.AtDoor;
 
@@ -77,7 +83,7 @@ internal sealed class HomeVisitor
     {
         ReturnPrompt();
         _npc.Movement.Stop();
-        _npc.Movement.Warp(FedemNpc.Home);
+        _npc.Movement.Warp(ClientNpc.Home);
         SetVisible(false);
         _step = Step.Hidden;
     }
@@ -88,7 +94,7 @@ internal sealed class HomeVisitor
         var property = FindProperty(visit.PlaceCode);
         if (agent == null || property == null)
             throw new InvalidOperationException($"no {(agent == null ? "navigation agent" : $"property '{visit.PlaceCode}'")}");
-        if (!Doorstep.TryFind(property, agent, out _door, out _lookAt, out var source))
+        if (!Doorstep.TryFind(property, agent, _othersAt(), out _door, out _lookAt, out var source))
         {
             // Better in a slightly odd place than a visit that cannot happen.
             source = "fallback, no walkable point";

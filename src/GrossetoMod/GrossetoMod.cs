@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.3.0";
+    public const string Version = "0.4.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -73,6 +73,7 @@ public sealed class GrossetoMelon : MelonMod
         if (GameApi.KeyPressed(_config.GiveKey)) _videoPoker.DebugGive();
         if (GameApi.KeyPressed(_config.SaveKey)) LoggerInstance.Msg($"Debug save requested: {ClientsSave.RequestGameSave()}");
         if (GameApi.KeyPressed(_config.ClientKey)) _clients.DebugRequest();
+        if (GameApi.KeyPressed(_config.NextClientKey)) _clients.DebugNextClient();
         _probe.Update();
     }
 

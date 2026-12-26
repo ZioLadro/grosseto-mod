@@ -17,6 +17,8 @@ internal sealed class DoorSaleScreen
     private Sfx? _sfx;
     private bool _closeRequested;
 
+    public bool IsOpen => _root != null;
+
     public DoorSaleScreen(MelonLogger.Instance log, Localizer texts)
     {
         _log = log;

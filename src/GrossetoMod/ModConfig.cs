@@ -15,6 +15,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _giveKey;
     private readonly MelonPreferences_Entry<Key> _saveKey;
     private readonly MelonPreferences_Entry<Key> _clientKey;
+    private readonly MelonPreferences_Entry<Key> _nextClientKey;
     private readonly MelonPreferences_Entry<float> _laptopPrice;
     private readonly MelonPreferences_Entry<int> _clientsMaxActive;
     private readonly MelonPreferences_Entry<int> _clientsMessagesPerDay;
@@ -31,7 +32,8 @@ internal sealed class ModConfig
         _laptopKey = category.CreateEntry("DebugLaptopKey", Key.F10, description: "Opens the laptop anywhere");
         _giveKey = category.CreateEntry("DebugGiveKey", Key.F11, description: "Gives a laptop and $1000");
         _saveKey = category.CreateEntry("DebugSaveKey", Key.F6, description: "Saves the game at once");
-        _clientKey = category.CreateEntry("DebugClientKey", Key.F7, description: "Fedem writes; once accepted, he comes at once");
+        _clientKey = category.CreateEntry("DebugClientKey", Key.F7, description: "The chosen client writes; once accepted, comes at once; while waiting, gives you the goods");
+        _nextClientKey = category.CreateEntry("DebugNextClientKey", Key.F5, description: "Chooses the next client for the key above");
         _clientsMaxActive = category.CreateEntry("ClientsMaxActive", 2);
         _clientsMessagesPerDay = category.CreateEntry("ClientsMessagesPerDay", 4);
         _laptopPrice = category.CreateEntry("LaptopPrice", 400f);
@@ -45,6 +47,7 @@ internal sealed class ModConfig
     public Key GiveKey => _giveKey.Value;
     public Key SaveKey => _saveKey.Value;
     public Key ClientKey => _clientKey.Value;
+    public Key NextClientKey => _nextClientKey.Value;
     public int ClientsMaxActive => _clientsMaxActive.Value;
     public int ClientsMessagesPerDay => _clientsMessagesPerDay.Value;
     public float LaptopPrice => Math.Max(1f, _laptopPrice.Value);

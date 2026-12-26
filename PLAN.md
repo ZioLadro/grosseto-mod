@@ -189,13 +189,13 @@ Da confermare in gioco:
 - [ ] salvare e ricaricare senza la mod (nella prova la partita non è stata salvata)
 - [x] co-op: la mano si calcola sul PC di chi gioca (deciso il 25 dicembre 2026, al posto dell'host indicato nel prompt)
 
-Comandi di prova (solo con `DebugMode`): F6 salva subito la partita, F7 richiesta di Fedem (dopo averla accettata, F7 lo fa partire subito; mentre aspetta, F7 ti dà la merce), F9 test NavMesh, F10 apre il portatile ovunque, F11 aggiunge un portatile e $1000.
+Comandi di prova (solo con `DebugMode`): F6 salva subito la partita, F5 sceglie il cliente di prova, F7 gli fa mandare una richiesta (dopo averla accettata, F7 lo fa partire subito; mentre aspetta, F7 ti dà la merce), F9 test NavMesh, F10 apre il portatile ovunque, F11 aggiunge un portatile e $1000.
 Il portatile resta registrato anche con il modulo spento, per non lasciare oggetti sconosciuti nei salvataggi.
 
 Nota: su Schedule I 0.4.8f10 `InteractionPrompt` di S1API 3.3.0 non funziona sugli oggetti creati a runtime (`InteractableObject.Awake` fallisce perché manca `_defaultMessage` e Unity disattiva il componente). Usare `Game/UsePrompt.cs`.
 Gli errori interni al gioco finiscono in `Player.log`, non in `Latest.log`: controllare entrambi.
 
-**Fase 3: iniziata, solo Fedem (versione 0.3.0)**
+**Fase 3: gli otto clienti ci sono (versione 0.4.0), manca il co-op**
 - [x] logica di richieste, trattativa, limiti, attesa e scelta delle confezioni, con test
 - [x] Fedem, percorso fino alla porta, consegna, salvataggio: codice scritto e compilato
 - [x] prova in gioco (26/12/2026, un giocatore, camper): aspetto, messaggi, arrivo alla porta, consegna, rifiuto, attesa a vuoto
@@ -203,7 +203,12 @@ Gli errori interni al gioco finiscono in `Player.log`, non in `Latest.log`: cont
 - [x] caricamento della partita con Fedem senza la mod (senza salvarla)
 - [ ] da provare: ricaricamento con visita solo fissata, salvataggio senza la mod, più proprietà, dormire durante una visita, suono del campanello
 - [ ] da tenere d'occhio: "Torna dopo" più volte non ha reagito al clic; causa non trovata, non più ripetuto nelle 8 prove della versione finale (Esc ha sempre chiuso)
-- [ ] altri sette clienti
-- [ ] co-op: consegna anche per i giocatori non host (per ora solo l'host tratta con Fedem)
+- [x] altri sette clienti: aspetto, ritratto, testi it/en, valori della tabella; Zladro accetta fino a tre rilanci
+- [x] prova in gioco dei sette (26/12/2026, un giocatore, camper): messaggi, arrivo e aspetto di tutti; vendita a Blackmouth e Dude; GG mandato via; trattativa con Zladro; fino a quattro clienti insieme, ognuno al suo posto
+- [x] salvataggio e ricaricamento con tre clienti alla porta; caricamento della stessa partita senza la mod (senza salvarla)
+- [x] corretto: chi aspetta solo 30 minuti si offendeva mentre stava ancora arrivando
+- [ ] non provati in gioco: consegna a GG, Horseman, Zladro, Gyallus e B8 (stesso codice degli altri); prodotti diversi dalla marijuana (nella partita di prova non ci sono)
+- [ ] da decidere: 30 minuti di attesa (B8, Gyallus) sono 30 secondi reali, pochi anche con la merce pronta
+- [ ] co-op: consegna anche per i giocatori non host (per ora solo l'host tratta con i clienti)
 
-Fedem non è un `Customer` del gioco, così il gioco non gli assegna affari suoi. Di conseguenza la schermata di vendita originale, che richiede un `Customer`, non è riutilizzabile: la consegna usa una finestra della mod.
+I clienti non sono `Customer` del gioco, così il gioco non assegna loro affari suoi. Di conseguenza la schermata di vendita originale, che richiede un `Customer`, non è riutilizzabile: la consegna usa una finestra della mod.
