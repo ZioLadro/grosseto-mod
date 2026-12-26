@@ -256,7 +256,7 @@ Tasti di prova in più: Pag↓ dà cibo e ciotola e porta dal gatto, Pag↑ fa p
 - [x] fotogrammi nello stesso punto, con e senza l'area disegnata: 94 contro 99 a mezzogiorno (−5%); alle 22, 97 contro 101 (−4%) e in una seconda misura 103 contro 115 (−10%)
 - [x] **approvazione dello stile**
 - [ ] non provati: co-op, personaggi del gioco sul NavMesh nuovo, resto della barriera (controllata solo dai test), pioggia, poliziotti e coprifuoco in piazza, notte passata a Grosseto
-- [ ] rinviati alle fasi 6c-6d: altri monumenti, appartamento, mappa sul telefono
+- [ ] rinviati alla fase 6d: appartamento, mappa sul telefono
 
 Tasti di prova in più: Canc porta a Grosseto e ritorno, Backspace mette l'orologio alle 22, F1 misura i fotogrammi con e senza la città.
 `PlayerCamera.LookAt` del gioco dopo un teletrasporto lungo finisce per guardare il cielo o il suolo: girare il giocatore con `Teleport` e poi `ResetRotation`.
@@ -272,8 +272,20 @@ Tasti di prova in più: Canc porta a Grosseto e ritorno, Backspace mette l'orolo
 - [x] prova in gioco (27/12/2026, un giocatore): giro dei 39 luoghi noti, tutti raggiungibili a piedi sul NavMesh; una rampa salita a piedi; strade, porte e mura di giorno e di sera; "I'm Stuck" riporta a Hyland Point
 - [x] fotogrammi: piazza a mezzogiorno 91 con l'area e 95 senza (−4%); mura a est, 95 e 101 a mezzogiorno (−6%), 101 e 109 alle 22 (−7%); mura a sud alle 22, 87 e 106 (**−18%**, il punto peggiore). Hyland Point, stessa partita: 65 a mezzogiorno, 72 di sera, quindi in assoluto Grosseto resta più veloce della mappa originale
 - [x] salvataggio fatto sulle mura: il giocatore è scritto alla pensilina, la partita si carica senza la mod; nessun errore nei log
-- [ ] strada da rimisurare con il portatile in carica. A batteria il driver si ferma a 30 e vale solo la misura sotto carico (Corso Carducci, −8%)
+- [x] strada rimisurata nella 6c. A batteria il driver si ferma a 30 e vale solo la misura sotto carico (Corso Carducci, −8%)
 - [ ] non provati: barriera esterna in gioco (solo test), co-op, pioggia
-- [ ] i monumenti fuori dalla piazza (Fortezza, San Francesco, pozzi) sono case comuni o mancano: Fase 6c
+- [x] i monumenti fuori dalla piazza: Fase 6c
+
+**Fase 6c: monumenti, versione 0.10.0**
+- [x] Fortezza, sul suo bastione: Cassero Senese (pietra, terrazza coperta, doppio arco bianco e nero, stemma di Siena), muro della cittadella con porta e stemma mediceo, casette, cappella di Santa Barbara, piazza d'Armi con il pozzo ottagonale
+- [x] San Francesco: facciata, tabernacolo di legno, campanile, chiostro visitabile con il pozzo della Bufala. Nella realtà al chiostro si arriva dall'interno: qui c'è un passaggio aperto ad arco
+- [x] pozzo dello Spedale; chiese della Misericordia, di San Pietro e dei Bigi con il convento delle Clarisse; Porta Vecchia in travertino; colori propri per Cassero del Sale e museo
+- [x] statue: Andrea da Grosseto, San Francesco, Socci, Garibaldi, Mazzini, obelisco ai caduti con i quattro leoni
+- [x] forme da foto e descrizioni di Wikipedia e Wikimedia Commons, guardate e non copiate; misure in pianta da OpenStreetMap, altezze scelte a occhio
+- [x] cornici delle finestre senza facce nascoste: da 1,19 a 1,00 milioni di triangoli, stesso aspetto
+- [x] prova in gioco (27/12/2026, un giocatore): 54 luoghi su 54 raggiungibili sul NavMesh; porta della Fortezza e arco del chiostro attraversati a piedi; salvataggio nel chiostro, partita caricata senza la mod
+- [x] fotogrammi con l'area e senza: Corso Carducci a mezzogiorno 80 e 86 (−7%); mura a sud a mezzogiorno 98 e 101 (−3%), alle 22 101 e 109 (−7%, prima −18%); chiostro alle 22 93 e 100 (−7%)
+- [ ] non si entra negli edifici; il Cassero non ha l'interno; i monumenti ai bombardamenti e all'alluvione, fuori dalle mura, mancano
+- [ ] non provati: co-op, pioggia, personaggi del gioco a Grosseto
 
 In più: `DebugTourKey` (Ins) porta da un luogo noto all'altro e controlla i percorsi. L'anteprima accetta `~Nome della via` e `@nome:x,y,z:x,y,z`.

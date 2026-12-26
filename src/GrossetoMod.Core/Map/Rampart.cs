@@ -309,12 +309,15 @@ public sealed class Rampart
     {
         const float springing = 1.75f, opening = 3.5f, rail = Height + ParapetHeight;
         var center = g.Width / 2f;
+        // Porta Vecchia is older than the walls: still the stone of the medieval gate.
+        var old = g.Name == "Porta Vecchia";
         foreach (var front in new[] { true, false })
         {
             var start = front ? g.Start : g.Start + g.Inwards * g.Length + g.Along * g.Width;
             var side = front ? 1f : -1f;
             var wall = new Facade(mesh, new Frame(Ground(start), Ground(g.Along * side), Vector3.UnitY, Ground(-g.Inwards * side)), g.Width);
-            if (front) wall.Archway(Arch.Round, 0f, g.Width, Height, opening, springing, g.Length, Paint.OldBrick, Paint.Shade(Paint.OldDarkBrick, 1.1f));
+            if (front) wall.Archway(Arch.Round, 0f, g.Width, Height, opening, springing, g.Length, old ? Paint.WarmStone : Paint.OldBrick, Paint.Shade(Paint.OldDarkBrick, 1.1f));
+            if (old && front) mesh.At(Detail.Near, () => Blocks(wall, center, springing, opening));
             wall.Band(Arch.Round, center, 0f, springing, opening, 0.32f, 0.1f, Paint.WarmStone, Paint.Shade(Paint.WarmStone, 0.92f));
             wall.Slab(0f, Height - 0.3f, g.Width, Height - 0.05f, 0.16f, Paint.WarmStone);
             wall.Slab(0f, Height, g.Width, rail, ParapetThick, Paint.OldBrick, true, from: -ParapetThick);
@@ -328,6 +331,20 @@ public sealed class Rampart
         Vector3 Deck(float x, float depth) => Ground(g.Start + g.Along * x + g.Inwards * depth, Height + 0.012f);
         mesh.Face(Vector3.UnitY, Paint.Gravel, true, Surface.Plain, Deck(0f, 0f), Deck(g.Width, 0f), Deck(g.Width, g.Length), Deck(0f, g.Length));
         mesh.At(Detail.Near, () => mesh.Light(Ground(g.Middle(g.Length / 2f), 2.6f)));
+    }
+
+    /// <summary>Blocks of travertine around an arch.</summary>
+    private static void Blocks(Facade wall, float center, float springing, float opening)
+    {
+        var random = new Random(1244);
+        for (var y = 0.05f; y < Height - 0.4f; y += 0.38f)
+        for (var x = 0.04f; x < wall.Width - 0.3f;)
+        {
+            var next = Math.Min(wall.Width - 0.04f, x + 0.4f + (float)random.NextDouble() * 0.45f);
+            var middle = new Vector2((x + next) / 2f - center, Math.Max(0f, y + 0.36f - springing));
+            if (middle.Length() > opening / 2f + 0.3f || y > springing + opening / 2f) wall.Rect(x, y, next - 0.03f, y + 0.35f, 0.02f, Paint.Grain(Paint.WarmStone, random));
+            x = next;
+        }
     }
 
     private static void BuildRamp(MapMesh mesh, Ramp r)

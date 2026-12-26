@@ -47,6 +47,13 @@ for (var i = 0; i < plan.Ramps.Count; i++)
 }
 foreach (var (name, at, _) in mesh.Places.Where(p => p.At.Y > 1f && !plan.IsOnTop(new Vector2(p.At.X, p.At.Z)))) Console.WriteLine($"not on the walls: {name} {at}");
 foreach (var s in plan.Stretches) Console.WriteLine($"stretch top {Outline.Area(s.Top):0} m2, {s.Top.Count} corners");
+// What is drawn around each known place, with the distance used by the game.
+if (args.Contains("load"))
+    foreach (var (name, at, _) in mesh.Places)
+    {
+        var near = mesh.Triangles.Where(t => t.Detail == Detail.Near && Vector3.Distance(new(t.A.X, 0f, t.A.Z), new(at.X, 0f, at.Z)) < 36f).ToList();
+        Console.WriteLine($"{name}: {near.Count} small triangles; " + string.Join(", ", near.GroupBy(t => t.Color).OrderByDescending(g => g.Count()).Take(5).Select(g => $"{mesh.Colors[g.Key]:X6} {g.Count()}")));
+    }
 // A street by name: ~Corso Carducci
 foreach (var name in args.Where(a => a.StartsWith('~')).Select(a => a[1..]))
 {

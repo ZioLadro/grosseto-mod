@@ -105,6 +105,36 @@ public static class MapTests
         foreach (var r in Walls.Ramps) Check.True(Reached(r.Bottom), $"the ramp at {r.At} cannot be reached");
     }
 
+    public static void MonumentsStandInTheirPlace()
+    {
+        foreach (var name in Monuments.Names)
+        {
+            Check.True(Plan.Points.ContainsKey(name), $"{name} is not in the plan");
+            Check.True(Town.Places.Any(p => p.Name == name), $"{name} cannot be visited");
+        }
+        var ids = new[] { Churches.SanFrancescoId, Churches.CloisterId, Churches.MisericordiaId, Churches.SanPietroId, Churches.ClarisseId, Fortress.KeepId, Fortress.HousesId, Fortress.ChapelId };
+        foreach (var id in ids.Concat(Monuments.Styles.Keys)) Check.True(Plan.Buildings.Any(b => b.Id == id), $"building {id} is not in the plan");
+        // The citadel is drawn at the height of the walls: it must stand on them.
+        foreach (var lot in Plan.Buildings.Where(b => b.Id is Fortress.KeepId or Fortress.HousesId or Fortress.ChapelId))
+            foreach (var p in lot.Outline) Check.True(Walls.IsOnTop(p), $"{lot.Name} hangs over the edge at {p}");
+    }
+
+    public static void KnownPlacesAreFree()
+    {
+        foreach (var place in Town.Places)
+            for (var i = 0; i < 8; i++)
+                Check.True(Hit(place.At + Vector3.UnitY * 0.9f, Towards(i, 8)) > 0.35f, $"something stands on {place.Name}");
+    }
+
+    public static void PassagesOfTheMonumentsAreOpen()
+    {
+        var gate = Fortress.Gate - Fortress.GateInwards * 3f;
+        var inwards = new Vector3(Fortress.GateInwards.X, 0f, Fortress.GateInwards.Y);
+        Check.True(Hit(new Vector3(gate.X, Rampart.Height + 1f, gate.Y), inwards) > 6f, "the gate of the fortress is closed");
+        // From the square, through the arch, into the cloister.
+        Check.True(Hit(new Vector3(27f, 1f, 283.3f) * new Vector3(OldTown.Scale, 1f, OldTown.Scale), Vector3.UnitX) > 6f, "the way into the cloister is closed");
+    }
+
     private static Vector3 Towards(int i, int count) => new(MathF.Cos(i * MathF.Tau / count), 0f, MathF.Sin(i * MathF.Tau / count));
 
     /// <summary>Distance to the first solid face looking at the ray, as the game sees them.</summary>

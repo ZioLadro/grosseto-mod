@@ -81,15 +81,7 @@ public static class Canapone
         }
 
         void Block(float half, float y0, float y1, uint color) => mesh.Box(f, -half, y0, -half, half, y1, half, color, true);
-        void Head(Frame neck, float r, uint color)
-        {
-            mesh.Turned(neck, color, 8, false, new Ring(0f, r * 0.55f, r * 0.6f), new Ring(r * 0.6f, r * 0.9f, r), new Ring(r * 1.5f, r * 0.95f, r * 1.05f), new Ring(r * 2.1f, r * 0.7f, r * 0.8f), new Ring(r * 2.4f, r * 0.3f, r * 0.3f));
-            mesh.Box(neck, -r * 0.13f, r * 0.9f, r * 0.8f, r * 0.13f, r * 1.4f, r * 1.25f, color);
-        }
-        void Limb(Frame body, Vector3 a, Vector3 b, Vector3 c, float r, uint color)
-        {
-            mesh.Rod(body.At(a.X, a.Y, a.Z), body.At(b.X, b.Y, b.Z), r, color, 6);
-            mesh.Rod(body.At(b.X, b.Y, b.Z), body.At(c.X, c.Y, c.Z), r * 0.85f, color, 6);
-        }
+        void Head(Frame neck, float r, uint color) => Figure.Head(mesh, neck, r, color);
+        void Limb(Frame body, Vector3 a, Vector3 b, Vector3 c, float r, uint color) => Figure.Limb(mesh, body, a, b, c, r, color);
     }
 }

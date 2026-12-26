@@ -146,12 +146,12 @@ public static class Cathedral
     }
 
     /// <summary>The bare stone wall: a scatter of blocks of different shades.</summary>
-    private static void Rubble(Facade wall, float height)
+    public static void Rubble(Facade wall, float height)
     {
         var random = new Random(7);
         for (var y = 0.05f; y < height - 0.3f; y += 0.36f)
             for (var x = 0.05f + (float)random.NextDouble() * 0.5f; x < wall.Width - 0.5f; x += 0.75f + (float)random.NextDouble() * 0.6f)
-                wall.Slab(x, y, Math.Min(wall.Width - 0.05f, x + 0.5f + (float)random.NextDouble() * 0.25f), y + 0.3f, 0.02f + (float)random.NextDouble() * 0.05f, Paint.Shade(Paint.WarmStone, 0.84f + (float)random.NextDouble() * 0.24f));
+                wall.Slab(x, y, Math.Min(wall.Width - 0.05f, x + 0.5f + (float)random.NextDouble() * 0.25f), y + 0.3f, 0.02f + (float)random.NextDouble() * 0.05f, Paint.Grain(Paint.WarmStone, random));
     }
 
     private static void ArchedWindow(Facade wall, float x, float bottom, float height, float width)

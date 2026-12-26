@@ -23,26 +23,28 @@ public static class OldTown
     {
         var layout = MapLayout.Read(layoutJson, Scale);
         var rampart = Rampart.Plan(layout);
+        var monuments = new Monuments(layout, rampart);
         var mesh = new MapMesh();
         var lots = new Lots(layout.Buildings.Concat(layout.Backdrop));
 
         Country(mesh, layout);
         Streets.Build(mesh, layout, rampart, lots);
-        rampart.Build(mesh, p => !lots.Near(p, 1.2f) && !rampart.Passages.Any(g => g.Contains(p, 2f)) && !rampart.Ramps.Any(r => r.Contains(p, 1.5f)));
+        rampart.Build(mesh, p => !lots.Near(p, 1.2f) && !monuments.Claims(p, 1.2f) && !rampart.Passages.Any(g => g.Contains(p, 2f)) && !rampart.Ramps.Any(r => r.Contains(p, 1.5f)));
         PiazzaDante.Build(mesh, layout, lots);
+        monuments.Build(mesh, lots);
         foreach (var lot in layout.Buildings.Concat(layout.Backdrop))
         {
-            if (PiazzaDante.Owns(lot.Id) || InTheWay(lot, rampart)) continue;
+            if (PiazzaDante.Owns(lot.Id) || Monuments.Owns(lot.Id) || InTheWay(lot, rampart)) continue;
             var raised = rampart.IsOnTop(Outline.Center(lot.Outline));
             if (raised) TownHouse.Shell(mesh, lot.Outline, 0f, Rampart.Height, Paint.DarkStone, true);
             mesh.Rise = raised ? Rampart.Height : 0f;
-            TownHouse.Build(mesh, lot.Outline, Ordinary(lot), lot.Id, lots.LooksOnto);
+            TownHouse.Build(mesh, lot.Outline, Monuments.Styles.TryGetValue(lot.Id, out var style) ? style : Ordinary(lot), lot.Id, lots.LooksOnto);
             mesh.Rise = 0f;
         }
         foreach (var fence in layout.Fences)
             for (var i = 0; i + 1 < fence.Count; i++)
                 if (!rampart.Covers(fence[i]) && !rampart.Covers(fence[i + 1])) Furniture.GardenWall(mesh, fence[i], fence[i + 1]);
-        Trees(mesh, layout, rampart, lots);
+        Trees(mesh, layout, rampart, lots, monuments);
         Barrier(mesh, layout.OuterWall);
         AddPlaces(mesh, layout, rampart, lots);
         return mesh;
@@ -53,7 +55,12 @@ public static class OldTown
         void Add(string name, Vector2 at, float height, Vector2 towards) => mesh.Places.Add((name, Ground(at, height + 0.1f), MathF.Atan2(towards.X, towards.Y) * 180f / MathF.PI));
         foreach (var name in new[] { "Corso Carducci", "Via Mazzini", "Via Amiata", "Via Garibaldi" })
             if (layout.Streets.Where(s => s.Name == name && !rampart.Covers(s.Line[s.Line.Count / 2])).OrderByDescending(s => (s.Line[^1] - s.Line[0]).Length()).FirstOrDefault() is { } street)
-                Add(name, street.Line[street.Line.Count / 2], 0f, street.Line[^1] - street.Line[0]);
+            {
+                // The middle of the street, or the nearest wide enough spot.
+                var middle = street.Line[street.Line.Count / 2];
+                var spots = street.Line.Zip(street.Line.Skip(1), (a, b) => Enumerable.Range(0, 11).Select(i => Vector2.Lerp(a, b, i / 10f))).SelectMany(p => p).OrderBy(p => Vector2.Distance(p, middle)).ToList();
+                Add(name, spots.FirstOrDefault(p => !lots.Near(p, 0.8f) && !Enumerable.Range(0, 8).Any(i => rampart.Covers(p + new Vector2(MathF.Cos(i * MathF.PI / 4f), MathF.Sin(i * MathF.PI / 4f)))) && !rampart.Passages.Any(g => g.Contains(p, 1f)), middle), 0f, street.Line[^1] - street.Line[0]);
+            }
         foreach (var g in rampart.Passages)
         {
             Add($"{g.Name}, inside", g.Middle(g.Length + 2.5f), 0f, -g.Inwards);
@@ -109,7 +116,7 @@ public static class OldTown
         TownHouse.Cap(mesh, layout.OuterWall, 0f, Paint.Paving, true, true);
     }
 
-    private static void Trees(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots)
+    private static void Trees(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots, Monuments monuments)
     {
         var random = new Random(1572);
         var standing = new List<Vector2>();
@@ -118,7 +125,7 @@ public static class OldTown
         {
             var raised = rampart.IsOnTop(at);
             // Not in a house, a gate, a street or another tree.
-            if (!Outline.Contains(barrier, at) || lots.Near(at, 0.9f) || !raised && rampart.Covers(at) || standing.Any(p => Vector2.Distance(p, at) < 2.6f)
+            if (!Outline.Contains(barrier, at) || lots.Near(at, 0.9f) || monuments.Claims(at, 1.2f) || !raised && rampart.Covers(at) || standing.Any(p => Vector2.Distance(p, at) < 2.6f)
                 || rampart.Passages.Any(g => g.Contains(at, 3f)) || rampart.Ramps.Any(r => r.Contains(at, 1.5f)) || Vector2.Distance(at, Vector2.Zero) < 26f
                 || !raised && layout.Streets.Any(s => !s.Foot && Streets.Distance(at, s.Line) < s.Width / 2f + 0.4f)) continue;
             standing.Add(at);

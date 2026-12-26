@@ -30,6 +30,8 @@ public sealed record HouseStyle
     public int Balcony { get; init; }
     public Crown Crown { get; init; }
     public float BayWidth { get; init; } = 2.6f;
+    /// <summary>Shop windows among the doors of the ground floor.</summary>
+    public bool Shops { get; init; } = true;
     /// <summary>A street lamp on the longest side.</summary>
     public bool Lamp { get; init; }
     /// <summary>Small details, worth their triangles only near the player.</summary>
@@ -248,7 +250,7 @@ public static class TownHouse
                     wall.Fill(Arch.Round, center, 0f, 2.05f, 1.1f, 0.07f, door);
                     wall.Rect(center - 0.015f, 0f, center + 0.015f, 2.5f, 0.075f, Paint.DarkWood);
                     break;
-                case 1:
+                case 1 when style.Shops:
                     var sign = Paint.Signs[random.Next(Paint.Signs.Length)];
                     wall.Mesh.At(Detail.Far, () =>
                     {
@@ -284,7 +286,10 @@ public static class TownHouse
     private static void Window(Facade wall, HouseStyle style, float center, float bottom, float width, float height, Random random, bool shutters)
     {
         var springing = style.Window == Arch.Flat ? bottom + height : bottom + height - Facade.Rise(style.Window, width) * 0.6f;
-        wall.Band(style.Window, center, bottom, springing, width, 0.1f, 0.05f, style.Trim);
+        // There are thousands of these. A flat frame is one slab with the panes painted in front: no hidden faces.
+        var pane = style.Window == Arch.Flat ? 0.055f : 0.02f;
+        if (style.Window == Arch.Flat) wall.Slab(center - width / 2f - 0.1f, bottom, center + width / 2f + 0.1f, springing + 0.1f, 0.05f, style.Trim);
+        else wall.Band(style.Window, center, bottom, springing, width, 0.1f, 0.05f, style.Trim);
         wall.Slab(center - width / 2f - 0.15f, bottom - 0.1f, center + width / 2f + 0.15f, bottom, 0.12f, style.Trim);
         var closed = shutters && style.Shutter != 0 && random.Next(4) == 0;
         var lit = !closed && random.Next(3) == 0;
@@ -297,14 +302,14 @@ public static class TownHouse
         });
         if (closed)
         {
-            wall.Fill(style.Window, center, bottom, springing, width, 0.03f, style.Shutter);
-            for (var y = bottom + 0.12f; style.Fine && y < springing - 0.05f; y += 0.14f) wall.Rect(center - width / 2f + 0.06f, y, center + width / 2f - 0.06f, y + 0.035f, 0.036f, Paint.Shade(style.Shutter, 0.7f));
-            wall.Rect(center - 0.02f, bottom, center + 0.02f, springing, 0.04f, Paint.Shade(style.Shutter, 0.6f));
+            wall.Fill(style.Window, center, bottom, springing, width, pane + 0.005f, style.Shutter);
+            for (var y = bottom + 0.12f; style.Fine && y < springing - 0.05f; y += 0.14f) wall.Rect(center - width / 2f + 0.06f, y, center + width / 2f - 0.06f, y + 0.035f, pane + 0.011f, Paint.Shade(style.Shutter, 0.7f));
+            wall.Rect(center - 0.02f, bottom, center + 0.02f, springing, pane + 0.015f, Paint.Shade(style.Shutter, 0.6f));
             return;
         }
-        wall.Fill(style.Window, center, bottom, springing, width, 0.02f, Paint.Glass, lit ? Surface.Window : Surface.Plain);
-        wall.Rect(center - 0.025f, bottom, center + 0.025f, springing, 0.03f, Paint.White);
-        wall.Rect(center - width / 2f, bottom + height * 0.6f, center + width / 2f, bottom + height * 0.6f + 0.04f, 0.03f, Paint.White);
+        wall.Fill(style.Window, center, bottom, springing, width, pane, Paint.Glass, lit ? Surface.Window : Surface.Plain);
+        wall.Rect(center - 0.025f, bottom, center + 0.025f, springing, pane + 0.01f, Paint.White);
+        wall.Rect(center - width / 2f, bottom + height * 0.6f, center + width / 2f, bottom + height * 0.6f + 0.04f, pane + 0.01f, Paint.White);
         if (!shutters || style.Shutter == 0 || style.Window != Arch.Flat) return;
         foreach (var side in new[] { -1f, 1f })
         {
