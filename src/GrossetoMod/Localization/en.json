@@ -232,5 +232,8 @@
   "zladro.priceYes2.today": "Again?! You've got a heart of stone. ${2} for {0} x {1}, today at {3}. Happy now?",
   "zladro.priceYes2.tomorrow": "Again?! You've got a heart of stone. ${2} for {0} x {1}, tomorrow at {3}. Happy now?",
   "zladro.priceYes3.today": "${2}! You plucked me clean, satisfied? {0} x {1}, today at {3}. There is no more, not even in your dreams.",
-  "zladro.priceYes3.tomorrow": "${2}! You plucked me clean, satisfied? {0} x {1}, tomorrow at {3}. There is no more, not even in your dreams."
+  "zladro.priceYes3.tomorrow": "${2}! You plucked me clean, satisfied? {0} x {1}, tomorrow at {3}. There is no more, not even in your dreams.",
+  "sale.asking": "One moment...",
+  "sale.taken": "Too late: another player is dealing with this client, or the client has left.",
+  "sale.silent": "The host is not answering. Nothing was handed over: try again."
 }

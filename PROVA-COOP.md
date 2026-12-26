@@ -1,0 +1,33 @@
+# Prova co-op con due PC
+
+Il co-op non è mai stato provato con due PC: questa è la prima volta. Usate una partita di prova, non una a cui tenete.
+
+## Preparazione
+
+1. Servono due PC e due account Steam con Schedule I, stessa versione del gioco (0.4.8f10).
+2. Sul secondo PC installate MelonLoader 0.7.3 e avviate il gioco una volta, poi chiudetelo.
+3. Sul secondo PC installate S1API.Forked 3.3.0 (la versione usata sul primo).
+4. Copiate `Mods\GrossetoMod.dll` dal primo PC nella cartella `Mods` del secondo. Il file deve essere identico: con versioni diverse la mod si spegne da sola su chi non è host.
+5. Fate una copia dei salvataggi: `%USERPROFILE%\AppData\LocalLow\TVGS\Schedule I\Saves`.
+6. Per i tasti di prova, `DebugMode` deve essere `true` in `UserData\GrossetoMod.cfg`, nella cartella del gioco, su tutti e due i PC (il file nasce al primo avvio con la mod).
+
+Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host: richiesta, poi arrivo immediato. **F7** su chi vende: merce richiesta, quando il cliente è alla porta.
+
+## Prova
+
+L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
+
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.5.0».
+2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte.
+3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
+4. L'host preme ancora F7: Fedem arriva. Entrambi lo vedono camminare, vestito allo stesso modo.
+5. Chi non è host si avvicina, preme F7 per avere la merce, poi E e «Consegna». Deve perdere la merce e ricevere i soldi lui, non l'host.
+6. Dopo la vendita Fedem ringrazia e se ne va su entrambi i PC.
+7. Con un altro cliente (F5 su tutti e due i PC): tutti e due aprite la finestra e premete «Consegna» insieme. Solo uno vende; all'altro la finestra si chiude o dice «Troppo tardi», e la merce gli resta.
+8. Con un altro cliente ancora: chi non è host preme «Manda via». Il cliente se ne va per entrambi.
+9. Con un cliente alla porta, chi non è host esce e rientra: ritrova il cliente e può vendergli.
+10. L'host salva, uscite, ricaricate: i clienti in attesa sono ancora lì.
+
+## Dopo
+
+Tenete da parte `MelonLoader\Latest.log` di **tutti e due** i PC, prima di riavviare il gioco: ogni avvio lo riscrive.

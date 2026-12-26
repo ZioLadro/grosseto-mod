@@ -1,12 +1,9 @@
 using GrossetoMod.Core.Clients;
-using Il2CppScheduleOne.Dialogue;
-using Il2CppScheduleOne.Interaction;
 using Il2CppScheduleOne.Property;
 using MelonLoader;
 using S1API.Entities;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.Events;
 
 namespace GrossetoMod.Game;
 
@@ -22,29 +19,28 @@ internal sealed class HomeVisitor
 
     private readonly NPC _npc;
     private readonly MelonLogger.Instance _log;
-    private readonly string _promptText;
-    private readonly Action _onUsed;
     private readonly Func<IReadOnlyList<Vector3>> _othersAt;
-    private InteractableObject? _prompt;
-    private UnityEvent? _oldHovered, _oldStarted;
+    private readonly DoorPrompt _prompt;
     private Step _step;
     private Vector3 _door, _lookAt, _start;
     private float _stepStarted, _nextOrder;
 
     /// <param name="othersAt">Where other visitors are standing or heading.</param>
-    public HomeVisitor(NPC npc, string promptText, Action onUsed, Func<IReadOnlyList<Vector3>> othersAt, MelonLogger.Instance log)
+    public HomeVisitor(NPC npc, DoorPrompt prompt, Func<IReadOnlyList<Vector3>> othersAt, MelonLogger.Instance log)
     {
         _othersAt = othersAt;
         _npc = npc;
         _log = log;
-        _promptText = promptText;
-        _onUsed = onUsed;
+        _prompt = prompt;
     }
 
     public bool Usable => _npc != null && _npc.gameObject != null;
 
     /// <summary>The place taken at a door, if any.</summary>
     public Vector3? Spot => _step is Step.Walking or Step.AtDoor ? _door : null;
+
+    /// <summary>On the way, at a door or going away.</summary>
+    public bool About => _step != Step.Hidden;
 
     public bool AtDoor => _step == Step.AtDoor;
 
@@ -68,7 +64,7 @@ internal sealed class HomeVisitor
             case Step.Walking:
                 return Walk();
             case Step.AtDoor:
-                RefreshPrompt();
+                _prompt.Refresh();
                 if (Distance(_door) > 2.5f) Order(_door);
                 else if (!_npc.Movement.IsMoving) _npc.Movement.FacePoint(LookTarget());
                 return false;
@@ -81,7 +77,7 @@ internal sealed class HomeVisitor
 
     public void Hide()
     {
-        ReturnPrompt();
+        _prompt.Return();
         _npc.Movement.Stop();
         _npc.Movement.Warp(ClientNpc.Home);
         SetVisible(false);
@@ -127,7 +123,7 @@ internal sealed class HomeVisitor
         }
         _npc.Movement.Stop();
         _npc.Movement.FacePoint(LookTarget());
-        TakePrompt();
+        _prompt.Take();
         _step = Step.AtDoor;
         _log.Msg($"{_npc.ID}: at the door after {Time.time - _stepStarted:0}s");
         return true;
@@ -135,43 +131,10 @@ internal sealed class HomeVisitor
 
     private void Leave()
     {
-        ReturnPrompt();
+        _prompt.Return();
         _step = Step.Leaving;
         _stepStarted = Time.time;
         _nextOrder = 0f;
-    }
-
-    /// <summary>
-    /// Uses the game's own talk prompt on the character, which works at any distance, and points it
-    /// at our screen instead of the usual small talk.
-    /// </summary>
-    private void TakePrompt()
-    {
-        if (_prompt != null) return;
-        var controller = _npc.gameObject.GetComponentInChildren<DialogueController>(true);
-        _prompt = controller == null ? null : controller._interactable;
-        if (_prompt == null) throw new InvalidOperationException($"{_npc.ID} has no talk prompt");
-        _oldHovered = _prompt.onHovered;
-        _oldStarted = _prompt.onInteractStart;
-        _prompt.onHovered = new UnityEvent();
-        _prompt.onInteractStart = new UnityEvent();
-        _prompt.onInteractStart.AddListener((UnityAction)_onUsed);
-        RefreshPrompt();
-    }
-
-    private void RefreshPrompt()
-    {
-        if (_prompt == null) return;
-        _prompt.SetMessage(_promptText);
-        _prompt.SetInteractableState(InteractableObject.EInteractableState.Default);
-    }
-
-    private void ReturnPrompt()
-    {
-        if (_prompt == null) return;
-        _prompt.onHovered = _oldHovered;
-        _prompt.onInteractStart = _oldStarted;
-        _prompt = null;
     }
 
     /// <summary>Repeated now and then: the game's own behaviours can interrupt a walk.</summary>

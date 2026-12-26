@@ -3,6 +3,10 @@ namespace GrossetoMod.Core.Net;
 public enum MessageType : byte
 {
     Hello = 1,
+    /// <summary>Player to host: send me the state of the doors. Repeated, so it also says "still here".</summary>
+    AskDoors = 2,
+    Doors = 3,
+    Deal = 4,
 }
 
 /// <summary>Outer frame of every mod message: "GR", protocol version, type, payload.</summary>

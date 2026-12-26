@@ -1,6 +1,7 @@
 using System.Text.Json;
 using GrossetoMod.Core.Clients;
 using GrossetoMod.Core.Localization;
+using GrossetoMod.Core.Net;
 
 public static class ClientTests
 {
@@ -190,6 +191,74 @@ public static class ClientTests
         Check.True(HandoverPlan.Find(new[] { new PackageStack(5, 3, 4) }, 3, 2) == null, "package split");
         // Greedy alone would take the 5 and fail.
         Check.Equal("0,3", string.Join(",", HandoverPlan.Find(new[] { new PackageStack(5, 1, 2), new PackageStack(2, 3, 2) }, 6, 2)!));
+    }
+
+    private static (VisitDesk desk, SaleDesk sales, Output output, int token) AtTheDoor()
+    {
+        var (desk, _, output) = Desk();
+        desk.Force("fedem", At(Noon));
+        desk.Choose("fedem", VisitDesk.Accept, At(Noon));
+        desk.Arrived("fedem", Noon + 60);
+        return (desk, new SaleDesk(desk), output, desk.VisitOf("fedem")!.DeadlineMinute);
+    }
+
+    private static DealMessage Deal(DealStep step, int token, int quality = 2) => new() { Step = step, ClientId = "fedem", Token = token, Quality = quality };
+
+    public static void OnlyOnePlayerSellsToAClient()
+    {
+        var (desk, sales, output, token) = AtTheDoor();
+        Check.Equal(DealStep.Granted, sales.Handle(7, Deal(DealStep.Ask, token), 0)!.Value);
+        Check.Equal(DealStep.Refused, sales.Handle(SaleDesk.Host, Deal(DealStep.Ask, token), 1)!.Value);
+        // Neither the other player's reports nor a refusal can touch the deal.
+        sales.Handle(8, Deal(DealStep.Done, token), 1);
+        sales.Handle(8, Deal(DealStep.SendAway, token), 1);
+        sales.Handle(8, Deal(DealStep.GivenUp, token), 1);
+        Check.True(sales.IsHeld("fedem", 1) && desk.VisitOf("fedem") != null, "the deal was stolen");
+        sales.Handle(7, Deal(DealStep.Done, token), 2);
+        Check.Equal("sold", output.Last);
+        sales.Handle(7, Deal(DealStep.Done, token), 2);
+        Check.Equal(1, output.Said.Count(s => s.key == "sold"));
+        Check.Equal(DealStep.Refused, sales.Handle(8, Deal(DealStep.Ask, token), 3)!.Value);
+    }
+
+    public static void AVanishedPlayerDoesNotBlockTheClient()
+    {
+        var (desk, sales, output, token) = AtTheDoor();
+        var clock = 0.0;
+        desk.Busy = id => sales.IsHeld(id, clock);
+        sales.Handle(7, Deal(DealStep.Ask, token), clock);
+        desk.Tick(At(token + 5), _ => 0.5);
+        Check.Equal("door", output.Last);
+        clock = SaleDesk.HoldSeconds;
+        Check.Equal(DealStep.Granted, sales.Handle(8, Deal(DealStep.Ask, token), clock)!.Value);
+        sales.Handle(8, Deal(DealStep.GivenUp, token), clock);
+        desk.Tick(At(token + 6), _ => 0.5);
+        Check.Equal("stoodUp", output.Last);
+    }
+
+    public static void OldVisitsCannotBeSold()
+    {
+        var (desk, sales, output, token) = AtTheDoor();
+        Check.Equal(DealStep.Refused, sales.Handle(7, Deal(DealStep.Ask, token - 1), 0)!.Value);
+        sales.Handle(7, Deal(DealStep.SendAway, token - 1), 0);
+        Check.True(desk.VisitOf("fedem") != null, "sent away by an old message");
+        sales.Handle(7, Deal(DealStep.SendAway, token), 0);
+        Check.Equal("sentAway", output.Last);
+    }
+
+    public static void DoorMessagesRoundTripAndGarbageIsRefused()
+    {
+        var (desk, _, _, token) = AtTheDoor();
+        var state = new DoorState { Visible = { "fedem", "gg" }, Doors = { DoorVisit.From(desk.VisitOf("fedem")!) } };
+        Check.True(DoorState.TryDecode(state.Encode(), out var read), "state unreadable");
+        Check.Equal("fedem,gg", string.Join(",", read.Visible));
+        Check.Equal(token, read.At("fedem")!.Token);
+        Check.Equal("OG Kush", read.At("fedem")!.ProductName);
+        Check.True(DealMessage.TryDecode(Deal(DealStep.Done, 5, 3).Encode(), out var deal) && deal is { Step: DealStep.Done, Token: 5, Quality: 3 }, "deal unreadable");
+        foreach (var bad in new[] { "", "null", "{", "[]", "{\"Visible\":null}", "{\"Doors\":[null]}", "{\"Doors\":[{\"ClientId\":\"x\",\"Quantity\":-1}]}" })
+            Check.True(!DoorState.TryDecode(System.Text.Encoding.UTF8.GetBytes(bad), out _), $"accepted state {bad}");
+        foreach (var bad in new[] { "", "null", "{}", "{\"Step\":99}", "{\"Step\":1,\"ClientId\":null}" })
+            Check.True(!DealMessage.TryDecode(System.Text.Encoding.UTF8.GetBytes(bad), out _), $"accepted deal {bad}");
     }
 
     public static void EveryClientGetsATurn()

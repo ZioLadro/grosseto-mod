@@ -232,5 +232,8 @@
   "zladro.priceYes2.today": "Ancora?! Hai il cuore di pietra. ${2} per {0} x {1}, oggi alle {3}. Ci stai adesso?",
   "zladro.priceYes2.tomorrow": "Ancora?! Hai il cuore di pietra. ${2} per {0} x {1}, domani alle {3}. Ci stai adesso?",
   "zladro.priceYes3.today": "${2}! Mi hai spennato, contento? {0} x {1}, oggi alle {3}. Di più non esiste, nemmeno nei sogni.",
-  "zladro.priceYes3.tomorrow": "${2}! Mi hai spennato, contento? {0} x {1}, domani alle {3}. Di più non esiste, nemmeno nei sogni."
+  "zladro.priceYes3.tomorrow": "${2}! Mi hai spennato, contento? {0} x {1}, domani alle {3}. Di più non esiste, nemmeno nei sogni.",
+  "sale.asking": "Un attimo...",
+  "sale.taken": "Troppo tardi: ci sta già pensando un altro giocatore, o se n'è andato.",
+  "sale.silent": "L'host non risponde. Non hai consegnato nulla: riprova."
 }

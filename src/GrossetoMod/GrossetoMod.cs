@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.4.0";
+    public const string Version = "0.5.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -39,12 +39,12 @@ public sealed class GrossetoMelon : MelonMod
             _modules.Register(new PlaceholderModule(id, LoggerInstance));
         _videoPoker = new VideoPokerModule(LoggerInstance, texts, _config);
         _modules.Register(_videoPoker);
-        _clients = new ClientsModule(LoggerInstance, texts, _config, ReadText("clients")!);
-        _modules.Register(_clients);
         // Saved laptops load right after this event, so the item must exist by then.
         GameLifecycle.OnPreLoad += () => _videoPoker.RegisterItems("pre-load");
         GameLifecycle.OnPreLoad += ClientsSave.Reset;
         _session = new Session(LoggerInstance, texts, () => _config.EnabledModules);
+        _clients = new ClientsModule(LoggerInstance, texts, _config, _session, ReadText("clients")!);
+        _modules.Register(_clients);
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
     }

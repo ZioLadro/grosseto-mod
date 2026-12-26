@@ -46,6 +46,12 @@ public abstract class ClientNpc : NPC
         avatar.Appearance.ApplyOutfit(clothes);
     }
 
+    /// <summary>On this PC only.</summary>
+    internal void ShowLocally(bool visible)
+    {
+        if (IsVisible != visible) this.ToS1().SetVisible(visible, false);
+    }
+
     internal Response Reply(string label, string text)
     {
         var client = Look.ClientId;

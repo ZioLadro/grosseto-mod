@@ -19,6 +19,18 @@ internal sealed class Session
     private bool _warnedPlatform;
     private bool _broken;
 
+    /// <summary>Everything but the handshake, only from players with the same mod: sender, type, payload.</summary>
+    public event Action<ulong, MessageType, byte[]>? Received;
+
+    public ulong HostId => _hostId;
+
+    public bool IsReady(ulong id) => _peers.Get(id) is { Status: PeerStatus.Ready };
+
+    public void Send(ulong to, MessageType type, byte[] payload)
+    {
+        if (!_broken && !SteamChannel.Send(to, Envelope.Encode(type, payload))) _log.Warning($"A co-op message ({type}) could not be sent.");
+    }
+
     public Session(MelonLogger.Instance log, Localizer texts, Func<ModuleId> localModules)
     {
         _log = log;
@@ -84,6 +96,7 @@ internal sealed class Session
         if (!Envelope.TryDecode(data, out var protocol, out var type, out var payload)) return;
         if (type == MessageType.Hello && Hello.TryDecode(payload, out var hello))
             _peers.Receive(sender, protocol, hello!, now);
+        else if (type != MessageType.Hello && IsReady(sender)) Received?.Invoke(sender, type, payload);
     }
 
     private void SendHello(ulong to, Hello hello)

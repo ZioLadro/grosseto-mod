@@ -209,6 +209,8 @@ Gli errori interni al gioco finiscono in `Player.log`, non in `Latest.log`: cont
 - [x] corretto: chi aspetta solo 30 minuti si offendeva mentre stava ancora arrivando
 - [ ] non provati in gioco: consegna a GG, Horseman, Zladro, Gyallus e B8 (stesso codice degli altri); prodotti diversi dalla marijuana (nella partita di prova non ci sono)
 - [x] attesa di B8 e Gyallus portata da 30 a 60 minuti (deciso il 26/12/2026: 30 secondi reali erano troppo pochi); non riprovata in gioco
-- [ ] co-op: consegna anche per i giocatori non host (per ora solo l'host tratta con i clienti)
+- [x] co-op (versione 0.5.0): scritta la trattativa per tutti i giocatori. I messaggi e le risposte li replica il gioco; la mod dell'host dice agli altri chi è alla porta e assegna la vendita a un solo giocatore per volta. Merce e contanti passano sul PC di chi vende
+- [x] co-op, controllato su un solo PC: una risposta arrivata dalla funzione di rete del gioco raggiunge la mod dell'host una volta sola; vendita rifiutata se un altro giocatore è arrivato prima, poi concessa; vendita normale in single player
+- [ ] co-op, mai provato con due PC: vedi `PROVA-COOP.md`
 
 I clienti non sono `Customer` del gioco, così il gioco non assegna loro affari suoi. Di conseguenza la schermata di vendita originale, che richiede un `Customer`, non è riutilizzabile: la consegna usa una finestra della mod.

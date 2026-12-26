@@ -12,7 +12,8 @@ namespace GrossetoMod.Modules;
 
 /// <summary>
 /// Clients who write and then come to the player's door.
-/// In co-op the host runs everything: the others see the clients, but only the host can deal with them.
+/// The host decides everything. Any player can answer the messages and deal at the door: the other
+/// players' PCs show what the host says and ask it before goods and money change hands.
 /// </summary>
 internal sealed class ClientsModule : IGameModule, IVisitOutput
 {
@@ -38,18 +39,27 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     private readonly Dictionary<string, Guest> _guests = new();
     private readonly HashSet<string> _reportedMissing = new();
     private readonly HashSet<string> _notDressable = new();
+    private readonly Session _session;
+    private readonly Queue<(ulong sender, MessageType type, byte[] payload)> _mail = new();
+    private readonly Dictionary<ulong, byte[]?> _watchers = new();
     private VisitDesk? _desk;
+    private SaleDesk? _sales;
+    private GuestDoors? _guestDoors;
     private AudioClip? _knock;
     private string _buyer = "";
+    private int _token;
     private int _debugClient;
     private float _nextTick;
     private float _nextDressing;
 
-    public ClientsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, string profilesJson)
+    public ClientsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, string profilesJson)
     {
         _log = log;
         _texts = texts;
         _config = config;
+        _session = session;
+        // Handled in OnUpdate, where an error stops this module and not the whole channel.
+        _session.Received += (sender, type, payload) => { if (_desk != null || _guestDoors != null) _mail.Enqueue((sender, type, payload)); };
         _profiles = ClientProfile.Parse(profilesJson);
         _debugClient = _profiles.FindIndex(p => p.Id == "fedem");
         _sale = new DoorSaleScreen(log, texts);
@@ -80,12 +90,14 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     /// <summary>S1API creates and shows the clients even when this module is off: keep them out of sight.</summary>
     public void KeepHiddenWhileOff()
     {
-        if (_desk != null || Time.unscaledTime < _nextTick || GameApi.Role == SessionRole.Client) return;
+        if (_desk != null || _guestDoors != null || Time.unscaledTime < _nextTick) return;
         _nextTick = Time.unscaledTime + TickSeconds;
         foreach (var profile in _profiles)
         {
             var npc = ClientNpc.Find(profile.Id);
-            if (npc != null && npc.IsVisible) npc.ToS1().SetVisible(false, true);
+            if (npc == null || !npc.IsVisible) continue;
+            if (GameApi.Role == SessionRole.Client) npc.ShowLocally(false);
+            else npc.ToS1().SetVisible(false, true);
         }
     }
 
@@ -95,16 +107,29 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     {
         if (GameApi.Role == SessionRole.Client)
         {
-            _log.Msg("Module Clients: the host handles the visits");
+            _guestDoors = new GuestDoors(_profiles.Select(p => p.Id).ToList(),
+                () => _session.Send(_session.HostId, MessageType.AskDoors, Array.Empty<byte>()), NewPrompt, Knock);
+            _log.Msg("Module Clients: started, the host decides the visits");
             return;
         }
         _desk = new VisitDesk(_profiles, ClientsSave.State, this, _config.ClientsMaxActive, _config.ClientsMessagesPerDay, _random.Next);
+        _sales = new SaleDesk(_desk);
+        _desk.Busy = id => _sales.IsHeld(id, Time.unscaledTimeAsDouble);
         var visits = ClientsSave.State.Visits.Select(v => $"{v.ClientId} {v.Stage}, {v.Quantity} x {v.ProductId}").ToList();
         _log.Msg($"Module Clients: started. Visits: {(visits.Count == 0 ? "none" : string.Join("; ", visits))}");
     }
 
     public void OnUpdate()
     {
+        while (_mail.TryDequeue(out var mail)) Read(mail.sender, mail.type, mail.payload);
+        if (_guestDoors != null)
+        {
+            _sale.Update(_guestDoors.At(_buyer) is { } still && still.Token == _token);
+            if (Time.unscaledTime < _nextTick) return;
+            _nextTick = Time.unscaledTime + TickSeconds;
+            _guestDoors.Update();
+            return;
+        }
         if (_desk == null) return;
         while (_replies.TryDequeue(out var reply))
         {
@@ -112,7 +137,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
             _desk.Choose(reply.client, reply.label, Look());
         }
         _sale.Update(_guests.TryGetValue(_buyer, out var buyer) && buyer.Visitor.AtDoor
-            && _desk.VisitOf(_buyer) is { Stage: VisitStage.Waiting });
+            && DoorOf(_buyer) is { } open && open.Token == _token);
         if (Time.unscaledTime < _nextTick) return;
         _nextTick = Time.unscaledTime + TickSeconds;
 
@@ -122,6 +147,46 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         var now = Look();
         _desk.Tick(now, id => _guests.TryGetValue(id, out var guest) ? guest.Npc.Relationship.Normalized : null);
         foreach (var guest in _guests.Values) Follow(guest, now.Minute);
+        TellWatchers();
+    }
+
+    private void Read(ulong sender, MessageType type, byte[] payload)
+    {
+        if (_desk != null)
+        {
+            if (type == MessageType.AskDoors) _watchers[sender] = null;
+            else if (type == MessageType.Deal && DealMessage.TryDecode(payload, out var asked))
+            {
+                var answer = _sales!.Handle(sender, asked, Time.unscaledTimeAsDouble);
+                _log.Msg($"Player {SteamChannel.NameOf(sender)}: {asked.Step} {asked.ClientId}{(answer == null ? "" : $", {answer}")}");
+                if (answer != null)
+                    _session.Send(sender, MessageType.Deal, new DealMessage { Step = answer.Value, ClientId = asked.ClientId, Token = asked.Token }.Encode());
+            }
+        }
+        else if (_guestDoors != null && sender == _session.HostId)
+        {
+            if (type == MessageType.Doors && DoorState.TryDecode(payload, out var state)) _guestDoors.Receive(state);
+            else if (type == MessageType.Deal && DealMessage.TryDecode(payload, out var answer)) Answered(answer);
+        }
+    }
+
+    /// <summary>The whole state to who has just asked, and to everybody else when it changes.</summary>
+    private void TellWatchers()
+    {
+        if (_watchers.Count == 0) return;
+        var state = new DoorState { Visible = _guests.Values.Where(g => g.Visitor.About).Select(g => g.Id).ToList() };
+        foreach (var guest in _guests.Values)
+            if (guest.Visitor.AtDoor && DoorOf(guest.Id) is { } door) state.Doors.Add(door);
+        var data = state.Encode();
+        foreach (var (player, last) in _watchers.ToList())
+        {
+            if (!_session.IsReady(player)) _watchers.Remove(player);
+            else if (last == null || !last.AsSpan().SequenceEqual(data))
+            {
+                _session.Send(player, MessageType.Doors, data);
+                _watchers[player] = data;
+            }
+        }
     }
 
     public void OnStop()
@@ -131,6 +196,11 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         if (_desk != null && GameApi.InGame)
             foreach (var guest in _guests.Values)
                 if (guest.Visitor.Usable) guest.Visitor.Hide();
+        _guestDoors?.Stop();
+        _guestDoors = null;
+        _sales = null;
+        _mail.Clear();
+        _watchers.Clear();
         _guests.Clear();
         _reportedMissing.Clear();
         _desk = null;
@@ -147,8 +217,13 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     /// <summary>First press: a request. Once accepted: the client leaves at once. While waiting: the goods asked for.</summary>
     public void DebugRequest()
     {
-        if (_desk == null) return;
         var id = _profiles[_debugClient].Id;
+        if (_guestDoors != null)
+        {
+            var given = _guestDoors.At(id) is { } door && ProductStock.TryGive(door.ProductId, door.Quantity, door.MinQuality);
+            GameApi.Notify(_texts.Get(given ? "clients.goods" : "clients.cannot", NameOf(id)));
+        }
+        if (_desk == null) return;
         var now = Look();
         var waiting = _desk.VisitOf(id) is { Stage: VisitStage.Waiting } visit ? visit : null;
         var result = waiting != null && ProductStock.TryGive(waiting.ProductId, waiting.Quantity, waiting.MinQuality) ? "clients.goods"
@@ -182,7 +257,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
             if (_reportedMissing.Add(id)) _log.Warning($"{id} is not in this save yet");
             return;
         }
-        var visitor = new HomeVisitor(npc, _texts.Get("sale.use", npc.FirstName), () => OpenSale(id), () => SpotsTaken(id), _log);
+        var visitor = new HomeVisitor(npc, NewPrompt(npc), () => SpotsTaken(id), _log);
         var ready = Time.unscaledTime + SettleSeconds;
         _guests[id] = new Guest(id, npc, visitor) { ReadyAt = ready, ConsciousAt = ready };
         _log.Msg($"{id} found, relation {npc.Relationship.Delta:0.0}");
@@ -208,9 +283,37 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
 
     private void OpenSale(string id)
     {
-        if (_sale.IsOpen || _desk?.VisitOf(id) is not { Stage: VisitStage.Waiting } visit) return;
+        if (_sale.IsOpen || DoorOf(id) is not { } door) return;
         _buyer = id;
-        _sale.Open(NameOf(id), visit, quality => _desk?.Sold(id, quality), () => _desk?.SentAway(id));
+        _token = door.Token;
+        void Tell(DealStep step, int quality = 0) => Deal(new DealMessage { Step = step, ClientId = id, Token = door.Token, Quality = quality });
+        _sale.Open(NameOf(id), door, () => Tell(DealStep.Ask), quality => Tell(DealStep.Done, quality),
+            () => Tell(DealStep.GivenUp), () => Tell(DealStep.SendAway));
+    }
+
+    private DoorVisit? DoorOf(string id) => _guestDoors != null ? _guestDoors.At(id)
+        : _desk?.VisitOf(id) is { Stage: VisitStage.Waiting } visit ? DoorVisit.From(visit) : null;
+
+    /// <summary>To the host, which on the host's own PC is right here.</summary>
+    private void Deal(DealMessage message)
+    {
+        if (_guestDoors != null) _session.Send(_session.HostId, MessageType.Deal, message.Encode());
+        else if (_sales?.Handle(SaleDesk.Host, message, Time.unscaledTimeAsDouble) is { } step)
+            Answered(new DealMessage { Step = step, ClientId = message.ClientId, Token = message.Token });
+    }
+
+    private void Answered(DealMessage answer)
+    {
+        var expected = answer.ClientId == _buyer && answer.Token == _token && _sale.Answer(answer.Step == DealStep.Granted);
+        // The window was closed in the meantime: free the client for the others.
+        if (!expected && answer.Step == DealStep.Granted)
+            Deal(new DealMessage { Step = DealStep.GivenUp, ClientId = answer.ClientId, Token = answer.Token });
+    }
+
+    private DoorPrompt NewPrompt(ClientNpc npc)
+    {
+        var id = npc.Look.ClientId;
+        return new DoorPrompt(npc, _texts.Get("sale.use", npc.Look.Name), () => OpenSale(id));
     }
 
     private static string NameOf(string id) => ClientNpc.Find(id)?.Look.Name ?? id;

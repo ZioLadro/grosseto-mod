@@ -94,13 +94,17 @@ public sealed class VisitDesk
         _random = randomBelow;
     }
 
+    /// <summary>Clients who cannot lose patience right now, because a sale is going on.</summary>
+    public Func<string, bool> Busy { get; set; } = _ => false;
+
     public Visit? VisitOf(string clientId) => _state.Visits.Find(v => v.ClientId == clientId);
 
     /// <param name="relation">0 (hates the player) to 1 (best friend), or null for a client who is not in this save.</param>
     public void Tick(Surroundings now, Func<string, double?> relation)
     {
         _state.LastMinute = now.Minute;
-        foreach (var visit in _state.Visits.ToList()) ExpireIfLate(visit, now);
+        foreach (var visit in _state.Visits.ToList())
+            if (!Busy(visit.ClientId)) ExpireIfLate(visit, now);
 
         if (_state.CountedDay != GameClock.DayOf(now.Minute))
         {
