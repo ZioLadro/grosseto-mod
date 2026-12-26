@@ -7,7 +7,7 @@ Nient'altro nella mod viene da terze parti.
 | Risorsa | Origine |
 |---|---|
 | Gatti (Sphinx e Siamese): modelli, ossa, animazioni | generati dal codice, `Game/CatBody.cs` e `Game/LoftMesh.cs` |
-| Piazza Dante: palazzi, monumenti, arredo | generati dal codice, `GrossetoMod.Core/Map/` |
+| Grosseto: palazzi, monumenti, strade, mura, alberi, arredo | generati dal codice, `GrossetoMod.Core/Map/` |
 | Ciotola e portatile | generati dal codice, `Game/PetItems.cs` e `Game/LaptopItem.cs` |
 | Icone, ritratti dei contatti, carte | disegnati dal codice, `UI/` |
 | Suoni (miagolio, fusa, campanello, sirene, poker) | sintetizzati dal codice, `UI/Sfx.cs` |

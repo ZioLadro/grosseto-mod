@@ -1,0 +1,195 @@
+using System.Numerics;
+using static GrossetoMod.Core.Map.Shapes;
+
+namespace GrossetoMod.Core.Map;
+
+/// <summary>The whole centre inside the walls, with a strip of country around them. The Canapone monument is the origin.</summary>
+public static class OldTown
+{
+    /// <summary>Compared with the real town: streets shorter, doors and people at full size.</summary>
+    public const float Scale = 0.6f;
+
+    /// <summary>How far from the walls the player can go.</summary>
+    private const float Outside = 14f;
+    private const float Fields = 420f;
+
+    /// <summary>Centre and half the side of the square that holds everything within reach.</summary>
+    public static readonly Vector2 Middle = new(25f, 80f);
+    public const float Reach = 218f;
+
+    private static readonly uint[] Walls = { Paint.Cream, Paint.Ochre, Paint.Peach, Paint.Pink, Paint.PaleYellow, Paint.Rose, Paint.OrangePlaster };
+
+    public static MapMesh Build(string layoutJson)
+    {
+        var layout = MapLayout.Read(layoutJson, Scale);
+        var rampart = Rampart.Plan(layout);
+        var mesh = new MapMesh();
+        var lots = new Lots(layout.Buildings.Concat(layout.Backdrop));
+
+        Country(mesh, layout);
+        Streets.Build(mesh, layout, rampart, lots);
+        rampart.Build(mesh, p => !lots.Near(p, 1.2f) && !rampart.Passages.Any(g => g.Contains(p, 2f)) && !rampart.Ramps.Any(r => r.Contains(p, 1.5f)));
+        PiazzaDante.Build(mesh, layout, lots);
+        foreach (var lot in layout.Buildings.Concat(layout.Backdrop))
+        {
+            if (PiazzaDante.Owns(lot.Id) || InTheWay(lot, rampart)) continue;
+            var raised = rampart.IsOnTop(Outline.Center(lot.Outline));
+            if (raised) TownHouse.Shell(mesh, lot.Outline, 0f, Rampart.Height, Paint.DarkStone, true);
+            mesh.Rise = raised ? Rampart.Height : 0f;
+            TownHouse.Build(mesh, lot.Outline, Ordinary(lot), lot.Id, lots.LooksOnto);
+            mesh.Rise = 0f;
+        }
+        foreach (var fence in layout.Fences)
+            for (var i = 0; i + 1 < fence.Count; i++)
+                if (!rampart.Covers(fence[i]) && !rampart.Covers(fence[i + 1])) Furniture.GardenWall(mesh, fence[i], fence[i + 1]);
+        Trees(mesh, layout, rampart, lots);
+        Barrier(mesh, layout.OuterWall);
+        AddPlaces(mesh, layout, rampart, lots);
+        return mesh;
+    }
+
+    private static void AddPlaces(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots)
+    {
+        void Add(string name, Vector2 at, float height, Vector2 towards) => mesh.Places.Add((name, Ground(at, height + 0.1f), MathF.Atan2(towards.X, towards.Y) * 180f / MathF.PI));
+        foreach (var name in new[] { "Corso Carducci", "Via Mazzini", "Via Amiata", "Via Garibaldi" })
+            if (layout.Streets.Where(s => s.Name == name && !rampart.Covers(s.Line[s.Line.Count / 2])).OrderByDescending(s => (s.Line[^1] - s.Line[0]).Length()).FirstOrDefault() is { } street)
+                Add(name, street.Line[street.Line.Count / 2], 0f, street.Line[^1] - street.Line[0]);
+        foreach (var g in rampart.Passages)
+        {
+            Add($"{g.Name}, inside", g.Middle(g.Length + 2.5f), 0f, -g.Inwards);
+            Add($"{g.Name}, outside", g.Middle(-5f), 0f, g.Inwards);
+            Add($"{g.Name}, on top", g.Middle(g.Length / 2f), Rampart.Height, g.Inwards);
+        }
+        foreach (var gate in layout.Gates.Where(g => g.Gap > 0f)) Add(gate.Name, (gate.From + gate.To) / 2f, 0f, gate.To - gate.From);
+        for (var i = 0; i < rampart.Ramps.Count; i++)
+        {
+            var r = rampart.Ramps[i];
+            Add($"ramp {i}, bottom", r.Bottom, 0f, r.Along);
+            Add($"ramp {i}, top", r.At + r.Along * (Rampart.RampLength + 1f) - r.Out * 1.9f, Rampart.Height, r.Along);
+        }
+        foreach (var (name, at) in layout.Points.Where(p => p.Key.StartsWith("Bastione")))
+        {
+            // The names stand in the middle of the bastions, sometimes in a house: take the nearest open spot.
+            var open = Enumerable.Range(0, 400).Select(i => at + new Vector2(MathF.Cos(i * 0.7f), MathF.Sin(i * 0.7f)) * i * 0.06f)
+                .First(p => rampart.IsOnTop(p) && !lots.Near(p, 1.5f) && !rampart.Passages.Any(g => g.Contains(p)));
+            Add(name, open, Rampart.Height, -open);
+        }
+    }
+
+    public static HouseStyle Ordinary(MapLayout.Lot lot)
+    {
+        var random = new Random((int)(lot.Id % 100003));
+        return new HouseStyle
+        {
+            Wall = Walls[random.Next(Walls.Length)],
+            UpperFloors = lot.Levels > 1 ? Math.Min(3, lot.Levels - 1) : Outline.Area(lot.Outline) < 14f ? 0 : random.Next(1, 4),
+            Shutter = random.Next(3) == 0 ? Paint.BrownShutter : Paint.GreenShutter,
+            FloorHeight = 2.5f + random.Next(3) * 0.15f,
+            GroundHeight = 3.3f,
+            Fine = Outline.Center(lot.Outline).Length() < 55f * Scale,
+            Lamp = lot.Id % 2 == 0,
+        };
+    }
+
+    /// <summary>The plan is not exact to the metre: nothing may stand in a gate or on a ramp.</summary>
+    public static bool InTheWay(MapLayout.Lot lot, Rampart rampart) =>
+        rampart.Passages.Any(g => Enumerable.Range(-6, (int)g.Length + 12).Any(d => Outline.Contains(lot.Outline, g.Middle(d)) || Outline.Contains(lot.Outline, g.Middle(d) + g.Along * 1.4f) || Outline.Contains(lot.Outline, g.Middle(d) - g.Along * 1.4f)));
+
+    private static void Country(MapMesh mesh, MapLayout layout)
+    {
+        // Fields all around, so that no gap shows the void. In tiles: physics does not like huge triangles.
+        const int tiles = 14;
+        const float step = Fields * 2f / tiles;
+        for (var x = 0; x < tiles; x++)
+        for (var y = 0; y < tiles; y++)
+        {
+            float x0 = -Fields + x * step, y0 = -Fields + y * step;
+            mesh.Face(Vector3.UnitY, Paint.Field, true, Surface.Plain, new Vector3(x0, -0.05f, y0), new Vector3(x0 + step, -0.05f, y0), new Vector3(x0 + step, -0.05f, y0 + step), new Vector3(x0, -0.05f, y0 + step));
+        }
+        TownHouse.Cap(mesh, layout.OuterWall, 0f, Paint.Paving, true, true);
+    }
+
+    private static void Trees(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots)
+    {
+        var random = new Random(1572);
+        var standing = new List<Vector2>();
+        var barrier = Edge(layout.OuterWall, Outside + 45f);
+        foreach (var at in layout.Trees)
+        {
+            var raised = rampart.IsOnTop(at);
+            // Not in a house, a gate, a street or another tree.
+            if (!Outline.Contains(barrier, at) || lots.Near(at, 0.9f) || !raised && rampart.Covers(at) || standing.Any(p => Vector2.Distance(p, at) < 2.6f)
+                || rampart.Passages.Any(g => g.Contains(at, 3f)) || rampart.Ramps.Any(r => r.Contains(at, 1.5f)) || Vector2.Distance(at, Vector2.Zero) < 26f
+                || !raised && layout.Streets.Any(s => !s.Foot && Streets.Distance(at, s.Line) < s.Width / 2f + 0.4f)) continue;
+            standing.Add(at);
+            mesh.Rise = raised ? Rampart.Height : Outline.Contains(layout.OuterWall, at) ? 0f : -0.05f;
+            Furniture.Tree(mesh, Frame.Standing(Ground(at), random.Next(360)), random);
+            mesh.Rise = 0f;
+        }
+    }
+
+    /// <summary>A simple shape around the walls: no corner of it can fold.</summary>
+    public static List<Vector2> Edge(IReadOnlyList<Vector2> walls, float away)
+    {
+        var hull = new List<Vector2>();
+        var sorted = walls.OrderBy(p => p.X).ThenBy(p => p.Y).ToList();
+        foreach (var points in new[] { sorted, Enumerable.Reverse(sorted).ToList() })
+        {
+            var start = hull.Count;
+            foreach (var p in points)
+            {
+                while (hull.Count >= start + 2 && Outline.Cross(hull[^1] - hull[^2], p - hull[^1]) <= 0f) hull.RemoveAt(hull.Count - 1);
+                hull.Add(p);
+            }
+            hull.RemoveAt(hull.Count - 1);
+        }
+        return Outline.Moved(hull, _ => away) ?? hull;
+    }
+
+    /// <summary>Nobody walks off into the fields.</summary>
+    private static void Barrier(MapMesh mesh, IReadOnlyList<Vector2> walls)
+    {
+        var edge = Edge(walls, Outside);
+        for (var i = 0; i < edge.Count; i++)
+        {
+            Vector3 At(int k, float y) => Ground(edge[k % edge.Count], y);
+            // Both faces: a one-sided wall would let through whoever comes from behind.
+            mesh.Block(At(i, -1f), At(i + 1, -1f), At(i + 1, 40f));
+            mesh.Block(At(i, -1f), At(i + 1, 40f), At(i, 40f));
+            mesh.Block(At(i + 1, 40f), At(i + 1, -1f), At(i, -1f));
+            mesh.Block(At(i, 40f), At(i + 1, 40f), At(i, -1f));
+        }
+    }
+}
+
+/// <summary>Finds quickly which building stands somewhere.</summary>
+public sealed class Lots
+{
+    private const float Cell = 12f;
+    private readonly Dictionary<(int, int), List<MapLayout.Lot>> _cells = new();
+
+    public Lots(IEnumerable<MapLayout.Lot> buildings)
+    {
+        foreach (var lot in buildings)
+        {
+            var (from, to) = (Key(new Vector2(lot.Outline.Min(p => p.X), lot.Outline.Min(p => p.Y))), Key(new Vector2(lot.Outline.Max(p => p.X), lot.Outline.Max(p => p.Y))));
+            for (var x = from.Item1; x <= to.Item1; x++)
+            for (var y = from.Item2; y <= to.Item2; y++)
+            {
+                if (!_cells.TryGetValue((x, y), out var cell)) _cells[(x, y)] = cell = new List<MapLayout.Lot>();
+                cell.Add(lot);
+            }
+        }
+    }
+
+    /// <summary>The square whose arcades face it.</summary>
+    public IReadOnlyList<Vector2> Square { get; set; } = Array.Empty<Vector2>();
+
+    public bool Occupied(Vector2 p) => _cells.TryGetValue(Key(p), out var cell) && cell.Any(b => Outline.Contains(b.Outline, p));
+
+    public bool Near(Vector2 p, float distance) => Occupied(p) || Enumerable.Range(0, 8).Any(i => Occupied(p + new Vector2(MathF.Cos(i * MathF.PI / 4f), MathF.Sin(i * MathF.PI / 4f)) * distance));
+
+    public Side LooksOnto(Vector2 p) => Occupied(p) ? Side.Blind : Square.Count > 2 && Outline.Contains(Square, p) ? Side.Square : Side.Street;
+
+    private static (int, int) Key(Vector2 p) => ((int)MathF.Floor(p.X / Cell), (int)MathF.Floor(p.Y / Cell));
+}

@@ -4,7 +4,9 @@ using GrossetoMod.Core.Map;
 public static class MapTests
 {
     private static readonly string Layout = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"));
-    private static readonly MapMesh Town = PiazzaDante.Build(Layout);
+    private static readonly MapMesh Town = OldTown.Build(Layout);
+    private static readonly MapLayout Plan = MapLayout.Read(Layout, OldTown.Scale);
+    private static readonly Rampart Walls = Rampart.Plan(Plan);
 
     public static void LayoutHasTheKnownPlaces()
     {
@@ -34,7 +36,12 @@ public static class MapTests
 
     public static void StaysWithinItsBudget()
     {
-        Check.True(Town.Triangles.Count < 320_000, $"{Town.Triangles.Count} triangles");
+        Check.True(Town.Triangles.Count < 1_300_000, $"{Town.Triangles.Count} triangles");
+        // What is drawn wherever one looks from.
+        var far = Town.Triangles.Count(t => t.Detail != Detail.Near);
+        Check.True(far < 180_000, $"{far} triangles from afar");
+        var crowded = Town.Triangles.Where(t => t.Detail == Detail.Near).GroupBy(t => (MathF.Floor(t.A.X / 24f), MathF.Floor(t.A.Z / 24f))).Max(g => g.Count());
+        Check.True(crowded < 45_000, $"{crowded} small triangles in one place");
         Check.True(Town.Colors.Count <= 256, $"{Town.Colors.Count} colours");
     }
 
@@ -46,11 +53,56 @@ public static class MapTests
             Check.True(Hit(feet, Towards(i, 16)) > 0.6f, "something stands on the arrival");
     }
 
-    public static void NobodyCanLeaveTheSquare()
+    public static void NobodyCanLeaveTheTown()
     {
         foreach (var height in new[] { 0.5f, 1.5f, 8f, 25f })
             for (var i = 0; i < 180; i++)
-                Check.True(Hit(new Vector3(8f, height, -3f), Towards(i, 180)) <= PiazzaDante.Reach * 2f, $"a gap at step {i}, height {height}");
+                Check.True(Hit(new Vector3(8f, height, -3f), Towards(i, 180)) <= OldTown.Reach * 2f, $"a gap at step {i}, height {height}");
+    }
+
+    public static void EverythingWithinReachIsInsideTheBounds()
+    {
+        foreach (var p in OldTown.Edge(Plan.OuterWall, 14f))
+            Check.True(Math.Abs(p.X - OldTown.Middle.X) < OldTown.Reach && Math.Abs(p.Y - OldTown.Middle.Y) < OldTown.Reach, $"{p} is out of bounds");
+        foreach (var place in Town.Places) Check.True(Hit(place.At + Vector3.UnitY * 0.5f, -Vector3.UnitY) < 0.8f, $"no ground at {place.Name}");
+    }
+
+    public static void WallsHaveTheirGatesAndRamps()
+    {
+        Check.Equal(3, Walls.Passages.Count);
+        Check.Equal(4, Walls.Stretches.Count);
+        Check.True(Walls.Ramps.Count >= 6, $"{Walls.Ramps.Count} ramps");
+        foreach (var s in Walls.Stretches) Check.True(Outline.Area(s.Top) > 0f, "the top of a stretch is inside out");
+        // The walk is broken at Porta Nuova: a way up is needed on both sides of it.
+        foreach (var side in new[] { 1, 2 }) Check.True(Walls.Ramps.Any(r => Outline.Contains(Walls.Stretches[side].Top, r.At + r.Along * 10.5f - r.Out * 3.5f)), $"no way up on side {side}");
+    }
+
+    /// <summary>On foot from the bus stop to every gate and every ramp, between the buildings.</summary>
+    public static void EveryGateAndRampCanBeReached()
+    {
+        const float step = 0.5f;
+        var lots = new Lots(Plan.Buildings.Concat(Plan.Backdrop).Where(b => !OldTown.InTheWay(b, Walls)));
+        var edge = OldTown.Edge(Plan.OuterWall, 14f);
+        bool Free(Vector2 p) => Outline.Contains(edge, p) && !lots.Near(p, 0.3f) && (!Walls.Covers(p) || Walls.Passages.Any(g => g.Contains(p) && Math.Abs(Vector2.Dot(p - g.Middle(0f), g.Along)) < 1.4f));
+        (int, int) Key(Vector2 p) => ((int)MathF.Round(p.X / step), (int)MathF.Round(p.Y / step));
+        var start = Key(new Vector2(PiazzaDante.Arrival.X, PiazzaDante.Arrival.Z));
+        var seen = new HashSet<(int x, int y)> { start };
+        var next = new Queue<(int x, int y)>(seen);
+        while (next.TryDequeue(out var at))
+            foreach (var to in new[] { (at.x + 1, at.y), (at.x - 1, at.y), (at.x, at.y + 1), (at.x, at.y - 1) })
+                if (!seen.Contains(to) && Free(new Vector2(to.Item1, to.Item2) * step))
+                {
+                    seen.Add(to);
+                    next.Enqueue(to);
+                }
+        bool Reached(Vector2 p) => Enumerable.Range(-2, 5).Any(x => Enumerable.Range(-2, 5).Any(y => seen.Contains((Key(p).Item1 + x, Key(p).Item2 + y))));
+        foreach (var g in Walls.Passages)
+        {
+            Check.True(Reached(g.Middle(g.Length + 1.5f)), $"{g.Name} cannot be reached from inside");
+            Check.True(Reached(g.Middle(g.Length / 2f)), $"{g.Name} is blocked");
+            Check.True(Reached(g.Middle(-2f)), $"{g.Name} does not lead out");
+        }
+        foreach (var r in Walls.Ramps) Check.True(Reached(r.Bottom), $"the ramp at {r.At} cannot be reached");
     }
 
     private static Vector3 Towards(int i, int count) => new(MathF.Cos(i * MathF.Tau / count), 0f, MathF.Sin(i * MathF.Tau / count));

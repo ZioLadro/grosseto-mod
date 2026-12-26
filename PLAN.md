@@ -254,9 +254,26 @@ Tasti di prova in più: Pag↓ dà cibo e ciotola e porta dal gatto, Pag↑ fa p
 - [x] chi salva a Grosseto viene scritto alla pensilina di Hyland Point: la partita si carica anche senza la mod (provato, senza salvarla)
 - [x] prova in gioco (26/12/2026, un giocatore): viaggio, collisioni, portici, barriera invisibile in fondo a una strada, luci serali, gatto che segue fino in piazza
 - [x] fotogrammi nello stesso punto, con e senza l'area disegnata: 94 contro 99 a mezzogiorno (−5%); alle 22, 97 contro 101 (−4%) e in una seconda misura 103 contro 115 (−10%)
-- [ ] **approvazione dello stile**
+- [x] **approvazione dello stile**
 - [ ] non provati: co-op, personaggi del gioco sul NavMesh nuovo, resto della barriera (controllata solo dai test), pioggia, poliziotti e coprifuoco in piazza, notte passata a Grosseto
-- [ ] rinviati alle fasi 6b-6d: strade oltre la piazza (oggi finiscono nel vuoto, dietro una barriera), mura, altri monumenti, appartamento, LOD, mappa sul telefono
+- [ ] rinviati alle fasi 6c-6d: altri monumenti, appartamento, mappa sul telefono
 
 Tasti di prova in più: Canc porta a Grosseto e ritorno, Backspace mette l'orologio alle 22, F1 misura i fotogrammi con e senza la città.
 `PlayerCamera.LookAt` del gioco dopo un teletrasporto lungo finisce per guardare il cielo o il suolo: girare il giocatore con `Teleport` e poi `ResetRotation`.
+
+**Fase 6b: strade e mura, versione 0.9.0**
+- [x] pianta di tutto il centro: 281 edifici dentro le mura, 92 subito fuori, 356 strade e sentieri, giardini, alberi; anello delle mura ricomposto dai tratti di OpenStreetMap
+- [x] mura con i sei bastioni, percorribili in alto: faccia di mattoni inclinata, parapetto, terrapieno, lampioni, panchine e alberi (alberi e arredo della passeggiata sono inventati); 10 rampe dalla città, messe dove c'è posto
+- [x] tre porte a volta (Porta Vecchia, Porta Corsica, passaggio alla Fortezza, nome nostro) e il varco di Porta Nuova, dove le mura non ci sono più: lì il giro in alto si interrompe
+- [x] le strade tengono la larghezza della pianta in scala, quasi sempre 2-4 metri tra le case; sotto 1,6 m solo in pochi punti (via Fabio Filzi, via Aldobrandeschi)
+- [x] barriera invisibile 14 m oltre le mura; si può uscire e vederle da fuori
+- [x] due livelli di dettaglio a quadrati di 24 m, ombre dei particolari solo da vicino, al massimo 14 luci accese; 1,18 milioni di triangoli in tutto, circa 160 mila sempre disponibili da lontano
+- [x] prima corsa in autobus: circa 3 secondi di lavoro nel buio della dissolvenza (forme calcolate prima, in sottofondo)
+- [x] prova in gioco (27/12/2026, un giocatore): giro dei 39 luoghi noti, tutti raggiungibili a piedi sul NavMesh; una rampa salita a piedi; strade, porte e mura di giorno e di sera; "I'm Stuck" riporta a Hyland Point
+- [x] fotogrammi: piazza a mezzogiorno 91 con l'area e 95 senza (−4%); mura a est, 95 e 101 a mezzogiorno (−6%), 101 e 109 alle 22 (−7%); mura a sud alle 22, 87 e 106 (**−18%**, il punto peggiore). Hyland Point, stessa partita: 65 a mezzogiorno, 72 di sera, quindi in assoluto Grosseto resta più veloce della mappa originale
+- [x] salvataggio fatto sulle mura: il giocatore è scritto alla pensilina, la partita si carica senza la mod; nessun errore nei log
+- [ ] strada da rimisurare con il portatile in carica. A batteria il driver si ferma a 30 e vale solo la misura sotto carico (Corso Carducci, −8%)
+- [ ] non provati: barriera esterna in gioco (solo test), co-op, pioggia
+- [ ] i monumenti fuori dalla piazza (Fortezza, San Francesco, pozzi) sono case comuni o mancano: Fase 6c
+
+In più: `DebugTourKey` (Ins) porta da un luogo noto all'altro e controlla i percorsi. L'anteprima accetta `~Nome della via` e `@nome:x,y,z:x,y,z`.

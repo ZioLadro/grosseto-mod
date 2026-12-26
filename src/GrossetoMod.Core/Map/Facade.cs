@@ -147,6 +147,6 @@ public sealed class Facade
         // A throwaway mesh, so only the solid part is kept.
         var shape = new MapMesh();
         shape.Box(Frame, x0, y0, -thick, x1, y1, 0f, 0, true);
-        Mesh.Solid.AddRange(shape.Solid);
+        for (var i = 0; i < shape.Solid.Count; i += 3) Mesh.Block(shape.Solid[i], shape.Solid[i + 1], shape.Solid[i + 2]);
     }
 }

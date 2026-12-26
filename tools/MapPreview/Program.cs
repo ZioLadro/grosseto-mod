@@ -10,7 +10,8 @@ using GrossetoMod.Core.Map;
 var folder = args.Length > 0 ? args[0] : ".";
 Directory.CreateDirectory(folder);
 var clock = Stopwatch.StartNew();
-var mesh = PiazzaDante.Build(File.ReadAllText(Path.Combine(FindRoot(), "src/GrossetoMod/Data/map.json")));
+var mesh = OldTown.Build(File.ReadAllText(Path.Combine(FindRoot(), "src/GrossetoMod/Data/map.json")));
+foreach (var g in mesh.Triangles.GroupBy(t => t.Detail)) Console.WriteLine($"  {g.Key}: {g.Count()}");
 Console.WriteLine($"{mesh.Triangles.Count} triangles, {mesh.Colors.Count} colours, {mesh.Solid.Count / 3} solid, {mesh.Lights.Count} lights, {clock.ElapsedMilliseconds} ms");
 
 var views = new Dictionary<string, (Vector3 eye, Vector3 at, float fov, bool night)>
@@ -23,9 +24,46 @@ var views = new Dictionary<string, (Vector3 eye, Vector3 at, float fov, bool nig
     ["arcade"] = (new(-14.6f, 1.7f, 16f), new(-14.9f, 1.7f, -10f), 70f, false),
     ["front"] = (new(-19f, 1.7f, 24f), new(4f, 5.2f, 28f), 70f, false),
     ["above"] = (new(26f, 42f, -40f), new(0f, 0f, 2f), 55f, false),
+    ["town"] = (new(60f, 260f, -330f), new(20f, 0f, 60f), 55f, false),
+    ["plan"] = (new(20f, 520f, 79.9f), new(20f, 0f, 80f), 52f, false),
     ["night"] = (new(4f, 1.7f, 15f), new(0f, 3.6f, -12f), 65f, true),
 };
-var wanted = args.Length > 1 ? args.Skip(1).ToHashSet() : views.Keys.ToHashSet();
+var plan = Rampart.Plan(MapLayout.Read(File.ReadAllText(Path.Combine(FindRoot(), "src/GrossetoMod/Data/map.json")), OldTown.Scale));
+foreach (var g in plan.Passages)
+{
+    var name = g.Name.Replace("Porta ", "").Replace("alla ", "").ToLowerInvariant();
+    Vector2 outside = g.Middle(-13f) + g.Along * 4f, inside = g.Middle(g.Length + 9f);
+    views[name + "-out"] = (new(outside.X, 1.7f, outside.Y), new(g.Middle(0f).X, 2.6f, g.Middle(0f).Y), 70f, false);
+    views[name + "-in"] = (new(inside.X, 1.7f, inside.Y), new(g.Middle(0f).X, 2.4f, g.Middle(0f).Y), 70f, false);
+    Console.WriteLine($"{g.Name}: {g.Middle(0f)} length {g.Length:0.0}");
+}
+for (var i = 0; i < plan.Ramps.Count; i++)
+{
+    var r = plan.Ramps[i];
+    Vector2 eye = r.At - r.Along * 5f + r.Out * 4f, top = r.At + r.Along * (Rampart.RampLength + 1f) - r.Out * 1f, on = top + r.Along * 12f - r.Out * 4f;
+    views[$"ramp{i}"] = (new(eye.X, 1.7f, eye.Y), new(top.X, 3f, top.Y), 70f, false);
+    views[$"walk{i}"] = (new(top.X, Rampart.Height + 1.7f, top.Y), new(on.X, Rampart.Height + 1.4f, on.Y), 75f, false);
+    Console.WriteLine($"ramp {i}: {r.At}");
+}
+foreach (var (name, at, _) in mesh.Places.Where(p => p.At.Y > 1f && !plan.IsOnTop(new Vector2(p.At.X, p.At.Z)))) Console.WriteLine($"not on the walls: {name} {at}");
+foreach (var s in plan.Stretches) Console.WriteLine($"stretch top {Outline.Area(s.Top):0} m2, {s.Top.Count} corners");
+// A street by name: ~Corso Carducci
+foreach (var name in args.Where(a => a.StartsWith('~')).Select(a => a[1..]))
+{
+    var line = MapLayout.Read(File.ReadAllText(Path.Combine(FindRoot(), "src/GrossetoMod/Data/map.json")), OldTown.Scale).Streets.Where(s => s.Name == name).OrderByDescending(s => s.Line.Zip(s.Line.Skip(1), Vector2.Distance).Sum()).First().Line;
+    var i = (line.Count - 1) / 2;
+    Vector2 a = line[i], b = line[i + 1];
+    views[name] = (new(a.X, 1.7f, a.Y), new(a.X + (b - a).X * 3f, 2.6f, a.Y + (b - a).Y * 3f), 72f, false);
+    Console.WriteLine($"{name}: {a}");
+}
+// Any other place: @name:x,y,z:x,y,z
+foreach (var a in args.Where(a => a.StartsWith('@')))
+{
+    var part = a[1..].Split(':');
+    Vector3 P(string s) => s.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray() is var v ? new(v[0], v[1], v[2]) : default;
+    views[part[0]] = (P(part[1]), P(part[2]), 72f, part.Length > 3);
+}
+var wanted = args.Length > 1 ? args.Skip(1).Select(a => a.TrimStart('@', '~').Split(':')[0]).ToHashSet() : views.Keys.ToHashSet();
 Parallel.ForEach(views.Where(v => wanted.Contains(v.Key)), new ParallelOptions { MaxDegreeOfParallelism = 4 }, view =>
 {
     var (eye, at, fov, night) = view.Value;
@@ -63,7 +101,9 @@ sealed class Renderer
         var shadow = new float[Shadow * Shadow];
         Array.Fill(shadow, float.MinValue);
         Vector3 ToShadow(Vector3 p) => new((Vector3.Dot(p, right) / ShadowSpan / 2f + 0.5f) * Shadow, (Vector3.Dot(p, up) / ShadowSpan / 2f + 0.5f) * Shadow, Vector3.Dot(p, Sun));
-        foreach (var t in _mesh.Triangles)
+        // The same switch as in the game: small things only around the eye.
+        bool Drawn(MapMesh.Triangle t) => t.Detail == Detail.Always || t.Detail == Detail.Near == new Vector2(t.A.X - eye.X, t.A.Z - eye.Z).Length() < 50f;
+        foreach (var t in _mesh.Triangles.Where(Drawn))
             Fill(ToShadow(t.A), ToShadow(t.B), ToShadow(t.C), Shadow, Shadow, (i, z) => { if (z > shadow[i]) shadow[i] = z; });
 
         var forward = Vector3.Normalize(at - eye);
@@ -75,7 +115,7 @@ sealed class Renderer
         for (var y = 0; y < _h; y++)
             Array.Fill(color, night ? Vector3.Lerp(new(0.1f, 0.12f, 0.2f), new(0.03f, 0.04f, 0.09f), 1f - y / (float)_h) : Vector3.Lerp(new(0.78f, 0.87f, 0.93f), new(0.35f, 0.6f, 0.86f), 1f - y / (float)_h), y * _w, _w);
 
-        foreach (var t in _mesh.Triangles)
+        foreach (var t in _mesh.Triangles.Where(Drawn))
         {
             var normal = Vector3.Normalize(Vector3.Cross(t.B - t.A, t.C - t.A));
             if (Vector3.Dot(normal, eye - t.A) <= 0f) continue;

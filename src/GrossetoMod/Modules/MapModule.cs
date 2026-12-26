@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace GrossetoMod.Modules;
 
-/// <summary>The historic centre of Grosseto. For now only Piazza Dante, to agree on the style.</summary>
+/// <summary>The historic centre of Grosseto. Piazza Dante, the streets around it and the Medicean walls.</summary>
 internal sealed class MapModule : IGameModule
 {
     private readonly MelonLogger.Instance _log;
@@ -17,6 +17,7 @@ internal sealed class MapModule : IGameModule
     private readonly TownWorld _town;
     private readonly TownTravel _travel = new();
     private readonly FrameMeter _meter;
+    private int _tour;
 
     public MapModule(MelonLogger.Instance log, Localizer texts, string layout)
     {
@@ -32,6 +33,7 @@ internal sealed class MapModule : IGameModule
     public void OnStart()
     {
         _travel.AddStop(TownTravel.HylandStop, new Vector3(1.3f, 2.8f, 0.3f), _texts.Get("map.go"), GoToTown);
+        _town.Prepare(_layout);
         _log.Msg("Module Map: started");
     }
 
@@ -59,6 +61,16 @@ internal sealed class MapModule : IGameModule
     {
         if (TownWorld.IsInside(GameApi.PlayerPosition)) GoHome();
         else GoToTown();
+    }
+
+    /// <summary>From one known spot to the next.</summary>
+    public void DebugTour()
+    {
+        if (!_town.Built) return;
+        if (_tour == 0) _town.CheckPaths();
+        var place = _town.Places[_tour++ % _town.Places.Count];
+        _log.Msg($"Tour: {place.Name}");
+        _travel.Go(TownWorld.ToWorld(place.At), place.Degrees, () => { });
     }
 
     public void DebugMeasure() => _meter.Start();

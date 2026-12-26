@@ -12,13 +12,23 @@ public enum Surface
     Lamp,
 }
 
+/// <summary>From how far a face is worth drawing.</summary>
+public enum Detail
+{
+    Always,
+    /// <summary>Small things, only around the player.</summary>
+    Near,
+    /// <summary>What stands in for the small things further away.</summary>
+    Far,
+}
+
 /// <summary>
 /// Collects flat-coloured faces. Knows nothing about Unity, so the map can be tested and previewed outside the game.
 /// A face looks towards cross(b - a, c - a), which is also Unity's rule.
 /// </summary>
 public sealed class MapMesh
 {
-    public readonly record struct Triangle(Vector3 A, Vector3 B, Vector3 C, int Color, Surface Surface);
+    public readonly record struct Triangle(Vector3 A, Vector3 B, Vector3 C, int Color, Surface Surface, Detail Detail);
 
     private readonly Dictionary<uint, int> _palette = new();
 
@@ -27,11 +37,31 @@ public sealed class MapMesh
     /// <summary>Corners of the triangles that stop the player, three by three.</summary>
     public List<Vector3> Solid { get; } = new();
 
+    /// <summary>Level of the faces added from now on.</summary>
+    public Detail Detail { get; set; }
+
+    /// <summary>Height added to everything from now on: the ground of what stands on the walls.</summary>
+    public float Rise { get; set; }
+
     /// <summary>Colours as 0xRRGGBB, in the order of <see cref="Triangle.Color"/>.</summary>
     public List<uint> Colors { get; } = new();
 
     /// <summary>Places for the few real lights of the night.</summary>
     public List<Vector3> Lights { get; } = new();
+
+    /// <summary>Spots that must be reachable on foot, and which way to look from there (0 = north, clockwise).</summary>
+    public List<(string Name, Vector3 At, float Degrees)> Places { get; } = new();
+
+    /// <summary>Draws something at another level of detail.</summary>
+    public void At(Detail detail, Action draw)
+    {
+        var before = Detail;
+        Detail = detail;
+        draw();
+        Detail = before;
+    }
+
+    public void Light(Vector3 at) => Lights.Add(at + Vector3.UnitY * Rise);
 
     /// <summary>A flat convex face, turned towards <paramref name="towards"/> whatever the order of its corners.</summary>
     public void Face(Vector3 towards, uint color, bool solid, Surface surface, params Vector3[] corners)
@@ -55,16 +85,18 @@ public sealed class MapMesh
             _palette[color] = index = Colors.Count;
             Colors.Add(color);
         }
-        Triangles.Add(new Triangle(a, b, c, index, surface));
         if (solid) Block(a, b, c);
+        var up = Vector3.UnitY * Rise;
+        Triangles.Add(new Triangle(a + up, b + up, c + up, index, surface, Detail));
     }
 
     /// <summary>Stops the player without being seen.</summary>
     public void Block(Vector3 a, Vector3 b, Vector3 c)
     {
-        Solid.Add(a);
-        Solid.Add(b);
-        Solid.Add(c);
+        var up = Vector3.UnitY * Rise;
+        Solid.Add(a + up);
+        Solid.Add(b + up);
+        Solid.Add(c + up);
     }
 }
 

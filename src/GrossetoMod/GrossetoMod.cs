@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.8.0";
+    public const string Version = "0.9.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -92,6 +92,7 @@ public sealed class GrossetoMelon : MelonMod
         if (GameApi.KeyPressed(_config.HomeKey)) _pets.DebugGoHome();
         if (GameApi.KeyPressed(_config.NoonKey)) S1API.GameTime.TimeManager.SetTime(1200);
         if (GameApi.KeyPressed(_config.TownKey)) _map.DebugTravel();
+        if (GameApi.KeyPressed(_config.TourKey)) _map.DebugTour();
         if (GameApi.KeyPressed(_config.MeasureKey)) _map.DebugMeasure();
         if (GameApi.KeyPressed(_config.NightKey)) S1API.GameTime.TimeManager.SetTime(2200);
         _probe.Update();
