@@ -257,7 +257,7 @@ Tasti di prova in più: Pag↓ dà cibo e ciotola e porta dal gatto, Pag↑ fa p
 - [x] **approvazione dello stile**
 - [ ] non provati: co-op, personaggi del gioco sul NavMesh nuovo, resto della barriera (controllata solo dai test), pioggia, poliziotti e coprifuoco in piazza, notte passata a Grosseto
 - [x] appartamento: Fase 6d
-- [ ] ancora da fare: mappa sul telefono
+- [x] mappa sul telefono: versione 0.12.0
 
 Tasti di prova in più: Canc porta a Grosseto e ritorno, Backspace mette l'orologio alle 22, F1 misura i fotogrammi con e senza la città.
 `PlayerCamera.LookAt` del gioco dopo un teletrasporto lungo finisce per guardare il cielo o il suolo: girare il giocatore con `Teleport` e poi `ResetRotation`.
@@ -303,6 +303,17 @@ In più: `DebugTourKey` (Ins) porta da un luogo noto all'altro e controlla i per
 - [ ] **salvare senza la mod cancella la casa e i mobili dentro** (letto nel codice di S1API, non provato)
 - [ ] semplificazioni: niente dipendenti, consegne o acqua; cucina solo da vedere; in co-op ognuno apre la propria porta
 - [ ] non provati: messaggio di soldi insufficienti, acquisto da Ray, sequestro di merce in casa, vendita conclusa alla porta, gatti in casa, altri mobili oltre al portatile, co-op
-- [ ] ancora da fare: mappa sul telefono
+- [x] mappa sul telefono: versione 0.12.0
 
 F11 aggiunge anche $20.000 sul conto.
+
+**Fase 6d: mappa sul telefono, versione 0.12.0**
+- [x] foglio di Grosseto sopra la mappa del gioco, disegnato dalla stessa pianta della città (`TownChart`): zoom e trascinamento sono quelli del gioco, i suoi segnaposto non vengono toccati
+- [x] si apre da sola sulla città in cui si trova il giocatore; un pulsante in alto a destra passa da una mappa all'altra; "Show on map" dai contatti mostra sempre Hyland Point
+- [x] giocatori con la direzione, appartamento, fermata dell'autobus, 27 nomi (7 sempre leggibili, gli altri da vicino), attribuzione a OpenStreetMap
+- [x] un errore della mappa spegne solo la mappa, non la città
+- [x] prova in gioco (27/12/2026, un giocatore): mappa aperta da Hyland Point e da Grosseto, telefono richiuso e riaperto altrove, posizione giusta in piazza, alla porta di casa e ai due pozzi, zoom e trascinamento; partita caricata senza la mod
+- [ ] non provati: segnaposto degli altri giocatori in co-op, controller (il pulsante si preme solo con il mouse), casa ancora in vendita
+- [ ] clienti in visita e gatti non compaiono sulla mappa
+
+Anteprima senza il gioco: `dotnet run -c Release --project tools/MapPreview -- <cartella> chart`.

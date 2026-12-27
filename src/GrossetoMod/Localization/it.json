@@ -3,6 +3,7 @@
   "peer.mismatch": "{0} ha un'altra versione della mod Grosseto ({1}). Dovete avere la stessa.",
   "peer.silent": "{0} non risponde: probabilmente non ha la mod Grosseto.",
   "map.go": "Prendi l'autobus per Grosseto",
+  "map.stop": "Autobus per Hyland Point",
   "map.back": "Torna a Hyland Point",
   "flat.buy": "Compra l'appartamento (${0} dal conto)",
   "flat.confirm": "Premi di nuovo per comprare: ${0}",

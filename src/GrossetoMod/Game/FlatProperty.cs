@@ -44,6 +44,7 @@ internal sealed class FlatProperty
 
     public float Price { get; private set; }
     public Flat? Plan { get; private set; }
+    public POI? Marker => _property == null ? null : _property.PoI;
     public bool Exists => _property != null;
     public bool Owned => _property != null && _property.IsOwned;
 

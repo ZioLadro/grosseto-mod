@@ -3,6 +3,7 @@ using GrossetoMod.Core.Map;
 using GrossetoMod.Core.Modules;
 using GrossetoMod.Debugging;
 using GrossetoMod.Game;
+using GrossetoMod.UI;
 using MelonLoader;
 using UnityEngine;
 
@@ -18,6 +19,7 @@ internal sealed class MapModule : IGameModule
     private readonly TownTravel _travel = new();
     private readonly FrameMeter _meter;
     private readonly FlatDesk _flat;
+    private readonly PhoneMap _phone;
     private int _tour;
 
     public MapModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, string layout)
@@ -27,6 +29,7 @@ internal sealed class MapModule : IGameModule
         _layout = layout;
         _town = new TownWorld(log);
         _flat = new FlatDesk(log, texts, config, session);
+        _phone = new PhoneMap(log, texts, () => _flat.Marker);
         _meter = new FrameMeter(log, _town.Show);
     }
 
@@ -37,12 +40,14 @@ internal sealed class MapModule : IGameModule
         _travel.AddStop(TownTravel.HylandStop, new Vector3(1.3f, 2.8f, 0.3f), _texts.Get("map.go"), GoToTown);
         _town.Prepare(_layout);
         _flat.Start();
+        _phone.Prepare(_layout);
         _log.Msg("Module Map: started");
     }
 
     public void OnUpdate()
     {
         _travel.Update();
+        _phone.Update();
         _meter.Update();
         _flat.Update();
         if (!_town.Built && _flat.NeedsTown) BuildTown();
@@ -57,6 +62,7 @@ internal sealed class MapModule : IGameModule
     {
         if (GameApi.InGame && TownWorld.IsInside(GameApi.PlayerPosition)) GameApi.TeleportPlayer(TownTravel.HylandArrival);
         _flat.Stop();
+        _phone.Discard();
         _travel.Discard();
         _town.Discard();
         _log.Msg("Module Map: stopped");

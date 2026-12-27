@@ -39,6 +39,9 @@ internal sealed class FlatDesk
     /// <summary>The town must be there even before the first trip: visitors walk to the door.</summary>
     public bool NeedsTown => _flat.Owned;
 
+    /// <summary>On the game's own map.</summary>
+    public Il2CppScheduleOne.Map.POI? Marker => _flat.Marker;
+
     /// <summary>A failure leaves the game without the flat and everything else as it was.</summary>
     public void CreateProperty(string layout)
     {

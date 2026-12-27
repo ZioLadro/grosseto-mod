@@ -1,0 +1,271 @@
+using GrossetoMod.Core.Localization;
+using GrossetoMod.Core.Map;
+using GrossetoMod.Game;
+using HarmonyLib;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppScheduleOne.DevUtilities;
+using Il2CppScheduleOne.Map;
+using Il2CppScheduleOne.PlayerScripts;
+using Il2CppScheduleOne.UI.Phone;
+using Il2CppScheduleOne.UI.Phone.Map;
+using Il2CppTMPro;
+using MelonLoader;
+using UnityEngine;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace GrossetoMod.UI;
+
+/// <summary>
+/// Grosseto in the phone's map: a second sheet laid over the game's own, so zoom and dragging work as usual and the
+/// game's markers are never touched. It opens by itself for who is in town; a button swaps the two.
+/// </summary>
+internal sealed class PhoneMap
+{
+    /// <summary>The game's marker of a player, a little larger: the streets are crowded.</summary>
+    private const float MarkerScale = 1.3f;
+    private static bool _opened, _pointed;
+
+    private readonly MelonLogger.Instance _log;
+    private readonly Localizer _texts;
+    private readonly Func<POI?> _flatMarker;
+    private readonly List<(Player player, RectTransform marker)> _players = new();
+    private Task<TownChart>? _drawing;
+    private Vector3 _flatDoor;
+    private MapApp? _app;
+    private GameObject? _sheet, _button, _flat;
+    private Text? _buttonText;
+    private CanvasGroup? _smallNames;
+    private Texture2D? _picture;
+    private Sprite? _sprite;
+    private bool _town, _held, _failed;
+
+    /// <param name="flatMarker">The game's marker of the flat, to copy the icon from.</param>
+    public PhoneMap(MelonLogger.Instance log, Localizer texts, Func<POI?> flatMarker)
+    {
+        _log = log;
+        _texts = texts;
+        _flatMarker = flatMarker;
+    }
+
+    /// <summary>Draws the plan in the background. Touches nothing of the game.</summary>
+    public void Prepare(string layout)
+    {
+        _opened = _pointed = _failed = false;
+        _drawing ??= Task.Run(() => TownChart.Draw(layout));
+        _flatDoor = TownWorld.ToWorld(Flat.Read(layout).Inside);
+    }
+
+    /// <summary>A failure here must not take the town away: the phone keeps the game's own map.</summary>
+    public void Update()
+    {
+        if (_failed) return;
+        try { Show(); }
+        catch (Exception e)
+        {
+            _failed = true;
+            _log.Error($"The map of Grosseto on the phone is switched off: {e}");
+            Discard();
+        }
+    }
+
+    private void Show()
+    {
+        var app = PlayerSingleton<MapApp>.Instance;
+        if (app == null || !app.isOpen)
+        {
+            _opened = false;
+            return;
+        }
+        // The phone can be put away and taken out again with the map still open, somewhere else.
+        var held = PlayerSingleton<Phone>.Instance.IsOpen;
+        var takenOut = held && !_held;
+        _held = held;
+        if (!held) return;
+        if (_sheet == null)
+        {
+            // Opened in the first second of the game: the plan comes as soon as it is ready.
+            if (_drawing is not { IsCompleted: true }) return;
+            Build(app, _drawing.GetAwaiter().GetResult());
+        }
+        if (_opened)
+        {
+            _opened = false;
+            // Whoever asked for a place of Hyland Point must see it, wherever they are.
+            Turn(!_pointed && TownWorld.IsInside(GameApi.PlayerPosition), !_pointed);
+        }
+        else if (takenOut)
+        {
+            var here = TownWorld.IsInside(GameApi.PlayerPosition);
+            if (here || _town) Turn(here, true);
+        }
+        if (!_town) return;
+        // Markers that the game adds later go under the sheet too.
+        _sheet!.transform.SetAsLastSibling();
+        if (app.LabelGroup != null) _smallNames!.alpha = app.LabelGroup.alpha;
+        Follow();
+    }
+
+    public void Discard()
+    {
+        if (_sheet != null) Object.Destroy(_sheet);
+        if (_button != null) Object.Destroy(_button);
+        if (_sprite != null) Object.Destroy(_sprite);
+        if (_picture != null) Object.Destroy(_picture);
+        _sheet = _button = _flat = null;
+        _sprite = null;
+        _picture = null;
+        _app = null;
+        _players.Clear();
+        _drawing = null;
+        _town = false;
+    }
+
+    private void Turn(bool town, bool focus)
+    {
+        _town = town;
+        _sheet!.SetActive(town);
+        _buttonText!.text = town ? "Hyland Point" : "Grosseto";
+        if (town) ShowFlat();
+        if (!focus) return;
+        var player = GameApi.PlayerPosition;
+        var here = TownWorld.IsInside(player);
+        if (town) _app!.FocusPosition(OnSheet(here ? player : TownWorld.ToWorld(PiazzaDante.Arrival)));
+        else _app!.FocusPosition(Singleton<MapPositionUtility>.Instance.GetMapPosition(here ? TownTravel.HylandStop : player));
+    }
+
+    private void Build(MapApp app, TownChart chart)
+    {
+        _app = app;
+        var background = app.BackgroundImage.transform;
+        var colors = new Color32[chart.Pixels.Length];
+        for (var i = 0; i < colors.Length; i++) colors[i] = new Color32((byte)(chart.Pixels[i] >> 16), (byte)(chart.Pixels[i] >> 8), (byte)chart.Pixels[i], 255);
+        _picture = new Texture2D(TownChart.Size, TownChart.Size, TextureFormat.RGBA32, true) { name = "GrossetoMap", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+        _picture.SetPixels32(new Il2CppStructArray<Color32>(colors));
+        // The picture card has its copy: ours would only take memory.
+        _picture.Apply(true, true);
+        _sprite = Sprite.Create(_picture, new Rect(0f, 0f, TownChart.Size, TownChart.Size), new Vector2(0.5f, 0.5f));
+
+        var sheet = Ui.Fill("GrossetoMod_Map", background, Color.white);
+        sheet.sprite = _sprite;
+        _sheet = sheet.gameObject;
+        var small = Group("Names");
+        _smallNames = small.gameObject.AddComponent<CanvasGroup>();
+        var large = Group("Main names");
+        foreach (var spot in chart.Spots) Name(app, spot.Main ? large : small, spot.Name, spot.At, spot.Main ? 30f : 15f);
+        Name(app, small, "© OpenStreetMap contributors", TownChart.Middle - new System.Numerics.Vector2(0f, TownChart.Half - 5f), 14f);
+        var stop = new System.Numerics.Vector2(PiazzaDante.BusStop.X, PiazzaDante.BusStop.Z);
+        var dot = Ui.Centered("Bus stop", large, new Color(1f, 0.8f, 0.3f), 11f, 11f);
+        dot.rectTransform.anchoredPosition = OnSheet(stop);
+        dot.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        dot.raycastTarget = false;
+        Name(app, large, _texts.Get("map.stop"), stop - new System.Numerics.Vector2(0f, 4f), 15f);
+
+        var bar = app.appContainer.Find("Topbar") ?? throw new InvalidOperationException("the bar of the map is missing");
+        var (box, text) = Ui.Button(bar, "", 20, new Color(0.2f, 0.45f, 0.65f), 0f, 0f, 190f, 32f, () => Turn(!_town, true));
+        box.rectTransform.anchorMin = box.rectTransform.anchorMax = box.rectTransform.pivot = new Vector2(1f, 0.5f);
+        box.rectTransform.anchoredPosition = new Vector2(-6f, 0f);
+        _button = box.gameObject;
+        _buttonText = text;
+        _log.Msg($"Phone map: ready, {chart.Spots.Count} names");
+
+        Transform Group(string name)
+        {
+            var group = new GameObject(name).AddComponent<RectTransform>();
+            group.SetParent(_sheet!.transform, false);
+            group.sizeDelta = Vector2.zero;
+            return group;
+        }
+    }
+
+    private static void Name(MapApp app, Transform parent, string name, System.Numerics.Vector2 at, float size)
+    {
+        // The game's own label, for the same letters.
+        var label = Object.Instantiate(app._labelPrefab, parent);
+        label.name = name;
+        label.SetActive(true);
+        var rect = label.GetComponent<RectTransform>();
+        rect.sizeDelta = new Vector2(size * 14f, size * 3f);
+        rect.anchoredPosition = OnSheet(at);
+        var text = label.GetComponent<TextMeshProUGUI>();
+        text.text = name;
+        text.enableAutoSizing = false;
+        text.fontSize = size;
+        text.color = Color.white;
+        text.raycastTarget = false;
+    }
+
+    /// <summary>Everybody who is in town, seen from above.</summary>
+    private void Follow()
+    {
+        for (var i = _players.Count - 1; i >= 0; i--)
+        {
+            if (_players[i].player != null && _players[i].marker != null) continue;
+            if (_players[i].marker != null) Object.Destroy(_players[i].marker.gameObject);
+            _players.RemoveAt(i);
+        }
+        var all = Player.PlayerList;
+        for (var i = 0; all != null && i < all.Count; i++)
+        {
+            var player = all[i];
+            if (player == null || player.PoI == null || player.PoI.IconContainer == null) continue;
+            var marker = _players.FirstOrDefault(p => p.player == player).marker;
+            if (marker == null)
+            {
+                marker = Copy(player.PoI, "Player");
+                _players.Add((player, marker));
+            }
+            var at = player.PlayerBasePosition;
+            var there = TownWorld.IsInside(at);
+            if (marker.gameObject.activeSelf != there) marker.gameObject.SetActive(there);
+            if (!there) continue;
+            marker.anchoredPosition = OnSheet(at);
+            // Its little arrow points where the player looks.
+            marker.localRotation = Quaternion.Euler(0f, 0f, -player.transform.eulerAngles.y);
+        }
+    }
+
+    private void ShowFlat()
+    {
+        // For sale or owned: the game keeps its own marker up to date, ours is a fresh copy.
+        if (_flat != null) Object.Destroy(_flat);
+        _flat = null;
+        var model = _flatMarker();
+        if (model == null || model.IconContainer == null) return;
+        var marker = Copy(model, "Flat");
+        marker.anchoredPosition = OnSheet(_flatDoor);
+        _flat = marker.gameObject;
+        // Players stay on top.
+        foreach (var (_, player) in _players)
+            if (player != null) player.SetAsLastSibling();
+    }
+
+    private RectTransform Copy(POI model, string name)
+    {
+        var marker = Object.Instantiate(model.IconContainer.gameObject, _sheet!.transform);
+        marker.name = name;
+        var rect = marker.GetComponent<RectTransform>();
+        rect.localScale = Vector3.one * MarkerScale;
+        foreach (var part in marker.GetComponentsInChildren<Graphic>(true)) part.raycastTarget = false;
+        return rect;
+    }
+
+    private static Vector2 OnSheet(Vector3 world) => OnSheet(new System.Numerics.Vector2(world.x - TownWorld.Origin.x, world.z - TownWorld.Origin.z));
+
+    private static Vector2 OnSheet(System.Numerics.Vector2 town)
+    {
+        var place = TownChart.Place(town) * TownChart.Size;
+        return new Vector2(place.X, place.Y);
+    }
+
+    [HarmonyPatch(typeof(MapApp), nameof(MapApp.SetOpen))]
+    private static class OpenPatch
+    {
+        private static void Prefix(MapApp __instance, bool open)
+        {
+            if (!open) return;
+            _opened = true;
+            _pointed = __instance.SkipFocusPlayer;
+        }
+    }
+}

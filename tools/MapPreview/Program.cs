@@ -10,6 +10,18 @@ using GrossetoMod.Core.Map;
 var folder = args.Length > 0 ? args[0] : ".";
 Directory.CreateDirectory(folder);
 var clock = Stopwatch.StartNew();
+// The map on the phone, without the names.
+if (args.Contains("chart"))
+{
+    var chart = TownChart.Draw(File.ReadAllText(Path.Combine(FindRoot(), "src/GrossetoMod/Data/map.json")));
+    Console.WriteLine($"chart: {clock.ElapsedMilliseconds} ms");
+    File.WriteAllBytes(Path.Combine(folder, "chart.png"), Renderer.Png(TownChart.Size, TownChart.Size, (x, y) =>
+    {
+        var c = chart.Pixels[(TownChart.Size - 1 - y) * TownChart.Size + x];
+        return new Vector3((c >> 16) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f);
+    }));
+    return;
+}
 var mesh = OldTown.Build(File.ReadAllText(Path.Combine(FindRoot(), "src/GrossetoMod/Data/map.json")));
 foreach (var g in mesh.Triangles.GroupBy(t => t.Detail)) Console.WriteLine($"  {g.Key}: {g.Count()}");
 Console.WriteLine($"{mesh.Triangles.Count} triangles, {mesh.Colors.Count} colours, {mesh.Solid.Count / 3} solid, {mesh.Lights.Count} lights, {clock.ElapsedMilliseconds} ms");
@@ -199,15 +211,19 @@ sealed class Renderer
         }
     }
 
-    private byte[] Png(Vector3[] color)
+    private byte[] Png(Vector3[] color) => Png(_w / 2, _h / 2, (x, y) =>
     {
-        int width = _w / 2, height = _h / 2;
+        var i = y * 2 * _w + x * 2;
+        return (color[i] + color[i + 1] + color[i + _w] + color[i + _w + 1]) / 4f;
+    });
+
+    public static byte[] Png(int width, int height, Func<int, int, Vector3> color)
+    {
         var raw = new byte[(width * 3 + 1) * height];
         for (var y = 0; y < height; y++)
         for (var x = 0; x < width; x++)
         {
-            var i = y * 2 * _w + x * 2;
-            var c = (color[i] + color[i + 1] + color[i + _w] + color[i + _w + 1]) / 4f;
+            var c = color(x, y);
             var o = y * (width * 3 + 1) + 1 + x * 3;
             raw[o] = Byte(c.X);
             raw[o + 1] = Byte(c.Y);
