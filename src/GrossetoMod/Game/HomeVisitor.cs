@@ -16,6 +16,8 @@ internal sealed class HomeVisitor
     private const int TravelMinutes = 40;
     private const float TravelLimit = 75f;
     private const float LeaveLimit = 40f;
+    /// <summary>Clients walk about a metre a second.</summary>
+    private const float LongestWay = 50f;
 
     private readonly NPC _npc;
     private readonly MelonLogger.Instance _log;
@@ -99,7 +101,7 @@ internal sealed class HomeVisitor
 
         // A save made while the client was already at the door.
         var direct = visit.Stage == VisitStage.Waiting;
-        var found = Doorstep.TryFindStart(agent, _door, GameApi.PlayerPosition, out _start);
+        var found = Doorstep.TryFindStart(agent, _door, GameApi.PlayerPosition, LongestWay, out _start);
         _npc.Movement.Warp(direct ? _door : _start);
         SetVisible(true);
         _step = Step.Walking;

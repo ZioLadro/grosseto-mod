@@ -222,8 +222,9 @@ I clienti non sono `Customer` del gioco, così il gioco non assegna loro affari 
 - [x] retata: sirene per 30 secondi, tre agenti, sequestro del 70% della merce e del 50% dei contanti nei contenitori della proprietà scelta, riepilogo con indizi e messaggio
 - [x] merce tolta e retata conclusa nello stesso istante, mai durante un salvataggio: nel file ci sono entrambe o nessuna
 - [x] prova in gioco (26/12/2026, un giocatore, camper): messaggio, verifica, accettazione, retata; 10 dosi e $500 diventano 3 e $250; uscita senza salvare e ricaricamento: merce tornata e retata di nuovo in programma; riepilogo non letto riproposto dopo il caricamento; segnalazione della polizia (+50 XP)
-- [ ] non provati in gioco: messaggi veri dal numero sconosciuto e loro visita, segnalazione di un cliente vero, "Ignora", trappola uscita da sola (senza tasto), retata all'ora fissata senza tasto, chiusura durante le sirene, contenitore aperto durante il sequestro, più proprietà; volume e suono delle sirene da giudicare a orecchio
-- [ ] caricamento senza la mod di una partita con il numero sconosciuto
+- [x] prove mancanti (27/12/2026, un giocatore, versione 0.12.1): messaggio vero dal numero sconosciuto, visita e vendita; segnalazione di un cliente vero; "Ignora"; trappola uscita da sola (con `StingPercent` alzato a 50); retata all'ora fissata senza tasto; chiusura e salvataggio durante le sirene; contenitore aperto durante il sequestro; scelta tra camper e appartamento
+- [x] partita con il numero sconosciuto caricata senza la mod, senza salvarla
+- [ ] volume e suono delle sirene da giudicare a orecchio; il −0,3 di relazione dopo la segnalazione di un cliente vero non è stato riletto
 - [ ] co-op: sirene e riepilogo sugli altri PC scritti, mai provati
 
 Il sequestro non tocca stazioni di lavoro, vasi e oggetti in mano ai dipendenti: toglierli lì potrebbe rompere una lavorazione.
@@ -237,7 +238,8 @@ Tasti di prova in più: F2 mette 10 dosi e $500 in un contenitore della propriet
 - [x] prova in gioco (26/12/2026, un giocatore, camper): adozione, nome, carezza, "Seguimi", cibo dato a mano, ciotola posata, riempita e usata, tutti gli avvisi, fuga, ritrovamento, morte, salvataggio e ricaricamento
 - [x] corretto: S1API costruisce i mobili sulla pendola del gioco e ne lascia attivo il collider, invisibile; copriva la ciotola e intralciava il giocatore. Ora si disattiva, anche sul portatile
 - [x] partita con ciotole, cibo e portatile caricata senza la mod (senza salvarla): il gioco segnala gli oggetti sconosciuti, li omette e completa il caricamento
-- [ ] non provati in gioco: acquisto in negozio, `PetsCanDie` spento, case dove si cammina all'interno, posti caldi dello Sphinx, sonno, miagolio all'arrivo di qualcuno, raccogliere la ciotola; miagolio e fusa da giudicare a orecchio
+- [x] prove mancanti (27/12/2026, un giocatore, versione 0.12.1): ciotola e portatile comprati da Dan, cibo al Gas-Mart; a tasche piene la merce va sul pallet fuori e resta dopo il ricaricamento; `PetsCanDie` spento; gatti che camminano in casa; Sphinx accanto al forno da laboratorio; una notte di sonno; miagolio quando arriva qualcuno e quando torna il giocatore (contato, non ascoltato); ciotola raccolta: il cibo che c'è dentro si perde
+- [ ] miagolio e fusa da giudicare a orecchio
 - [ ] co-op: scritto, mai provato
 
 Nel camper i personaggi non hanno percorsi: i gatti passeggiano fuori e compaiono alla ciotola per mangiare.
@@ -255,7 +257,9 @@ Tasti di prova in più: Pag↓ dà cibo e ciotola e porta dal gatto, Pag↑ fa p
 - [x] prova in gioco (26/12/2026, un giocatore): viaggio, collisioni, portici, barriera invisibile in fondo a una strada, luci serali, gatto che segue fino in piazza
 - [x] fotogrammi nello stesso punto, con e senza l'area disegnata: 94 contro 99 a mezzogiorno (−5%); alle 22, 97 contro 101 (−4%) e in una seconda misura 103 contro 115 (−10%)
 - [x] **approvazione dello stile**
-- [ ] non provati: co-op, personaggi del gioco sul NavMesh nuovo, resto della barriera (controllata solo dai test), pioggia, poliziotti e coprifuoco in piazza, notte passata a Grosseto
+- [x] prove mancanti (27/12/2026, un giocatore): giro di tutta la barriera, nessun passaggio; coprifuoco in piazza; un poliziotto messo lì vede, insegue e uccide il giocatore, poi si ricarica l'ultimo salvataggio; notte nell'appartamento, risveglio alle 7 in casa
+- **a Grosseto non piove mai**: il meteo del gioco copre solo Hyland Point e il cielo resta sereno. Nessuno pattuglia la città, e gli agenti chiamati da Hyland Point non ci arrivano
+- [ ] non provato: co-op
 - [x] appartamento: Fase 6d
 - [x] mappa sul telefono: versione 0.12.0
 
@@ -274,7 +278,8 @@ Tasti di prova in più: Canc porta a Grosseto e ritorno, Backspace mette l'orolo
 - [x] fotogrammi: piazza a mezzogiorno 91 con l'area e 95 senza (−4%); mura a est, 95 e 101 a mezzogiorno (−6%), 101 e 109 alle 22 (−7%); mura a sud alle 22, 87 e 106 (**−18%**, il punto peggiore). Hyland Point, stessa partita: 65 a mezzogiorno, 72 di sera, quindi in assoluto Grosseto resta più veloce della mappa originale
 - [x] salvataggio fatto sulle mura: il giocatore è scritto alla pensilina, la partita si carica senza la mod; nessun errore nei log
 - [x] strada rimisurata nella 6c. A batteria il driver si ferma a 30 e vale solo la misura sotto carico (Corso Carducci, −8%)
-- [ ] non provati: barriera esterna in gioco (solo test), co-op, pioggia
+- [x] barriera esterna provata in gioco (27/12/2026)
+- [ ] non provato: co-op
 - [x] i monumenti fuori dalla piazza: Fase 6c
 
 **Fase 6c: monumenti, versione 0.10.0**
@@ -287,7 +292,7 @@ Tasti di prova in più: Canc porta a Grosseto e ritorno, Backspace mette l'orolo
 - [x] prova in gioco (27/12/2026, un giocatore): 54 luoghi su 54 raggiungibili sul NavMesh; porta della Fortezza e arco del chiostro attraversati a piedi; salvataggio nel chiostro, partita caricata senza la mod
 - [x] fotogrammi con l'area e senza: Corso Carducci a mezzogiorno 80 e 86 (−7%); mura a sud a mezzogiorno 98 e 101 (−3%), alle 22 101 e 109 (−7%, prima −18%); chiostro alle 22 93 e 100 (−7%)
 - [ ] non si entra negli edifici; il Cassero non ha l'interno; i monumenti ai bombardamenti e all'alluvione, fuori dalle mura, mancano
-- [ ] non provati: co-op, pioggia, personaggi del gioco a Grosseto
+- [ ] non provato: co-op
 
 In più: `DebugTourKey` (Ins) porta da un luogo noto all'altro e controlla i percorsi. L'anteprima accetta `~Nome della via` e `@nome:x,y,z:x,y,z`.
 
@@ -302,7 +307,8 @@ In più: `DebugTourKey` (Ins) porta da un luogo noto all'altro e controlla i per
 - [x] partita con la casa caricata senza la mod, senza salvarla
 - [ ] **salvare senza la mod cancella la casa e i mobili dentro** (letto nel codice di S1API, non provato)
 - [ ] semplificazioni: niente dipendenti, consegne o acqua; cucina solo da vedere; in co-op ognuno apre la propria porta
-- [ ] non provati: messaggio di soldi insufficienti, acquisto da Ray, sequestro di merce in casa, vendita conclusa alla porta, gatti in casa, altri mobili oltre al portatile, co-op
+- [x] prove mancanti (27/12/2026, un giocatore, versione 0.12.1): messaggio di soldi insufficienti, acquisto da Ray (paga una volta sola), sequestro di merce in casa, vendita conclusa alla porta, gatti in casa, scaffale, forni e letto
+- [ ] non provato: co-op
 - [x] mappa sul telefono: versione 0.12.0
 
 F11 aggiunge anche $20.000 sul conto.
@@ -313,7 +319,13 @@ F11 aggiunge anche $20.000 sul conto.
 - [x] giocatori con la direzione, appartamento, fermata dell'autobus, 27 nomi (7 sempre leggibili, gli altri da vicino), attribuzione a OpenStreetMap
 - [x] un errore della mappa spegne solo la mappa, non la città
 - [x] prova in gioco (27/12/2026, un giocatore): mappa aperta da Hyland Point e da Grosseto, telefono richiuso e riaperto altrove, posizione giusta in piazza, alla porta di casa e ai due pozzi, zoom e trascinamento; partita caricata senza la mod
-- [ ] non provati: segnaposto degli altri giocatori in co-op, controller (il pulsante si preme solo con il mouse), casa ancora in vendita
+- [ ] non provati: segnaposto degli altri giocatori in co-op, controller (il pulsante si preme solo con il mouse)
+- [x] casa ancora in vendita: si vede evidenziata in blu, senza prezzo (27/12/2026)
 - [ ] clienti in visita e gatti non compaiono sulla mappa
+
+**Prove delle Fasi 4, 5 e 6, versione 0.12.1**: errori trovati e corretti
+- [x] le notifiche del gioco tagliano il testo a circa 24 lettere: quelle più lunghe ora si leggono intere nel riquadro dei suggerimenti
+- [x] agenti ancora a 27-29 m al momento del sequestro: partivano da punti con un percorso troppo lungo. Ora si preferisce un percorso entro 55 m (50 per i visitatori)
+- [x] contenitore aperto durante il sequestro: il giocatore restava bloccato con lo schermo sfocato
 
 Anteprima senza il gioco: `dotnet run -c Release --project tools/MapPreview -- <cartella> chart`.

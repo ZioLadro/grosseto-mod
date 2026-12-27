@@ -19,11 +19,14 @@ internal static class Evidence
     public static bool SaveInProgress =>
         PersistentSingleton<SaveManager>.InstanceExists && PersistentSingleton<SaveManager>.Instance.IsSaving;
 
-    /// <summary>Items must not be in the player's hand, halfway between two containers, while we take them.</summary>
+    /// <summary>
+    /// Items must not be in the player's hand, halfway between two containers, while we take them.
+    /// Not CloseMenu: that one only hides the window, and the player stays frozen in front of the container.
+    /// </summary>
     public static void CloseContainer()
     {
         if (Singleton<StorageMenu>.InstanceExists && Singleton<StorageMenu>.Instance.IsOpen)
-            Singleton<StorageMenu>.Instance.CloseMenu();
+            Singleton<StorageMenu>.Instance.Close();
     }
 
     /// <summary>Host only: the game passes every change on to the other players. All in one frame.</summary>

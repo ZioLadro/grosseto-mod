@@ -16,6 +16,8 @@ internal sealed class RaidCrew
     private const int Size = 3;
     /// <summary>At their usual pace they would arrive after the seizure.</summary>
     private const float Hurry = 2.4f;
+    /// <summary>What they cover before the seizure, with some seconds to spare.</summary>
+    private const float LongestWay = 55f;
 
     private readonly MelonLogger.Instance _log;
     private readonly List<(PoliceOfficer officer, Vector3 post, Vector3 lookAt)> _crew = new();
@@ -45,7 +47,7 @@ internal sealed class RaidCrew
                 var agent = officer.gameObject.GetComponentInChildren<NavMeshAgent>(true);
                 if (agent == null || !Doorstep.TryFind(property, agent, taken, out var post, out var lookAt, out _)) continue;
                 taken.Add(post);
-                if (start == null && Doorstep.TryFindStart(agent, post, GameApi.PlayerPosition, out var found)) start = found;
+                if (start == null && Doorstep.TryFindStart(agent, post, GameApi.PlayerPosition, LongestWay, out var found)) start = found;
                 officer.Movement.Warp(start is { } from ? from + new Vector3(i * 0.8f, 0f, 0f) : post);
                 _crew[^1] = (officer, post, lookAt);
             }

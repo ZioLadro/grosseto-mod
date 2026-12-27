@@ -37,8 +37,11 @@ internal static class Doorstep
     }
 
     /// <summary>A point some way off with a complete path to the door, out of the player's reach.</summary>
-    public static bool TryFindStart(NavMeshAgent agent, Vector3 door, Vector3 player, out Vector3 start)
+    /// <param name="longest">Metres on foot. Among the houses the way can be twice the distance: a longer one is only the last resort.</param>
+    public static bool TryFindStart(NavMeshAgent agent, Vector3 door, Vector3 player, float longest, out Vector3 start)
     {
+        var shortest = float.MaxValue;
+        var best = door;
         var path = new NavMeshPath();
         var turn = UnityEngine.Random.Range(0f, 360f);
         foreach (var distance in new[] { 45f, 32f, 22f })
@@ -47,10 +50,23 @@ internal static class Doorstep
                 var direction = Quaternion.Euler(0f, turn + i * 30f, 0f) * Vector3.forward;
                 if (!TrySample(agent, door + direction * distance, 6f, out start)) continue;
                 if (Math.Abs(start.y - door.y) > 5f || Vector3.Distance(start, player) < 18f) continue;
-                if (NavMesh.CalculatePath(start, door, Filter(agent), path) && path.status == NavMeshPathStatus.PathComplete) return true;
+                if (!NavMesh.CalculatePath(start, door, Filter(agent), path) || path.status != NavMeshPathStatus.PathComplete) continue;
+                var way = LengthOf(path);
+                if (way <= longest) return true;
+                if (way >= shortest) continue;
+                shortest = way;
+                best = start;
             }
-        start = door;
-        return false;
+        start = best;
+        return shortest < float.MaxValue;
+    }
+
+    private static float LengthOf(NavMeshPath path)
+    {
+        var length = 0f;
+        var corners = path.corners;
+        for (var i = 1; i < corners.Length; i++) length += Vector3.Distance(corners[i - 1], corners[i]);
+        return length;
     }
 
     private static bool TryAround(Property property, NavMeshAgent agent, IReadOnlyList<Vector3> taken, Vector3 center, Vector3 inside, out Vector3 spot)

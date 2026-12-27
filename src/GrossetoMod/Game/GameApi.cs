@@ -78,11 +78,17 @@ internal static class GameApi
         return false;
     }
 
+    /// <summary>The game cuts its notifications to one short line: longer texts are repeated in full in its hint box.</summary>
     public static void Notify(string text)
     {
         if (Singleton<NotificationsManager>.InstanceExists)
             Singleton<NotificationsManager>.Instance.SendNotification("Grosseto", text, null, 6f, true);
+        if (text.Length > NotificationLetters && Singleton<HintDisplay>.InstanceExists)
+            Singleton<HintDisplay>.Instance.ShowOrQueueHint(text, HintSeconds, "");
     }
+
+    private const int NotificationLetters = 22;
+    private const float HintSeconds = 7f;
 
     public static bool KeyPressed(Key key)
     {
