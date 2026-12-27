@@ -34,18 +34,23 @@ public static class OldTown
         monuments.Build(mesh, lots);
         foreach (var lot in layout.Buildings.Concat(layout.Backdrop))
         {
-            if (PiazzaDante.Owns(lot.Id) || Monuments.Owns(lot.Id) || InTheWay(lot, rampart)) continue;
+            if (PiazzaDante.Owns(lot.Id) || Monuments.Owns(lot.Id) || lot.Id == Flat.HouseId || InTheWay(lot, rampart)) continue;
             var raised = rampart.IsOnTop(Outline.Center(lot.Outline));
             if (raised) TownHouse.Shell(mesh, lot.Outline, 0f, Rampart.Height, Paint.DarkStone, true);
             mesh.Rise = raised ? Rampart.Height : 0f;
             TownHouse.Build(mesh, lot.Outline, Monuments.Styles.TryGetValue(lot.Id, out var style) ? style : Ordinary(lot), lot.Id, lots.LooksOnto);
             mesh.Rise = 0f;
         }
+        var flat = new Flat(layout);
+        flat.Build(mesh, layout.Buildings.First(b => b.Id == Flat.HouseId), lots.LooksOnto);
         foreach (var fence in layout.Fences)
             for (var i = 0; i + 1 < fence.Count; i++)
                 if (!rampart.Covers(fence[i]) && !rampart.Covers(fence[i + 1])) Furniture.GardenWall(mesh, fence[i], fence[i + 1]);
         Trees(mesh, layout, rampart, lots, monuments);
         Barrier(mesh, layout.OuterWall);
+        var inwards = MathF.Atan2(-flat.Front.Out.X, -flat.Front.Out.Z) * 180f / MathF.PI;
+        mesh.Places.Insert(0, ("flat, inside", flat.Inside, inwards));
+        mesh.Places.Insert(0, ("flat, door", flat.Doorstep, inwards));
         AddPlaces(mesh, layout, rampart, lots);
         return mesh;
     }

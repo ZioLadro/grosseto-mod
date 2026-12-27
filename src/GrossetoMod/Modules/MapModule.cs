@@ -17,14 +17,16 @@ internal sealed class MapModule : IGameModule
     private readonly TownWorld _town;
     private readonly TownTravel _travel = new();
     private readonly FrameMeter _meter;
+    private readonly FlatDesk _flat;
     private int _tour;
 
-    public MapModule(MelonLogger.Instance log, Localizer texts, string layout)
+    public MapModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, string layout)
     {
         _log = log;
         _texts = texts;
         _layout = layout;
         _town = new TownWorld(log);
+        _flat = new FlatDesk(log, texts, config, session);
         _meter = new FrameMeter(log, _town.Show);
     }
 
@@ -34,6 +36,7 @@ internal sealed class MapModule : IGameModule
     {
         _travel.AddStop(TownTravel.HylandStop, new Vector3(1.3f, 2.8f, 0.3f), _texts.Get("map.go"), GoToTown);
         _town.Prepare(_layout);
+        _flat.Start();
         _log.Msg("Module Map: started");
     }
 
@@ -41,6 +44,8 @@ internal sealed class MapModule : IGameModule
     {
         _travel.Update();
         _meter.Update();
+        _flat.Update();
+        if (!_town.Built && _flat.NeedsTown) BuildTown();
         if (!_town.Built) return;
         var player = GameApi.PlayerPosition;
         _town.Update(player, GameApi.IsDark);
@@ -51,10 +56,14 @@ internal sealed class MapModule : IGameModule
     public void OnStop()
     {
         if (GameApi.InGame && TownWorld.IsInside(GameApi.PlayerPosition)) GameApi.TeleportPlayer(TownTravel.HylandArrival);
+        _flat.Stop();
         _travel.Discard();
         _town.Discard();
         _log.Msg("Module Map: stopped");
     }
+
+    /// <summary>The world is there, the save is about to fill it.</summary>
+    public void PrepareWorld() => _flat.CreateProperty(_layout);
 
     /// <summary>There and back, from anywhere.</summary>
     public void DebugTravel()
@@ -75,12 +84,14 @@ internal sealed class MapModule : IGameModule
 
     public void DebugMeasure() => _meter.Start();
 
-    private void GoToTown() => _travel.Go(TownWorld.ToWorld(PiazzaDante.Arrival), PiazzaDante.ArrivalDegrees, () =>
+    private void GoToTown() => _travel.Go(TownWorld.ToWorld(PiazzaDante.Arrival), PiazzaDante.ArrivalDegrees, BuildTown);
+
+    private void BuildTown()
     {
         if (_town.Built) return;
         _town.Build(_layout);
         _travel.AddStop(TownWorld.ToWorld(PiazzaDante.BusStop), new Vector3(0.8f, 2.8f, 0.8f), _texts.Get("map.back"), GoHome);
-    });
+    }
 
     private void GoHome() => _travel.Go(TownTravel.HylandArrival, 0f, () => { });
 }

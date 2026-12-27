@@ -45,7 +45,8 @@ public static class TownHouse
     private const float PorticoDepth = 2.6f;
     private const float WallThickness = 0.5f;
 
-    public static void Build(MapMesh mesh, IReadOnlyList<Vector2> outline, HouseStyle style, long seed, Func<Vector2, Side> looksOnto)
+    /// <param name="ownGroundFloor">Walls whose ground floor is drawn by somebody else.</param>
+    public static void Build(MapMesh mesh, IReadOnlyList<Vector2> outline, HouseStyle style, long seed, Func<Vector2, Side> looksOnto, Func<int, bool>? ownGroundFloor = null)
     {
         var random = new Random((int)(seed % int.MaxValue));
         var sides = Enumerable.Range(0, outline.Count).Select(i =>
@@ -72,7 +73,7 @@ public static class TownHouse
         }
         else
         {
-            Shell(mesh, outline, 0f, style.GroundHeight, style.Base ?? style.Wall, true);
+            Shell(mesh, outline, 0f, style.GroundHeight, style.Base ?? style.Wall, true, ownGroundFloor);
             Shell(mesh, outline, style.GroundHeight, style.Height, style.Wall, true);
         }
 
@@ -82,10 +83,11 @@ public static class TownHouse
             var wall = Facade.Over(mesh, outline, i);
             var onSquare = sides[i] == Side.Square;
             var arcaded = Arcaded(i);
+            var own = ownGroundFloor?.Invoke(i) == true;
             mesh.At(Detail.Near, () =>
             {
                 if (arcaded) DrawArcade(wall, style, random);
-                else DrawGroundFloor(wall, style, random);
+                else if (!own) DrawGroundFloor(wall, style, random);
                 DrawUpperFloors(wall, style, onSquare, random);
             });
         }
@@ -101,10 +103,11 @@ public static class TownHouse
     }
 
     /// <summary>Upright walls all around an outline.</summary>
-    public static void Shell(MapMesh mesh, IReadOnlyList<Vector2> outline, float bottom, float top, uint color, bool solid)
+    public static void Shell(MapMesh mesh, IReadOnlyList<Vector2> outline, float bottom, float top, uint color, bool solid, Func<int, bool>? without = null)
     {
         for (var i = 0; i < outline.Count; i++)
         {
+            if (without?.Invoke(i) == true) continue;
             Vector2 a = outline[i], b = outline[(i + 1) % outline.Count];
             mesh.Face(Shapes.Ground(Outline.OutOf(outline, i)), color, solid, Surface.Plain, Shapes.Ground(a, bottom), Shapes.Ground(b, bottom), Shapes.Ground(b, top), Shapes.Ground(a, top));
         }

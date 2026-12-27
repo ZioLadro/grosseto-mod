@@ -19,6 +19,7 @@ internal sealed class RaidCrew
 
     private readonly MelonLogger.Instance _log;
     private readonly List<(PoliceOfficer officer, Vector3 post, Vector3 lookAt)> _crew = new();
+    private readonly List<PoliceOfficer> _calledBack = new();
     private float _nextOrder;
 
     public RaidCrew(MelonLogger.Instance log) => _log = log;
@@ -35,6 +36,10 @@ internal sealed class RaidCrew
                 var officer = station.PullOfficer();
                 if (officer == null) break;
                 officer.SetIgnorePlayers(true);
+                // The game calls back officers whom nobody sees for a while: among the houses it happened on the way.
+                var callsBack = officer.AutoDeactivate;
+                officer.AutoDeactivate = false;
+                if (callsBack) _calledBack.Add(officer);
                 officer.Movement.SpeedController.SetSpeedMultiplier(Hurry);
                 _crew.Add((officer, officer.transform.position, officer.transform.position));
                 var agent = officer.gameObject.GetComponentInChildren<NavMeshAgent>(true);
@@ -69,11 +74,18 @@ internal sealed class RaidCrew
         $"{c.officer.ID} {Vector3.Distance(c.officer.Movement.FootPosition, c.post):0.0} m from its post {c.post}, visible {c.officer.isVisible}, active {c.officer.gameObject.activeInHierarchy}, building {c.officer.CurrentBuilding != null}"));
 
     /// <summary>The save is closed and the officers with it.</summary>
-    public void Forget() => _crew.Clear();
+    public void Forget()
+    {
+        _crew.Clear();
+        _calledBack.Clear();
+    }
 
     /// <summary>Back to the station, as the game does with officers out of sight.</summary>
     public void Dismiss()
     {
+        foreach (var officer in _calledBack)
+            if (officer != null) officer.AutoDeactivate = true;
+        _calledBack.Clear();
         foreach (var (officer, _, _) in _crew)
         {
             if (officer == null) continue;

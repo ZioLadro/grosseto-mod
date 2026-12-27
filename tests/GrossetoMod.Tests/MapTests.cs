@@ -135,6 +135,24 @@ public static class MapTests
         Check.True(Hit(new Vector3(27f, 1f, 283.3f) * new Vector3(OldTown.Scale, 1f, OldTown.Scale), Vector3.UnitX) > 6f, "the way into the cloister is closed");
     }
 
+    public static void TheFlatCanBeFurnishedAndEntered()
+    {
+        var flat = new Flat(Plan);
+        Check.True(flat.Tiles.Count > 130, $"{flat.Tiles.Count} tiles");
+        foreach (var (x, y) in flat.Tiles)
+        {
+            var at = flat.Tile(x, y) + Vector3.UnitY * 0.4f;
+            Check.True(Math.Abs(Hit(at, -Vector3.UnitY) - 0.4f) < 0.01f, $"no floor under tile {x},{y}");
+            for (var i = 0; i < 8; i++) Check.True(Hit(at, Towards(i, 8)) > 0.24f, $"something stands on tile {x},{y}");
+        }
+        // Straight in from the street, then from one room to the other.
+        Check.True(Hit(flat.Doorstep + Vector3.UnitY, -flat.Front.Out) > 4f, "the door is walled up");
+        Check.True(Hit(flat.At((flat.Left + flat.Right) / 2f, 4.6f, 1f), -flat.Front.Out) > 2f, "the second room is closed");
+        // Nobody gets out through the walls, the windows or the ceiling.
+        for (var i = 0; i < 90; i++) Check.True(Hit(flat.At(6.3f, 7.4f, 1.5f), Towards(i, 90)) < 11f, "a gap in the walls");
+        Check.True(Hit(flat.Inside, Vector3.UnitY) < Flat.Ceiling, "no ceiling");
+    }
+
     private static Vector3 Towards(int i, int count) => new(MathF.Cos(i * MathF.Tau / count), 0f, MathF.Sin(i * MathF.Tau / count));
 
     /// <summary>Distance to the first solid face looking at the ray, as the game sees them.</summary>

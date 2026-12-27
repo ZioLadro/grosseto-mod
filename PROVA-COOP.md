@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.10.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.11.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte.
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva. Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -32,6 +32,7 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 13. **Chi non è host** apre la finestra del gatto e preme «Accarezza», «Seguimi» e «Dai cibo»: il gatto segue lui, e la lattina sparisce dal suo inventario.
 14. Chi non è host riempie una ciotola: l'host la vede piena. L'host preme Pag↑ più volte: gli avvisi arrivano a entrambi.
 15. Tutti e due prendete l'autobus dal cartellone della pensilina, vicino al parcheggio di Downtown: a Grosseto vi vedete negli stessi punti, in piedi per terra e non dentro i muri. Poi uno solo torna a Hyland Point: l'altro resta in piazza. Poi salite tutti e due sulle mura da una rampa: vi vedete alla stessa altezza.
+16. In Via Galilei, davanti alla porta con il cartello FOR SALE, l'host preme F11 (aggiunge soldi sul conto). **Chi non è host** preme E due volte: la casa risulta comprata per entrambi, il cartello sparisce e i $15.000 calano una volta sola. Posate un mobile a testa: li vedete tutti e due nello stesso punto. La porta invece ognuno la apre per sé.
 
 ## Dopo
 

@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.10.0";
+    public const string Version = "0.11.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -38,7 +38,8 @@ public sealed class GrossetoMelon : MelonMod
         _config = new ModConfig();
         var texts = new Localizer(ReadText(_config.Language) ?? ReadText("en")!, ReadText("en")!);
         _modules = new ModuleHost((id, phase, e) => LoggerInstance.Error($"Module {id} switched off, error in {phase}: {e}"));
-        _map = new MapModule(LoggerInstance, texts, ReadText("map")!);
+        _session = new Session(LoggerInstance, texts, () => _config.EnabledModules);
+        _map = new MapModule(LoggerInstance, texts, _config, _session, ReadText("map")!);
         _modules.Register(_map);
         _videoPoker = new VideoPokerModule(LoggerInstance, texts, _config);
         _modules.Register(_videoPoker);
@@ -48,7 +49,6 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += StingSave.Reset;
         GameLifecycle.OnPreLoad += PetsSave.Reset;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
-        _session = new Session(LoggerInstance, texts, () => _config.EnabledModules);
         _clients = new ClientsModule(LoggerInstance, texts, _config, _session, ReadText("clients")!);
         _modules.Register(_clients);
         _sting = new StingModule(LoggerInstance, texts, _config, _session, _clients);
@@ -57,6 +57,12 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(_pets);
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
+    }
+
+    public override void OnSceneWasInitialized(int buildIndex, string sceneName)
+    {
+        // Before the save is read, and before the others' furniture arrives: both look for the flat's floor.
+        if (sceneName == "Main" && _config.EnabledModules.HasFlag(ModuleId.Map)) _map.PrepareWorld();
     }
 
     public override void OnUpdate()

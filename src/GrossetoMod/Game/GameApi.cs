@@ -182,6 +182,12 @@ internal static class GameApi
 
     public static float Cash => Money.GetCashBalance();
 
+    /// <summary>The bank account, shared by all the players.</summary>
+    public static float BankBalance => Money.GetOnlineBalance();
+
+    /// <param name="amount">Negative to give money back.</param>
+    public static void PayFromBank(string what, float amount) => Money.CreateOnlineTransaction(what, -amount, 1f, "");
+
     /// <summary>Takes the money, or takes nothing and returns false.</summary>
     public static bool TryTakeCash(int amount)
     {

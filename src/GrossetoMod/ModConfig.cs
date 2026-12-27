@@ -28,6 +28,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _tourKey;
     private readonly MelonPreferences_Entry<Key> _measureKey;
     private readonly MelonPreferences_Entry<bool> _petsCanDie;
+    private readonly MelonPreferences_Entry<float> _flatPrice;
     private readonly MelonPreferences_Entry<float> _bowlPrice;
     private readonly MelonPreferences_Entry<float> _catFoodPrice;
     private readonly MelonPreferences_Entry<int> _stingPercent;
@@ -45,7 +46,7 @@ internal sealed class ModConfig
         _debugMode = category.CreateEntry("DebugMode", false, description: "Test commands. Use them on a copy of your save.");
         _navMeshKey = category.CreateEntry("DebugNavMeshKey", Key.F9);
         _laptopKey = category.CreateEntry("DebugLaptopKey", Key.F10, description: "Opens the laptop anywhere");
-        _giveKey = category.CreateEntry("DebugGiveKey", Key.F11, description: "Gives a laptop and $1000");
+        _giveKey = category.CreateEntry("DebugGiveKey", Key.F11, description: "Gives a laptop, $1000 and $20000 in the bank");
         _saveKey = category.CreateEntry("DebugSaveKey", Key.F6, description: "Saves the game at once");
         _clientKey = category.CreateEntry("DebugClientKey", Key.F7, description: "The chosen client writes; once accepted, comes at once; while waiting, gives you the goods");
         _nextClientKey = category.CreateEntry("DebugNextClientKey", Key.F5, description: "Chooses the next client for the key above");
@@ -64,6 +65,7 @@ internal sealed class ModConfig
         _tourKey = category.CreateEntry("DebugTourKey", Key.Insert, description: "Goes to the next known place of the town");
         _nightKey = category.CreateEntry("DebugNightKey", Key.Backspace, description: "Sets the clock to ten in the evening");
         _petsCanDie = category.CreateEntry("PetsCanDie", true, description: "A runaway cat that nobody finds dies. If false, another family adopts it");
+        _flatPrice = category.CreateEntry("FlatPrice", 15000f, description: "The flat in Grosseto. In co-op the host's price counts");
         _bowlPrice = category.CreateEntry("CatBowlPrice", 20f);
         _catFoodPrice = category.CreateEntry("CatFoodPrice", 8f);
         _laptopPrice = category.CreateEntry("LaptopPrice", 400f);
@@ -93,6 +95,7 @@ internal sealed class ModConfig
     public Key NightKey => _nightKey.Value;
     public Key TourKey => _tourKey.Value;
     public bool PetsCanDie => _petsCanDie.Value;
+    public float FlatPrice => Math.Max(1f, _flatPrice.Value);
     public float BowlPrice => _bowlPrice.Value;
     public float CatFoodPrice => _catFoodPrice.Value;
     public float LaptopPrice => Math.Max(1f, _laptopPrice.Value);

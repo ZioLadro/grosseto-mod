@@ -256,7 +256,8 @@ Tasti di prova in più: Pag↓ dà cibo e ciotola e porta dal gatto, Pag↑ fa p
 - [x] fotogrammi nello stesso punto, con e senza l'area disegnata: 94 contro 99 a mezzogiorno (−5%); alle 22, 97 contro 101 (−4%) e in una seconda misura 103 contro 115 (−10%)
 - [x] **approvazione dello stile**
 - [ ] non provati: co-op, personaggi del gioco sul NavMesh nuovo, resto della barriera (controllata solo dai test), pioggia, poliziotti e coprifuoco in piazza, notte passata a Grosseto
-- [ ] rinviati alla fase 6d: appartamento, mappa sul telefono
+- [x] appartamento: Fase 6d
+- [ ] ancora da fare: mappa sul telefono
 
 Tasti di prova in più: Canc porta a Grosseto e ritorno, Backspace mette l'orologio alle 22, F1 misura i fotogrammi con e senza la città.
 `PlayerCamera.LookAt` del gioco dopo un teletrasporto lungo finisce per guardare il cielo o il suolo: girare il giocatore con `Teleport` e poi `ResetRotation`.
@@ -289,3 +290,19 @@ Tasti di prova in più: Canc porta a Grosseto e ritorno, Backspace mette l'orolo
 - [ ] non provati: co-op, pioggia, personaggi del gioco a Grosseto
 
 In più: `DebugTourKey` (Ins) porta da un luogo noto all'altro e controlla i percorsi. L'anteprima accetta `~Nome della via` e `@nome:x,y,z:x,y,z`.
+
+**Fase 6d: appartamento, versione 0.11.0**
+- [x] piano terra di una casa di Via Galilei, a circa 40 m da Piazza Dante: ingresso con porta, due stanze, cucina, finestre da cui si vede dentro e fuori
+- [x] è una vera proprietà del gioco (`grossetomod_flat`, "Appartamento Via Galilei"): cartello FOR SALE, griglia di 210 caselle per i mobili, elenco delle proprietà, salvataggio
+- [x] si compra alla porta premendo E due volte; $15.000 dal conto in banca (`FlatPrice`); decide l'host
+- [x] corretto durante la prova: caricando una partita la casa risultava non comprata (il gioco passa da `SetOwned_Server`, non da `SetOwned`), e poi mancava dall'elenco delle proprietà
+- [x] corretto nelle retate: gli agenti fuori vista tornavano in commissariato prima di arrivare. Ora il richiamo automatico è sospeso fino alla fine della retata
+- [x] prova in gioco (27/12/2026, un giocatore): acquisto, porta, portatile posato, salvataggio e ricaricamento con casa e mobile; Fedem propone l'appartamento e ci arriva a piedi in 62 secondi; in una retata di prova due agenti su tre sono arrivati alla porta entro i 30 secondi, il terzo era a 42 m; 56 luoghi su 56 raggiungibili
+- [x] fotogrammi in casa a mezzogiorno: 99 con l'area e 103 senza (−3%)
+- [x] partita con la casa caricata senza la mod, senza salvarla
+- [ ] **salvare senza la mod cancella la casa e i mobili dentro** (letto nel codice di S1API, non provato)
+- [ ] semplificazioni: niente dipendenti, consegne o acqua; cucina solo da vedere; in co-op ognuno apre la propria porta
+- [ ] non provati: messaggio di soldi insufficienti, acquisto da Ray, sequestro di merce in casa, vendita conclusa alla porta, gatti in casa, altri mobili oltre al portatile, co-op
+- [ ] ancora da fare: mappa sul telefono
+
+F11 aggiunge anche $20.000 sul conto.

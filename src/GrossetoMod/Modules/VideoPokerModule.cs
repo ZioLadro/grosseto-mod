@@ -42,7 +42,8 @@ internal sealed class VideoPokerModule : IGameModule
     {
         var given = _laptop.GiveToPlayer();
         if (given) GameApi.GiveCash(1000);
-        _log.Msg($"Debug give: {(given ? "laptop and $1000 added" : "refused, no room or item not registered")}");
+        GameApi.PayFromBank("Test", -20000f);
+        _log.Msg($"Debug give: {(given ? "laptop, $1000 and $20000 in the bank added" : "refused, no room or item not registered")}");
         GameApi.Notify(_texts.Get(given ? "laptop.given" : "laptop.full"));
     }
 
