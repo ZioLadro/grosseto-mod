@@ -107,7 +107,11 @@ public sealed class VisitDesk
     {
         _state.LastMinute = now.Minute;
         foreach (var visit in _state.Visits.ToList())
-            if (!Busy(visit.ClientId)) ExpireIfLate(visit, now);
+        {
+            // The place may be gone since: a property out of reach with the map module off.
+            if (visit.Stage is VisitStage.Scheduled or VisitStage.Waiting && now.Places.All(p => p.Code != visit.PlaceCode)) End(visit, "cancelled");
+            else if (!Busy(visit.ClientId)) ExpireIfLate(visit, now);
+        }
 
         if (_state.CountedDay != GameClock.DayOf(now.Minute))
         {

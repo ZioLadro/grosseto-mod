@@ -1,4 +1,6 @@
 using GrossetoMod.Core.Modules;
+using GrossetoMod.Core.Pets;
+using GrossetoMod.Core.Sting;
 using MelonLoader;
 using UnityEngine.InputSystem;
 
@@ -28,6 +30,9 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _tourKey;
     private readonly MelonPreferences_Entry<Key> _measureKey;
     private readonly MelonPreferences_Entry<bool> _petsCanDie;
+    private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours, _lostDays;
+    private readonly MelonPreferences_Entry<int> _quietDays, _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds, _reportReward;
+    private readonly MelonPreferences_Entry<int> _clientsWaitPercent;
     private readonly MelonPreferences_Entry<float> _flatPrice;
     private readonly MelonPreferences_Entry<float> _bowlPrice;
     private readonly MelonPreferences_Entry<float> _catFoodPrice;
@@ -52,10 +57,17 @@ internal sealed class ModConfig
         _nextClientKey = category.CreateEntry("DebugNextClientKey", Key.F5, description: "Chooses the next client for the key above");
         _clientsMaxActive = category.CreateEntry("ClientsMaxActive", 2);
         _clientsMessagesPerDay = category.CreateEntry("ClientsMessagesPerDay", 4);
+        _clientsWaitPercent = category.CreateEntry("ClientsWaitPercent", 100, description: "How long clients wait at the door: 100 is 40 to 120 game minutes, depending on the client");
         _trapKey = category.CreateEntry("DebugTrapKey", Key.F4, description: "A police message; once accepted, the raid starts");
         _raidKey = category.CreateEntry("DebugRaidKey", Key.F3, description: "A raid on the nearest property");
         _stockKey = category.CreateEntry("DebugStockKey", Key.F2, description: "10 doses and $500 in a container of the nearest property");
         _stingPercent = category.CreateEntry("StingPercent", 10, description: "Police messages out of 100. As many again come from real clients with an unknown number");
+        _quietDays = category.CreateEntry("StingQuietDays", 5, description: "Days without police messages, from the first day with the mod");
+        _daysBetweenRaids = category.CreateEntry("DaysBetweenRaids", 4);
+        _raidCashPercent = category.CreateEntry("RaidCashPercent", 50, description: "Taken from the containers of the raided property");
+        _raidGoodsPercent = category.CreateEntry("RaidGoodsPercent", 70, description: "Taken from the containers of the raided property");
+        _raidWarningSeconds = category.CreateEntry("RaidWarningSeconds", 30, description: "Real seconds from the sirens to the seizure");
+        _reportReward = category.CreateEntry("ReportReward", 50, description: "XP for reporting a police message");
         _petKey = category.CreateEntry("DebugPetKey", Key.PageDown, description: "Gives cat food and a bowl, and takes you to a cat");
         _hungerKey = category.CreateEntry("DebugHungerKey", Key.PageUp, description: "Six hours of hunger at once");
         _noonKey = category.CreateEntry("DebugNoonKey", Key.End, description: "Sets the clock to noon");
@@ -65,6 +77,10 @@ internal sealed class ModConfig
         _tourKey = category.CreateEntry("DebugTourKey", Key.Insert, description: "Goes to the next known place of the town");
         _nightKey = category.CreateEntry("DebugNightKey", Key.Backspace, description: "Sets the clock to ten in the evening");
         _petsCanDie = category.CreateEntry("PetsCanDie", true, description: "A runaway cat that nobody finds dies. If false, another family adopts it");
+        _sphinxHours = category.CreateEntry("SphinxHungerHours", 24, description: "Game hours from full to empty");
+        _siameseHours = category.CreateEntry("SiameseHungerHours", 36, description: "Game hours from full to empty");
+        _runAwayHours = category.CreateEntry("CatRunAwayHours", 24, description: "Game hours without any food before a cat runs away");
+        _lostDays = category.CreateEntry("CatLostDays", 3, description: "Days to find a runaway cat");
         _flatPrice = category.CreateEntry("FlatPrice", 15000f, description: "The flat in Grosseto. In co-op the host's price counts");
         _bowlPrice = category.CreateEntry("CatBowlPrice", 20f);
         _catFoodPrice = category.CreateEntry("CatFoodPrice", 8f);
@@ -85,7 +101,13 @@ internal sealed class ModConfig
     public Key TrapKey => _trapKey.Value;
     public Key RaidKey => _raidKey.Value;
     public Key StockKey => _stockKey.Value;
-    public int StingPercent => _stingPercent.Value;
+    public StingRules Sting => new(_stingPercent.Value, Math.Max(0, _quietDays.Value), Math.Max(0, _daysBetweenRaids.Value));
+    public double RaidCashShare => Math.Clamp(_raidCashPercent.Value, 0, 100) / 100.0;
+    public double RaidGoodsShare => Math.Clamp(_raidGoodsPercent.Value, 0, 100) / 100.0;
+    public int RaidWarningSeconds => Math.Clamp(_raidWarningSeconds.Value, 5, 300);
+    public int ReportReward => Math.Max(0, _reportReward.Value);
+    public double ClientsWait => Math.Clamp(_clientsWaitPercent.Value, 10, 1000) / 100.0;
+    public PetRules Pets => new(Math.Max(1, _sphinxHours.Value), Math.Max(1, _siameseHours.Value), Math.Max(1, _runAwayHours.Value), Math.Max(1, _lostDays.Value));
     public Key PetKey => _petKey.Value;
     public Key HungerKey => _hungerKey.Value;
     public Key NoonKey => _noonKey.Value;

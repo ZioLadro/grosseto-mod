@@ -1,6 +1,7 @@
 using GrossetoMod.Core.Localization;
 using GrossetoMod.Core.Map;
 using GrossetoMod.Core.Modules;
+using GrossetoMod.Core.Net;
 using GrossetoMod.Debugging;
 using GrossetoMod.Game;
 using GrossetoMod.UI;
@@ -21,6 +22,8 @@ internal sealed class MapModule : IGameModule
     private readonly FlatDesk _flat;
     private readonly PhoneMap _phone;
     private int _tour;
+    private bool _running;
+    private float _nextLook;
 
     public MapModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, string layout)
     {
@@ -35,12 +38,25 @@ internal sealed class MapModule : IGameModule
 
     public ModuleId Id => ModuleId.Map;
 
+    /// <summary>The bus runs, even if nobody has taken it yet.</summary>
+    public bool Open => _running;
+
+    /// <summary>One of the known places of the town. Null until the town is there.</summary>
+    public Vector3? Find(string place)
+    {
+        if (!_town.Built) return null;
+        foreach (var (name, at, _) in _town.Places)
+            if (name == place) return TownWorld.ToWorld(at);
+        return null;
+    }
+
     public void OnStart()
     {
         _travel.AddStop(TownTravel.HylandStop, new Vector3(1.3f, 2.8f, 0.3f), _texts.Get("map.go"), GoToTown);
         _town.Prepare(_layout);
         _flat.Start();
         _phone.Prepare(_layout);
+        _running = true;
         _log.Msg("Module Map: started");
     }
 
@@ -50,7 +66,7 @@ internal sealed class MapModule : IGameModule
         _phone.Update();
         _meter.Update();
         _flat.Update();
-        if (!_town.Built && _flat.NeedsTown) BuildTown();
+        if (!_town.Built && (_flat.NeedsTown || SomebodyIsThere())) BuildTown();
         if (!_town.Built) return;
         var player = GameApi.PlayerPosition;
         _town.Update(player, GameApi.IsDark);
@@ -60,6 +76,7 @@ internal sealed class MapModule : IGameModule
 
     public void OnStop()
     {
+        _running = false;
         if (GameApi.InGame && TownWorld.IsInside(GameApi.PlayerPosition)) GameApi.TeleportPlayer(TownTravel.HylandArrival);
         _flat.Stop();
         _phone.Discard();
@@ -89,6 +106,14 @@ internal sealed class MapModule : IGameModule
     }
 
     public void DebugMeasure() => _meter.Start();
+
+    /// <summary>The host moves the cats, so it needs the town as soon as another player goes there.</summary>
+    private bool SomebodyIsThere()
+    {
+        if (GameApi.Role != SessionRole.Host || Time.unscaledTime < _nextLook) return false;
+        _nextLook = Time.unscaledTime + 1f;
+        return GameApi.AnyPlayer(TownWorld.IsInside);
+    }
 
     private void GoToTown() => _travel.Go(TownWorld.ToWorld(PiazzaDante.Arrival), PiazzaDante.ArrivalDegrees, BuildTown);
 

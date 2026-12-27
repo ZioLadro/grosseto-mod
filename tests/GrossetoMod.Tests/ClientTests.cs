@@ -62,6 +62,22 @@ public static class ClientTests
         Check.Equal(4, output.Said.Count);
     }
 
+    public static void AVisitToALostPlaceIsCancelled()
+    {
+        foreach (var arrived in new[] { false, true })
+        {
+            var (desk, state, output) = Desk(only: "fedem");
+            desk.Force("fedem", At(Noon));
+            desk.Choose("fedem", VisitDesk.Accept, At(Noon + 5));
+            var visit = desk.VisitOf("fedem")!;
+            if (arrived) desk.Arrived("fedem", visit.ActualArrivalMinute);
+            desk.Tick(At(visit.ActualArrivalMinute), _ => 0.5);
+            Check.Equal(1, state.Visits.Count);
+            desk.Tick(At(visit.ActualArrivalMinute, Motel), _ => 0.5);
+            Check.True(state.Visits.Count == 0 && output.Last == "cancelled" && output.Relation == 0, "still coming");
+        }
+    }
+
     public static void PriceAndTimeCanBeDiscussedOnce()
     {
         var (desk, _, output) = Desk();

@@ -30,6 +30,12 @@ internal sealed class FlatProperty
 
     private static FlatProperty? _current;
 
+    /// <summary>
+    /// The flat exists even when the map module is off, or saving would lose its furniture. But nobody can go there,
+    /// so clients, raids and cats must not choose it.
+    /// </summary>
+    public static bool OutOfReach { get; set; } = true;
+
     private readonly MelonLogger.Instance _log;
     private GameObject? _root;
     private Property? _property;

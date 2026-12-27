@@ -18,7 +18,7 @@ namespace GrossetoMod.Modules;
 /// </summary>
 internal sealed class PetsModule : IGameModule, IPetOutput
 {
-    private const float TickSeconds = 0.5f, NewsSeconds = 0.2f;
+    private const float TickSeconds = 0.5f, NewsSeconds = 0.2f, HomelessSeconds = 10f;
 
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
@@ -27,18 +27,21 @@ internal sealed class PetsModule : IGameModule, IPetOutput
     private readonly PetItems _items;
     private readonly CatScreen _screen;
     private readonly Dictionary<PetKind, (Cat cat, CatBrain? brain, PetPhase phase, string spot)> _cats = new();
-    private readonly Queue<(PetNotice notice, Pet pet)> _toRead = new();
+    private readonly Dictionary<PetKind, float> _homelessSince = new();
+    private readonly MapModule _map;
+    private readonly Queue<(PetNotice notice, Pet pet, int limit)> _toRead = new();
     private PetDesk? _desk;
     private PetNews? _news;
     private bool _running, _guest, _playerWasNear, _announced;
     private float _nextTick, _nextNews;
 
-    public PetsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, ClientsModule clients)
+    public PetsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, ClientsModule clients, MapModule map)
     {
         _log = log;
         _texts = texts;
         _config = config;
         _session = session;
+        _map = map;
         _items = new PetItems(log, texts, config.BowlPrice, config.CatFoodPrice, id => Ask(new PetRequest { Act = PetAct.Fill, Target = id }));
         _screen = new CatScreen(log, texts, Ask);
         session.Received += Receive;
@@ -56,7 +59,7 @@ internal sealed class PetsModule : IGameModule, IPetOutput
         _guest = GameApi.Role == SessionRole.Client;
         if (!_items.Registered) _items.Register("late, saved bowls may be missing");
         _items.AddToShops();
-        if (!_guest) _desk = new PetDesk(PetsSave.State, this, () => _config.PetsCanDie);
+        if (!_guest) _desk = new PetDesk(PetsSave.State, this, () => _config.PetsCanDie, _config.Pets);
         _log.Msg($"Module Pets: started. {(_guest ? "The host keeps the cats" : string.Join("; ", PetsSave.State.Pets.Select(p => $"{p.Kind} {p.Phase} {p.PlaceCode} food {p.Food:0}")))}");
     }
 
@@ -65,7 +68,7 @@ internal sealed class PetsModule : IGameModule, IPetOutput
         _items.Update(id => PortionsIn(id) / (float)PetDesk.BowlSize, _desk == null ? null : _desk.ForgetBowl);
         _screen.Update();
         if (_toRead.TryPeek(out var news))
-            _screen.TryOpenNews(_texts.Get($"pets.{news.notice}.title", news.pet.Name), TextOf(news.notice, news.pet), () => _toRead.TryDequeue(out _));
+            _screen.TryOpenNews(_texts.Get($"pets.{news.notice}.title", news.pet.Name), TextOf(news.notice, news.pet, news.limit), () => _toRead.TryDequeue(out _));
         if (_guest)
         {
             FollowHost();
@@ -98,6 +101,7 @@ internal sealed class PetsModule : IGameModule, IPetOutput
         foreach (var (cat, _, _, _) in _cats.Values) cat.Destroy();
         _cats.Clear();
         _toRead.Clear();
+        _homelessSince.Clear();
         _desk = null;
         _news = null;
         _guest = _playerWasNear = _announced = false;
@@ -143,8 +147,9 @@ internal sealed class PetsModule : IGameModule, IPetOutput
         _log.Msg($"{pet.Kind}: {notice}");
         // The spot is chosen here, so the message can name it.
         if (notice == PetNotice.RanAway) ChooseSpot(pet);
-        Hear(notice, pet);
-        _session.SendToAll(MessageType.PetWarning, new PetWarning { Notice = notice, Pet = pet }.Encode());
+        var limit = notice switch { PetNotice.Weak => _config.Pets.RunAwayHours, PetNotice.RanAway => _config.Pets.LostDays, _ => 0 };
+        Hear(notice, pet, limit);
+        _session.SendToAll(MessageType.PetWarning, new PetWarning { Notice = notice, Pet = pet, Limit = limit }.Encode());
     }
 
     void IPetOutput.Ate(Pet pet, string bowlId)
@@ -153,14 +158,26 @@ internal sealed class PetsModule : IGameModule, IPetOutput
         if (_cats.TryGetValue(pet.Kind, out var entry) && _items.PositionOf(bowlId) is { } bowl) entry.brain?.EatAt(bowl);
     }
 
-    private void Hear(PetNotice notice, Pet pet)
+    private void Hear(PetNotice notice, Pet pet, int limit)
     {
-        if (notice is PetNotice.RanAway or PetNotice.Died or PetNotice.Rehomed) _toRead.Enqueue((notice, pet));
-        else GameApi.Notify(TextOf(notice, pet));
+        if (notice is PetNotice.RanAway or PetNotice.Died or PetNotice.Rehomed) _toRead.Enqueue((notice, pet, limit));
+        else GameApi.Notify(TextOf(notice, pet, limit));
     }
 
-    private string TextOf(PetNotice notice, Pet pet) =>
-        _texts.Get($"pets.{notice}", pet.Name, CatPlaces.TrySpot(pet.Spot, out var place, out _) ? place : "?");
+    private string TextOf(PetNotice notice, Pet pet, int limit) => _texts.Get($"pets.{notice}", pet.Name, NameOf(pet.Spot), limit);
+
+    private static string NameOf(string spot) =>
+        TownSpots.IsTown(spot) ? "Grosseto, " + TownSpots.NameOf(spot) : CatPlaces.TrySpot(spot, out var place, out _) ? place : "?";
+
+    /// <summary>False also while the town is not built: nobody is there to see the cat.</summary>
+    private bool TryPosition(string spot, out Vector3 position)
+    {
+        if (!TownSpots.IsTown(spot)) return CatPlaces.TrySpot(spot, out _, out position);
+        position = _map.Find(TownSpots.NameOf(spot)) ?? default;
+        if (position == default) return false;
+        CatPlaces.TryWalkable(position, 2f, out position);
+        return true;
+    }
 
     /// <summary>To the host, which on the host's own PC is right here.</summary>
     private void Ask(PetRequest request)
@@ -216,6 +233,8 @@ internal sealed class PetsModule : IGameModule, IPetOutput
     /// <summary>Makes the cat in the world match its state.</summary>
     private void Prepare(Pet pet)
     {
+        if (pet.Phase == PetPhase.Home) FindHome(pet);
+        else if (pet.Phase != PetPhase.Gone && TownSpots.IsStale(pet.Phase, pet.Spot, _map.Open)) ChooseSpot(pet);
         var there = _cats.TryGetValue(pet.Kind, out var entry);
         if (there && (!entry.cat.Alive || entry.phase != pet.Phase || entry.spot != pet.Spot))
         {
@@ -236,8 +255,22 @@ internal sealed class PetsModule : IGameModule, IPetOutput
             Spawn(pet, points.Count > 0 ? points[UnityEngine.Random.Range(0, points.Count)] : home.transform.position);
             return;
         }
-        if (pet.Spot.Length == 0) ChooseSpot(pet);
-        if (CatPlaces.TrySpot(pet.Spot, out _, out var spot)) Spawn(pet, spot);
+        if (TryPosition(pet.Spot, out var spot)) Spawn(pet, spot);
+    }
+
+    /// <summary>A cat whose home is gone, or cannot be reached with the map off, would starve out of sight.</summary>
+    private void FindHome(Pet pet)
+    {
+        if (HomeOf(pet) != null)
+        {
+            _homelessSince.Remove(pet.Kind);
+            return;
+        }
+        // Not at once: right after loading, the properties may still be on their way.
+        if (!_homelessSince.TryGetValue(pet.Kind, out var since)) _homelessSince[pet.Kind] = since = Time.unscaledTime;
+        if (Time.unscaledTime - since < HomelessSeconds || GameApi.OwnedPlaces().FirstOrDefault() is not { } place) return;
+        _log.Warning($"{pet.Kind}: {pet.PlaceCode} is not there, moved to {place.PropertyCode}");
+        if (_desk!.Settle(pet.Kind, place.PropertyCode, pet.Name)) GameApi.Notify(_texts.Get("pets.moved", pet.Name, place.PropertyName));
     }
 
     private void Spawn(Pet pet, Vector3 position)
@@ -255,9 +288,14 @@ internal sealed class PetsModule : IGameModule, IPetOutput
 
     private string PromptOf(Pet pet) => pet.Name.Length > 0 ? pet.Name : _texts.Get("pets.breed." + pet.Kind);
 
-    /// <summary>Strays live in the first district, runaways hide in the centre, until the old town exists.</summary>
+    /// <summary>In the old town. Without it, strays live in the first district and runaways hide downtown.</summary>
     private void ChooseSpot(Pet pet)
     {
+        if (_map.Open)
+        {
+            pet.Spot = TownSpots.Choose(pet.Kind, pet.Phase, n => UnityEngine.Random.Range(0, n));
+            return;
+        }
         var spots = CatPlaces.Spots(pet.Phase == PetPhase.Stray ? EMapRegion.Northtown : EMapRegion.Downtown);
         if (spots.Count == 0)
         {
@@ -287,9 +325,9 @@ internal sealed class PetsModule : IGameModule, IPetOutput
     private void Announce()
     {
         if (_announced) return;
-        var stray = PetsSave.State.Pets.FirstOrDefault(p => p.Phase == PetPhase.Stray && _cats.ContainsKey(p.Kind));
+        var stray = PetsSave.State.Pets.FirstOrDefault(p => p.Phase == PetPhase.Stray && p.Spot.Length > 0);
         _announced = true;
-        if (stray != null && CatPlaces.TrySpot(stray.Spot, out var place, out _)) GameApi.Notify(_texts.Get("pets.straySeen", _texts.Get("pets.breed." + stray.Kind), place));
+        if (stray != null) GameApi.Notify(_texts.Get("pets.straySeen", _texts.Get("pets.breed." + stray.Kind), NameOf(stray.Spot)));
     }
 
     private void GreetPlayer()
@@ -333,7 +371,7 @@ internal sealed class PetsModule : IGameModule, IPetOutput
         }
         else if (sender != _session.HostId) return;
         else if (type == MessageType.Pets && PetNews.TryDecode(payload, out var news)) TakeNews(news);
-        else if (type == MessageType.PetWarning && PetWarning.TryDecode(payload, out var warning)) Hear(warning.Notice, warning.Pet);
+        else if (type == MessageType.PetWarning && PetWarning.TryDecode(payload, out var warning)) Hear(warning.Notice, warning.Pet, warning.Limit);
         else if (type == MessageType.PetAct && PetRequest.TryDecode(payload, out var answer) && answer.Ok is { } ok) Answered(answer, ok);
     }
 

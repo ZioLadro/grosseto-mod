@@ -19,6 +19,10 @@ public interface IStingOutput
     bool Book(Visit order, Place place);
 }
 
+/// <param name="Percent">How many messages out of a hundred come from the police. As many again are honest.</param>
+/// <param name="QuietDays">Without traps, from the first day with the mod.</param>
+public sealed record StingRules(int Percent = 10, int QuietDays = 5, int DaysBetweenRaids = 4);
+
 /// <summary>
 /// The unknown number: sometimes the police, sometimes one of the clients for real.
 /// It only decides and remembers; the raid itself is carried out by the caller.
@@ -29,24 +33,21 @@ public sealed class StingDesk
     public const string Block = "block";
     public const string Ignore = "ignore";
 
-    public const int QuietDays = 5;
-    public const int DaysBetweenRaids = 4;
     private const int WalkMinutes = 45;
     /// <summary>A raid this late belongs to a time when the module was off.</summary>
     private const int ForgetMinutes = 2 * GameClock.Day;
 
     private readonly StingState _state;
     private readonly IStingOutput _output;
-    private readonly int _percent;
+    private readonly StingRules _rules;
     private readonly Func<int, int> _random;
 
-    /// <param name="percent">How many messages out of a hundred come from the police. As many again are honest.</param>
     /// <param name="randomBelow">Returns 0..n-1.</param>
-    public StingDesk(StingState state, IStingOutput output, int percent, Func<int, int> randomBelow)
+    public StingDesk(StingState state, IStingOutput output, StingRules rules, Func<int, int> randomBelow)
     {
         _state = state;
         _output = output;
-        _percent = Math.Clamp(percent, 0, 50);
+        _rules = rules with { Percent = Math.Clamp(rules.Percent, 0, 50) };
         _random = randomBelow;
     }
 
@@ -62,8 +63,8 @@ public sealed class StingDesk
     {
         if (_state.Contact != null) return false;
         var roll = _random(100);
-        if (roll >= 2 * _percent) return false;
-        var police = roll < _percent;
+        if (roll >= 2 * _rules.Percent) return false;
+        var police = roll < _rules.Percent;
         if (police && !TrapAllowed(minute)) return false;
         Open(order, police, minute);
         return true;
@@ -71,8 +72,8 @@ public sealed class StingDesk
 
     public bool TrapAllowed(int minute) =>
         _state.Raid == null
-        && _state.FirstMinute is { } first && minute >= first + QuietDays * GameClock.Day
-        && (_state.LastRaidMinute is not { } last || minute >= last + DaysBetweenRaids * GameClock.Day);
+        && _state.FirstMinute is { } first && minute >= first + _rules.QuietDays * GameClock.Day
+        && (_state.LastRaidMinute is not { } last || minute >= last + _rules.DaysBetweenRaids * GameClock.Day);
 
     /// <summary>Debug: a police message now, whatever the calendar says.</summary>
     public bool ForceTrap(Visit order, int minute)

@@ -64,6 +64,8 @@ public sealed class PetRequest
 public sealed class PetWarning
 {
     public PetNotice Notice { get; set; }
+    /// <summary>Time left to act, for the notices that have one: hours for a weak cat, days for a runaway.</summary>
+    public int Limit { get; set; }
     public Pet Pet { get; set; } = new();
 
     public byte[] Encode() => JsonSerializer.SerializeToUtf8Bytes(this);

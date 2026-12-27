@@ -8,6 +8,11 @@ public interface IPetOutput
     void Ate(Pet pet, string bowlId);
 }
 
+/// <param name="SphinxHours">Game hours from full to empty.</param>
+/// <param name="RunAwayHours">At zero, before it runs away.</param>
+/// <param name="LostDays">To find it again.</param>
+public sealed record PetRules(int SphinxHours = 24, int SiameseHours = 36, int RunAwayHours = 24, int LostDays = 3);
+
 /// <summary>Hunger, bowls, running away and coming back. Counts game minutes only, so nothing happens while the game is closed.</summary>
 public sealed class PetDesk
 {
@@ -19,26 +24,26 @@ public sealed class PetDesk
     private const double PortionFood = 50;
     private const double EatsBelow = 50;
     private const double RefusesAbove = 80;
-    private const int RunsAwayAfter = GameClock.Day;
-    private const int LostAfter = 3 * GameClock.Day;
 
     private readonly PetsState _state;
     private readonly IPetOutput _output;
     private readonly Func<bool> _canDie;
+    private readonly PetRules _rules;
     private int? _minute;
 
-    public PetDesk(PetsState state, IPetOutput output, Func<bool> canDie)
+    public PetDesk(PetsState state, IPetOutput output, Func<bool> canDie, PetRules? rules = null)
     {
         _state = state;
         _output = output;
         _canDie = canDie;
+        _rules = rules ?? new PetRules();
         foreach (var kind in Enum.GetValues<PetKind>())
             if (state.Pets.All(p => p.Kind != kind)) state.Pets.Add(new Pet { Kind = kind });
     }
 
     public Pet Get(PetKind kind) => _state.Pets.First(p => p.Kind == kind);
 
-    public static int HoursToEmpty(PetKind kind) => kind == PetKind.Sphinx ? 24 : 36;
+    private int HoursToEmpty(PetKind kind) => kind == PetKind.Sphinx ? _rules.SphinxHours : _rules.SiameseHours;
 
     /// <param name="bowlsIn">Ids of the bowls placed in a property.</param>
     public void Tick(int minute, Func<string, IReadOnlyList<string>> bowlsIn)
@@ -131,7 +136,7 @@ public sealed class PetDesk
     {
         if (pet.Phase == PetPhase.RunAway)
         {
-            if (++pet.AwayMinutes < LostAfter) return;
+            if (++pet.AwayMinutes < _rules.LostDays * GameClock.Day) return;
             pet.Phase = PetPhase.Gone;
             _output.Notice(pet, _canDie() ? PetNotice.Died : PetNotice.Rehomed);
         }
@@ -152,7 +157,7 @@ public sealed class PetDesk
         }
         if (before >= HungryBelow && pet.Food < HungryBelow) _output.Notice(pet, PetNotice.Hungry);
         if (before > 0 && pet.Food == 0) _output.Notice(pet, PetNotice.Weak);
-        if (pet.Food > 0 || ++pet.EmptyMinutes < RunsAwayAfter) return;
+        if (pet.Food > 0 || ++pet.EmptyMinutes < _rules.RunAwayHours * 60) return;
         pet.Phase = PetPhase.RunAway;
         pet.FollowId = "";
         pet.Spot = "";

@@ -6,7 +6,7 @@ using UnityEngine.AI;
 
 namespace GrossetoMod.Game;
 
-/// <summary>Where cats can walk, and where strays and runaways wait until the old town exists.</summary>
+/// <summary>Where cats can walk, and where strays and runaways wait when the old town is switched off.</summary>
 internal static class CatPlaces
 {
     public static bool TryWalkable(Vector3 wanted, float reach, out Vector3 point)

@@ -30,7 +30,7 @@ internal static class Evidence
     }
 
     /// <summary>Host only: the game passes every change on to the other players. All in one frame.</summary>
-    public static (int cash, List<LostGoods> goods) Seize(Property property)
+    public static (int cash, List<LostGoods> goods) Seize(Property property, double cashShare, double goodsShare)
     {
         var products = new List<(ItemSlot slot, string name, int units, int packages)>();
         var money = new List<(ItemSlot slot, CashInstance cash)>();
@@ -43,7 +43,7 @@ internal static class Evidence
         }
 
         var goods = new List<LostGoods>();
-        var taken = Seizure.Goods(products.Select(p => (p.units, p.packages)).ToList());
+        var taken = Seizure.Goods(products.Select(p => (p.units, p.packages)).ToList(), goodsShare);
         for (var i = 0; i < taken.Length; i++)
         {
             if (taken[i] == 0) continue;
@@ -51,7 +51,7 @@ internal static class Evidence
             goods.Add(new LostGoods { Name = products[i].name, Units = taken[i] * products[i].units });
         }
 
-        var total = Seizure.Cash(money.Sum(m => (double)m.cash.Balance));
+        var total = Seizure.Cash(money.Sum(m => (double)m.cash.Balance), cashShare);
         var left = total;
         foreach (var (slot, cash) in money)
         {

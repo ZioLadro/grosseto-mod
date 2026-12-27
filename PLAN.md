@@ -329,3 +329,20 @@ F11 aggiunge anche $20.000 sul conto.
 - [x] contenitore aperto durante il sequestro: il giocatore restava bloccato con lo schermo sfocato
 
 Anteprima senza il gioco: `dotnet run -c Release --project tools/MapPreview -- <cartella> chart`.
+
+**Fase 7: rifinitura e pacchetto, versione 0.13.0**
+- [x] mancanza trovata rileggendo il prompt: i gatti ora si adottano e si ritrovano nel centro di Grosseto, non più a Northtown e Downtown. Con la mappa spenta restano i vecchi posti; i gatti scappati prima dell'aggiornamento restano dov'era stato detto
+- [x] in configurazione i numeri ancora fissi nel codice: attesa dei clienti, giorni senza trappole e tra due retate, quote sequestrate, preavviso, premio, fame e fuga dei gatti. Valori predefiniti invariati
+- [x] bilanciamento con un anno simulato (`BalanceTests`): chi accetta tutto riceve circa 25 visite e $5.000 a settimana; chi crede a ogni messaggio subisce circa una retata a settimana. Nessun valore cambiato
+- [x] moduli spenti uno alla volta e tutti insieme, con salvataggio e ricaricamento: i dati restano, gli altri moduli continuano
+- [x] corretto: con la mappa spenta l'appartamento e i mobili andavano persi al primo salvataggio (visto nel codice). Ora la casa esiste sempre, ma clienti, retate e gatti non la scelgono
+- [x] corretto: spegnendo la mappa con un cliente atteso nell'appartamento si fermava anche il modulo dei clienti. Ora la visita viene annullata senza penalità
+- [x] corretto: caricando con i clienti spenti, S1API rinunciava a crearli perché venivano nascosti troppo presto
+- [x] corretto: la DLL conteneva il percorso della cartella di lavoro, con il nome utente
+- [x] prova in gioco di 31 minuti (27/12/2026, un giocatore, comandi automatici): 13 consegne, 7 retate, viaggi, trappole, fame dei gatti, 13 salvataggi. Nessuna eccezione della mod in `Latest.log` o in `Player.log`, memoria stabile
+- [x] costo della mod: circa 0,25 ms a fotogramma, il 2% del tempo
+- [ ] costruire la città ferma il gioco per 3-4 secondi: al primo viaggio, o al caricamento se si possiede l'appartamento
+- [ ] in certe ore, soprattutto a metà mattina, il gioco manda quasi tutti gli agenti di pattuglia: 5 retate su 7 della prova si sono svolte con sirene e sequestro ma senza agenti alla porta, le altre 2 con uno solo
+- [ ] la DLL finale, senza i comandi di prova, è compilata e installata ma non ancora avviata nel gioco
+- [x] `README.md`, `CREDITS.md`, pacchetto con `tools/pack.ps1`
+- [ ] non provato: co-op con due PC; per questo la versione non è ancora 1.0

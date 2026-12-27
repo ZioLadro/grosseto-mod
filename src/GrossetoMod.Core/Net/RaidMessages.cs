@@ -11,6 +11,8 @@ public sealed class RaidNews
     public RaidStep Step { get; set; }
     public string PlaceCode { get; set; } = "";
     public string PlaceName { get; set; } = "";
+    /// <summary>From the sirens to the seizure.</summary>
+    public int Seconds { get; set; }
     public RaidReport? Report { get; set; }
 
     public byte[] Encode() => JsonSerializer.SerializeToUtf8Bytes(this);

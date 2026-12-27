@@ -47,6 +47,9 @@ public abstract class ClientNpc : NPC
     }
 
     /// <summary>On this PC only.</summary>
+    /// <summary>S1API creates the clients a few seconds after the save, and gives up on one that is hidden before that.</summary>
+    internal bool IsReady => this.ToS1() is { } npc && npc != null && npc.IsSpawned;
+
     internal void ShowLocally(bool visible)
     {
         if (IsVisible != visible) this.ToS1().SetVisible(visible, false);

@@ -1,6 +1,6 @@
 # Crediti e licenze
 
-Pianta di Grosseto: © OpenStreetMap contributors, dati disponibili con licenza Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright. `src/GrossetoMod/Data/map.json` è un database derivato e resta sotto la stessa licenza.
+Pianta di Grosseto: © OpenStreetMap contributors, dati disponibili con licenza Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright. `map.json` (nel sorgente `src/GrossetoMod/Data/map.json`, nel pacchetto accanto a questo file) è un database derivato e resta sotto la stessa licenza.
 
 Nient'altro nella mod viene da terze parti.
 

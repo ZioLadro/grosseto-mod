@@ -127,6 +127,14 @@ internal static class GameApi
     /// <summary>The Steam id, as the game writes it.</summary>
     public static string PlayerId => Player.Local.PlayerCode ?? "";
 
+    public static bool AnyPlayer(Func<Vector3, bool> where)
+    {
+        var players = Player.PlayerList;
+        for (var i = 0; players != null && i < players.Count; i++)
+            if (players[i] != null && where(players[i].PlayerBasePosition)) return true;
+        return false;
+    }
+
     public static Player? PlayerWithId(string id)
     {
         if (Player.Local != null && Player.Local.PlayerCode == id) return Player.Local;
@@ -163,7 +171,7 @@ internal static class GameApi
         return true;
     }
 
-    /// <summary>Owned properties and businesses.</summary>
+    /// <summary>Owned properties and businesses that can be reached.</summary>
     public static List<Property> OwnedPlaces()
     {
         var places = new List<Property>();
@@ -171,7 +179,7 @@ internal static class GameApi
         for (var i = 0; properties != null && i < properties.Count; i++) places.Add(properties[i]);
         var businesses = Business.OwnedBusinesses;
         for (var i = 0; businesses != null && i < businesses.Count; i++) places.Add(businesses[i]);
-        places.RemoveAll(p => p == null);
+        places.RemoveAll(p => p == null || FlatProperty.OutOfReach && p.PropertyCode == FlatProperty.Code);
         return places.GroupBy(p => p.PropertyCode).Select(g => g.First()).ToList();
     }
 

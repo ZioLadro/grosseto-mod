@@ -45,6 +45,12 @@ public static class MapTests
         Check.True(Town.Colors.Count <= 256, $"{Town.Colors.Count} colours");
     }
 
+    public static void CatsHaveARealPlaceToWait()
+    {
+        foreach (var name in GrossetoMod.Core.Pets.TownSpots.Names)
+            Check.Equal(1, Town.Places.Count(p => p.Name == name));
+    }
+
     public static void ArrivalIsFreeAndOnTheGround()
     {
         var feet = PiazzaDante.Arrival + Vector3.UnitY * 0.3f;

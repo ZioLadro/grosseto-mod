@@ -47,7 +47,7 @@ public static class StingTests
     {
         state ??= new StingState { FirstMinute = 0 };
         var output = new Output();
-        return (new StingDesk(state, output, 10, new Random(seed).Next), state, output);
+        return (new StingDesk(state, output, new StingRules(), new Random(seed).Next), state, output);
     }
 
     public static void TrapsHaveTwoCluesAndHonestMessagesAtMostOne()
@@ -217,20 +217,20 @@ public static class StingTests
 
     public static void SeizureTakesTheRightShare()
     {
-        Check.Equal("7", string.Join(",", Seizure.Goods(new[] { (1, 10) })));
-        Check.Equal("0,0", string.Join(",", Seizure.Goods(new[] { (0, 3), (5, 0) })));
-        Check.Equal("1,0,1", string.Join(",", Seizure.Goods(new[] { (1, 1), (1, 1), (1, 1) })));
+        Check.Equal("7", string.Join(",", Seizure.Goods(new[] { (1, 10) }, 0.7)));
+        Check.Equal("0,0", string.Join(",", Seizure.Goods(new[] { (0, 3), (5, 0) }, 0.7)));
+        Check.Equal("1,0,1", string.Join(",", Seizure.Goods(new[] { (1, 1), (1, 1), (1, 1) }, 0.7)));
         var random = new Random(5);
         for (var round = 0; round < 2000; round++)
         {
             var stacks = Enumerable.Range(0, 1 + random.Next(12)).Select(_ => (new[] { 1, 5, 20 }[random.Next(3)], 1 + random.Next(20))).ToList();
-            var taken = Seizure.Goods(stacks);
+            var taken = Seizure.Goods(stacks, 0.7);
             var total = stacks.Sum(s => s.Item1 * s.Item2);
             var lost = stacks.Select((s, i) => s.Item1 * taken[i]).Sum();
             Check.True(taken.Select((t, i) => t >= 0 && t <= stacks[i].Item2).All(ok => ok), "more than there is");
             Check.True(Math.Abs(lost - total * 0.7) <= 20, $"{lost} of {total}");
         }
-        Check.Equal(50, Seizure.Cash(101.5));
-        Check.Equal(0, Seizure.Cash(1));
+        Check.Equal(50, Seizure.Cash(101.5, 0.5));
+        Check.Equal(0, Seizure.Cash(1, 0.5));
     }
 }

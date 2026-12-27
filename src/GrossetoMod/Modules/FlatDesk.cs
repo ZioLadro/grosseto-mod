@@ -62,6 +62,7 @@ internal sealed class FlatDesk
     {
         if (!_flat.Exists) return;
         _running = true;
+        FlatProperty.OutOfReach = false;
         _told = false;
         _nextAsk = 0f;
         _flat.Offer(true);
@@ -85,6 +86,7 @@ internal sealed class FlatDesk
     public void Stop()
     {
         _running = false;
+        FlatProperty.OutOfReach = true;
         _door?.Discard();
         _door = null;
         if (GameApi.InGame) _flat.Offer(false);

@@ -18,11 +18,9 @@ namespace GrossetoMod.Modules;
 internal sealed class StingModule : IGameModule, IStingOutput
 {
     private const float TickSeconds = 0.5f;
-    private const float WarningSeconds = 30f;
     /// <summary>Containers close on every PC a moment before the seizure.</summary>
     private const float ClosingSeconds = 1.5f;
     private const float StaySeconds = 12f;
-    private const int ReportReward = 50;
 
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
@@ -70,7 +68,7 @@ internal sealed class StingModule : IGameModule, IStingOutput
             return;
         }
         var state = StingSave.State;
-        _desk = new StingDesk(state, this, _config.StingPercent, _random.Next);
+        _desk = new StingDesk(state, this, _config.Sting, _random.Next);
         _clients.Divert = _desk.Divert;
         _log.Msg($"Module PoliceSting: started. {(state.Raid is { } raid ? $"Raid on {raid.PlaceCode} at {GameClock.Format(raid.Minute)}" : "No raid planned")}, "
             + $"contact {(state.Contact == null ? "none" : "open")}, first day {state.FirstMinute / GameClock.Day}");
@@ -175,9 +173,9 @@ internal sealed class StingModule : IGameModule, IStingOutput
         {
             // Not saved: a game closed from here to the seizure starts the raid again from the sirens.
             _warned = true;
-            _seizeAt = Time.time + WarningSeconds;
+            _seizeAt = Time.time + _config.RaidWarningSeconds;
             _log.Msg($"Raid on {raid.PlaceCode}: sirens. {Evidence.Describe(property)}");
-            Announce(new RaidNews { Step = RaidStep.Warning, PlaceCode = raid.PlaceCode, PlaceName = raid.PlaceName });
+            Announce(new RaidNews { Step = RaidStep.Warning, PlaceCode = raid.PlaceCode, PlaceName = raid.PlaceName, Seconds = _config.RaidWarningSeconds });
             _crew.Send(property);
         }
         if (!_closing && Time.time >= _seizeAt - ClosingSeconds)
@@ -195,7 +193,7 @@ internal sealed class StingModule : IGameModule, IStingOutput
         var goods = new List<LostGoods>();
         try
         {
-            (cash, goods) = Evidence.Seize(property);
+            (cash, goods) = Evidence.Seize(property, _config.RaidCashShare, _config.RaidGoodsShare);
         }
         catch (Exception e)
         {
@@ -221,11 +219,11 @@ internal sealed class StingModule : IGameModule, IStingOutput
         switch (news.Step)
         {
             case RaidStep.Warning:
-                GameApi.Notify(_texts.Get("raid.warning", news.PlaceName));
+                GameApi.Notify(_texts.Get("raid.warning", news.PlaceName, news.Seconds));
                 if (FindPlace(news.PlaceCode) is { } place)
                 {
-                    _siren.Start(place.SpawnPoint != null ? place.SpawnPoint.position : place.transform.position, WarningSeconds);
-                    _sirenEnds = Time.time + WarningSeconds + 4f;
+                    _siren.Start(place.SpawnPoint != null ? place.SpawnPoint.position : place.transform.position, news.Seconds);
+                    _sirenEnds = Time.time + news.Seconds + 4f;
                 }
                 break;
             case RaidStep.Seizing:
@@ -257,9 +255,9 @@ internal sealed class StingModule : IGameModule, IStingOutput
 
     void IStingOutput.Reported(string clientId, bool police)
     {
-        if (police) S1API.Leveling.LevelManager.AddXP(ReportReward);
+        if (police) S1API.Leveling.LevelManager.AddXP(_config.ReportReward);
         else ClientNpc.Find(clientId)?.Relationship.Add(-0.3f);
-        GameApi.Notify(police ? _texts.Get("sting.reportedPolice", ReportReward) : _texts.Get("sting.reportedClient", ClientsModule.NameOf(clientId)));
+        GameApi.Notify(police ? _texts.Get("sting.reportedPolice", _config.ReportReward) : _texts.Get("sting.reportedClient", ClientsModule.NameOf(clientId)));
     }
 
     bool IStingOutput.Book(Visit order, Place place) => _clients.Book(order, place);

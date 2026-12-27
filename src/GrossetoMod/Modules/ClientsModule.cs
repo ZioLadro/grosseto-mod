@@ -61,6 +61,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         // Handled in OnUpdate, where an error stops this module and not the whole channel.
         _session.Received += (sender, type, payload) => { if (_desk != null || _guestDoors != null) _mail.Enqueue((sender, type, payload)); };
         _profiles = ClientProfile.Parse(profilesJson);
+        foreach (var profile in _profiles) profile.PatienceMinutes = Math.Max(1, (int)(profile.PatienceMinutes * config.ClientsWait));
         _debugClient = _profiles.FindIndex(p => p.Id == "fedem");
         _sale = new DoorSaleScreen(log, texts);
         // Handled in OnUpdate: the game is still busy with the conversation when a button is pressed.
@@ -95,7 +96,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         foreach (var profile in _profiles)
         {
             var npc = ClientNpc.Find(profile.Id);
-            if (npc == null || !npc.IsVisible) continue;
+            if (npc is not { IsReady: true, IsVisible: true }) continue;
             if (GameApi.Role == SessionRole.Client) npc.ShowLocally(false);
             else npc.ToS1().SetVisible(false, true);
         }
@@ -265,7 +266,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         if (_guests.TryGetValue(id, out var known) && known.Visitor.Usable) return;
         _guests.Remove(id);
         var npc = ClientNpc.Find(id);
-        if (npc == null)
+        if (npc is not { IsReady: true })
         {
             if (_reportedMissing.Add(id)) _log.Warning($"{id} is not in this save yet");
             return;

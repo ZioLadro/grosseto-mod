@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.12.1";
+    public const string Version = "0.13.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -53,7 +53,7 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(_clients);
         _sting = new StingModule(LoggerInstance, texts, _config, _session, _clients);
         _modules.Register(_sting);
-        _pets = new PetsModule(LoggerInstance, texts, _config, _session, _clients);
+        _pets = new PetsModule(LoggerInstance, texts, _config, _session, _clients, _map);
         _modules.Register(_pets);
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
@@ -62,7 +62,8 @@ public sealed class GrossetoMelon : MelonMod
     public override void OnSceneWasInitialized(int buildIndex, string sceneName)
     {
         // Before the save is read, and before the others' furniture arrives: both look for the flat's floor.
-        if (sceneName == "Main" && _config.EnabledModules.HasFlag(ModuleId.Map)) _map.PrepareWorld();
+        // Also with the module off, or the next save would lose the flat.
+        if (sceneName == "Main") _map.PrepareWorld();
     }
 
     public override void OnUpdate()

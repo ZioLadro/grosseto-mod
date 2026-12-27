@@ -100,6 +100,31 @@ public static class PetTests
         Check.True(Math.Abs(again.Get(PetKind.Sphinx).Food - 50) < 0.01, "counted the gap");
     }
 
+    public static void HungerFollowsTheRules()
+    {
+        var log = new Log();
+        var desk = new PetDesk(new PetsState(), log, () => true, new PetRules(10, 20, 5, 1));
+        desk.Adopt(PetKind.Sphinx, "rv", "A");
+        desk.Advance(10 * 60, NoBowls);
+        Check.True(desk.Get(PetKind.Sphinx).Food == 0, "not empty after ten hours");
+        desk.Advance(5 * 60, NoBowls);
+        Check.Equal(PetPhase.RunAway, desk.Get(PetKind.Sphinx).Phase);
+        desk.Advance(1440, NoBowls);
+        Check.Equal(PetPhase.Gone, desk.Get(PetKind.Sphinx).Phase);
+    }
+
+    public static void CatsWaitInTheTownWhenItIsThere()
+    {
+        var strays = Enum.GetValues<PetKind>().Select(k => TownSpots.Choose(k, PetPhase.Stray, _ => throw new Exception("strays have a fixed place"))).ToList();
+        Check.Equal(2, strays.Distinct().Count());
+        foreach (var i in Enumerable.Range(0, TownSpots.Names.Count))
+            Check.Equal(TownSpots.Names[i], TownSpots.NameOf(TownSpots.Choose(PetKind.Sphinx, PetPhase.RunAway, _ => i)));
+        Check.True(TownSpots.NameOf("1234-guid") == "" && TownSpots.IsStale(PetPhase.Stray, "", true), "other spots");
+        // Old saves, and the map switched off and on.
+        Check.True(TownSpots.IsStale(PetPhase.Stray, "guid", true) && !TownSpots.IsStale(PetPhase.RunAway, "guid", true), "saves older than the town");
+        Check.True(TownSpots.IsStale(PetPhase.RunAway, strays[0], false) && !TownSpots.IsStale(PetPhase.RunAway, strays[0], true) && !TownSpots.IsStale(PetPhase.Stray, "guid", false), "the map switched off");
+    }
+
     public static void AdoptionNeedsAHomeAndAName()
     {
         var (desk, _, log) = Start();
