@@ -345,6 +345,7 @@ Anteprima senza il gioco: `dotnet run -c Release --project tools/MapPreview -- <
 - [ ] in certe ore, soprattutto a metà mattina, il gioco manda quasi tutti gli agenti di pattuglia: 5 retate su 7 della prova si sono svolte con sirene e sequestro ma senza agenti alla porta, le altre 2 con uno solo
 - [x] DLL finale provata in gioco (28/12/2026, un giocatore) su **Schedule I 0.4.9f5**: Steam ha aggiornato il gioco il 27/12 alle 04:22, dopo le altre prove. Compila senza modifiche. Provati portatile, viaggio, mappa sul telefono, visita e consegna nell'appartamento, retata con tre agenti alla porta, salvataggio e ricaricamento: nessun errore della mod. Fotogrammi 81 con la città e 87 senza (−7%)
 - [ ] sulla 0.4.9f5 non ripetuti: 30 minuti di gioco, prova con i moduli spenti, adozione dei gatti, partita caricata senza la mod
-- [ ] a ogni caricamento il log avvisa "... is not in this save yet" per gli otto clienti, trovati un secondo dopo: avviso innocuo, da togliere
+- [x] 0.13.1: con la centrale vuota la retata prende gli agenti dalle pattuglie a piedi non viste dai giocatori; alla fine riprendono il giro, o rientrano in centrale se il turno è finito. Provato sulla 0.4.9f5, un giocatore, retata di prova al camper: centrale svuotata apposta, tre agenti di pattuglia alla porta, due hanno ripreso il giro e uno è rientrato
+- [x] 0.13.1: l'avviso sui clienti mancanti compare solo se mancano ancora dopo 20 secondi
 - [x] `README.md`, `CREDITS.md`, pacchetto con `tools/pack.ps1`
 - [ ] non provato: co-op con due PC; per questo la versione non è ancora 1.0

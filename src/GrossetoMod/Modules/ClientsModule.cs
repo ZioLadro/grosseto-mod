@@ -29,6 +29,9 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     /// <summary>Just after loading the game reports the clients at the origin and unconscious for a moment.</summary>
     private const float SettleSeconds = 3f;
 
+    /// <summary>S1API needs a moment to create the clients.</summary>
+    private const float MissingSeconds = 20f;
+
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
     private readonly ModConfig _config;
@@ -50,6 +53,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     private int _token;
     private int _debugClient;
     private float _nextTick;
+    private float _startedAt;
     private float _nextDressing;
 
     public ClientsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, string profilesJson)
@@ -125,6 +129,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
             _log.Msg("Module Clients: started, the host decides the visits");
             return;
         }
+        _startedAt = Time.unscaledTime;
         _desk = new VisitDesk(_profiles, ClientsSave.State, this, _config.ClientsMaxActive, _config.ClientsMessagesPerDay, _random.Next);
         _sales = new SaleDesk(_desk);
         _desk.Divert = (visit, minute) => Divert?.Invoke(visit, minute) ?? false;
@@ -268,7 +273,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         var npc = ClientNpc.Find(id);
         if (npc is not { IsReady: true })
         {
-            if (_reportedMissing.Add(id)) _log.Warning($"{id} is not in this save yet");
+            if (Time.unscaledTime - _startedAt > MissingSeconds && _reportedMissing.Add(id)) _log.Warning($"{id} is missing from this save");
             return;
         }
         var visitor = new HomeVisitor(npc, NewPrompt(npc), () => SpotsTaken(id), _log);
