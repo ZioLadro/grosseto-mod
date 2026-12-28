@@ -26,7 +26,11 @@ internal sealed class TownSkin
         [Stuff.Wood] = ("wood", null, 0.803f),
         [Stuff.Marble] = ("marble", null, 0.756f),
         [Stuff.Grass] = ("Terrain grass", null, 0f),
+        [Stuff.Crops] = ("Terrain grass", null, 0f),
     };
+
+    /// <summary>Mean colour (linear) of the picture of the grass: crops are the same picture, tinted.</summary>
+    private static readonly Color LawnMean = new(0.0282f, 0.0476f, 0.0150f);
 
     private readonly MelonLogger.Instance _log;
     private readonly Func<Object, Object> _own;
@@ -87,6 +91,11 @@ internal sealed class TownSkin
                 material.SetTexture("_BumpMap", bumps);
                 material.EnableKeyword("_NORMALMAP");
             }
+        }
+        if (stuff == Stuff.Crops)
+        {
+            var wanted = Tone(color).linear;
+            material.SetColor("_BaseColor", new Color(wanted.r / LawnMean.r, wanted.g / LawnMean.g, wanted.b / LawnMean.b).gamma);
         }
         // Grass is already of its own colour, the same as in Hyland Point.
         if (mean > 0f)

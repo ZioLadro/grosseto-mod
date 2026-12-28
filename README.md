@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.17.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.18.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -68,7 +68,7 @@ Poi cancella `Mods\GrossetoMod.dll` e, se vuoi, `UserData\GrossetoMod.cfg`.
 
 - Non si entra negli edifici di Grosseto, tranne l'appartamento, la Fortezza e il chiostro di San Francesco.
 - L'appartamento non ha dipendenti, consegne o acqua.
-- A Grosseto non piove e non ci sono pattuglie.
+- A Grosseto non ci sono pattuglie.
 - Clienti in visita e gatti non compaiono sulla mappa del telefono.
 - Con il controller il pulsante per cambiare mappa non si può premere.
 - Se la centrale è vuota, gli agenti della retata vengono presi dalle pattuglie a piedi che nessun giocatore vede, e alla fine riprendono il giro. Se non ci sono neanche quelle, alla porta arrivano meno di tre agenti o nessuno; sirene e sequestro ci sono comunque.

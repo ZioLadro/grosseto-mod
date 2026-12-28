@@ -91,6 +91,8 @@ internal sealed class MapModule : IGameModule
     /// <summary>There and back, from anywhere.</summary>
     public void DebugTravel()
     {
+        // A stopped module would never lift the black screen.
+        if (!_running) return;
         if (TownWorld.IsInside(GameApi.PlayerPosition)) GoHome();
         else GoToTown();
     }

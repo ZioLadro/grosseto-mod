@@ -9,7 +9,7 @@ Nient'altro nella mod viene da terze parti.
 | Gatti (Sphinx e Siamese): modelli, ossa, animazioni | generati dal codice, `Game/CatBody.cs` e `Game/LoftMesh.cs` |
 | Grosseto: palazzi, monumenti, strade, mura, alberi, arredo | generati dal codice, `GrossetoMod.Core/Map/` |
 | Manifesti, insegne e scritte di Grosseto (`ads.png`) | originali, disegnati in `tools/Ads/ads.html`; marchi e negozi sono inventati |
-| Texture di muri e strade, bidoni, panchine, auto a Grosseto | presi dal gioco installato mentre gira; nella mod non ce n'è copia |
+| Texture di muri e strade, erba, cespugli, gocce di pioggia, bidoni, panchine, auto a Grosseto | presi dal gioco installato mentre gira; nella mod non ce n'è copia |
 | Ciotola e portatile | generati dal codice, `Game/PetItems.cs` e `Game/LaptopItem.cs` |
 | Icone, ritratti dei contatti, carte | disegnati dal codice, `UI/` |
 | Suoni (miagolio, fusa, campanello, sirene, poker) | sintetizzati dal codice, `UI/Sfx.cs` |

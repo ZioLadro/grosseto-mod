@@ -15,6 +15,9 @@ public enum Surface
 /// <summary>Things of Hyland Point that the town uses as they are.</summary>
 public enum Prop { Dumpster, TrashCan, Bench, Suv, Sedan, Crate, GarbageBag }
 
+/// <summary>Plants of Hyland Point, stretched to the size wanted: a bush, which also makes the crowns of the trees, and the same with darker leaves for the cypresses.</summary>
+public enum Plant { Leaves, Cypress }
+
 /// <summary>From how far a face is worth drawing.</summary>
 public enum Detail
 {
@@ -57,6 +60,18 @@ public sealed class MapMesh
 
     /// <summary>Things that the game already has, standing on the ground and looking towards an angle (0 = north, clockwise).</summary>
     public List<(Prop Kind, Vector3 At, float Degrees)> Props { get; } = new();
+
+    /// <summary>A plant standing on <paramref name="At"/> in the middle of its foot, inside a box of this size before it is tilted.</summary>
+    public readonly record struct Growth(Plant Kind, Vector3 At, Vector3 Size, Quaternion Turn, Detail Detail);
+
+    public List<Growth> Plants { get; } = new();
+
+    public void Grow(Plant kind, Vector3 at, Vector3 size, float degrees) => Grow(kind, at, size, Quaternion.CreateFromAxisAngle(Vector3.UnitY, degrees * MathF.PI / 180f));
+
+    public void Grow(Plant kind, Vector3 at, Vector3 size, Quaternion turn) => Plants.Add(new Growth(kind, at + Vector3.UnitY * Rise, size, turn, Detail));
+
+    /// <summary>Tufts of grass.</summary>
+    public List<Vector3> Tufts { get; } = new();
 
     /// <param name="lit">With a lamp inside.</param>
     public void Print(string name, Frame f, float x0, float y0, float x1, float y1, float z, bool lit = false)

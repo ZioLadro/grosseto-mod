@@ -8,7 +8,7 @@ public static class Cover
     /// <summary>Metres covered by one repetition, as in Hyland Point (see STYLE.md).</summary>
     public static float Metres(Stuff stuff) => stuff switch
     {
-        Stuff.Plaster => 3f, Stuff.Stone or Stuff.Pavers or Stuff.Flags or Stuff.Asphalt => 1f / 0.75f, Stuff.Slabs => 1f / 0.35f, Stuff.Grass => 2f, Stuff.Gravel => 2.5f, Stuff.Tiles => RoofTiles.Metres, _ => 1f,
+        Stuff.Plaster => 3f, Stuff.Stone or Stuff.Pavers or Stuff.Flags or Stuff.Asphalt => 1f / 0.75f, Stuff.Slabs => 1f / 0.35f, Stuff.Grass => 2f, Stuff.Crops => 6f, Stuff.Gravel => 2.5f, Stuff.Tiles => RoofTiles.Metres, _ => 1f,
     };
 
     /// <summary>The two directions of the picture on a face that looks along <paramref name="normal"/>.</summary>

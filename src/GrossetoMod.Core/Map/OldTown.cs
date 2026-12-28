@@ -11,7 +11,6 @@ public static class OldTown
 
     /// <summary>How far from the walls the player can go.</summary>
     private const float Outside = 14f;
-    private const float Fields = 420f;
 
     /// <summary>Centre and half the side of the square that holds everything within reach.</summary>
     public static readonly Vector2 Middle = new(25f, 80f);
@@ -27,7 +26,10 @@ public static class OldTown
         var mesh = new MapMesh();
         var lots = new Lots(layout.Buildings.Concat(layout.Backdrop));
 
-        Country(mesh, layout);
+        // As far as grass and trees are seen from close by.
+        var near = Edge(layout.OuterWall, Outside + 45f);
+        Country.Build(mesh, near);
+        TownHouse.Cap(mesh, layout.OuterWall, 0f, Paint.Paving, true, true);
         Streets.Build(mesh, layout, rampart, lots);
         rampart.Build(mesh, p => !lots.Near(p, 1.2f) && !monuments.Claims(p, 1.2f) && !rampart.Passages.Any(g => g.Contains(p, 2f)) && !rampart.Ramps.Any(r => r.Contains(p, 1.5f)));
         PiazzaDante.Build(mesh, layout, lots);
@@ -46,14 +48,18 @@ public static class OldTown
         foreach (var fence in layout.Fences)
             for (var i = 0; i + 1 < fence.Count; i++)
                 if (!rampart.Covers(fence[i]) && !rampart.Covers(fence[i + 1])) Furniture.GardenWall(mesh, fence[i], fence[i + 1]);
-        Trees(mesh, layout, rampart, lots, monuments);
+        Trees(mesh, layout, rampart, lots, monuments, near);
+        Country.Furnish(mesh, layout, near, lots);
         Barrier(mesh, layout.OuterWall);
         var inwards = MathF.Atan2(-flat.Front.Out.X, -flat.Front.Out.Z) * 180f / MathF.PI;
         mesh.Places.Insert(0, ("flat, inside", flat.Inside, inwards));
         mesh.Places.Insert(0, ("flat, door", flat.Doorstep, inwards));
         AddPlaces(mesh, layout, rampart, lots);
         StreetLife.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || p.Length() < 19f);
+        StreetLife.Hoardings(mesh, layout, rampart, lots);
         Covered.Remove(mesh);
+        mesh.Tufts.AddRange(Meadow.Sow(mesh, Edge(layout.OuterWall, Outside + 32f)));
+        Bushes(mesh, rampart);
         return mesh;
     }
 
@@ -109,36 +115,35 @@ public static class OldTown
     public static bool InTheWay(MapLayout.Lot lot, Rampart rampart) =>
         rampart.Passages.Any(g => Enumerable.Range(-6, (int)g.Length + 12).Any(d => Outline.Contains(lot.Outline, g.Middle(d)) || Outline.Contains(lot.Outline, g.Middle(d) + g.Along * 1.4f) || Outline.Contains(lot.Outline, g.Middle(d) - g.Along * 1.4f)));
 
-    private static void Country(MapMesh mesh, MapLayout layout)
-    {
-        // Fields all around, so that no gap shows the void. In tiles: physics does not like huge triangles.
-        const int tiles = 14;
-        const float step = Fields * 2f / tiles;
-        for (var x = 0; x < tiles; x++)
-        for (var y = 0; y < tiles; y++)
-        {
-            float x0 = -Fields + x * step, y0 = -Fields + y * step;
-            mesh.Face(Vector3.UnitY, Paint.Field, true, Surface.Plain, new Vector3(x0, -0.05f, y0), new Vector3(x0 + step, -0.05f, y0), new Vector3(x0 + step, -0.05f, y0 + step), new Vector3(x0, -0.05f, y0 + step));
-        }
-        TownHouse.Cap(mesh, layout.OuterWall, 0f, Paint.Paving, true, true);
-    }
-
-    private static void Trees(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots, Monuments monuments)
+    private static void Trees(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots, Monuments monuments, IReadOnlyList<Vector2> near)
     {
         var random = new Random(1572);
         var standing = new List<Vector2>();
-        var barrier = Edge(layout.OuterWall, Outside + 45f);
         foreach (var at in layout.Trees)
         {
             var raised = rampart.IsOnTop(at);
             // Not in a house, a gate, a street or another tree.
-            if (!Outline.Contains(barrier, at) || lots.Near(at, 0.9f) || monuments.Claims(at, 1.2f) || !raised && rampart.Covers(at) || standing.Any(p => Vector2.Distance(p, at) < 2.6f)
+            if (!Outline.Contains(near, at) || lots.Near(at, 0.9f) || monuments.Claims(at, 1.2f) || !raised && rampart.Covers(at) || standing.Any(p => Vector2.Distance(p, at) < 2.6f)
                 || rampart.Passages.Any(g => g.Contains(at, 3f)) || rampart.Ramps.Any(r => r.Contains(at, 1.5f)) || Vector2.Distance(at, Vector2.Zero) < 26f
                 || !raised && layout.Streets.Any(s => !s.Foot && Streets.Distance(at, s.Line) < s.Width / 2f + 0.4f)) continue;
             standing.Add(at);
             mesh.Rise = raised ? Rampart.Height : Outline.Contains(layout.OuterWall, at) ? 0f : -0.05f;
             Furniture.Tree(mesh, Frame.Standing(Ground(at), random.Next(360)), random);
             mesh.Rise = 0f;
+        }
+    }
+
+    /// <summary>A bush here and there, in the grass.</summary>
+    private static void Bushes(MapMesh mesh, Rampart rampart)
+    {
+        var random = new Random(1244);
+        for (var i = 0; i < mesh.Tufts.Count; i += 200 + random.Next(300))
+        {
+            var at = mesh.Tufts[i];
+            var flat = new Vector2(at.X, at.Z);
+            if (mesh.Places.Any(p => Vector2.Distance(new(p.At.X, p.At.Z), flat) < 3f) || rampart.Passages.Any(g => g.Contains(flat, 3f)) || rampart.Ramps.Any(r => r.Contains(flat, 1.5f))) continue;
+            var size = 1f + (float)random.NextDouble() * 0.9f;
+            mesh.Grow(Plant.Leaves, at - Vector3.UnitY * 0.05f, new Vector3(size * 1.1f, size * 0.7f, size), random.Next(360));
         }
     }
 

@@ -48,11 +48,11 @@ internal sealed class TownProps
         if (missing.Count > 0) log.Warning("Town: not found in the game: " + string.Join(", ", missing));
     }
 
-    /// <summary>Puts one down. Empty if the game does not have it.</summary>
-    public List<MeshRenderer> Place(Transform town, Prop kind, Vector3 at, float degrees)
+    /// <summary>Puts one down. Null if the game does not have it.</summary>
+    public (GameObject Holder, List<MeshRenderer> Parts)? Place(Transform town, Prop kind, Vector3 at, float degrees)
     {
         var made = new List<MeshRenderer>();
-        if (!_shapes.TryGetValue(kind, out var parts)) return made;
+        if (!_shapes.TryGetValue(kind, out var parts)) return null;
         var holder = new GameObject($"Prop {kind}");
         holder.transform.SetParent(town, false);
         holder.transform.localPosition = at;
@@ -69,7 +69,7 @@ internal sealed class TownProps
             renderer.sharedMaterials = part.Materials;
             made.Add(renderer);
         }
-        return made;
+        return (holder, made);
     }
 
     private static string Plain(string name)

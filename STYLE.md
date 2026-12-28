@@ -75,3 +75,12 @@ Le texture sono fotografiche ma sbiadite, quasi grigie: il colore viene dalla ti
 ## Cielo e ora
 
 Il gioco calcola cielo e luce dalla posizione della telecamera, e solo dentro la propria mappa (800 × 800 m). Per chi è a Grosseto la mod gli fa leggere la fermata di Hyland Point: stessa ora, stessa luce, stesso cielo.
+
+## Vegetazione e pioggia
+
+- Erba: forma `Grass_NormalTest`, materiale `InstancedGrass`, un ciuffo ogni 0,7 m circa, visibile entro 50 m come nel gioco. Mai sulle pendenze oltre i 45°.
+- Chiome e cespugli: forma `Shrub_LOD1`, materiale `InstancedShrub`. I cipressi usano una copia con il colore a 0,45.
+- Forme e materiali si cercano per nome nel gioco che gira e si usano in **copia**. Se mancano, sfere verdi e un avviso nel log.
+- Tutto ciò che è a migliaia si disegna a gruppi, senza oggetti. Nei calcoli di ogni fotogramma si usano `System.Numerics` e una copia unica verso il gioco: ogni operazione sui vettori di Unity è una chiamata a IL2CPP.
+- Campi: la texture dell'erba, tinta (`Stuff.Crops`), una ripetizione ogni 6 m.
+- Pioggia: materiale `RainCapsuleMat`, strisce di 0,75 m, 15 m/s, un po' inclinate; quantità e colore dal meteo del gioco.

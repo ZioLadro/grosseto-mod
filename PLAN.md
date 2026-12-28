@@ -258,7 +258,7 @@ Tasti di prova in più: Pag↓ dà cibo e ciotola e porta dal gatto, Pag↑ fa p
 - [x] fotogrammi nello stesso punto, con e senza l'area disegnata: 94 contro 99 a mezzogiorno (−5%); alle 22, 97 contro 101 (−4%) e in una seconda misura 103 contro 115 (−10%)
 - [x] **approvazione dello stile**
 - [x] prove mancanti (27/12/2026, un giocatore): giro di tutta la barriera, nessun passaggio; coprifuoco in piazza; un poliziotto messo lì vede, insegue e uccide il giocatore, poi si ricarica l'ultimo salvataggio; notte nell'appartamento, risveglio alle 7 in casa
-- **a Grosseto non piove mai**: il meteo del gioco copre solo Hyland Point (dalla 0.17.0 ora e luce del cielo sono le stesse, la pioggia ancora no). Nessuno pattuglia la città, e gli agenti chiamati da Hyland Point non ci arrivano
+- il meteo del gioco copre solo Hyland Point: dalla 0.17.0 ora e luce del cielo sono le stesse, dalla 0.18.0 anche la pioggia e i suoi rumori. Le nuvole basse restano solo là. Nessuno pattuglia la città, e gli agenti chiamati da Hyland Point non ci arrivano
 - [ ] non provato: co-op
 - [x] appartamento: Fase 6d
 - [x] mappa sul telefono: versione 0.12.0
@@ -521,7 +521,7 @@ Limiti:
 - Se la pressa viene persa con qualcosa dentro (per esempio salvando senza la mod), il contenuto è perso.
 - La parte co-op della pressa ha solo test automatici.
 
-### 11.4 Stato: C1 fatta (0.17.0), stile da approvare
+### 11.4 Stato: C1 fatta (0.17.0), stile approvato
 
 Analisi di Hyland Point in `STYLE.md` e Piazza Dante rifatta con quelle misure: texture del gioco su materiali della mod, colori più spenti, coppi disegnati dal codice, insegne e 13 manifesti originali, arredi copiati dal gioco, sporco. Le stesse regole valgono già per vie, mura e monumenti.
 
@@ -533,7 +533,18 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 
 Fotogrammi con e senza città in Piazza Dante: 80 contro 89 (−10%), 77 contro 87 (−11%), a mezzogiorno. Prima del rifacimento erano tra −4% e −7%.
 
-Limiti, da affrontare in C2: prati senza fili d'erba, alberi ancora a pochi poligoni, niente colline all'orizzonte, niente pioggia né nuvole vicine.
+Limiti lasciati alla C2: prati senza fili d'erba, alberi a pochi poligoni, niente colline all'orizzonte, niente pioggia.
+
+### 11.5 Stato: C2 fatta (0.18.0), da approvare
+
+- **Prati**: circa 140.000 ciuffi con la forma e una copia del materiale dell'erba di Hyland Point, solo dove visto dall'alto c'è prato (`Meadow`): non su strade, case, statue, né sulle scarpate ripide. Disegnati a gruppi entro 50 m (`TownWild`).
+- **Alberi**: tronchi nostri, chiome fatte con i cespugli del gioco: leccio, pino a ombrello, cipresso (gli stessi cespugli, più scuri). Oltre 60 m chiome semplici. Cespugli sparsi nei prati.
+- **Campagna** (`Country`): campi coltivati, balle di fieno, poderi con filari di cipressi, colline fino a 1300 m, basse verso il mare. Solo da guardare: la barriera invisibile resta dov'era.
+- **Pioggia** (`Rain`, `TownRain`): quella del gioco cade solo su Hyland Point e i suoi parametri non si leggono da IL2CPP, quindi le gocce sono nostre, con una copia del materiale originale, forti e colorate come dice il meteo del gioco. Tetti, portici e porte riparano. Il rumore è quello del gioco, attutito al coperto.
+- **Arredi**: cassonetti, bidoni, sacchi, casse, auto e manifesti in tutta la città (più fitti in centro), cartelloni alle porte.
+- **Fotogrammi** a mezzogiorno, con e senza città: Piazza Dante 77/92 e 82/93 (−16% e −13%), mura a sud 63/73 (−14%), Porta Corsica sotto la pioggia 64/84 (−23%). Erba e alberi insieme costano 0,6–0,75 ms.
+
+Limiti: niente nuvole basse né pozzanghere; le gocce attraversano le chiome degli alberi.
 
 ## 12. Prove rimaste, da fare alla fine
 
@@ -554,6 +565,8 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] stazioni: acquisto in negozio e rimozione con ripresa dell'oggetto; shift+clic per spostare gli oggetti; botanico senza destinazione, con le sole provviste, o con contenitore pieno
 - [ ] pressa automatica: acquisto in negozio con il grado giusto e rifiuto con uno più basso, coda piena (8), rimozione con ripresa dell'oggetto
 - [ ] miscela di hash: minigioco della ciotola fino in fondo, stazione Mk2, seconda miscela sopra una miscela, chimico assunto
+
+- [ ] C2: luna di sangue a Grosseto (pioggia rossa) e temporale con tuoni; pioggia vista da dentro la casa comprata
 
 **Senza la mod, su una copia**
 - [ ] caricamento della partita sulla versione del gioco di quel momento

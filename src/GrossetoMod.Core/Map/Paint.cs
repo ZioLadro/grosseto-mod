@@ -1,7 +1,7 @@
 namespace GrossetoMod.Core.Map;
 
 /// <summary>What something is made of. Decides which of the game's own textures covers it.</summary>
-public enum Stuff { Flat, Plaster, Brick, Stone, Slabs, Pavers, Flags, Asphalt, Gravel, Grass, Wood, Tiles, Marble }
+public enum Stuff { Flat, Plaster, Brick, Stone, Slabs, Pavers, Flags, Asphalt, Gravel, Grass, Wood, Tiles, Marble, Crops }
 
 /// <summary>
 /// The colours of the town, 0xSSRRGGBB: what it is made of (<see cref="Stuff"/>), then the colour.
@@ -12,7 +12,7 @@ public static class Paint
     private const uint
         Plaster = (uint)Stuff.Plaster << 24, Bricks = (uint)Stuff.Brick << 24, Rock = (uint)Stuff.Stone << 24, Slabs = (uint)Stuff.Slabs << 24, Pavers = (uint)Stuff.Pavers << 24,
         Flags = (uint)Stuff.Flags << 24, Tar = (uint)Stuff.Asphalt << 24, Pebbles = (uint)Stuff.Gravel << 24, Lawn = (uint)Stuff.Grass << 24, Boards = (uint)Stuff.Wood << 24,
-        Coppi = (uint)Stuff.Tiles << 24, Polished = (uint)Stuff.Marble << 24;
+        Sown = (uint)Stuff.Crops << 24, Coppi = (uint)Stuff.Tiles << 24, Polished = (uint)Stuff.Marble << 24;
 
     public const uint
         Cream = Plaster | 0xE8C98F, Ochre = Plaster | 0xD79A52, Peach = Plaster | 0xEDB98A, Pink = Plaster | 0xE3A08A, PaleYellow = Plaster | 0xE9D595, Rose = Plaster | 0xE9BFB0,
@@ -22,7 +22,7 @@ public static class Paint
         Beam = Boards | 0x8A6A48, Wood = Boards | 0x6E4429, DarkWood = Boards | 0x40291C, Iron = 0x2F3230,
         GreenShutter = 0x2F6B4F, BrownShutter = 0x6B3B2A, Tiles = Coppi | 0xB9694A, Glass = 0x35434D, LampGlass = 0xFFE9B8,
         Bronze = 0x5F5B47, Grass = Lawn | 0x76894F, Field = Lawn | 0x7C8A5A, Gravel = Pebbles | 0xAC9D84, Lane = Flags | 0x7F776E, Asphalt = Tar | 0x64666A, Trunk = 0x6B4E38,
-        Paving = Pavers | 0x8F867C, PaleStrip = Slabs | 0xA79D90, Platform = Slabs | 0x9B9187, Leaf = 0x4E7F3F, DarkLeaf = 0x3B6632, Pot = 0xB5613E, Canvas = 0xF2EBDD;
+        Paving = Pavers | 0x8F867C, PaleStrip = Slabs | 0xA79D90, Platform = Slabs | 0x9B9187, Leaf = 0x4E7F3F, DarkLeaf = 0x3B6632, Wheat = Sown | 0xB9A45E, Ploughed = Sown | 0x7D6244, Clover = Sown | 0x6B7F45, Stubble = Sown | 0x9C8F58, Vines = Sown | 0x5E7040, Woods = Sown | 0x3D5232, Scrub = Sown | 0x4E6239, Hay = Sown | 0xC2A75F, Pot = 0xB5613E, Canvas = 0xF2EBDD;
 
     public static readonly uint[] Signs = { 0x2E5E8C, 0xA83A32, 0x2F6B4F, 0xC98A2B, 0x5A3E6B, 0x3D4A50 };
 

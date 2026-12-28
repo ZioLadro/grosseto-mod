@@ -35,6 +35,18 @@ foreach (var (kind, at, degrees) in mesh.Props)
     mesh.Box(Frame.Standing(at, degrees), -size.X / 2f, 0f, -size.Z / 2f, size.X / 2f, size.Y, size.Z / 2f, 0x3060A0);
 }
 
+Console.WriteLine($"{mesh.Plants.Count} plants: {string.Join(", ", mesh.Plants.GroupBy(p => (p.Kind, p.Detail)).Select(g => $"{g.Key.Kind} {g.Key.Detail} {g.Count()}"))}; {mesh.Tufts.Count} tufts");
+foreach (var p in mesh.Plants)
+{
+    Vector3 Turned(Vector3 v) => Vector3.Transform(v, p.Turn);
+    var frame = new Frame(p.At, Turned(Vector3.UnitX), Turned(Vector3.UnitY), Turned(Vector3.UnitZ));
+    var (r, h) = (p.Size / 2f, p.Size.Y);
+    mesh.At(p.Detail, () => mesh.Turned(frame, p.Kind == Plant.Leaves ? Paint.Leaf : Paint.DarkLeaf, 7, false, p.Kind == Plant.Leaves
+        ? new[] { new Shapes.Ring(0f, r.X * 0.5f, r.Z * 0.5f), new Shapes.Ring(h * 0.4f, r.X, r.Z), new Shapes.Ring(h * 0.75f, r.X * 0.75f, r.Z * 0.75f), new Shapes.Ring(h, r.X * 0.2f, r.Z * 0.2f) }
+        : new[] { new Shapes.Ring(h * 0.08f, r.X * 0.8f, r.Z * 0.8f), new Shapes.Ring(h * 0.5f, r.X * 0.7f, r.Z * 0.7f), new Shapes.Ring(h, 0.05f, 0.05f) }));
+}
+foreach (var t in mesh.Tufts.Where((_, i) => args.Contains("tufts") && i % 2 == 0)) mesh.At(Detail.Near, () => mesh.Turned(Frame.Standing(t), Paint.Leaf, 3, false, new Shapes.Ring(0f, 0.12f, 0.12f), new Shapes.Ring(0.4f, 0.02f, 0.02f)));
+
 var views = new Dictionary<string, (Vector3 eye, Vector3 at, float fov, bool night)>
 {
     ["south"] = (new(4f, 1.7f, 15f), new(0f, 3.6f, -12f), 65f, false),

@@ -33,6 +33,8 @@ internal sealed class TownWorld
     private const float PieceSize = 24f;
     /// <summary>Walls, roofs and ground are light: fewer and larger pieces.</summary>
     private const float LargePieceSize = 48f;
+    /// <summary>The country around: seen from afar, in a few big pieces.</summary>
+    private const float CountryPieceSize = 480f;
     /// <summary>Bins, benches and cars are seen from further away than window sills.</summary>
     private const float PropsWithin = 75f, PropShadowWithin = 28f;
     private const float LightRange = 8f;
@@ -50,9 +52,16 @@ internal sealed class TownWorld
     private readonly Dictionary<(int, int), Cell> _cells = new();
     private readonly List<(Light light, Vector3 at)> _lights = new();
     private readonly List<Object> _owned = new();
-    private readonly List<(MeshRenderer renderer, Vector3 at)> _props = new();
+    private sealed record Thing(GameObject Holder, List<MeshRenderer> Parts, Vector3 At)
+    {
+        public bool? On, Shaded;
+    }
+
+    private readonly List<Thing> _props = new();
     private readonly byte[] _sheet;
     private TownSkin? _skin;
+    private TownWild? _wild;
+    private TownRain? _rain;
     private GameObject? _root;
     private Material? _windows, _lamps;
     private NavMeshDataInstance _navigation;
@@ -96,13 +105,15 @@ internal sealed class TownWorld
             var looked = clock.ElapsedMilliseconds;
             AddProps(map);
             _skin.Report();
+            _wild = new TownWild(_log, map, Origin, Own);
+            _rain = new TownRain(_log, map, Own);
             looked = clock.ElapsedMilliseconds - looked;
             var solid = AddCollisions(map);
             AddLights(map);
             var meshes = clock.ElapsedMilliseconds;
             Bake(solid);
             Places = map.Places;
-            _log.Msg($"Town built: {map.Triangles.Count} triangles in {pieces} pieces, {map.Solid.Count / 3} solid, {_lights.Count} lights, {map.Pictures.Count} pictures, {_props.Count} parts of {map.Props.Count} things. Shapes {drawn} ms, meshes {meshes - drawn - looked} ms, things of the game {looked} ms, navigation {clock.ElapsedMilliseconds - meshes} ms");
+            _log.Msg($"Town built: {map.Triangles.Count} triangles in {pieces} pieces, {map.Solid.Count / 3} solid, {_lights.Count} lights, {map.Pictures.Count} pictures, {map.Props.Count} things, {map.Plants.Count} plants, {map.Tufts.Count} tufts of grass. Shapes {drawn} ms, meshes {meshes - drawn - looked} ms, things of the game {looked} ms, navigation {clock.ElapsedMilliseconds - meshes} ms");
         }
         catch
         {
@@ -118,6 +129,11 @@ internal sealed class TownWorld
         if (_root.activeSelf != near) _root.SetActive(near);
         if (!near) return;
         if (_night != night) SetNight(night);
+        if (_shown && Camera.main is { } camera)
+        {
+            _wild?.Draw(camera);
+            _rain?.Draw(camera, Origin);
+        }
         if (Time.unscaledTime < _refreshAt) return;
         _refreshAt = Time.unscaledTime + RefreshSeconds;
         Refresh(player - Origin);
@@ -144,12 +160,14 @@ internal sealed class TownWorld
             foreach (var renderer in cell.Pictures) renderer.enabled = _shown && detailed;
             foreach (var renderer in cell.Far) renderer.enabled = _shown && !detailed;
         }
-        foreach (var (renderer, at) in _props)
+        foreach (var thing in _props)
         {
-            var on = _shown && (at - player).sqrMagnitude < Square(PropsWithin);
-            if (renderer.enabled != on) renderer.enabled = on;
-            var shaded = (at - player).sqrMagnitude < Square(PropShadowWithin) ? ShadowCastingMode.On : ShadowCastingMode.Off;
-            if (renderer.shadowCastingMode != shaded) renderer.shadowCastingMode = shaded;
+            var away = (thing.At - player).sqrMagnitude;
+            bool on = _shown && away < Square(PropsWithin), shaded = away < Square(PropShadowWithin);
+            if (thing.On != on) thing.Holder.SetActive(on);
+            if (thing.Shaded != shaded)
+                foreach (var part in thing.Parts) part.shadowCastingMode = shaded ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            (thing.On, thing.Shaded) = (on, shaded);
         }
         var lit = 0;
         foreach (var (light, at) in _lights.OrderBy(l => (l.at - player).sqrMagnitude))
@@ -186,6 +204,8 @@ internal sealed class TownWorld
         _lights.Clear();
         _props.Clear();
         _skin = null;
+        _wild = null;
+        _rain = null;
         _cells.Clear();
         _drawing = null;
         _shown = true;
@@ -220,8 +240,8 @@ internal sealed class TownWorld
         var groups = map.Triangles.GroupBy(t =>
         {
             var middle = (t.A + t.B + t.C) / 3f;
-            var size = t.Detail == Detail.Always ? LargePieceSize : PieceSize;
-            return (t.Surface, t.Detail, cover: t.Detail == Detail.Always && t.Surface == Surface.Plain ? covers[t.Color] : 0u, x: (int)MathF.Floor(middle.X / size), z: (int)MathF.Floor(middle.Z / size));
+            var size = t.Detail != Detail.Always ? PieceSize : IsCountry(middle) ? CountryPieceSize : LargePieceSize;
+            return (t.Surface, t.Detail, cover: t.Detail == Detail.Always && t.Surface == Surface.Plain ? covers[t.Color] : 0u, size, x: (int)MathF.Floor(middle.X / size), z: (int)MathF.Floor(middle.Z / size));
         }).ToList();
         foreach (var group in groups)
         {
@@ -258,7 +278,7 @@ internal sealed class TownWorld
             mesh.UploadMeshData(true);
         }
         // A shadow has no colour: one shape for each square is enough, however many materials it has.
-        var shadows = map.Triangles.Where(t => t.Detail == Detail.Always && t.Surface == Surface.Plain).GroupBy(t => (x: (int)MathF.Floor(t.A.X / LargePieceSize), z: (int)MathF.Floor(t.A.Z / LargePieceSize))).ToList();
+        var shadows = map.Triangles.Where(t => t.Detail == Detail.Always && t.Surface == Surface.Plain && !IsCountry(t.A)).GroupBy(t => (x: (int)MathF.Floor(t.A.X / LargePieceSize), z: (int)MathF.Floor(t.A.Z / LargePieceSize))).ToList();
         foreach (var group in shadows)
         {
             var mesh = ToMesh(group.SelectMany(t => new[] { t.A, t.B, t.C }).Select(p => new Vector3(p.X, p.Y, p.Z)).ToList(), "GrossetoShadow");
@@ -268,6 +288,8 @@ internal sealed class TownWorld
         }
         return groups.Count + shadows.Count;
     }
+
+    private static bool IsCountry(System.Numerics.Vector3 at) => MathF.Max(MathF.Abs(at.X), MathF.Abs(at.Z)) > OldTown.Reach + 90f;
 
     private Cell CellAt(int x, int z) => _cells.TryGetValue((x, z), out var cell) ? cell : _cells[(x, z)] = new Cell(x, z);
 
@@ -317,7 +339,7 @@ internal sealed class TownWorld
         foreach (var (kind, at, degrees) in map.Props)
         {
             var place = new Vector3(at.X, at.Y, at.Z);
-            foreach (var renderer in props.Place(_root!.transform, kind, place, degrees)) _props.Add((renderer, place));
+            if (props.Place(_root!.transform, kind, place, degrees) is { } thing) _props.Add(new Thing(thing.Holder, thing.Parts, place));
         }
     }
 

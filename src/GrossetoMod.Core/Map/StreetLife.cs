@@ -6,8 +6,8 @@ namespace GrossetoMod.Core.Map;
 /// <summary>What stands along the houses: bins, parked cars, notice boards. As often as in Hyland Point (see STYLE.md).</summary>
 public static class StreetLife
 {
-    /// <summary>Only around Piazza Dante, until its look is approved.</summary>
-    public const float Reach = 62f;
+    /// <summary>Around Piazza Dante every other wall has something; further away, one in seven.</summary>
+    public const float Centre = 62f;
 
     private enum Thing { Dumpster, Bin, Bags, Crates, Car, Board }
 
@@ -25,7 +25,7 @@ public static class StreetLife
             {
                 Vector2 a = lot.Outline[i], b = lot.Outline[(i + 1) % lot.Outline.Count], away = Outline.OutOf(lot.Outline, i);
                 var length = (b - a).Length();
-                if (length < 3f || (a + b).Length() / 2f > Reach || lots.LooksOnto((a + b) / 2f + away * 0.5f) == Side.Blind || random.Next(3) == 0) continue;
+                if (length < 3f || lots.LooksOnto((a + b) / 2f + away * 0.5f) == Side.Blind || random.Next(((a + b) / 2f).Length() > Centre ? 7 : 3) is var luck && (((a + b) / 2f).Length() > Centre ? luck != 0 : luck == 0)) continue;
                 var along = (b - a) / length;
                 // Every wall gets its turn: cars where there is room, smaller things elsewhere.
                 foreach (var thing in new[] { Thing.Car, Turns[turn % Turns.Length], Thing.Bin })
@@ -47,6 +47,34 @@ public static class StreetLife
                     break;
                 }
             }
+    }
+
+    /// <summary>Large adverts for who arrives by road, before each gate.</summary>
+    public static void Hoardings(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots)
+    {
+        var next = 2;
+        foreach (var gate in rampart.Passages)
+        foreach (var side in new[] { -1f, 1f })
+        {
+            const float half = 2.9f;
+            bool Free(Vector2 p) => !lots.Near(p, 0.6f) && !rampart.Covers(p) && !layout.Streets.Any(s => Streets.Distance(p, s.Line) < s.Width / 2f + 0.4f) && !mesh.Places.Any(q => Vector2.Distance(new(q.At.X, q.At.Z), p) < 2.5f);
+            // The first free spot, going away from the gate.
+            var spot = (from back in new[] { 6f, 8f, 10f, 12f } from off in new[] { 7f, 9f, 11f, 13f } select gate.Middle(-back) + gate.Along * side * off)
+                .Where(p => Enumerable.Range(-2, 5).All(k => Free(p + gate.Along * half * k / 2f))).Select(p => (Vector2?)p).FirstOrDefault();
+            if (spot is not { } at) continue;
+            var away = -gate.Inwards;
+            var f = Frame.Standing(Ground(at, -0.05f), MathF.Atan2(away.X, away.Y) * 180f / MathF.PI);
+            foreach (var x in new[] { -2.2f, 0f, 2.2f }) mesh.Box(f, x - 0.07f, 0f, -0.2f, x + 0.07f, 4.4f, -0.06f, Paint.Iron, true);
+            mesh.Box(f, -half, 1.3f, -0.06f, half, 4.35f, 0.02f, 0x6E7478, true);
+            foreach (var (y0, y1) in new[] { (1.22f, 1.32f), (4.33f, 4.43f) }) mesh.Box(f, -half - 0.05f, y0, -0.08f, half + 0.05f, y1, 0.08f, Paint.Iron);
+            for (var i = 0; i < 3; i++)
+            {
+                var x = -1.92f + i * 1.92f;
+                const float wide = 0.92f;
+                mesh.Print(Ads.Posters[next % Ads.Posters.Count], f, x + wide, 1.42f, x - wide, 1.42f + wide * 2f / Ads.PosterShape, 0.03f);
+                next += 3;
+            }
+        }
     }
 
     private static void Put(MapMesh mesh, Thing thing, Vector2 at, float degrees, Vector2 along, Random random)
