@@ -36,6 +36,13 @@ public static class HashFormula
         };
     }
 
+    /// <summary>The price of a hash mixed with an ingredient: the same as pressing a weed with those effects.</summary>
+    /// <param name="source">The price of the hash before mixing.</param>
+    /// <param name="valueBefore">What the game says weed with the old effects is worth.</param>
+    /// <param name="valueAfter">The same with the new effects.</param>
+    public static int MixedPrice(double source, double valueBefore, double valueAfter) =>
+        Price(valueAfter, valueBefore > 0 ? source / valueBefore : 0);
+
     /// <summary>Within the game's price limits.</summary>
     public static int Price(double weedValue, double multiplier)
     {

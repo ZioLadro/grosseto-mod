@@ -21,13 +21,13 @@ internal sealed class StationScreen
     private readonly HashProducts _products;
     private readonly Action<string> _prepare;
     private readonly int _pressSeconds, _sieveSwings;
-    private readonly List<ItemInstance> _owed = new();
+    private readonly Debts _debts = new();
     private StationSlots? _slots;
     private StationTask? _task;
     private Transform? _model;
     private string _kind = "", _instruction = "";
     private string? _awaited;
-    private float _awaitedUntil, _nextPayment;
+    private float _awaitedUntil;
     private bool _closeRequested, _beginRequested;
 
     /// <param name="prepare">Makes sure that the hash of a weed exists, now or after the host's answer.</param>
@@ -73,7 +73,7 @@ internal sealed class StationScreen
 
     public void Update()
     {
-        PayBack();
+        _debts.Update();
         if (_slots == null) return;
         if (_model == null || GameApi.PlayerIncapacitated)
         {
@@ -90,7 +90,7 @@ internal sealed class StationScreen
         EndTask();
         if (_slots != null)
         {
-            _owed.AddRange(_slots.Empty());
+            _debts.Add(_slots.Empty());
             _slots.Destroy();
         }
         _slots = null;
@@ -100,7 +100,7 @@ internal sealed class StationScreen
         _control.Release();
     }
 
-    public void Forget() => _owed.Clear();
+    public void Forget() => _debts.Forget();
 
     private void UpdateSlots()
     {
@@ -219,8 +219,8 @@ internal sealed class StationScreen
                 GameApi.Notify(_texts.Get("press.failed"));
                 return;
             }
-            Take(slots.First, HashFormula.WeedPerCycle);
-            Take(slots.Second, HashFormula.ScrapsPerCycle);
+            StationSlots.Take(slots.First, HashFormula.WeedPerCycle);
+            StationSlots.Take(slots.Second, HashFormula.ScrapsPerCycle);
             slots.Put(item);
             _log.Msg($"Pressed {pieces} x {hash!.Name}, quality {quality}, {press.Result}");
             return;
@@ -228,15 +228,9 @@ internal sealed class StationScreen
         var count = Math.Min(SieveGame.MaxPerRun, slots.First.Quantity);
         var sifted = _scraps.Create(WeedScraps.SiftedId, count, GameApi.QualityOf(slots.First.ItemInstance));
         if (sifted == null) return;
-        Take(slots.First, count);
+        StationSlots.Take(slots.First, count);
         slots.Put(sifted);
         _log.Msg($"Sifted {count} scraps");
-    }
-
-    private static void Take(ItemSlot slot, int count)
-    {
-        if (slot.Quantity <= count) slot.ClearStoredInstance(true);
-        else slot.ChangeQuantity(-count, true);
     }
 
     private void EndTask()
@@ -245,12 +239,5 @@ internal sealed class StationScreen
         _task.End();
         _task = null;
         _bench.EndTask();
-    }
-
-    private void PayBack()
-    {
-        if (_owed.Count == 0 || Time.unscaledTime < _nextPayment || GameApi.PlayerIncapacitated) return;
-        _nextPayment = Time.unscaledTime + 2f;
-        _owed.RemoveAll(GameApi.TryGiveAll);
     }
 }

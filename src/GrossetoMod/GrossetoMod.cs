@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.15.0";
+    public const string Version = "0.16.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -49,6 +49,7 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += ClientsSave.Reset;
         GameLifecycle.OnPreLoad += StingSave.Reset;
         GameLifecycle.OnPreLoad += PetsSave.Reset;
+        GameLifecycle.OnPreLoad += AutoPressSave.Reset;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
         _clients = new ClientsModule(LoggerInstance, texts, _config, _session, ReadText("clients")!);
         _modules.Register(_clients);

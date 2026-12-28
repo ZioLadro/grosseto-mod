@@ -2,51 +2,56 @@ using GrossetoMod.Core.Localization;
 using MelonLoader;
 using S1API.Items;
 using S1API.Items.Buildable;
+using S1API.Leveling;
 using S1API.Shops;
 using UnityEngine;
 
 namespace GrossetoMod.Game;
 
 /// <summary>
-/// The sieve and the manual press, as shop items and as placed objects. Registered even when the hash is switched
+/// The sieve and the presses as shop items; the sieve and the manual press also as placed objects. Registered even when the hash is switched
 /// off, or saves that contain them would refer to unknown items.
 /// </summary>
 internal sealed class StationItems
 {
     /// <summary>Written into save files: never change them.</summary>
-    public const string SieveId = "grossetomod:sieve", PressId = "grossetomod:manualpress";
+    public const string SieveId = "grossetomod:sieve", PressId = "grossetomod:manualpress", AutoPressId = "grossetomod:autopress";
     /// <summary>Where the game sells its own stations.</summary>
     private static readonly string[] HardwareStores = { "Dan's Hardware", "Handy Hank's Hardware" };
+    /// <summary>The rank of the game's own dearest station.</summary>
+    private static readonly FullRank AutoPressRank = new(Rank.Enforcer, 1);
     private const float ScanSeconds = 1f;
 
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
-    private readonly float _sievePrice, _pressPrice;
+    private readonly float _sievePrice, _pressPrice, _autoPressPrice;
     private readonly Action<string, Transform> _onUsed;
     private readonly HashSet<int> _wired = new();
     private readonly Dictionary<string, S1API.Items.Buildable.BuildableItemDefinition> _definitions = new();
     private float _nextScan;
 
     /// <param name="onUsed">Gets the kind of station and its model.</param>
-    public StationItems(MelonLogger.Instance log, Localizer texts, float sievePrice, float pressPrice, Action<string, Transform> onUsed)
+    public StationItems(MelonLogger.Instance log, Localizer texts, float sievePrice, float pressPrice, float autoPressPrice, Action<string, Transform> onUsed)
     {
         _log = log;
         _texts = texts;
         _sievePrice = sievePrice;
         _pressPrice = pressPrice;
+        _autoPressPrice = autoPressPrice;
         _onUsed = onUsed;
     }
 
-    public bool Registered => _definitions.Count == 2;
+    public bool Registered => _definitions.Count == 3;
 
     /// <summary>Must run after the game's item registry exists and before the save's objects load.</summary>
     public void Register(string moment)
     {
         Register(SieveId, "sieve", _sievePrice, StationModels.Sieve, moment);
         Register(PressId, "press", _pressPrice, StationModels.Press, moment);
+        Register(AutoPressId, "autopress", _autoPressPrice, StationModels.AutoPress, moment, 4, AutoPressRank);
     }
 
-    private void Register(string id, string texts, float price, Func<GameObject> model, string moment)
+    private void Register(string id, string texts, float price, Func<GameObject> model, string moment, int width = 2, FullRank? rank = null)
     {
         try
         {
@@ -59,12 +64,17 @@ internal sealed class StationItems
                 .WithBasicInfo(id, _texts.Get(texts + ".name"), _texts.Get(texts + ".description"))
                 .WithModel(model())
                 .WithPlacement(FurniturePlacementMode.Grid)
-                .WithFootprint(2, 2)
+                .WithFootprint(width, 2)
                 .WithBuildSound(S1API.Items.Buildable.BuildSoundType.Metal)
                 .WithPricing(price, 0.5f)
                 .WithStackLimit(5)
                 .WithGeneratedIcon(256)
                 .Build();
+            if (rank is { } needed)
+            {
+                _definitions[id].RequiresLevelToPurchase = true;
+                _definitions[id].RequiredRank = needed;
+            }
             GameApi.KeepLoaded(id);
             _log.Msg($"{id} registered ({moment})");
         }

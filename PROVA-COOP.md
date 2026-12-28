@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.15.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.16.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte.
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva. Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -36,6 +36,9 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 17. Tutti e due a Grosseto, aprite la mappa sul telefono: ognuno vede il segnaposto dell'altro nel punto giusto, e si sposta mentre cammina. Se uno torna a Hyland Point, il suo segnaposto sparisce dalla mappa di Grosseto.
 18. **Chi non è host** raccoglie una pianta, setaccia e pressa un weed mai pressato prima: dopo «Un momento...» la pressatura parte, l'hash arriva nel suo inventario, e l'host lo vede nell'app Prodotti con lo stesso nome e prezzo.
 19. Chi non è host passa quell'hash all'host tramite uno scaffale: nome, qualità e quantità restano uguali. Poi esce e rientra nella partita: deve riuscire a entrare.
+20. Pressa automatica (dal grado Enforcer in ferramenta): l'host la apre e chi non è host prova ad aprirla: legge che è occupata. L'host la chiude; **chi non è host** mette in coda due cicli. Entrambi vedono la testata muoversi e lo stesso tempo sullo schermo.
+21. Finito un ciclo, uno dei due prende i pezzi: per l'altro spariscono, e nessuno può prenderli due volte. Con qualcosa dentro, nessuno dei due riesce a riprendere la macchina.
+22. Chi non è host mescola hash e un ingrediente nella stazione di miscelazione, e dà il nome alla miscela: entrambi la vedono nell'app Prodotti come hash, con lo stesso prezzo.
 
 ## Dopo
 

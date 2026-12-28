@@ -30,8 +30,8 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _tourKey;
     private readonly MelonPreferences_Entry<Key> _measureKey;
     private readonly MelonPreferences_Entry<Key> _hashKey;
-    private readonly MelonPreferences_Entry<float> _hashPrice, _sievePrice, _pressPrice;
-    private readonly MelonPreferences_Entry<int> _pressSeconds, _sieveSwings;
+    private readonly MelonPreferences_Entry<float> _hashPrice, _sievePrice, _pressPrice, _autoPressPrice;
+    private readonly MelonPreferences_Entry<int> _pressSeconds, _sieveSwings, _autoPressMinutes, _autoPressQueue;
     private readonly MelonPreferences_Entry<bool> _petsCanDie;
     private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours, _lostDays;
     private readonly MelonPreferences_Entry<int> _quietDays, _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds, _reportReward;
@@ -94,6 +94,9 @@ internal sealed class ModConfig
         _pressPrice = category.CreateEntry("ManualPressPrice", 800f);
         _pressSeconds = category.CreateEntry("ManualPressSeconds", 12, description: "How long heat and pressure must be held in the green");
         _sieveSwings = category.CreateEntry("SieveSwings", 10, description: "Swings of the sieve for one use");
+        _autoPressPrice = category.CreateEntry("AutoPressPrice", 3000f);
+        _autoPressMinutes = category.CreateEntry("AutoPressMinutes", 60, description: "Game minutes for one cycle of the automatic press. In co-op the host's value counts");
+        _autoPressQueue = category.CreateEntry("AutoPressQueue", 8, description: "Cycles that the automatic press can hold");
         category.SaveToFile(false);
     }
 
@@ -129,6 +132,9 @@ internal sealed class ModConfig
     public double HashPriceMultiplier => Math.Clamp(_hashPrice.Value, 0.1f, 20f);
     public float SievePrice => Math.Max(1f, _sievePrice.Value);
     public float PressPrice => Math.Max(1f, _pressPrice.Value);
+    public float AutoPressPrice => Math.Max(1f, _autoPressPrice.Value);
+    public int AutoPressMinutes => Math.Clamp(_autoPressMinutes.Value, 1, 1440);
+    public int AutoPressQueue => Math.Clamp(_autoPressQueue.Value, 1, 100);
     public int PressSeconds => Math.Clamp(_pressSeconds.Value, 3, 60);
     public int SieveSwings => Math.Clamp(_sieveSwings.Value, 2, 60);
     public bool PetsCanDie => _petsCanDie.Value;

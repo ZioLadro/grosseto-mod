@@ -18,11 +18,14 @@ internal static class StationModels
     /// <summary>Moving parts, found again by name in every placed station.</summary>
     public const string SieveFrame = "GrossetoSieveFrame", SieveScraps = "GrossetoSieveScraps", SievePowder = "GrossetoSievePowder",
         PressPlate = "GrossetoPressPlate", PressLever = "GrossetoPressLever", PressDial = "GrossetoPressDial", PressPacket = "GrossetoPressPacket", PressCake = "GrossetoPressCake",
-        HeatMark = "GrossetoHeatMark", PressureMark = "GrossetoPressureMark", HotPlate = "GrossetoHotPlate";
+        HeatMark = "GrossetoHeatMark", PressureMark = "GrossetoPressureMark", HotPlate = "GrossetoHotPlate",
+        AutoHead = "GrossetoAutoHead", AutoCake = "GrossetoAutoCake", AutoLight = "GrossetoAutoLight", AutoScreen = "GrossetoAutoScreen";
 
     /// <summary>Where things are, in the model's own space.</summary>
     public static readonly Vector3 PacketStart = new(-0.27f, 1.04f, 0.16f), PacketEnd = new(0f, 1.06f, 0.05f);
     public const float GaugeBottom = -0.02f, GaugeHeight = 0.17f, FrameSwing = 0.13f, TableTop = 0.97f;
+    /// <summary>How far down the head of the automatic press goes.</summary>
+    public const float AutoTravel = 0.31f;
     /// <summary>How far down the press and its lever go; read from the game's brick press.</summary>
     public static float PlateTravel { get; private set; } = 0.45f;
     public static Vector3 LeverTravel { get; private set; } = new(0f, -0.4f, 0f);
@@ -106,6 +109,63 @@ internal static class StationModels
         packet.gameObject.SetActive(false);
         cake.gameObject.SetActive(false);
         return root;
+    }
+
+    /// <summary>The advanced mixing station with a press in place of its bowl.</summary>
+    public static GameObject AutoPress()
+    {
+        var root = Root("GrossetoAutoPressModel");
+        var prefab = Prefab("mixingstationmk2");
+        const string Parts = "Mixing Station/Mixing station/";
+        foreach (var part in new[] { "Main", "Pole", "Pole.001", "ButtonCase", "ButtonCase/Button", "ButtonCase.001", "ButtonCase.001/Button.001", "ButtonCase.002", "ButtonCase.002/Button.002" })
+            Copy(prefab, Parts + part, root.transform, Vector3.zero);
+
+        var steel = Plain(new Color(0.42f, 0.44f, 0.47f), 0.55f);
+        // Over the hole of the bowl.
+        Boxes(root.transform, "Bed", steel, (new Vector3(-0.11f, 1.27f, -0.08f), new Vector3(0.56f, 0.08f, 0.56f)), (new Vector3(-0.11f, 1.325f, -0.13f), new Vector3(0.42f, 0.03f, 0.38f)),
+            (new Vector3(-0.11f, 0.75f, -0.13f), new Vector3(0.24f, 0.98f, 0.24f)));
+        var headAt = prefab.InverseTransformPoint((prefab.Find(Parts + "Head") ?? throw new InvalidOperationException("the mixing station has no head")).position);
+        var head = Pivot(root.transform, AutoHead, headAt);
+        Copy(prefab, Parts + "Head", head, headAt);
+        Copy(prefab, Parts + "Head/Lid", head, headAt);
+        Copy(prefab, Parts + "Head/Light", Pivot(head, AutoLight, Vector3.zero), headAt);
+        Boxes(head, "Plate", steel, (new Vector3(-0.11f, 1.69f, -0.13f) - headAt, new Vector3(0.38f, 0.05f, 0.34f)), (new Vector3(-0.11f, 1.75f, -0.13f) - headAt, new Vector3(0.12f, 0.1f, 0.12f)));
+
+        var cake = Pivot(root.transform, AutoCake, new Vector3(-0.11f, 1.347f, -0.13f));
+        Boxes(cake, "Slabs", Plain(new Color(0.33f, 0.2f, 0.09f), 0.25f), (new Vector3(-0.09f, 0f, 0f), new Vector3(0.14f, 0.014f, 0.22f)), (new Vector3(0.09f, 0f, 0f), new Vector3(0.14f, 0.014f, 0.22f)));
+        cake.gameObject.SetActive(false);
+
+        var source = prefab.Find(Parts + "Main/Canvas") ?? throw new InvalidOperationException("the mixing station has no screen");
+        var screen = Pivot(root.transform, AutoScreen, prefab.InverseTransformPoint(source.position));
+        screen.localRotation = Quaternion.Inverse(prefab.rotation) * source.rotation;
+        screen.localScale = source.lossyScale;
+        var canvas = Object.Instantiate(source.gameObject, screen, false).transform;
+        canvas.localPosition = Vector3.zero;
+        canvas.localRotation = Quaternion.identity;
+        canvas.localScale = Vector3.one;
+        Object.DestroyImmediate(canvas.Find("Output").gameObject);
+        // Two lines in the middle, in place of the mixed product.
+        var progress = canvas.Find("Progress").GetComponent<TMP_Text>();
+        var place = progress.rectTransform;
+        var middle = new Vector2(0.5f, 0.5f);
+        (place.anchorMin, place.anchorMax, place.pivot) = (middle, middle, middle);
+        place.anchoredPosition = new Vector2(0f, -progress.fontSize * 0.4f);
+        progress.enableAutoSizing = false;
+        progress.fontSize *= 1.35f;
+        progress.alignment = TextAlignmentOptions.Center;
+        progress.enableWordWrapping = false;
+        progress.overflowMode = TextOverflowModes.Overflow;
+        foreach (var translation in canvas.GetComponentsInChildren<UnityEngine.Localization.Components.LocalizeStringEvent>(true)) Object.DestroyImmediate(translation);
+        return root;
+    }
+
+    /// <summary>The game's own two materials of the lamp.</summary>
+    public static void SetLight(Renderer lamp, bool on)
+    {
+        var light = Prefab("mixingstationmk2").Find("Mixing Station/Mixing station/Head/Light").GetComponent<Il2CppScheduleOne.Misc.ToggleableLight>();
+        var materials = lamp.sharedMaterials;
+        materials[light.MaterialIndex] = on ? light.lightOnMat : light.lightOffMat;
+        lamp.sharedMaterials = materials;
     }
 
     private static void Panel(Transform root, Material steel)

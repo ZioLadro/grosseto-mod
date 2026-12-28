@@ -26,14 +26,17 @@ internal sealed class StationSlots
     private readonly TMP_Text _hint;
     private readonly Button _begin;
     private readonly List<ItemSlotUI> _views = new();
+    private readonly bool _outputStays;
 
     public ItemSlot First { get; } = new();
     public ItemSlot Second { get; } = new();
     public ItemSlot Output { get; } = new();
 
     /// <param name="second">Null for a station with a single ingredient.</param>
-    public StationSlots(string title, string first, string? second, string output, string begin, Action onBegin)
+    /// <param name="outputStays">What is left in the output belongs to the machine.</param>
+    public StationSlots(string title, string first, string? second, string output, string begin, Action onBegin, bool outputStays = false)
     {
+        _outputStays = outputStays;
         var game = Resources.FindObjectsOfTypeAll<PackagingStationCanvas>().First(c => c.gameObject.scene.IsValid());
         _root = new GameObject("GrossetoStationUI");
         try
@@ -128,10 +131,17 @@ internal sealed class StationSlots
         Output.SetIsAddLocked(true);
     }
 
+    public static void Take(ItemSlot slot, int count)
+    {
+        if (slot.Quantity <= count) slot.ClearStoredInstance(true);
+        else slot.ChangeQuantity(-count, true);
+    }
+
     /// <summary>Everything left in the slots goes to the player, as far as it fits. What does not is returned.</summary>
     public List<ItemInstance> Empty()
     {
         var left = new List<ItemInstance>();
+        if (_outputStays) Output.ClearStoredInstance(true);
         foreach (var slot in new[] { Output, First, Second })
         {
             if (slot.ItemInstance == null) continue;
@@ -147,7 +157,7 @@ internal sealed class StationSlots
     {
         var empty = GameApi.EmptyPockets;
         foreach (var slot in new[] { Output, First, Second })
-            if (slot.ItemInstance != null && !GameApi.FitsWithoutNewSlot(slot.ItemInstance, slot.Quantity) && --empty < 0) return false;
+            if (slot.ItemInstance != null && !(_outputStays && slot == Output) && !GameApi.FitsWithoutNewSlot(slot.ItemInstance, slot.Quantity) && --empty < 0) return false;
         return true;
     }
 

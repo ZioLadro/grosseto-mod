@@ -15,6 +15,8 @@ public enum MessageType : byte
     FlatNews = 10,
     HashAsk = 11,
     HashNews = 12,
+    PressAct = 13,
+    Presses = 14,
 }
 
 /// <summary>Outer frame of every mod message: "GR", protocol version, type, payload.</summary>

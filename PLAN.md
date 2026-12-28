@@ -501,6 +501,26 @@ Limiti:
 - In co-op gli altri non vedono muoversi la macchina, e due giocatori possono usarla insieme.
 - Se nel contenitore del botanico resta una sola casella vuota, è riservata al weed: gli scarti che non trovano posto si perdono.
 
+### 11.3 Stato: B3 fatta (0.16.0)
+
+Pressa automatica e hash nella stazione di miscelazione. Il modello è composto con i pezzi della Mixing Station Mk2. 3000 $, dal grado Enforcer, come il Cauldron. Un ciclo dura 60 minuti di gioco, con gli stessi ingredienti della pressa manuale e la resa media.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] coda di due cicli, ritiro dei pezzi mentre lavora, resa e qualità giuste
+- [x] varietà diversa rifiutata finché c'è hash dentro, poi accettata
+- [x] coda salvata a metà ciclo e proseguita dopo il ricaricamento; coda finita durante il sonno
+- [x] la macchina piena non si può riprendere, quella vuota sì (controllo del gioco interrogato direttamente)
+- [x] hash OG Kush + Cuke: resta hash, due effetti, 92 $ contro i 46 $ del weed con gli stessi effetti
+- [x] la miscela non si confonde con il weed che ha gli stessi effetti, in tutti e due i sensi
+- [x] miscela ordinata da una cliente di Hyland Point, consegnata e pagata; ritrovata dopo il ricaricamento
+- [x] modulo spento: la partita si carica e si salva, e il contenuto della pressa resta. Senza la mod e senza S1API: si carica senza eccezioni, spariscono solo gli oggetti della mod
+
+Limiti:
+- Per la miscela il minigioco della ciotola non è stato completato: l'operazione è stata avviata da codice. Nome, attesa e ritiro sono passati dall'interfaccia vera.
+- Retate e perquisizioni non toccano ciò che è dentro la pressa automatica. I dipendenti non la usano.
+- Se la pressa viene persa con qualcosa dentro (per esempio salvando senza la mod), il contenuto è perso.
+- La parte co-op della pressa ha solo test automatici.
+
 ## 12. Prove rimaste, da fare alla fine
 
 Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le prove di funzioni che la seconda parte riscrive sono indicate con la forma nuova.
@@ -518,6 +538,8 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] hash: imballaggio di barattoli e mattoni alla stazione (provata solo la bustina), vendita tramite dealer, sequestro durante una perquisizione
 - [ ] scarti: salvataggio e ricaricamento con scarti sullo scaffale (provati in inventario)
 - [ ] stazioni: acquisto in negozio e rimozione con ripresa dell'oggetto; shift+clic per spostare gli oggetti; botanico senza destinazione, con le sole provviste, o con contenitore pieno
+- [ ] pressa automatica: acquisto in negozio con il grado giusto e rifiuto con uno più basso, coda piena (8), rimozione con ripresa dell'oggetto
+- [ ] miscela di hash: minigioco della ciotola fino in fondo, stazione Mk2, seconda miscela sopra una miscela, chimico assunto
 
 **Senza la mod, su una copia**
 - [ ] caricamento della partita sulla versione del gioco di quel momento
@@ -531,4 +553,5 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 
 **Co-op, servono due PC e due account Steam** (passi in `PROVA-COOP.md`, da aggiornare con le funzioni nuove)
 - [ ] scarti e hash: raccolta da client, hash creato con il client collegato (annuncio scritto in B2 e mai provato con due PC), ingresso dopo una creazione
+- [ ] pressa automatica usata da due giocatori, miscela di hash fatta da chi non è host
 - [ ] riconoscimento tra giocatori, clienti, trappole, retate, gatti, casa, mappa e segnaposti

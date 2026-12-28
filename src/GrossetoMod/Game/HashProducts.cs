@@ -16,6 +16,7 @@ using UnityEngine;
 using UnityEngine.Localization.Components;
 using Object = UnityEngine.Object;
 using ProductDefinition = Il2CppScheduleOne.Product.ProductDefinition;
+using ProductManager = Il2CppScheduleOne.Product.ProductManager;
 using WeedDefinition = Il2CppScheduleOne.Product.WeedDefinition;
 
 namespace GrossetoMod.Game;
@@ -69,6 +70,8 @@ internal sealed class HashProducts
                 .WithSortOrder(100)
                 .WithProductManagerVisibility()
                 .Build();
+            // In the game's mixing station: same effects as the weed would get.
+            new ProductMixingProfileBuilder(_kind).WithMixerMap(ProductMixingMap.Marijuana).WithOutputFactory(Mixed).WithOutputFactoryCompatibility(HashId.Kind, 1).Build();
             ProductPresentationProfileRegistry.RegisterForProductKind(Owner, _kind, new ProductPresentationProfileBuilder()
                 .WithLooseVisual(Piece)
                 .WithFunctionalProductConvexMeshColliders()
@@ -194,7 +197,68 @@ internal sealed class HashProducts
                 slot.UpdateUI();
     }
 
-    public static bool IsHash(string productId) => productId.StartsWith(HashId.Kind + "/", StringComparison.Ordinal);
+    /// <summary>Also the mixes, that S1API names after our mod.</summary>
+    public static bool IsHash(string productId) =>
+        productId.StartsWith(HashId.Kind + "/", StringComparison.OrdinalIgnoreCase) || productId.StartsWith(Owner + ":mix/", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Runs on every PC: only from what is the same on all of them, so not from the settings.</summary>
+    private static ProductMixingOutputDefinition Mixed(ProductMixingOutput mix)
+    {
+        var source = Il2CppScheduleOne.Registry.GetItem(mix.SourceProductId).Cast<ProductDefinition>();
+        var weedBase = Il2CppScheduleOne.Registry.GetItem(Template).Cast<ProductDefinition>().BasePrice;
+        var price = HashFormula.MixedPrice(mix.SourcePrice, ProductManager.CalculateProductValue(weedBase, source.Properties), mix.CalculateNativeValue(weedBase));
+        return new ProductMixingOutputDefinition(mix.MixName, new ProductKindBuilder(HashId.Kind).WithCompatibilityDrugType(DrugType.Marijuana).Build(), price);
+    }
+
+    /// <summary>
+    /// The game recognizes the result of a mix by its drug type and effects. Hash counts as weed, so without this
+    /// a mixed hash would come out as the weed with the same effects, or the other way round.
+    /// </summary>
+    private static bool? _mixingHash;
+
+    [HarmonyPatch(typeof(Il2CppScheduleOne.ObjectScripts.MixOperation), nameof(Il2CppScheduleOne.ObjectScripts.MixOperation.IsOutputKnown))]
+    private static class MixPatch
+    {
+        private static void Prefix(Il2CppScheduleOne.ObjectScripts.MixOperation __instance) => _mixingHash = IsHash(__instance.ProductID);
+        private static void Finalizer() => _mixingHash = null;
+    }
+
+    [HarmonyPatch(typeof(Il2CppScheduleOne.UI.Stations.MixingStationInterface), nameof(Il2CppScheduleOne.UI.Stations.MixingStationInterface.UpdatePreview))]
+    private static class PreviewPatch
+    {
+        private static void Prefix(Il2CppScheduleOne.UI.Stations.MixingStationInterface __instance) =>
+            _mixingHash = __instance.Station?.ProductSlot?.ItemInstance is { } item ? IsHash(item.ID) : null;
+        private static void Finalizer() => _mixingHash = null;
+    }
+
+    [HarmonyPatch(typeof(ProductManager), nameof(ProductManager.GetKnownProduct))]
+    private static class KnownProductPatch
+    {
+        private static void Postfix(ProductManager __instance, Il2CppScheduleOne.Product.EDrugType type, Il2CppSystem.Collections.Generic.List<Il2CppScheduleOne.Effects.Effect> properties, ref ProductDefinition __result)
+        {
+            if (_mixingHash is not { } hash || __result == null || IsHash(__result.ID) == hash) return;
+            __result = null!;
+            for (var i = 0; i < __instance.AllProducts.Count; i++)
+            {
+                var product = __instance.AllProducts[i];
+                if (product.DrugType != type || IsHash(product.ID) != hash || !SameEffects(product.Properties, properties)) continue;
+                __result = product;
+                return;
+            }
+        }
+
+        private static bool SameEffects(Il2CppSystem.Collections.Generic.List<Il2CppScheduleOne.Effects.Effect> a, Il2CppSystem.Collections.Generic.List<Il2CppScheduleOne.Effects.Effect> b)
+        {
+            if (a.Count != b.Count) return false;
+            for (var i = 0; i < a.Count; i++)
+            {
+                var found = false;
+                for (var j = 0; j < b.Count && !found; j++) found = a[i].ID == b[j].ID;
+                if (!found) return false;
+            }
+            return true;
+        }
+    }
 
     private static ProductPresentationTransform At(float x, float y, float z, float turn) =>
         new(new Vector3(x, y, z), new Vector3(0f, turn, 0f), Vector3.one);

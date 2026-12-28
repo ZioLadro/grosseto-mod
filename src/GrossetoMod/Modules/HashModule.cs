@@ -10,8 +10,8 @@ using UnityEngine;
 namespace GrossetoMod.Modules;
 
 /// <summary>
-/// Scraps from the harvest, the sieve and the press, hash as a product. Every player works at the stations on their
-/// own PC; only the birth of a new kind of hash goes through the host.
+/// Scraps from the harvest, the sieve and the presses, hash as a product. Every player works at the sieve and at the
+/// manual press on their own PC; the birth of a new kind of hash and the automatic presses go through the host.
 /// </summary>
 internal sealed class HashModule : IGameModule
 {
@@ -24,6 +24,7 @@ internal sealed class HashModule : IGameModule
     private readonly HashProducts _products;
     private readonly StationItems _stations;
     private readonly StationScreen _screen;
+    private readonly AutoPressing _autoPressing;
     private readonly Session _session;
     private bool _running;
     private int _debugQuality = 2;
@@ -36,12 +37,13 @@ internal sealed class HashModule : IGameModule
         _scraps = new WeedScraps(log, texts);
         _products = new HashProducts(log, texts, config.HashPriceMultiplier);
         _screen = new StationScreen(log, texts, _scraps, _products, config.PressSeconds, config.SieveSwings, Prepare);
-        _stations = new StationItems(log, texts, config.SievePrice, config.PressPrice, (kind, model) =>
+        _stations = new StationItems(log, texts, config.SievePrice, config.PressPrice, config.AutoPressPrice, (kind, model) =>
         {
             if (_running) _screen.Open(kind, model);
             else GameApi.Notify(texts.Get("station.unavailable"));
         });
         _session = session;
+        _autoPressing = new AutoPressing(log, texts, config, session, _products, Prepare);
         session.Received += Receive;
         _products.Made += (weed, price) =>
         {
@@ -58,7 +60,11 @@ internal sealed class HashModule : IGameModule
         _stations.Register(moment);
     }
 
-    public void ForgetPlacedItems() => _stations.ForgetPlaced();
+    public void ForgetPlacedItems() 
+    {
+        _stations.ForgetPlaced();
+        _autoPressing.ForgetPlaced();
+    }
 
     public void OnStart()
     {
@@ -66,6 +72,7 @@ internal sealed class HashModule : IGameModule
         if (!_stations.Registered) _stations.Register("late, saved stations may be missing");
         _scraps.Start();
         _stations.AddToShops();
+        _autoPressing.Start();
         _running = true;
         _refreshes = 4;
         _nextRefresh = Time.unscaledTime + RefreshSeconds;
@@ -76,6 +83,7 @@ internal sealed class HashModule : IGameModule
     {
         _stations.Update();
         _screen.Update();
+        _autoPressing.Update();
         _products.Update();
         if (_refreshes == 0 || Time.unscaledTime < _nextRefresh) return;
         _refreshes--;
@@ -86,6 +94,7 @@ internal sealed class HashModule : IGameModule
     public void OnStop()
     {
         _running = false;
+        _autoPressing.Stop();
         _screen.Close();
         _screen.Forget();
         _products.Forget();
@@ -103,6 +112,7 @@ internal sealed class HashModule : IGameModule
 
     private void Receive(ulong sender, MessageType type, byte[] payload)
     {
+        if (_running) _autoPressing.Receive(sender, type, payload);
         if (!_running || type is not (MessageType.HashAsk or MessageType.HashNews) || !HashNews.TryDecode(payload, out var news)) return;
         if (type == MessageType.HashAsk && GameApi.Role == SessionRole.Host)
         {
