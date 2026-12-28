@@ -342,10 +342,151 @@ Anteprima senza il gioco: `dotnet run -c Release --project tools/MapPreview -- <
 - [x] prova in gioco di 31 minuti (27/12/2026, un giocatore, comandi automatici): 13 consegne, 7 retate, viaggi, trappole, fame dei gatti, 13 salvataggi. Nessuna eccezione della mod in `Latest.log` o in `Player.log`, memoria stabile
 - [x] costo della mod: circa 0,25 ms a fotogramma, il 2% del tempo
 - [ ] costruire la città ferma il gioco per 3-4 secondi: al primo viaggio, o al caricamento se si possiede l'appartamento
-- [ ] in certe ore, soprattutto a metà mattina, il gioco manda quasi tutti gli agenti di pattuglia: 5 retate su 7 della prova si sono svolte con sirene e sequestro ma senza agenti alla porta, le altre 2 con uno solo
+- [x] risolto nella 0.13.1: in certe ore, soprattutto a metà mattina, il gioco manda quasi tutti gli agenti di pattuglia: 5 retate su 7 della prova si sono svolte con sirene e sequestro ma senza agenti alla porta, le altre 2 con uno solo
 - [x] DLL finale provata in gioco (28/12/2026, un giocatore) su **Schedule I 0.4.9f5**: Steam ha aggiornato il gioco il 27/12 alle 04:22, dopo le altre prove. Compila senza modifiche. Provati portatile, viaggio, mappa sul telefono, visita e consegna nell'appartamento, retata con tre agenti alla porta, salvataggio e ricaricamento: nessun errore della mod. Fotogrammi 81 con la città e 87 senza (−7%)
 - [ ] sulla 0.4.9f5 non ripetuti: 30 minuti di gioco, prova con i moduli spenti, adozione dei gatti, partita caricata senza la mod
 - [x] 0.13.1: con la centrale vuota la retata prende gli agenti dalle pattuglie a piedi non viste dai giocatori; alla fine riprendono il giro, o rientrano in centrale se il turno è finito. Provato sulla 0.4.9f5, un giocatore, retata di prova al camper: centrale svuotata apposta, tre agenti di pattuglia alla porta, due hanno ripreso il giro e uno è rientrato
 - [x] 0.13.1: l'avviso sui clienti mancanti compare solo se mancano ancora dopo 20 secondi
 - [x] `README.md`, `CREDITS.md`, pacchetto con `tools/pack.ps1`
 - [ ] non provato: co-op con due PC; per questo la versione non è ancora 1.0
+
+---
+
+# Seconda parte (Fase A: analisi)
+
+Data: 28 dicembre 2026. Fonte: `prompt-mod-grosseto-2.md`, che dove contrasta con il primo prompt prevale. **Nessun codice scritto: il piano aspetta l'approvazione.** Le firme sono state lette negli assembly del gioco 0.4.9f5 [A] e nel sorgente di S1API 3.3.0 [D]; ciò che è segnato [?] va provato in gioco.
+
+## 9. Punto di partenza
+
+- Fatte le Fasi 1-7 del primo prompt, versione 0.13.1. La mappa con strade e NavMesh esiste: le fasi D, F e G non sono bloccate.
+- Il gioco è alla **0.4.9f5**. L'ultima S1API resta la 3.3.0, dichiarata per la 0.4.8. L'analisi automatica del progetto S1API trova 0 modifiche necessarie e 4 da rivedere (segnalazione 550) [D]. La mod attuale ci gira già.
+- Restano tutte le funzioni esistenti. Cambiano di sostanza i clienti (oggi non sono clienti veri del gioco) e le trappole.
+
+## 10. Fattibilità, punto per punto
+
+| Punto | Giudizio | Base tecnica |
+|---|---|---|
+| Hashish come prodotto | Fattibile | `CustomProductDefinitionBuilder` e `ProductKind` di S1API: prezzo, imballaggi, effetti, sezione nell'app Prodotti, salvataggio [D] |
+| Miscelazione dell'hash | Fattibile | `ProductMixingProfile` con la mappa degli effetti della marijuana [D] |
+| Scarti | Fattibile | Nessun oggetto equivalente nel gioco [A]. Aggancio: `PlantHarvestable.Harvest` [A] |
+| Setaccio e presse | Fattibile, rischio medio | S1API non crea stazioni. Mobili nostri con stato e interfaccia propri, come portatile e ciotola |
+| Dipendenti alle stazioni | **Non fattibile** in modo affidabile | `EConfigurableType` è un elenco chiuso di 10 tipi e ogni dipendente ha comportamenti scritti per una stazione precisa [A] |
+| Clienti con lo sblocco originale | Fattibile, rischio medio | `IsCustomer` di S1API, `WithConnectionsById`; relazione su scala 0-5, la stessa del prompt [A][D] |
+| Regione "Grosseto" nei Contatti | Fattibile | `Regions.Register` [D] |
+| Appuntamenti in giro per Grosseto | Fattibile, rischio medio | Una regione nuova non ha luoghi di consegna e quindi **nessun affare** [D]: vanno creati noi e aggiunti a `MapRegionData.RegionDeliveryLocations` [A] |
+| 70% hash e bonus del 15% | Fattibile, rischio medio | Patch su `Customer.GetWeightedRandomProduct` e `TryGenerateContract`, usate anche dai dealer: il bonus sta in un punto solo [A] |
+| Numero sconosciuto | Fattibile | Il gioco ha già i mittenti sconosciuti: `MSGConversation.SetIsKnown` e `IsSenderKnown` [A] |
+| Dude cliente e poi dealer | Fattibile, rischio medio-alto | Vedi 10.4 |
+| Stazione di polizia | Fattibile per l'edificio, **rischio alto** per agenti e auto | Vedi 10.5 |
+| Negozi | Fattibile, rischio medio | S1API non crea negozi: copia a runtime di `ShopInterface` con codice nostro [A] |
+| Pioggia a Grosseto | Rischio medio | Il meteo è fatto di `WeatherVolume` legati a Hyland Point [A] |
+| Grafica con i materiali del gioco | Fattibile | Copie dei materiali a runtime, mai gli originali. Serve prima l'analisi di Hyland Point |
+
+### 10.1 Hashish
+- I livelli di qualità del gioco sono cinque e coincidono con il punteggio 0-4: Trash, Poor, Standard, Premium, Heavenly [A].
+- Ogni varietà di weed, miscele del giocatore comprese, genera il suo "Hash + nome" con gli stessi effetti. Il prodotto nasce al primo ciclo ed è ricreato al caricamento.
+- Tipo di droga dichiarato al gioco: marijuana. I gusti dei clienti per la weed valgono quindi anche per l'hash e i sequestri lo riconoscono.
+- **Conti sulla resa**, con V = valore della weed. I 5 pezzi usati valgono 5V, ogni hash vale 2V, gli scarti raccolti non costano:
+
+| Livello | Pezzi | Ricavo | Con il +1 perfetto | Con il +15% |
+|---|---|---|---|---|
+| 0 | 2 | 4V: perdita | **6V: guadagno** | 4,6V: perdita |
+| 1 | 3 | 6V: guadagno | 8V | 6,9V |
+| 2 | 4 | 8V | 10V | 9,2V |
+| 3 | 5 | 10V | 12V | 11,5V |
+| 4 | 6 | 12V | 14V | 13,8V |
+
+- **Contraddizione nel prompt:** con il minigioco perfetto anche gli ingredienti pessimi rendono. Propongo che il +1 non valga al livello 0.
+- Il gioco limita i prezzi a 999 [A]: per varietà sopra i 499 il valore si ferma lì.
+- Co-op: S1API controlla che i PC abbiano gli stessi prodotti all'ingresso, ma un hash creato durante la partita va annunciato da noi agli altri [?].
+
+### 10.2 Clienti
+- Gli otto attuali diventano clienti veri con lo **stesso identificativo**, così la relazione salvata resta. Gli altri dodici sono nuovi. In tutto venti.
+- La tabella del prompt cambia alcuni valori attuali (per esempio la qualità di B8, GG, Blackmouth e Zladro): vale il prompt. Bassa, Media, Alta, Altissima diventano Low, Moderate, High, VeryHigh del gioco.
+- Budget settimanali proposti: Basso 150-400 $, Medio 300-700 $, Alto 800-2.000 $, Molto alto 2.000-4.000 $.
+- Le connessioni raggiungono tutti e venti da Fedem, GG e Ciaccino: controllato a mano, diventerà un test.
+- I limiti (8 messaggi al giorno, 3 richieste attive) contano insieme appuntamenti del gioco, visite e trappole. Chi non ci sta scrive più tardi.
+- Tutti lontani dal giocatore restano fermi e invisibili, come oggi: con venti personaggi è la parte da misurare.
+- Le visite a casa tengono la finestra della mod. Gli appuntamenti usano la consegna originale del gioco.
+- **Dalla mappa spenta:** senza Grosseto questi clienti non hanno dove stare. Il modulo clienti richiederà la mappa.
+
+### 10.3 Numero sconosciuto
+- Una conversazione sola per cliente, la sua: a relazione 5 diventa "conosciuta" e la cronologia resta dov'è.
+- **Punto non previsto dal prompt:** accettando un appuntamento il gioco scrive il nome del cliente nel diario, sullo schermo e sulla mappa. Così il legame con il numero si scopre subito. Propongo di scrivere il numero anche lì, fino alla consegna.
+- Il cambio di numero (5%) e la polizia usano conversazioni di riserva, un piccolo gruppo riutilizzato a turno.
+- Un messaggio di Fedem oggi dice "sono Fedem": va riscritto, più un test che nessun testo contenga il nome.
+
+### 10.4 Dude dealer
+- Un `Dealer` è un tipo di personaggio, un cliente è un componente aggiunto [A]. S1API accetta un personaggio che sia **entrambe le cose** e vieta solo dealer e fornitore insieme [D]. Prima scelta: **un solo Dude**, creato da subito con i due ruoli e la parte dealer nascosta finché non serve [?]. Relazione, contatto e cronologia restano senza trasferimenti.
+- Riserva, se il ruolo nascosto si vede: due personaggi collegati, come dice il prompt.
+- **Difetti aperti di S1API sulla 0.4.9** (segnalazione 557): al caricamento un dealer personalizzato può perdere merce, contanti e clienti; resta fermo fuori dalla sua zona; saluta come un dipendente. Le soluzioni sono descritte lì: vanno applicate nella mod e la merce va salvata da noi.
+
+### 10.5 Polizia
+- Il gioco tiene un elenco di stazioni e cerca la più vicina: `PoliceStations`, `GetClosestPoliceStation` [A]. La nostra si può aggiungere; se arresto e chiamate la usino da soli va provato [?].
+- **Gli agenti in tutto il gioco sono 10** e già non bastano a Hyland Point in certe ore. S1API non ne crea. Prima prova: crearne quattro per Grosseto copiando quelli del gioco. Riserva: prestarli da Hyland Point quando nessun giocatore è lì.
+- **Auto:** seguono un grafo stradale di Hyland Point già calcolato [A]. Aggiungere le strade di Grosseto è incerto [?]. Riserva: auto che percorre l'anello esterno su un tracciato nostro, con agenti che scendono e inseguono a piedi.
+- Retate nelle case di Grosseto: agenti dalla nuova stazione, a piedi o in auto fino alla porta. Il percorso reale può superare i 30 secondi di preavviso, quindi le sirene dureranno quanto il viaggio, con un massimo configurabile. Le retate a Hyland Point restano come ora.
+
+### 10.6 Salvataggi
+- Passaggio dalla prima versione: gatti, casa, relazioni e portatili non cambiano formato. Gli otto clienti già attivi restano sbloccati. Oggi partono da 2,5: propongo di lasciare loro anche le visite a casa, sospese solo se scendono **sotto** 2,5.
+- **Rischio nuovo:** appuntamenti e dealer stanno nei file del gioco. Una partita con un appuntamento aperto deve caricarsi anche senza la mod: è una prova obbligatoria delle fasi D e H.
+- Togliendo la mod si perdono comunque clienti, hash, stazioni e casa.
+- Prima di ogni prova: copia dei salvataggi, e solo lo slot di prova.
+
+## 11. Fasi della seconda parte
+
+Ogni fase: codice, test, prova in gioco, un commit per blocco, poi la tua conferma. Tutti i numeri in configurazione; testi in italiano e inglese; in co-op decide l'host.
+
+| Fase | Contenuto | Prova di fine fase |
+|---|---|---|
+| **B1** | Scarti, formula di qualità e resa, prodotto hash, prezzo | Test della formula e dei prezzi reali; hash venduto a un cliente di Hyland Point; ricaricamento |
+| **B2** | Setaccio e pressa manuale con minigioco | Ciclo completo dalla pianta al pezzo; esito perfetto, medio, scarso |
+| **B3** | Pressa automatica con coda, miscelazione dell'hash | Coda durante il sonno e il ricaricamento; hash miscelato e venduto |
+| **C1** | Analisi di Hyland Point, `STYLE.md`, Piazza Dante | **4 coppie di screenshot da approvare** |
+| **C2** | Resto della mappa: terreno, colline, vegetazione, pubblicità, arredi, pioggia | Fotogrammi con e senza città; approvazione |
+| **D1** | Regione, luoghi di consegna, gli otto clienti attuali con lo sblocco originale, migrazione | Vecchio salvataggio caricato senza perdite; campione, appuntamento, consegna |
+| **D2** | I dodici nuovi: aspetto, case, orari, testi it/en; 70% hash e bonus | Tutti raggiungibili; bonus una volta sola; fotogrammi con venti clienti |
+| **E** | Numero sconosciuto, visite a 3 e sospensione sotto 2,5, trappole nuove | Numero prima e dopo la relazione 5; trappola e cambio di numero vero |
+| **F** | Tre negozi, mercato nero, segnaposti | Orari, acquisti, scorte dopo 3 giorni, pattuglia vicina |
+| **G1** | Edificio della stazione, riapparizione dopo l'arresto, pattuglie a piedi | Arresto, perquisizione, coprifuoco a Grosseto |
+| **G2** | Auto e retate dalla stazione | Agenti alla porta partendo dalla stazione |
+| **H** | Dude dealer | Requisiti, assunzione, consegne, ricaricamento con merce e contanti |
+| **I** | Bilanciamento, prestazioni, pacchetto, **e le prove della sezione 12** | 30 minuti senza errori |
+
+- Ho lasciato l'ordine del prompt. I tre rischi maggiori li provo **all'inizio** delle loro fasi con un esperimento minimo: ruolo doppio di Dude (in D1, perché ne decide la struttura), agenti aggiuntivi (G1), auto (G2).
+- Debug da aggiungere: relazione e sblocco di un cliente, scarti e hash di una data qualità, requisiti di Dude, mercato nero.
+- Test da aggiungere: formula di qualità e resa, bonus una volta sola, connessioni, soglie delle visite, visibilità del numero.
+
+**Scelte proposte, valide se il piano viene approvato così:**
+1. Il +1 della pressione perfetta non vale con ingredienti di livello 0.
+2. Il numero al posto del nome anche in diario, schermo e mappa, fino alla consegna.
+3. I clienti già attivi conservano anche le visite a casa.
+4. Dipendenti esclusi dalle tre stazioni.
+5. Auto della polizia su tracciato nostro, se il grafo stradale non si può estendere.
+
+## 12. Prove rimaste, da fare alla fine
+
+Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le prove di funzioni che la seconda parte riscrive sono indicate con la forma nuova.
+
+**In gioco, un giocatore, sulla versione del gioco di quel momento**
+- [ ] 30 minuti di gioco senza eccezioni della mod
+- [ ] moduli spenti uno alla volta e tutti insieme, con salvataggio e ricaricamento
+- [ ] adozione dei gatti, fuga e ritrovamento
+- [ ] video poker: una mano intera, uscita a metà mano, acquisto del portatile in negozio
+- [ ] ricaricamento con una visita soltanto fissata; dormire durante una visita; più proprietà
+- [ ] consegna a tutti i clienti (mai provata con GG, Horseman, Zladro, Gyallus, B8) e prodotti diversi dalla marijuana
+- [ ] relazione −0,3 dopo la segnalazione di un cliente vero
+- [ ] "Torna dopo" non ha reagito al clic in alcune prove: da tenere d'occhio
+- [ ] retata con meno di tre agenti disponibili in tutto
+
+**Senza la mod, su una copia**
+- [ ] caricamento della partita sulla versione del gioco di quel momento
+- [ ] **salvataggio** senza la mod e ritorno con la mod: che cosa si perde (casa e mobili di sicuro, secondo il codice di S1API)
+
+**Da giudicare dall'utente**
+- [ ] suoni: campanello, sirene, miagolio e fusa
+- [ ] aspetto del portatile e pagamenti del poker
+- [ ] mappa sul telefono con il controller
+
+**Co-op, servono due PC e due account Steam** (passi in `PROVA-COOP.md`, da aggiornare con le funzioni nuove)
+- [ ] riconoscimento tra giocatori, clienti, trappole, retate, gatti, casa, mappa e segnaposti
