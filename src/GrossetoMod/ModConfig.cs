@@ -29,6 +29,8 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _nightKey;
     private readonly MelonPreferences_Entry<Key> _tourKey;
     private readonly MelonPreferences_Entry<Key> _measureKey;
+    private readonly MelonPreferences_Entry<Key> _hashKey;
+    private readonly MelonPreferences_Entry<float> _hashPrice;
     private readonly MelonPreferences_Entry<bool> _petsCanDie;
     private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours, _lostDays;
     private readonly MelonPreferences_Entry<int> _quietDays, _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds, _reportReward;
@@ -85,6 +87,8 @@ internal sealed class ModConfig
         _bowlPrice = category.CreateEntry("CatBowlPrice", 20f);
         _catFoodPrice = category.CreateEntry("CatFoodPrice", 8f);
         _laptopPrice = category.CreateEntry("LaptopPrice", 400f);
+        _hashKey = category.CreateEntry("DebugHashKey", Key.F8, description: "Gives weed scraps and hash, a better quality at each press. From the weed in hand, or OG Kush");
+        _hashPrice = category.CreateEntry("HashPriceMultiplier", 2f, description: "Value of a piece of hash compared with its weed. Kinds already made keep their price");
         category.SaveToFile(false);
     }
 
@@ -116,6 +120,8 @@ internal sealed class ModConfig
     public Key MeasureKey => _measureKey.Value;
     public Key NightKey => _nightKey.Value;
     public Key TourKey => _tourKey.Value;
+    public Key HashKey => _hashKey.Value;
+    public double HashPriceMultiplier => Math.Clamp(_hashPrice.Value, 0.1f, 20f);
     public bool PetsCanDie => _petsCanDie.Value;
     public float FlatPrice => Math.Max(1f, _flatPrice.Value);
     public float BowlPrice => _bowlPrice.Value;

@@ -74,6 +74,37 @@ internal static class Portrait
         return ToSprite(pixels);
     }
 
+    public static Sprite WeedScraps() => Draw((x, y) =>
+    {
+        // Loose leaves and stems in a small heap.
+        var clear = new Color(0f, 0f, 0f, 0f);
+        if (y < -0.62f || y > 0.5f - 1.1f * x * x) return clear;
+        var pattern = Mathf.Sin(x * 23f + y * 9f) + Mathf.Sin(y * 27f - x * 13f) + Mathf.Sin((x + y) * 17f);
+        if (pattern < -1.5f) return clear;
+        if (pattern > 1.7f) return new Color(0.72f, 0.62f, 0.36f);
+        return pattern > 0.2f ? new Color(0.45f, 0.62f, 0.27f) : new Color(0.3f, 0.46f, 0.19f);
+    });
+
+    public static Sprite Hash() => Draw((x, y) =>
+    {
+        // A slab seen from one corner: a lozenge for the top, and the two sides below it.
+        const float Half = 0.42f, Height = 0.36f;
+        var edge = Half * (1f - Math.Abs(x) / 0.85f);
+        if (edge < 0f || y > 0.2f + edge || y < 0.2f - Height - edge) return new Color(0f, 0f, 0f, 0f);
+        if (y > 0.2f - edge) return Math.Abs(y - 0.2f) < 0.05f && Math.Abs(x) < 0.4f ? new Color(0.47f, 0.29f, 0.13f) : new Color(0.62f, 0.4f, 0.19f);
+        return x < 0f ? new Color(0.42f, 0.26f, 0.12f) : new Color(0.3f, 0.18f, 0.08f);
+    });
+
+    /// <param name="paint">The color at a point; both coordinates go from -1 to 1.</param>
+    private static Sprite Draw(Func<float, float, Color> paint)
+    {
+        var pixels = new Il2CppStructArray<Color>(Size * Size);
+        for (var py = 0; py < Size; py++)
+        for (var px = 0; px < Size; px++)
+            pixels[py * Size + px] = paint((px + 0.5f) / Size * 2f - 1f, (py + 0.5f) / Size * 2f - 1f);
+        return ToSprite(pixels);
+    }
+
     private static Sprite ToSprite(Il2CppStructArray<Color> pixels)
     {
         var texture = new Texture2D(Size, Size) { hideFlags = HideFlags.HideAndDontSave };

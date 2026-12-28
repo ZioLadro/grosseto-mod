@@ -361,5 +361,10 @@
   "pets.Died.title": "{0} is gone",
   "pets.Died": "Nobody found {0} in time. It died alone, away from home.",
   "pets.Rehomed.title": "{0} has a new home",
-  "pets.Rehomed": "Another family found {0} and took it in."
+  "pets.Rehomed": "Another family found {0} and took it in.",
+  "scraps.name": "Weed scraps",
+  "scraps.description": "What is left after the harvest. With some weed it becomes hash.",
+  "scraps.full": "No room for the weed scraps: they are lost.",
+  "hash.kind": "Hashish",
+  "hash.description": "Pressed hash made from {0}. Same effects, higher value."
 }

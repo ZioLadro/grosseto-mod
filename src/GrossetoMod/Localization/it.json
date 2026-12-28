@@ -361,5 +361,10 @@
   "pets.Died.title": "{0} non c'è più",
   "pets.Died": "Nessuno ha trovato {0} in tempo. È morto da solo, lontano da casa.",
   "pets.Rehomed.title": "{0} ha una nuova casa",
-  "pets.Rehomed": "Un'altra famiglia ha trovato {0} e lo ha preso con sé."
+  "pets.Rehomed": "Un'altra famiglia ha trovato {0} e lo ha preso con sé.",
+  "scraps.name": "Scarti di weed",
+  "scraps.description": "Quello che resta dopo la raccolta. Con del weed diventa hash.",
+  "scraps.full": "Nessun posto per gli scarti di weed: vanno persi.",
+  "hash.kind": "Hashish",
+  "hash.description": "Hash pressato, fatto con {0}. Ha gli stessi effetti e vale di più."
 }

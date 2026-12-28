@@ -354,7 +354,7 @@ Anteprima senza il gioco: `dotnet run -c Release --project tools/MapPreview -- <
 
 # Seconda parte (Fase A: analisi)
 
-Data: 28 dicembre 2026. Fonte: `prompt-mod-grosseto-2.md`, che dove contrasta con il primo prompt prevale. **Nessun codice scritto: il piano aspetta l'approvazione.** Le firme sono state lette negli assembly del gioco 0.4.9f5 [A] e nel sorgente di S1API 3.3.0 [D]; ciò che è segnato [?] va provato in gioco.
+Data: 28 dicembre 2026. Fonte: `prompt-mod-grosseto-2.md`, che dove contrasta con il primo prompt prevale. Piano approvato lo stesso giorno, con le cinque scelte proposte. Le firme sono state lette negli assembly del gioco 0.4.9f5 [A] e nel sorgente di S1API 3.3.0 [D]; ciò che è segnato [?] va provato in gioco.
 
 ## 9. Punto di partenza
 
@@ -457,12 +457,32 @@ Ogni fase: codice, test, prova in gioco, un commit per blocco, poi la tua confer
 - Debug da aggiungere: relazione e sblocco di un cliente, scarti e hash di una data qualità, requisiti di Dude, mercato nero.
 - Test da aggiungere: formula di qualità e resa, bonus una volta sola, connessioni, soglie delle visite, visibilità del numero.
 
-**Scelte proposte, valide se il piano viene approvato così:**
+**Scelte approvate il 28 dicembre 2026:**
 1. Il +1 della pressione perfetta non vale con ingredienti di livello 0.
 2. Il numero al posto del nome anche in diario, schermo e mappa, fino alla consegna.
 3. I clienti già attivi conservano anche le visite a casa.
 4. Dipendenti esclusi dalle tre stazioni.
 5. Auto della polizia su tracciato nostro, se il grafo stradale non si può estendere.
+
+### 11.1 Stato: B1 fatta (0.14.0)
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] raccolta a mano: 1 scarto per cima, stessa qualità; nessuno scarto se il weed non entra in inventario; avviso se manca posto
+- [x] prezzi reali: OG Kush 38 $, Sour Diesel 40, Green Crack 43, Granddaddy Purple 44, due miscele del giocatore 46 e 48. Il ciclo normale perde solo al livello 0
+- [x] hash da tre varietà del gioco e da due miscele: prezzo doppio ed effetti ereditati
+- [x] venduto e consegnato a Kyle, cliente di Hyland Point
+- [x] ricaricamento: pezzi, qualità, imballaggi, prezzi, messa in vendita e scaffale
+- [x] sfuso, bustina, barattolo e mattone; stazione di imballaggio con la bustina; consumo da parte del giocatore
+- [x] un hash creato e non salvato non compare in un'altra partita caricata nella stessa sessione
+- [x] modulo spento: si carica, gli oggetti già creati restano. Senza la mod e senza S1API: si carica, spariscono solo gli oggetti della mod
+
+Come funziona e limiti:
+- I prodotti li conserva S1API nel salvataggio (`Modded/CustomProducts.json`). A ogni caricamento S1API scrive un avviso "asset-free fallback" per ciascuno: è innocuo.
+- Il prezzo di un hash già creato non cambia se si modifica `HashPriceMultiplier`.
+- Un hash nuovo non è in vendita finché il giocatore non lo attiva nell'app Prodotti.
+- **La raccolta dei botanici non dà scarti**: passa da un'altra strada nel gioco.
+- Finché non c'è B2, l'hash si ottiene solo con il tasto di prova F8.
+- **Co-op, da fare in B2:** annunciare agli altri PC un hash creato durante la partita. Chi entra dopo una creazione, prima di un ricaricamento, potrebbe essere rifiutato da S1API [?].
 
 ## 12. Prove rimaste, da fare alla fine
 
@@ -478,6 +498,8 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] relazione −0,3 dopo la segnalazione di un cliente vero
 - [ ] "Torna dopo" non ha reagito al clic in alcune prove: da tenere d'occhio
 - [ ] retata con meno di tre agenti disponibili in tutto
+- [ ] hash: imballaggio di barattoli e mattoni alla stazione (provata solo la bustina), vendita tramite dealer, sequestro durante una perquisizione
+- [ ] scarti: salvataggio e ricaricamento con scarti sullo scaffale (provati in inventario)
 
 **Senza la mod, su una copia**
 - [ ] caricamento della partita sulla versione del gioco di quel momento
@@ -489,4 +511,5 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] mappa sul telefono con il controller
 
 **Co-op, servono due PC e due account Steam** (passi in `PROVA-COOP.md`, da aggiornare con le funzioni nuove)
+- [ ] scarti e hash: raccolta da client, hash creato con il client collegato, ingresso dopo una creazione
 - [ ] riconoscimento tra giocatori, clienti, trappole, retate, gatti, casa, mappa e segnaposti

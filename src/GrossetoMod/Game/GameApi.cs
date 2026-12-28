@@ -212,6 +212,10 @@ internal static class GameApi
 
     public static void GiveCash(int amount) => Money.ChangeCashBalance(amount, true, false);
 
+    /// <summary>The variety of weed the player is holding, or null.</summary>
+    public static string? WeedInHand() =>
+        PlayerSingleton<PlayerInventory>.Instance.EquippedItem?.Definition?.TryCast<Il2CppScheduleOne.Product.WeedDefinition>()?.ID;
+
     public static bool TryGiveItem(Il2CppScheduleOne.ItemFramework.ItemInstance item)
     {
         var inventory = PlayerSingleton<PlayerInventory>.Instance;

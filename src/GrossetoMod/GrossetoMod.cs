@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.13.1";
+    public const string Version = "0.14.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -31,6 +31,7 @@ public sealed class GrossetoMelon : MelonMod
     private StingModule _sting = null!;
     private PetsModule _pets = null!;
     private MapModule _map = null!;
+    private HashModule _hash = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -55,6 +56,9 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(_sting);
         _pets = new PetsModule(LoggerInstance, texts, _config, _session, _clients, _map);
         _modules.Register(_pets);
+        _hash = new HashModule(LoggerInstance, texts, _config);
+        _modules.Register(_hash);
+        GameLifecycle.OnPreLoad += () => _hash.RegisterItems("pre-load");
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
     }
@@ -102,6 +106,7 @@ public sealed class GrossetoMelon : MelonMod
         if (GameApi.KeyPressed(_config.TourKey)) _map.DebugTour();
         if (GameApi.KeyPressed(_config.MeasureKey)) _map.DebugMeasure();
         if (GameApi.KeyPressed(_config.NightKey)) S1API.GameTime.TimeManager.SetTime(2200);
+        if (GameApi.KeyPressed(_config.HashKey)) _hash.DebugGive();
         _probe.Update();
     }
 

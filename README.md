@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.13.1, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.14.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -21,6 +21,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Video poker.** Compra il portatile in ferramenta, posalo e premi E.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. In Via Galilei c'è un appartamento in vendita a $15.000, che si paga dal conto in banca. La città è anche sulla mappa del telefono.
 
+- **Hashish (in costruzione).** Raccogliendo a mano le piante di weed ottieni anche uno scarto per ogni cima, della stessa qualità. L'hashish esiste già come prodotto: vale il doppio del suo weed, ne eredita gli effetti, si imballa, si vende e si usa. **Le macchine per produrlo arrivano con le prossime versioni.** I botanici non raccolgono scarti.
+
 ## Impostazioni
 
 `UserData\GrossetoMod.cfg`, nella cartella del gioco. Il file nasce al primo avvio con la mod. **Modificalo a gioco chiuso**: uscendo, il gioco lo riscrive. In co-op per clienti, retate, gatti e casa contano i valori dell'host.
@@ -28,7 +30,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash` | `true` | accende o spegne ogni parte |
 | `ClientsMaxActive` | 2 | clienti in ballo insieme |
 | `ClientsMessagesPerDay` | 4 | richieste al giorno, al massimo |
 | `ClientsWaitPercent` | 100 | attesa alla porta: 100 vale da 40 a 120 minuti di gioco, secondo il cliente |
@@ -43,6 +45,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `CatLostDays` | 3 | giorni per ritrovarlo |
 | `PetsCanDie` | `true` | se non lo ritrovi muore; con `false` lo adotta un'altra famiglia |
 | `FlatPrice`, `LaptopPrice`, `CatBowlPrice`, `CatFoodPrice` | 15000, 400, 20, 8 | prezzi |
+| `HashPriceMultiplier` | 2 | valore dell'hashish rispetto al suo weed; i tipi già creati tengono il loro prezzo |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
 Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.

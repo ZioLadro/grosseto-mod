@@ -10,6 +10,7 @@ public enum ModuleId : ushort
     PoliceSting = 4,
     Pets = 8,
     VideoPoker = 16,
+    Hash = 32,
 }
 
 public interface IGameModule
