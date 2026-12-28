@@ -4,7 +4,7 @@ Il co-op non è mai stato provato con due PC: questa è la prima volta. Usate un
 
 ## Preparazione
 
-1. Servono due PC e due account Steam con Schedule I, stessa versione del gioco (0.4.8f10).
+1. Servono due PC e due account Steam con Schedule I, stessa versione del gioco (0.4.9f5).
 2. Sul secondo PC installate MelonLoader 0.7.3 e avviate il gioco una volta, poi chiudetelo.
 3. Sul secondo PC installate S1API.Forked 3.3.0 (la versione usata sul primo).
 4. Copiate `Mods\GrossetoMod.dll` dal primo PC nella cartella `Mods` del secondo. Il file deve essere identico: con versioni diverse la mod si spegne da sola su chi non è host.

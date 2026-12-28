@@ -343,6 +343,8 @@ Anteprima senza il gioco: `dotnet run -c Release --project tools/MapPreview -- <
 - [x] costo della mod: circa 0,25 ms a fotogramma, il 2% del tempo
 - [ ] costruire la città ferma il gioco per 3-4 secondi: al primo viaggio, o al caricamento se si possiede l'appartamento
 - [ ] in certe ore, soprattutto a metà mattina, il gioco manda quasi tutti gli agenti di pattuglia: 5 retate su 7 della prova si sono svolte con sirene e sequestro ma senza agenti alla porta, le altre 2 con uno solo
-- [ ] la DLL finale, senza i comandi di prova, è compilata e installata ma non ancora avviata nel gioco
+- [x] DLL finale provata in gioco (28/12/2026, un giocatore) su **Schedule I 0.4.9f5**: Steam ha aggiornato il gioco il 27/12 alle 04:22, dopo le altre prove. Compila senza modifiche. Provati portatile, viaggio, mappa sul telefono, visita e consegna nell'appartamento, retata con tre agenti alla porta, salvataggio e ricaricamento: nessun errore della mod. Fotogrammi 81 con la città e 87 senza (−7%)
+- [ ] sulla 0.4.9f5 non ripetuti: 30 minuti di gioco, prova con i moduli spenti, adozione dei gatti, partita caricata senza la mod
+- [ ] a ogni caricamento il log avvisa "... is not in this save yet" per gli otto clienti, trovati un secondo dopo: avviso innocuo, da togliere
 - [x] `README.md`, `CREDITS.md`, pacchetto con `tools/pack.ps1`
 - [ ] non provato: co-op con due PC; per questo la versione non è ancora 1.0

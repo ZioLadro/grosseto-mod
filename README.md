@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.13.0, provata con Schedule I 0.4.8f10 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.13.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -83,6 +83,6 @@ Crediti e licenze: [CREDITS.md](CREDITS.md).
 
 ## In English
 
-Clients who come to your door, police stings by text message, two cats, a video poker laptop and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.8f10 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
+Clients who come to your door, police stings by text message, two cats, a video poker laptop and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.8f10 and, more briefly, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
 
 Back up your saves, install MelonLoader and S1API.Forked, then copy `GrossetoMod.dll` into the game's `Mods` folder. For English texts set `Language = "en"` in `UserData\GrossetoMod.cfg` while the game is closed. Before removing the mod, empty the flat in Grosseto: saving without the mod deletes the flat and its furniture.
