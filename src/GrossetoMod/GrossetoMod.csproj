@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.16.0</Version>
+    <Version>0.17.0</Version>
     <!-- No symbols: they would carry the path of this folder into the DLL. -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <!-- We build for IL2CPP only, so direct game types are fine. -->
@@ -26,6 +26,7 @@
   <ItemGroup>
     <Compile Include="..\GrossetoMod.Core\**\*.cs" Exclude="..\GrossetoMod.Core\obj\**;..\GrossetoMod.Core\bin\**" LinkBase="Core" />
     <EmbeddedResource Include="Data\*.json" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Data\ads.png" LogicalName="ads.png" />
     <EmbeddedResource Include="Localization\*.json" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
@@ -45,6 +46,7 @@
     <Reference Include="$(Interop)\UnityEngine.CoreModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.AIModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.PhysicsModule.dll" />
+    <Reference Include="$(Interop)\UnityEngine.ImageConversionModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.UI.dll" />
     <Reference Include="$(Interop)\Unity.TextMeshPro.dll" />
     <Reference Include="$(Interop)\Unity.Localization.dll" />

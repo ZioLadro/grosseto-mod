@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.16.0";
+    public const string Version = "0.17.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -40,7 +40,7 @@ public sealed class GrossetoMelon : MelonMod
         var texts = new Localizer(ReadText(_config.Language) ?? ReadText("en")!, ReadText("en")!);
         _modules = new ModuleHost((id, phase, e) => LoggerInstance.Error($"Module {id} switched off, error in {phase}: {e}"));
         _session = new Session(LoggerInstance, texts, () => _config.EnabledModules);
-        _map = new MapModule(LoggerInstance, texts, _config, _session, ReadText("map")!);
+        _map = new MapModule(LoggerInstance, texts, _config, _session, ReadText("map")!, ReadBytes("ads.png"));
         _modules.Register(_map);
         _videoPoker = new VideoPokerModule(LoggerInstance, texts, _config);
         _modules.Register(_videoPoker);
@@ -118,6 +118,14 @@ public sealed class GrossetoMelon : MelonMod
         _videoPoker.ForgetPlacedItems();
         _pets.ForgetPlacedItems();
         _hash.ForgetPlacedItems();
+    }
+
+    private static byte[] ReadBytes(string file)
+    {
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(file) ?? throw new InvalidOperationException($"{file} is missing from the DLL");
+        using var copy = new MemoryStream();
+        stream.CopyTo(copy);
+        return copy.ToArray();
     }
 
     private static string? ReadText(string name)

@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8">
+<!-- The sheet with all the invented adverts of Grosseto. Render it with tools/Ads/render.ps1. Places must match src/GrossetoMod.Core/Map/Ads.cs. -->
+<style>
+html,body{margin:0;background:transparent}
+#s{position:relative;width:2048px;height:2048px;overflow:hidden}
+#s>svg{position:absolute}
+text{text-anchor:middle;font-family:Impact,'Arial Black',sans-serif}
+.b{font-family:'Arial Black',Arial,sans-serif;font-weight:900}.a{font-family:Arial,sans-serif;font-weight:700}.g{font-family:Georgia,serif;font-weight:700}
+.h{font-family:'Segoe Print','Comic Sans MS',cursive;font-weight:700}.i{font-style:italic}
+</style><div id="s"></div>
+<script>
+const T=(x,y,s,f,t,c='',e='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" class="${c}" ${e}>${t}</text>`;
+const R=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+const C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const E=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const L=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const rays=(x,y,n,f)=>Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n,b=a+Math.PI/n;return P(`M${x} ${y}L${x+900*Math.cos(a)} ${y+900*Math.sin(a)}L${x+900*Math.cos(b)} ${y+900*Math.sin(b)}Z`,f)}).join('');
+const boar=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">`+E(0,0,95,58,'#4a3226')+P('M-70 -35 Q-20 -88 60 -45 L50 -30 Q-10 -62 -70 -20Z','#2b1c15')+E(88,8,42,36,'#5a3d2e')+E(124,18,17,15,'#c98f7c')+C(120,15,3,'#33201a')+C(129,18,3,'#33201a')+C(94,-4,5,'#fff')+C(96,-4,2.5,'#000')+P('M70 -22L62 -52L90 -28Z','#3a271d')+P('M106 28q10 -4 9 -18q10 14 0 24Z','#fff')+R(-62,42,18,44,'#3a271d')+R(-30,48,18,40,'#3a271d')+R(28,48,18,40,'#3a271d')+R(56,40,18,46,'#3a271d')+L('M-94 -8q-20 -4 -14 -22q10 -6 12 6','#3a271d',6)+'</g>';
+const mosq=(x,y,s,r=0)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(${r})">`+E(-18,-24,34,12,'#ffffffaa','transform="rotate(35 -18 -24)"')+E(18,-26,34,12,'#ffffffaa','transform="rotate(-40 18 -26)"')+E(0,0,34,10,'#2d2d33')+C(38,-2,11,'#2d2d33')+C(42,-5,4,'#f33')+L('M46 2L70 20','#2d2d33',3)+[-20,-6,8,20].map(k=>L(`M${k} 6l-8 18l6 18`,'#2d2d33',3)).join('')+'</g>';
+const face=(x,y,s,skin,hair)=>`<g transform="translate(${x} ${y}) scale(${s})">`+P('M-105 150Q-100 78 -34 70L34 70Q100 78 105 150Z','#26364f')+P('M-26 66L0 110L26 66Z','#fff')+P('M-8 86L8 86L12 150L-12 150Z','#a33')+E(0,0,58,74,skin)+P(hair,'#3b2a20')+E(-22,-8,9,7,'#fff')+E(22,-8,9,7,'#fff')+C(-20,-8,4,'#222')+C(24,-8,4,'#222')+L('M-34 -24l22 -4M12 -30l22 6','#3b2a20',6)+P('M-5 0L-10 24L8 24Z','#00000022')+P('M-30 36Q0 66 30 36Z','#fff','stroke="#722" stroke-width="3"')+'</g>';
+const posters=[
+ // sagra
+ R(0,0,384,544,'#e9b83b')+rays(192,300,18,'#f1cb62')+R(0,0,384,132,'#7d2a22')+T(192,56,46,'#f6e3b0','42ª SAGRA DEL')+T(192,116,64,'#fff','CINGHIALE')+boar(180,290,1.35)+R(0,424,384,120,'#7d2a22')+T(192,462,25,'#f6e3b0','Tu porta la forchetta,','a')+T(192,494,25,'#f6e3b0','lui porta i parenti','a')+T(192,528,18,'#fff','DAL 3 AL 12 · STAND 4 · SOLO CONTANTI','a'),
+ // zanzare
+ R(0,0,384,544,'#2d6e52')+C(192,250,150,'#3f8f6b')+R(150,160,84,230,'#e8e4d2','rx="10"')+R(162,124,60,40,'#c44','rx="6"')+R(176,104,32,22,'#999')+R(150,220,84,96,'#c44')+T(192,262,24,'#fff','ZANZA')+T(192,294,30,'#ffe25c','NIL')+mosq(80,190,1.15,-15)+mosq(310,150,1,190)+mosq(312,330,1.2,10)+mosq(76,350,.85,40)+T(192,70,72,'#ffe25c','ZANZANIL')+R(0,420,384,124,'#143c2c')+T(192,464,34,'#fff','Ne restano solo sei.')+T(192,498,18,'#bfe3d0','Le più grosse. Spray per esterni,','a')+T(192,522,18,'#bfe3d0','interni e parenti.','a'),
+ // autoscuola
+ R(0,0,384,544,'#d9dde0')+R(0,0,384,150,'#1f4f8a')+T(192,54,38,'#fff','AUTOSCUOLA')+T(192,122,64,'#ffd23c','LA FRIZIONE')+P('M40 300L70 240L250 240L300 300Z','#b23a31')+R(24,296,330,62,'#b23a31','rx="14"')+P('M84 294L102 252L160 252L160 294Z','#9fc3d6')+P('M172 294L172 252L238 252L270 294Z','#9fc3d6')+C(96,358,32,'#222')+C(96,358,14,'#aaa')+C(284,358,32,'#222')+C(284,358,14,'#aaa')+R(120,206,100,30,'#fff')+T(170,230,22,'#1f4f8a','SCUOLA','b')+L('M330 296l18 -20M340 330l26 -4M326 270l4 -28','#555',5)+R(0,410,384,134,'#ffd23c')+T(192,450,30,'#1f2f4a','PATENTE IN TRE TENTATIVI')+T(192,488,24,'#1f2f4a','o ti ridiamo la bicicletta','a')+T(192,524,18,'#1f2f4a','Parcheggi a S: solo su appuntamento','a'),
+ // amaro
+ R(0,0,384,544,'#3a1f16')+C(192,250,170,'#5b2f1e')+R(142,190,100,220,'#1d2f1c','rx="16"')+R(172,120,40,80,'#1d2f1c')+R(168,104,48,26,'#c9a03d')+R(142,240,100,110,'#ead9ad')+T(192,274,20,"#3a1f16","AMARO","g")+T(192,304,17,"#8a2a1f","BUTTERO","g")+T(192,336,20,'#3a1f16','48°','g')+T(192,70,54,'#ead9ad','AMARO BUTTERO','','textLength="350"')+T(192,458,30,'#ead9ad','Digerisce tutto.','g i')+T(192,494,30,'#ead9ad','Anche il piatto.','g i')+T(192,526,15,'#b58d5c','Bevi con cautela. O non guidare il trattore.','a'),
+ // materassi
+ R(0,0,384,544,'#f2d13a')+T(192,72,60,'#c0261f','FUORI TUTTO')+T(192,118,32,'#222','MATERASSI DORMIBENE')+`<g transform="rotate(-6 192 235)">`+R(50,190,284,72,'#fff','rx="22" stroke="#99a" stroke-width="4"')+[0,1,2,3,4].map(i=>C(90+i*51,226,5,'#99a')).join('')+R(64,166,90,38,'#cfe0f2','rx="16"')+'</g>'+C(290,330,66,'#c0261f')+T(290,346,48,'#fff','-70%','','transform="rotate(12 290 330)"')+T(130,320,30,'#222','ULTIMO')+T(130,358,38,'#222','GIORNO!')+R(0,410,384,134,'#c0261f')+T(192,458,32,'#fff','L’ultimo giorno')+T(192,498,32,'#fff','è sempre domani')+T(192,528,16,'#ffd9a0','Offerta valida dal 1987','a'),
+ // motorino
+ R(0,0,384,544,'#eeeae0')+T(192,76,66,'#111','SMARRITO')+T(192,116,30,'#111','MOTORINO VERDE','b')+R(52,140,280,200,'#cfd3cf')+C(120,290,34,'none','stroke="#222" stroke-width="10"')+C(262,290,34,'none','stroke="#222" stroke-width="10"')+L('M120 290L160 236L230 236L262 290M230 236L246 190M232 188h30','#3f7f4c',12)+L('M140 222h44','#222',14)+T(192,388,27,'#111','Frena poco, curva meno.','h')+T(192,428,27,'#111','Se lo trovi non salirci.','h')+T(192,470,22,'#111','Ricompensa: il casco','a')+[0,1,2,3,4,5].map(i=>i==2?'':R(6+i*63,492,56,52,'#fff','stroke="#999"')+T(34+i*63,524,14,'#111','ILVO','a')).join(''),
+ // elezioni
+ R(0,0,384,544,'#cfe0ee')+R(0,0,384,300,'#7fa9cc')+face(192,196,1.45,'#d9a383','M-62 -10Q-66 -84 0 -82Q66 -84 62 -10L50 -44Q0 -60 -50 -44Z')+R(0,396,384,148,'#1d4a2e')+T(192,444,46,'#fff','BRUNO TASSELLI')+T(192,484,30,'#ffd23c','Meno buche. Forse.')+T(192,526,20,'#fff','LISTA CIVICA «VEDIAMO»','a')+R(0,390,128,8,'#2f8a4e')+R(128,390,128,8,'#fff')+R(256,390,128,8,'#c0392b'),
+ // terme
+ R(0,0,384,544,'#1f7f8f')+E(192,360,190,90,'#5cc3cc')+E(192,350,160,64,'#8fdde0')+R(52,250,280,74,'#c9c23d','rx="18"')+P('M96 252L128 204L250 204L292 252Z','#c9c23d')+P('M112 250L136 216L186 216L186 250Z','#305')+P('M196 250L196 216L244 216L270 250Z','#305')+L('M110 180q-16 -20 0 -40q16 -20 0 -40M192 180q-16 -20 0 -40q16 -20 0 -40M274 180q-16 -20 0 -40q16 -20 0 -40','#ffffffaa',8)+T(192,62,58,'#fff','TERME DEL')+T(192,480,60,'#fff','PARCHEGGIO')+T(192,514,20,'#dff','Acqua tiepida, sosta inclusa','a')+T(192,536,14,'#dff','(fanghi: solo quando piove)','a'),
+ // acqua
+ R(0,0,384,544,'#e7f1f5')+P('M0 380Q96 350 192 380T384 380V544H0Z','#4a90b8')+R(152,150,80,250,'#9fd0e6','rx="20"')+R(172,112,40,44,'#2a62a8')+R(152,226,80,86,'#2a62a8')+T(192,262,24,'#fff','ACQUA')+T(192,294,28,'#fff','FERMA')+T(192,60,50,'#2a62a8','ACQUA FERMA')+T(192,94,20,'#2a62a8','sorgente dietro il campo sportivo','a')+T(192,460,34,'#fff','Naturalmente piatta.')+T(192,500,34,'#fff','Come la Maremma.')+T(192,530,14,'#dfeef6','Residuo fisso: abbastanza','a'),
+ // trattori
+ R(0,0,384,544,'#d96a2b')+rays(192,330,16,'#e07d40')+T(192,66,56,'#fff','FIERA DEL')+T(192,132,64,'#ffe08a','TRATTORE')+R(150,230,120,80,'#2f6b3a')+R(196,170,82,64,'none','stroke="#1d3f24" stroke-width="10"')+R(64,262,96,48,'#2f6b3a')+R(88,216,10,48,'#222')+C(252,338,66,'#222')+C(252,338,30,'#e8c33a')+C(98,362,40,'#222')+C(98,362,17,'#e8c33a')+T(192,452,36,'#fff','USATO SICURO')+T(192,486,22,'#fff','(sicuro che è usato)','a')+R(0,500,384,44,'#1d3f24')+T(192,530,20,'#ffe08a','DOMENICA · ZONA FANGO','a'),
+ // latino
+ R(0,0,384,544,'#f4f1e6')+T(192,90,70,'#1d2b52','LATINO')+T(192,130,28,'#1d2b52','RIPETIZIONI','b')+R(70,160,244,8,'#b23a31')+T(192,214,28,'#333','Prof. Ablativo','g')+T(192,262,24,'#333','Rosa, rosae, promosso.','g i')+T(192,312,22,'#333','Anche greco, latinorum','a')+T(192,342,22,'#333','e scuse per i genitori','a')+T(192,410,54,'#b23a31','10 € L’ORA')+T(192,446,20,'#333','L’ora dura quaranta minuti','a')+[0,1,2,3,4,5].map(i=>i==1||i==4?'':R(6+i*63,480,56,64,'#fff','stroke="#999"')+T(34+i*63,516,12,'#111','ABLATIVO','a')).join(''),
+ // pescheria
+ R(0,0,384,544,'#24557a')+T(192,72,50,'#fff','PESCHERIA GINO','','textLength="350"')+T(192,112,26,'#ffd98a','Fresco come ieri','g i')+E(180,270,120,62,'#b8c6cf')+P('M284 270L352 214L340 270L352 326Z','#8fa3af')+P('M150 210Q190 170 230 218Z','#8fa3af')+C(108,254,13,'#fff')+C(106,254,6,'#111')+L('M74 292q20 10 34 -2','#556',5)+L('M150 236q16 34 0 68M190 232q16 38 0 76M226 238q14 32 0 64','#8fa3af',5)+E(192,390,170,26,'#dfeaf0')+T(192,466,34,'#fff','Oggi: triglia, orata')+T(192,506,34,'#fff','e un signore di Pisa')+T(192,532,14,'#cfe2ee','Consegna a domicilio, il gatto collabora','a'),
+ // teatro
+ R(0,0,384,544,'#231d2b')+P('M0 0H384V60Q340 130 300 60Q250 140 192 60Q134 140 84 60Q44 130 0 60Z','#8a2230')+R(0,0,34,430,'#8a2230')+R(350,0,34,430,'#8a2230')+E(192,380,130,28,'#e8d9a8')+L('M250 380V190','#889',8)+R(224,176,58,48,'#2a62a8','rx="6"')+T(253,210,28,'#fff','BUS')+C(150,270,22,'#d9a383')+R(130,292,40,64,'#444b66','rx="8"')+R(120,340,66,16,'#6b4429')+R(134,356,8,24,'#333')+R(162,356,8,24,'#333')+T(192,150,24,'#e8d9a8','TEATRO DEGLI INDECISI','g')+T(192,456,38,'#fff','ASPETTANDO')+T(192,498,38,'#fff','L’AUTOBUS')+T(192,528,18,'#e8d9a8','Tre atti, nessuna corsa','g i'),
+];
+const wall=(t,c,r,s=70)=>T(192,170,s,c,t,'h',`textLength="350" lengthAdjust="spacingAndGlyphs" transform="rotate(${r} 192 140)" stroke="${c}" stroke-width="7" stroke-linejoin="round"`);
+const writings=[wall('FORZA MAREMMA','#a3222a',-5),wall('KETY SEI LA + BELLA','#2b4d9b',3,58),wall('CHI LEGGE PAGA','#1b1b1b',-3),wall('QUI SI DORME','#e6e2d6',4)];
+const shops=[['BAR DEL TEMPO PERSO','#7a2f28','#f3e6c4'],['PANIFICIO IL CROSTONE','#b98232','#fff4d6'],['TABACCHI DA ILVO','#1f3f66','#ffffff'],['FERRAMENTA VITE E DESTINO','#3d4a50','#ffd23c'],['MACELLERIA IL RIMORSO','#8a2230','#ffffff'],['AUTOSCUOLA LA FRIZIONE','#1f4f8a','#ffd23c'],['GELATERIA MAREMMA FREDDA','#2f7f78','#ffffff'],['CIUFFO & SFUMA','#5a3e6b','#f4d7e6'],['OTTICA NON CI VEDO','#2e5e3f','#ffffff'],['PIZZERIA DOPPIO FONDO','#a8452a','#fff1cf'],['COMPRO ORO E ANCHE RAME','#c09a2b','#2a2010'],['IMMOBILIARE MURA UMIDE','#54606a','#ffffff']];
+let id=0;
+function put(x,y,w,h,vw,vh,body,paper){id++;
+ const f=paper?`<filter id="f${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${paper==2?'.02 .3':'.035'}" numOctaves="4" seed="${id}"/><feColorMatrix values="0 0 0 0 .16  0 0 0 0 .13  0 0 0 0 .1  0 0 0 2.6 -1.25"/></filter>`
+  :`<filter id="f${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="${id}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>`;
+ const inner=paper?`<g style="filter:saturate(.72) brightness(.9)">${body}</g>`+R(0,0,vw,vh,'#fff',`filter="url(#f${id})" opacity=".32"`):`<g filter="url(#f${id})">${body}</g>`;
+ return `<svg style="left:${x}px;top:${y}px" width="${w}" height="${h}" viewBox="0 0 ${vw} ${vh}">${f}${inner}</svg>`;}
+let out='';
+posters.forEach((p,i)=>out+=put(8+i%5*408,8+Math.floor(i/5)*560,384,544,384,544,p,1));
+writings.forEach((p,i)=>{const k=13+(i>>1);out+=put(8+k%5*408,8+Math.floor(k/5)*560+(i&1)*280,384,264,384,264,p,0)});
+shops.forEach(([t,b,c],i)=>out+=put(8+i%4*512,1692+Math.floor(i/4)*118,456,108,456,108,R(0,0,456,108,b)+R(6,6,444,96,'none',`stroke="${c}" stroke-width="3" opacity=".6"`)+T(228,76,58,c,t,['','g','b'][i%3],'textLength="416" lengthAdjust="spacingAndGlyphs"'),2));
+document.getElementById('s').innerHTML=out;
+</script>

@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.16.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.17.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 

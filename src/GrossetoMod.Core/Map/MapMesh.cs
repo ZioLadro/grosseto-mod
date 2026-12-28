@@ -12,6 +12,9 @@ public enum Surface
     Lamp,
 }
 
+/// <summary>Things of Hyland Point that the town uses as they are.</summary>
+public enum Prop { Dumpster, TrashCan, Bench, Suv, Sedan, Crate, GarbageBag }
+
 /// <summary>From how far a face is worth drawing.</summary>
 public enum Detail
 {
@@ -23,7 +26,7 @@ public enum Detail
 }
 
 /// <summary>
-/// Collects flat-coloured faces. Knows nothing about Unity, so the map can be tested and previewed outside the game.
+/// Collects coloured faces. Knows nothing about Unity, so the map can be tested and previewed outside the game.
 /// A face looks towards cross(b - a, c - a), which is also Unity's rule.
 /// </summary>
 public sealed class MapMesh
@@ -43,7 +46,44 @@ public sealed class MapMesh
     /// <summary>Height added to everything from now on: the ground of what stands on the walls.</summary>
     public float Rise { get; set; }
 
-    /// <summary>Colours as 0xRRGGBB, in the order of <see cref="Triangle.Color"/>.</summary>
+    /// <summary>Printed things: posters, writings on the walls, dirt. Corners from the bottom left, counter-clockwise as seen by who looks at them.</summary>
+    public readonly record struct Picture(string Name, Vector3 A, Vector3 B, Vector3 C, Vector3 D, bool Lit)
+    {
+        /// <summary>Towards who looks at it.</summary>
+        public Vector3 Out => Vector3.Normalize(Vector3.Cross(D - A, B - A));
+    }
+
+    public List<Picture> Pictures { get; } = new();
+
+    /// <summary>Things that the game already has, standing on the ground and looking towards an angle (0 = north, clockwise).</summary>
+    public List<(Prop Kind, Vector3 At, float Degrees)> Props { get; } = new();
+
+    /// <param name="lit">With a lamp inside.</param>
+    public void Print(string name, Frame f, float x0, float y0, float x1, float y1, float z, bool lit = false)
+    {
+        var up = Vector3.UnitY * Rise;
+        Pictures.Add(new Picture(name, f.At(x0, y0, z) + up, f.At(x1, y0, z) + up, f.At(x1, y1, z) + up, f.At(x0, y1, z) + up, lit));
+    }
+
+    /// <summary>Width, height and depth, measured in the game.</summary>
+    public static Vector3 SizeOf(Prop kind) => kind switch
+    {
+        Prop.Dumpster => new(2.2f, 1.5f, 1.25f), Prop.TrashCan => new(0.6f, 0.9f, 0.6f), Prop.Bench => new(1.8f, 0.95f, 0.7f),
+        Prop.Suv => new(2.1f, 1.8f, 4.7f), Prop.Sedan => new(1.85f, 1.5f, 4.8f), Prop.Crate => new(0.7f, 0.7f, 0.7f), _ => new(0.6f, 0.8f, 0.6f),
+    };
+
+    /// <summary>One of the game's own things, with the space it takes.</summary>
+    public void Place(Prop kind, Vector3 at, float degrees)
+    {
+        Props.Add((kind, at + Vector3.UnitY * Rise, degrees));
+        var size = SizeOf(kind);
+        // A throwaway mesh, so only the solid part is kept.
+        var shape = new MapMesh();
+        shape.Box(Frame.Standing(at, degrees), -size.X / 2f, 0f, -size.Z / 2f, size.X / 2f, size.Y, size.Z / 2f, 0, true);
+        for (var i = 0; i < shape.Solid.Count; i += 3) Block(shape.Solid[i], shape.Solid[i + 1], shape.Solid[i + 2]);
+    }
+
+    /// <summary>Colours as 0xSSRRGGBB, in the order of <see cref="Triangle.Color"/>.</summary>
     public List<uint> Colors { get; } = new();
 
     /// <summary>Places for the few real lights of the night.</summary>

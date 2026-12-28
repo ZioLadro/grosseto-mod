@@ -19,7 +19,6 @@ public static class Churches
         var front = hall.Front;
         var middle = front.Width / 2f;
         StoneBase(front, 2.3f, 11);
-        front.Bricks(0f, front.Width, 2.35f, eaves, Paint.ChurchBrick);
         Hall.Quoins(front, eaves, Paint.Shade(Paint.ChurchBrick, 1.1f));
         Hall.Rose(front, middle, 6.6f, 0.75f, Paint.WarmStone);
         Hall.Door(front, middle, 1.5f, 2.5f, Paint.WarmStone, Paint.DarkWood);
@@ -49,14 +48,11 @@ public static class Churches
             for (var i = 0; i < 4; i++) Hall.ArchedWindow(side, side.Width * (i + 0.5f) / 4f, 4.3f, 2.6f, 0.65f, Paint.WarmStone, Arch.Pointed);
             side.Brackets(eaves - 0.45f, 0.2f, 0.1f, 0.4f, Paint.DarkBrick);
             StoneBase(side, 1.4f, 12);
-            side.Bricks(0f, side.Width, 1.45f, eaves, Paint.ChurchBrick, 1.6f);
         }
 
         List<Vector2> choir = new() { Real(62.9f, 260.9f), Real(75.1f, 263.9f), Real(72f, 280.9f), Real(71.5f, 284.3f), Real(59.2f, 282.7f), Real(60.8f, 268.8f) };
         TownHouse.Shell(mesh, choir, 0f, choirTop, Paint.Shade(Paint.ChurchBrick, 0.96f), true);
         TownHouse.TiledRoof(mesh, choir, choirTop, Paint.Tiles, Paint.DarkBrick, i => i != 4, 0.3f, 0.4f);
-        foreach (var i in new[] { 0, 1, 3, 5 })
-            if (Facade.Over(mesh, choir, i) is var wall) wall.Bricks(0f, wall.Width, 0f, choirTop, Paint.ChurchBrick, 1.6f);
         var back = Facade.Over(mesh, choir, 1);
         foreach (var t in new[] { 0.3f, 0.7f }) Hall.ArchedWindow(back, back.Width * t, 2.6f, 2.4f, 0.7f, Paint.WarmStone, Arch.Pointed);
 
@@ -201,8 +197,6 @@ public static class Churches
         hall.Build(Paint.ChurchBrick, Paint.ChurchBrick);
         var front = hall.Front;
         var middle = front.Width / 2f;
-        front.Bricks(0.6f, front.Width - 0.6f, 0f, eaves, Paint.ChurchBrick);
-        hall.Left.Bricks(0f, hall.Left.Width, 0f, eaves, Paint.ChurchBrick, 1.6f);
         Hall.Quoins(front, eaves - 1.2f, Paint.WarmStone);
         Hall.Door(front, middle, 1.25f, 2.4f, Paint.WarmStone, Paint.DarkWood);
         Hall.Pediment(front, middle, 2.95f, 2f, 0.6f, 0.26f, Paint.WarmStone, Paint.ChurchBrick);

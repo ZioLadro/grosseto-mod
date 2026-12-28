@@ -52,6 +52,8 @@ public static class OldTown
         mesh.Places.Insert(0, ("flat, inside", flat.Inside, inwards));
         mesh.Places.Insert(0, ("flat, door", flat.Doorstep, inwards));
         AddPlaces(mesh, layout, rampart, lots);
+        StreetLife.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || p.Length() < 19f);
+        Covered.Remove(mesh);
         return mesh;
     }
 

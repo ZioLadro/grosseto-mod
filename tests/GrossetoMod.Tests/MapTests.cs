@@ -181,3 +181,111 @@ public static class MapTests
         return best;
     }
 }
+
+/// <summary>Materials, textures and printed things of the town.</summary>
+public static class StyleTests
+{
+    private static readonly string Layout = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"));
+    private static readonly MapMesh Town = OldTown.Build(Layout);
+
+    public static void ShadesKeepTheirMaterial()
+    {
+        Check.Equal(Stuff.Brick, Paint.StuffOf(Paint.Shade(Paint.Brick, 0.5f)));
+        Check.Equal(Stuff.Tiles, Paint.StuffOf(Paint.Shade(Paint.Tiles, 3f)));
+        Check.Equal(Stuff.Stone, Paint.StuffOf(Paint.Grain(Paint.WarmStone, new Random(1))));
+        Check.Equal(Stuff.Plaster, Paint.StuffOf(Paint.Toned(Paint.Cream)));
+        Check.Equal(Stuff.Flat, Paint.StuffOf(Paint.Iron));
+    }
+
+    public static void TonesAreDarkerAndLessColourful()
+    {
+        foreach (var color in Town.Colors)
+        {
+            var toned = Paint.Toned(color);
+            (int, int) Range(uint c) { var p = new[] { (int)(c >> 16) & 255, (int)(c >> 8) & 255, (int)c & 255 }; return (p.Max(), p.Max() - p.Min()); }
+            var ((before, wide), (after, narrow)) = (Range(color), Range(toned));
+            Check.True(after <= before + 1 && narrow <= wide + 1, $"{color:X8} became {toned:X8}");
+        }
+    }
+
+    public static void MergedShadesStayClose()
+    {
+        var merged = Cover.Merge(Town.Colors);
+        Check.Equal(Town.Colors.Count, merged.Length);
+        for (var i = 0; i < merged.Length; i++)
+        {
+            Check.Equal(Paint.StuffOf(Town.Colors[i]), Paint.StuffOf(merged[i]));
+            for (var shift = 0; shift < 24; shift += 8) Check.True(Math.Abs((int)((Town.Colors[i] >> shift) & 255) - (int)((merged[i] >> shift) & 255)) <= 9, "a colour moved too far");
+        }
+        Check.True(merged.Distinct().Count(c => Paint.StuffOf(c) != Stuff.Flat) < 90, "too many materials");
+    }
+
+    public static void PicturesLieUprightOnWalls()
+    {
+        foreach (var t in Town.Triangles.Where(t => t.Detail == Detail.Always))
+        {
+            var normal = Vector3.Normalize(Vector3.Cross(t.B - t.A, t.C - t.A));
+            var (across, up) = Cover.Axes(normal);
+            Check.True(MathF.Abs(Vector3.Dot(across, up)) < 0.01f && MathF.Abs(across.Length() - 1f) < 0.01f && MathF.Abs(up.Length() - 1f) < 0.01f, "the directions are not square");
+            Check.True(MathF.Abs(across.Y) < 0.01f, "the rows of bricks are not level");
+        }
+    }
+
+    public static void RoofTilesRepeatWithoutSeams()
+    {
+        var p = RoofTiles.Draw();
+        Check.Equal(RoofTiles.Size * RoofTiles.Size, p.Length);
+        Check.True(p.All(s => s is >= 0f and <= 1f), "a shade is out of range");
+        Check.True(p.Average() is > 0.4f and < 0.9f, "too dark or too bright");
+    }
+
+    public static void AdvertsFitOnTheSheet()
+    {
+        var names = Ads.Names.ToList();
+        Check.True(Ads.Posters.Count >= 10, "too few adverts");
+        for (var i = 0; i < names.Count; i++)
+        {
+            var a = Ads.Find(names[i]);
+            Check.True(a.X0 >= 0f && a.Y0 >= 0f && a.X1 <= 1f && a.Y1 <= 1f && a.X0 < a.X1 && a.Y0 < a.Y1, $"{names[i]} is off the sheet");
+            for (var k = 0; k < i; k++)
+            {
+                var b = Ads.Find(names[k]);
+                Check.True(a.X1 <= b.X0 || b.X1 <= a.X0 || a.Y1 <= b.Y0 || b.Y1 <= a.Y0, $"{names[i]} covers {names[k]}");
+            }
+        }
+        foreach (var p in Town.Pictures) Check.True(p.Name.StartsWith(Ads.GameMark) || names.Contains(p.Name), $"{p.Name} is not on the sheet");
+    }
+
+    public static void AdvertsCanBeRead()
+    {
+        // Seen from the front, the left side is on the left: the third corner lies up and to the right.
+        foreach (var p in Town.Pictures.Where(p => MathF.Abs(p.Out.Y) < 0.5f))
+        {
+            var right = Vector3.Cross(Vector3.UnitY, -p.Out);
+            Check.True(Vector3.Dot(p.B - p.A, right) > 0f && p.D.Y > p.A.Y, $"{p.Name} is mirrored or upside down");
+        }
+    }
+
+    public static void NothingCoversThePosters()
+    {
+        var before = Town.Pictures.Count;
+        Check.True(before > 1000, $"{before} pictures");
+        Check.Equal(0, Covered.Remove(Town));
+
+        var mesh = new MapMesh();
+        var wall = Frame.Standing(Vector3.Zero);
+        mesh.Print(Ads.Posters[0], wall, 0.6f, 1f, 0f, 1.9f, 0.03f);
+        mesh.Print(Ads.Posters[1], wall, 5.6f, 1f, 5f, 1.9f, 0.03f);
+        mesh.Box(wall, 0.4f, 0f, -0.1f, 2f, 2.5f, 0.07f, Paint.DarkWood);
+        Check.Equal(1, Covered.Remove(mesh));
+        Check.Equal(Ads.Posters[1], mesh.Pictures.Single().Name);
+    }
+
+    public static void ThingsDoNotBlockTheKnownPlaces()
+    {
+        Check.True(Town.Props.Count > 60, $"{Town.Props.Count} things");
+        foreach (var (kind, at, _) in Town.Props)
+        foreach (var place in Town.Places)
+            Check.True(Vector3.Distance(at, place.At) > MathF.Max(MapMesh.SizeOf(kind).X, MapMesh.SizeOf(kind).Z) / 2f + 0.6f, $"{kind} stands on {place.Name}");
+    }
+}

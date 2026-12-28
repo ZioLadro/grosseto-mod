@@ -33,7 +33,8 @@ internal sealed class TownWorld
     private const float PieceSize = 24f;
     /// <summary>Walls, roofs and ground are light: fewer and larger pieces.</summary>
     private const float LargePieceSize = 48f;
-    private const float Brightness = 0.74f;
+    /// <summary>Bins, benches and cars are seen from further away than window sills.</summary>
+    private const float PropsWithin = 75f, PropShadowWithin = 28f;
     private const float LightRange = 8f;
 
     private readonly MelonLogger.Instance _log;
@@ -41,6 +42,7 @@ internal sealed class TownWorld
     {
         public List<MeshRenderer> Near { get; } = new();
         public List<MeshRenderer> Far { get; } = new();
+        public List<MeshRenderer> Pictures { get; } = new();
         public bool? Detailed { get; set; }
         public bool? Shaded { get; set; }
     }
@@ -48,6 +50,9 @@ internal sealed class TownWorld
     private readonly Dictionary<(int, int), Cell> _cells = new();
     private readonly List<(Light light, Vector3 at)> _lights = new();
     private readonly List<Object> _owned = new();
+    private readonly List<(MeshRenderer renderer, Vector3 at)> _props = new();
+    private readonly byte[] _sheet;
+    private TownSkin? _skin;
     private GameObject? _root;
     private Material? _windows, _lamps;
     private NavMeshDataInstance _navigation;
@@ -60,7 +65,8 @@ internal sealed class TownWorld
     /// <summary>Known spots, relative to the town.</summary>
     public IReadOnlyList<(string Name, System.Numerics.Vector3 At, float Degrees)> Places { get; private set; } = Array.Empty<(string, System.Numerics.Vector3, float)>();
 
-    public TownWorld(MelonLogger.Instance log) => _log = log;
+    /// <param name="sheet">The picture with all the adverts.</param>
+    public TownWorld(MelonLogger.Instance log, byte[] sheet) => (_log, _sheet) = (log, sheet);
 
     public bool Built => _root != null;
 
@@ -84,13 +90,19 @@ internal sealed class TownWorld
         {
             _root = new GameObject("GrossetoMod_Town");
             _root.transform.position = Origin;
+            _skin = new TownSkin(_log, Shader.Find("Universal Render Pipeline/Lit") ?? throw new InvalidOperationException("the game's shader is missing"), _sheet, Own);
             var pieces = AddPieces(map);
+            AddPictures(map);
+            var looked = clock.ElapsedMilliseconds;
+            AddProps(map);
+            _skin.Report();
+            looked = clock.ElapsedMilliseconds - looked;
             var solid = AddCollisions(map);
             AddLights(map);
             var meshes = clock.ElapsedMilliseconds;
             Bake(solid);
             Places = map.Places;
-            _log.Msg($"Town built: {map.Triangles.Count} triangles in {pieces} pieces, {map.Solid.Count / 3} solid, {_lights.Count} lights. Shapes {drawn} ms, meshes {meshes - drawn} ms, navigation {clock.ElapsedMilliseconds - meshes} ms");
+            _log.Msg($"Town built: {map.Triangles.Count} triangles in {pieces} pieces, {map.Solid.Count / 3} solid, {_lights.Count} lights, {map.Pictures.Count} pictures, {_props.Count} parts of {map.Props.Count} things. Shapes {drawn} ms, meshes {meshes - drawn - looked} ms, things of the game {looked} ms, navigation {clock.ElapsedMilliseconds - meshes} ms");
         }
         catch
         {
@@ -129,7 +141,15 @@ internal sealed class TownWorld
             if (cell.Detailed == detailed) continue;
             cell.Detailed = detailed;
             foreach (var renderer in cell.Near) renderer.enabled = _shown && detailed;
+            foreach (var renderer in cell.Pictures) renderer.enabled = _shown && detailed;
             foreach (var renderer in cell.Far) renderer.enabled = _shown && !detailed;
+        }
+        foreach (var (renderer, at) in _props)
+        {
+            var on = _shown && (at - player).sqrMagnitude < Square(PropsWithin);
+            if (renderer.enabled != on) renderer.enabled = on;
+            var shaded = (at - player).sqrMagnitude < Square(PropShadowWithin) ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            if (renderer.shadowCastingMode != shaded) renderer.shadowCastingMode = shaded;
         }
         var lit = 0;
         foreach (var (light, at) in _lights.OrderBy(l => (l.at - player).sqrMagnitude))
@@ -164,6 +184,8 @@ internal sealed class TownWorld
             if (item != null) Object.Destroy(item);
         _owned.Clear();
         _lights.Clear();
+        _props.Clear();
+        _skin = null;
         _cells.Clear();
         _drawing = null;
         _shown = true;
@@ -173,68 +195,130 @@ internal sealed class TownWorld
 
     private int AddPieces(MapMesh map)
     {
-        var shader = Shader.Find("Universal Render Pipeline/Lit") ?? throw new InvalidOperationException("the game's shader is missing");
+        var skin = _skin!;
 
-        // One small picture holds all the colours, so each piece is drawn with a single material.
+        // One small picture holds all the flat colours, so the small things are drawn with a single material.
         const int side = 16;
         if (map.Colors.Count > side * side) throw new InvalidOperationException($"{map.Colors.Count} colours do not fit in the palette");
         var palette = Own(new Texture2D(side, side, TextureFormat.RGBA32, false) { name = "GrossetoPalette", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp });
-        for (var i = 0; i < side * side; i++) palette.SetPixel(i % side, i / side, i < map.Colors.Count ? ToColor(map.Colors[i]) : Color.magenta);
+        for (var i = 0; i < side * side; i++) palette.SetPixel(i % side, i / side, i < map.Colors.Count ? TownSkin.Tone(map.Colors[i]) : Color.magenta);
         palette.Apply();
 
-        Material Paint(string name)
+        Material Flat(string name)
         {
-            var material = Own(new Material(shader) { name = name });
+            var material = skin.New(name);
             material.SetTexture("_BaseMap", palette);
-            // The game's sun is strong: at full strength, white walls lose every detail.
-            material.SetColor("_BaseColor", new Color(Brightness, Brightness, Brightness));
-            material.SetFloat("_Smoothness", 0f);
-            material.SetFloat("_Metallic", 0f);
             return material;
         }
-        var plain = Paint("GrossetoPlain");
-        _windows = Paint("GrossetoWindows");
+        var plain = Flat("GrossetoPlain");
+        _windows = Flat("GrossetoWindows");
         _windows.SetFloat("_Smoothness", 0.35f);
-        _lamps = Paint("GrossetoLamps");
+        _lamps = Flat("GrossetoLamps");
 
+        // Large surfaces take the pictures of the game: zero means the flat palette.
+        var covers = Cover.Merge(map.Colors.Select(c => skin.Covers(c) ? c : 0u).ToList());
         var groups = map.Triangles.GroupBy(t =>
         {
             var middle = (t.A + t.B + t.C) / 3f;
             var size = t.Detail == Detail.Always ? LargePieceSize : PieceSize;
-            return (t.Surface, t.Detail, x: (int)MathF.Floor(middle.X / size), z: (int)MathF.Floor(middle.Z / size));
+            return (t.Surface, t.Detail, cover: t.Detail == Detail.Always && t.Surface == Surface.Plain ? covers[t.Color] : 0u, x: (int)MathF.Floor(middle.X / size), z: (int)MathF.Floor(middle.Z / size));
         }).ToList();
         foreach (var group in groups)
         {
             var corners = new List<Vector3>();
             var normals = new List<Vector3>();
-            var colors = new List<Vector2>();
+            var places = new List<Vector2>();
+            var tangents = new List<Vector4>();
+            var (cover, metres) = (group.Key.cover, Cover.Metres(Paint.StuffOf(group.Key.cover)));
             foreach (var t in group)
             {
                 var normal = System.Numerics.Vector3.Normalize(System.Numerics.Vector3.Cross(t.B - t.A, t.C - t.A));
                 var color = new Vector2((t.Color % side + 0.5f) / side, (t.Color / side + 0.5f) / side);
+                var (across, up) = Cover.Axes(normal);
+                // Which way the picture's bumps face: mirrored pictures turn them inside out.
+                var hand = System.Numerics.Vector3.Dot(System.Numerics.Vector3.Cross(normal, across), up) < 0f ? -1f : 1f;
                 foreach (var corner in new[] { t.A, t.B, t.C })
                 {
                     corners.Add(new Vector3(corner.X, corner.Y, corner.Z));
                     normals.Add(new Vector3(normal.X, normal.Y, normal.Z));
-                    colors.Add(color);
+                    if (cover == 0u) { places.Add(color); continue; }
+                    places.Add(new Vector2(System.Numerics.Vector3.Dot(corner, across) / metres, System.Numerics.Vector3.Dot(corner, up) / metres));
+                    tangents.Add(new Vector4(across.X, across.Y, across.Z, hand));
                 }
             }
             var mesh = ToMesh(corners, "GrossetoPiece");
             mesh.normals = new Il2CppStructArray<Vector3>(normals.ToArray());
-            mesh.uv = new Il2CppStructArray<Vector2>(colors.ToArray());
-            var piece = new GameObject($"{group.Key.Detail} {group.Key.Surface} {group.Key.x} {group.Key.z}");
-            piece.transform.SetParent(_root!.transform, false);
-            piece.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var renderer = piece.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = group.Key.Surface switch { Surface.Window => _windows, Surface.Lamp => _lamps, _ => plain };
-            renderer.shadowCastingMode = group.Key.Surface == Surface.Plain && group.Key.Detail == Detail.Always ? ShadowCastingMode.On : ShadowCastingMode.Off;
-            if (group.Key.Detail == Detail.Always) continue;
-            if (!_cells.TryGetValue((group.Key.x, group.Key.z), out var cell)) _cells[(group.Key.x, group.Key.z)] = cell = new Cell(group.Key.x, group.Key.z);
-            (group.Key.Detail == Detail.Near ? cell.Near : cell.Far).Add(renderer);
+            mesh.uv = new Il2CppStructArray<Vector2>(places.ToArray());
+            if (cover != 0u) mesh.tangents = new Il2CppStructArray<Vector4>(tangents.ToArray());
+            var material = group.Key.Surface switch { Surface.Window => _windows, Surface.Lamp => _lamps, _ => cover == 0u ? plain : skin.Of(cover) };
+            var renderer = AddPiece($"{group.Key.Detail} {group.Key.Surface} {Paint.StuffOf(cover)} {group.Key.x} {group.Key.z}", mesh, material);
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            if (group.Key.Detail != Detail.Always) (group.Key.Detail == Detail.Near ? CellAt(group.Key.x, group.Key.z).Near : CellAt(group.Key.x, group.Key.z).Far).Add(renderer);
             // The picture card has its copy: ours would only take memory.
             mesh.UploadMeshData(true);
         }
-        return groups.Count;
+        // A shadow has no colour: one shape for each square is enough, however many materials it has.
+        var shadows = map.Triangles.Where(t => t.Detail == Detail.Always && t.Surface == Surface.Plain).GroupBy(t => (x: (int)MathF.Floor(t.A.X / LargePieceSize), z: (int)MathF.Floor(t.A.Z / LargePieceSize))).ToList();
+        foreach (var group in shadows)
+        {
+            var mesh = ToMesh(group.SelectMany(t => new[] { t.A, t.B, t.C }).Select(p => new Vector3(p.X, p.Y, p.Z)).ToList(), "GrossetoShadow");
+            mesh.RecalculateNormals();
+            AddPiece($"Shadow {group.Key.x} {group.Key.z}", mesh, plain).shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            mesh.UploadMeshData(true);
+        }
+        return groups.Count + shadows.Count;
+    }
+
+    private Cell CellAt(int x, int z) => _cells.TryGetValue((x, z), out var cell) ? cell : _cells[(x, z)] = new Cell(x, z);
+
+    private MeshRenderer AddPiece(string name, Mesh mesh, Material material)
+    {
+        var piece = new GameObject(name);
+        piece.transform.SetParent(_root!.transform, false);
+        piece.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var renderer = piece.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = material;
+        return renderer;
+    }
+
+    /// <summary>Adverts, writings and stains, only drawn from nearby.</summary>
+    private void AddPictures(MapMesh map)
+    {
+        foreach (var group in map.Pictures.GroupBy(p => (Sheet: p.Name.StartsWith(Ads.GameMark) ? p.Name : "", p.Lit, x: (int)MathF.Floor(p.A.X / PieceSize), z: (int)MathF.Floor(p.A.Z / PieceSize))))
+        {
+            if (_skin!.Print(group.First().Name, group.Key.Lit) is not { } material) continue;
+            var corners = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var places = new List<Vector2>();
+            foreach (var p in group)
+            {
+                var (x0, y0, x1, y1) = group.Key.Sheet == "" ? Ads.Find(p.Name) : (0f, 0f, 1f, 1f);
+                foreach (var (corner, x, y) in new[] { (p.A, x0, y0), (p.D, x0, y1), (p.C, x1, y1), (p.A, x0, y0), (p.C, x1, y1), (p.B, x1, y0) })
+                {
+                    corners.Add(new Vector3(corner.X, corner.Y, corner.Z));
+                    normals.Add(new Vector3(p.Out.X, p.Out.Y, p.Out.Z));
+                    places.Add(new Vector2(x, y));
+                }
+            }
+            var mesh = ToMesh(corners, "GrossetoPictures");
+            mesh.normals = new Il2CppStructArray<Vector3>(normals.ToArray());
+            mesh.uv = new Il2CppStructArray<Vector2>(places.ToArray());
+            mesh.RecalculateTangents();
+            var renderer = AddPiece($"Pictures {group.Key.Sheet} {group.Key.x} {group.Key.z}", mesh, material);
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            CellAt(group.Key.x, group.Key.z).Pictures.Add(renderer);
+            mesh.UploadMeshData(true);
+        }
+    }
+
+    private void AddProps(MapMesh map)
+    {
+        var props = new TownProps(_log, Own);
+        foreach (var (kind, at, degrees) in map.Props)
+        {
+            var place = new Vector3(at.X, at.Y, at.Z);
+            foreach (var renderer in props.Place(_root!.transform, kind, place, degrees)) _props.Add((renderer, place));
+        }
     }
 
     private Mesh AddCollisions(MapMesh map)
@@ -257,7 +341,7 @@ internal sealed class TownWorld
             light.type = LightType.Point;
             light.color = new Color(1f, 0.78f, 0.5f);
             light.range = LightRange;
-            light.intensity = 3f;
+            light.intensity = 1.7f;
             light.shadows = LightShadows.None;
             light.enabled = false;
             _lights.Add((light, holder.transform.localPosition));
@@ -298,7 +382,8 @@ internal sealed class TownWorld
     {
         _night = night;
         _refreshAt = 0f;
-        Glow(_windows!, night ? new Color(1f, 0.6f, 0.25f) * 0.75f : Color.black);
+        Glow(_windows!, night ? new Color(1f, 0.72f, 0.38f) * 0.85f : Color.black);
+        foreach (var advert in _skin!.Lit) Glow(advert, night ? Color.white * 1.1f : Color.black);
         Glow(_lamps!, night ? new Color(1f, 0.8f, 0.45f) * 2f : Color.black);
     }
 
@@ -323,6 +408,4 @@ internal sealed class TownWorld
         _owned.Add(item);
         return item;
     }
-
-    private static Color ToColor(uint rgb) => new(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
 }

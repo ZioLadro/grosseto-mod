@@ -25,12 +25,12 @@ internal sealed class MapModule : IGameModule
     private bool _running;
     private float _nextLook;
 
-    public MapModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, string layout)
+    public MapModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, string layout, byte[] adverts)
     {
         _log = log;
         _texts = texts;
         _layout = layout;
-        _town = new TownWorld(log);
+        _town = new TownWorld(log, adverts);
         _flat = new FlatDesk(log, texts, config, session);
         _phone = new PhoneMap(log, texts, () => _flat.Marker);
         _meter = new FrameMeter(log, _town.Show);

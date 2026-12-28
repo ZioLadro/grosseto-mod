@@ -133,6 +133,5 @@ public static class Fortress
     {
         wall.Mesh.Box(wall.Frame, x0, 0f, -WallThick, x1, WallHeight, 0f, Paint.OldBrick, true);
         wall.Slab(x0 - 0.05f, WallHeight, x1 + 0.05f, WallHeight + 0.12f, WallThick + 0.16f, Paint.WarmStone, from: -WallThick - 0.08f);
-        wall.Bricks(x0, x1, 0.1f, WallHeight, Paint.OldBrick);
     }
 }

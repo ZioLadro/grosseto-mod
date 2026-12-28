@@ -128,20 +128,6 @@ public static class PiazzaDante
                     Ground(OnPlatform(a, rings[r]), Curb), Ground(OnPlatform(b, rings[r]), Curb), Ground(OnPlatform(b, rings[r + 1]), Curb), Ground(OnPlatform(a, rings[r + 1]), Curb));
             mesh.Face(Vector3.UnitY, Paint.PaleStrip, true, Surface.Plain, Ground(OnPlatform(a, rings[^1]), Curb), Ground(OnPlatform(b, rings[^1]), Curb), Ground(PlatformCenter, Curb));
         }
-
-        // Single stones that stand out: enough to give the ground some grain.
-        var random = new Random(58100);
-        for (var i = 0; i < 3200; i++)
-        {
-            var p = new Vector2((float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f) * 2f * Reach;
-            if (p.Length() is < 2.6f or > Reach || lots.Occupied(p)) continue;
-            var inside = ((p - PlatformCenter) / PlatformSize).Length();
-            if (inside is > 0.95f and < 1.03f) continue;
-            var y = (inside < 1f ? Curb : 0.024f) + 0.006f;
-            var f = Frame.Standing(Ground(p, y), MathF.Atan2(p.X, p.Y) * 180f / MathF.PI + random.Next(-6, 7));
-            float w = 0.14f + (float)random.NextDouble() * 0.16f, d = 0.1f + (float)random.NextDouble() * 0.08f;
-            mesh.At(Detail.Near, () => mesh.Face(Vector3.UnitY, Paint.Shade(inside < 1f ? Paint.Platform : Paint.Paving, 0.93f + random.Next(5) * 0.03f), f.At(-w, 0f, -d), f.At(w, 0f, -d), f.At(w, 0f, d), f.At(-w, 0f, d)));
-        }
     }
 
     /// <summary>The Roman column where the town's edicts were read.</summary>
@@ -169,14 +155,15 @@ public static class PiazzaDante
             if (i % 2 == 0)
             {
                 var middle = (a + b) / 2f;
-                Furniture.Bench(mesh, Frame.Standing(Ground(middle, Curb), MathF.Atan2((middle - PlatformCenter).X, (middle - PlatformCenter).Y) * 180f / MathF.PI));
+                // Whoever gets off the bus needs room.
+                if (Vector3.Distance(Ground(middle), Arrival) > 2.2f) mesh.Place(Prop.Bench, Ground(middle, Curb), MathF.Atan2((middle - PlatformCenter).X, (middle - PlatformCenter).Y) * 180f / MathF.PI + 180f);
             }
             // The two gaps on the way to the bus stop and to the cathedral stay open.
             else if (i is not (5 or 11 or 19 or 21)) Chain(mesh, Ground(a, Curb + 0.62f), Ground(b, Curb + 0.62f));
         }
 
         // Tables in front of the arcades, where the real cafes are.
-        foreach (var (id, along, color) in new[] { (485237101L, 0.35f, Paint.Canvas), (485237101L, 0.62f, Paint.Canvas), (485241663L, 0.25f, 0xC9D8DDu), (485241656L, 0.28f, Paint.Canvas), (485241656L, 0.62f, Paint.Canvas) })
+        foreach (var (id, along, color) in new[] { (485237101L, 0.35f, Paint.Canvas), (485237101L, 0.62f, Paint.Canvas), (485241663L, 0.25f, 0xC9D8DDu), (485241656L, 0.62f, Paint.Canvas) })
         {
             var outline = layout.Buildings.First(b => b.Id == id).Outline;
             var edge = Enumerable.Range(0, outline.Count).Where(i => looksOnto((outline[i] + outline[(i + 1) % outline.Count]) / 2f + Outline.OutOf(outline, i) * 0.5f) == Side.Square)
@@ -186,6 +173,24 @@ public static class PiazzaDante
         }
 
         BusSign(mesh, Frame.Standing(BusStop, 290f));
+        StreetLife.Shelter(mesh, Frame.Standing(BusStop, 290f).Moved(-2.9f, 0f, -0.75f));
+        Wear(mesh);
+    }
+
+    /// <summary>Cracks and old stains on the paving, as on the pavements of Hyland Point.</summary>
+    private static void Wear(MapMesh mesh)
+    {
+        var random = new Random(1846);
+        for (var i = 0; i < 26; i++)
+        {
+            float angle = i * 2.4f, away = 5f + 1.1f * (i % 14), size = 1.2f + (float)random.NextDouble() * 1.4f, turn = random.Next(4) * MathF.PI / 2f;
+            var at = new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * away;
+            var inside = ((at - PlatformCenter) / PlatformSize).Length();
+            // Not across the edge of the platform.
+            if (MathF.Abs(inside - 1f) * PlatformSize.X < size) continue;
+            var flat = new Frame(Ground(at, inside < 1f ? Curb + 0.006f : 0.03f), new Vector3(MathF.Cos(turn), 0f, MathF.Sin(turn)), new Vector3(-MathF.Sin(turn), 0f, MathF.Cos(turn)), Vector3.UnitY);
+            mesh.Print(Ads.GameMark + (i % 3) switch { 0 => "Decals 0013 mat", 1 => "Decals 0001 mat", _ => "grime stain 7" }, flat, -size / 2f, -size / 2f, size / 2f, size / 2f, 0f);
+        }
     }
 
     private static void Chain(MapMesh mesh, Vector3 a, Vector3 b)

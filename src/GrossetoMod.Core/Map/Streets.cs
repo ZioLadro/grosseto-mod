@@ -31,7 +31,6 @@ public static class Streets
             Strip(mesh, street.Line, street.Width, Lane, Paint.Lane, InTown, 0f);
             Strip(mesh, street.Line, street.Width + 0.5f, Curb, Paint.Stone, p => !InTown(p), -0.05f);
             Strip(mesh, street.Line, street.Width, Lane, Paint.Asphalt, p => !InTown(p), -0.05f);
-            Stones(mesh, street, p => InTown(p) && !rampart.Covers(p) && !lots.Occupied(p) && p.Length() > PiazzaDante.Reach);
         }
         foreach (var square in layout.Squares.Where(s => !rampart.Covers(Outline.Center(s.Outline)) && InTown(Outline.Center(s.Outline))))
             TownHouse.Cap(mesh, square.Outline, Square, square.Name == "Piazza Dante" ? Paint.Paving : Paint.Platform, true);
@@ -77,27 +76,4 @@ public static class Streets
             i = last;
         }
     }
-
-    /// <summary>Single stones that stand out: enough to give the ground some grain.</summary>
-    private static void Stones(MapMesh mesh, MapLayout.Street street, Func<Vector2, bool> wanted) => mesh.At(Detail.Near, () =>
-    {
-        var random = new Random((int)(street.Id % 99991));
-        for (var i = 0; i + 1 < street.Line.Count; i++)
-        {
-            Vector2 a = street.Line[i], b = street.Line[i + 1];
-            var length = (b - a).Length();
-            if (length < 0.1f) continue;
-            var along = (b - a) / length;
-            var side = new Vector2(along.Y, -along.X);
-            var degrees = MathF.Atan2(along.X, along.Y) * 180f / MathF.PI;
-            for (var k = 0; k < length * street.Width * 0.7f; k++)
-            {
-                var p = a + along * (float)random.NextDouble() * length + side * ((float)random.NextDouble() - 0.5f) * (street.Width - 0.5f);
-                if (!wanted(p)) continue;
-                var f = Frame.Standing(Ground(p, Lane + 0.005f), degrees);
-                float w = 0.14f + (float)random.NextDouble() * 0.16f, d = 0.1f + (float)random.NextDouble() * 0.08f;
-                mesh.Face(Vector3.UnitY, Paint.Shade(Paint.Lane, 0.93f + random.Next(5) * 0.03f), f.At(-w, 0f, -d), f.At(w, 0f, -d), f.At(w, 0f, d), f.At(-w, 0f, d));
-            }
-        }
-    });
 }

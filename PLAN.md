@@ -258,7 +258,7 @@ Tasti di prova in più: Pag↓ dà cibo e ciotola e porta dal gatto, Pag↑ fa p
 - [x] fotogrammi nello stesso punto, con e senza l'area disegnata: 94 contro 99 a mezzogiorno (−5%); alle 22, 97 contro 101 (−4%) e in una seconda misura 103 contro 115 (−10%)
 - [x] **approvazione dello stile**
 - [x] prove mancanti (27/12/2026, un giocatore): giro di tutta la barriera, nessun passaggio; coprifuoco in piazza; un poliziotto messo lì vede, insegue e uccide il giocatore, poi si ricarica l'ultimo salvataggio; notte nell'appartamento, risveglio alle 7 in casa
-- **a Grosseto non piove mai**: il meteo del gioco copre solo Hyland Point e il cielo resta sereno. Nessuno pattuglia la città, e gli agenti chiamati da Hyland Point non ci arrivano
+- **a Grosseto non piove mai**: il meteo del gioco copre solo Hyland Point (dalla 0.17.0 ora e luce del cielo sono le stesse, la pioggia ancora no). Nessuno pattuglia la città, e gli agenti chiamati da Hyland Point non ci arrivano
 - [ ] non provato: co-op
 - [x] appartamento: Fase 6d
 - [x] mappa sul telefono: versione 0.12.0
@@ -520,6 +520,20 @@ Limiti:
 - Retate e perquisizioni non toccano ciò che è dentro la pressa automatica. I dipendenti non la usano.
 - Se la pressa viene persa con qualcosa dentro (per esempio salvando senza la mod), il contenuto è perso.
 - La parte co-op della pressa ha solo test automatici.
+
+### 11.4 Stato: C1 fatta (0.17.0), stile da approvare
+
+Analisi di Hyland Point in `STYLE.md` e Piazza Dante rifatta con quelle misure: texture del gioco su materiali della mod, colori più spenti, coppi disegnati dal codice, insegne e 13 manifesti originali, arredi copiati dal gioco, sporco. Le stesse regole valgono già per vie, mura e monumenti.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] città costruita senza errori e senza texture o oggetti mancanti; 56 luoghi su 56 raggiungibili a piedi
+- [x] Hyland Point e Grosseto alla stessa ora, di giorno e di notte
+- [x] cielo: fuori dalla mappa del gioco ora e luce si fermavano a quelle dell'arrivo (difetto di tutte le versioni precedenti). Ora seguono quelle di Hyland Point (`Game/TownSky.cs`)
+- [x] salvataggio in città e ricaricamento; partita caricata con il modulo Map spento
+
+Fotogrammi con e senza città in Piazza Dante: 80 contro 89 (−10%), 77 contro 87 (−11%), a mezzogiorno. Prima del rifacimento erano tra −4% e −7%.
+
+Limiti, da affrontare in C2: prati senza fili d'erba, alberi ancora a pochi poligoni, niente colline all'orizzonte, niente pioggia né nuvole vicine.
 
 ## 12. Prove rimaste, da fare alla fine
 

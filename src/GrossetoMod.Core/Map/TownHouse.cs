@@ -83,12 +83,13 @@ public static class TownHouse
             var wall = Facade.Over(mesh, outline, i);
             var onSquare = sides[i] == Side.Square;
             var arcaded = Arcaded(i);
-            var own = ownGroundFloor?.Invoke(i) == true;
+            var (own, edge) = (ownGroundFloor?.Invoke(i) == true, i);
             mesh.At(Detail.Near, () =>
             {
                 if (arcaded) DrawArcade(wall, style, random);
                 else if (!own) DrawGroundFloor(wall, style, random);
                 DrawUpperFloors(wall, style, onSquare, random);
+                if (!own) Wear(wall, style, arcaded, new Random((int)(seed % 100003) * 31 + edge));
             });
         }
         if (arcade) mesh.At(Detail.Near, () => DrawShops(mesh, ground, outline, style, looksOnto, random));
@@ -120,7 +121,7 @@ public static class TownHouse
     }
 
     /// <summary>A low tiled roof, sloping from the sides that are free.</summary>
-    public static void TiledRoof(MapMesh mesh, IReadOnlyList<Vector2> outline, float y, uint tiles, uint underside, Func<int, bool> free, float overhang = 0.45f, float slope = 0.45f, bool fine = true)
+    public static void TiledRoof(MapMesh mesh, IReadOnlyList<Vector2> outline, float y, uint tiles, uint underside, Func<int, bool> free, float overhang = 0.45f, float slope = 0.45f)
     {
         var eaves = Outline.Moved(outline, i => free(i) ? overhang : 0f) ?? outline.ToList();
         List<Vector2>? ridge = null;
@@ -142,20 +143,6 @@ public static class TownHouse
             Vector3 a = Shapes.Ground(eaves[i], y + thick), b = Shapes.Ground(eaves[next], y + thick), c = Shapes.Ground(ridge[next], top), d = Shapes.Ground(ridge[i], top);
             mesh.Face(towards, free(i) ? tiles : underside, a, b, c);
             mesh.Face(towards, free(i) ? tiles : underside, a, c, d);
-            if (!free(i)) continue;
-            // Rows of tiles: a few raised lines down the slope.
-            var length = (b - a).Length();
-            var rows = (int)(length / (fine ? 0.55f : 1.1f));
-            var normal = Vector3.Normalize(Vector3.Cross(d - a, b - a));
-            if (normal.Y < 0f) normal = -normal;
-            var half = (b - a) / length * 0.09f;
-            for (var r = 1; r < rows; r++)
-            {
-                var t = r / (float)rows;
-                var even = r;
-                Vector3 low = Vector3.Lerp(a, b, t), high = Vector3.Lerp(d, c, t);
-                mesh.At(Detail.Near, () => mesh.Face(normal, Paint.Shade(tiles, even % 2 == 0 ? 0.88f : 1.08f), low - half + normal * 0.03f, low + half + normal * 0.03f, high + half + normal * 0.03f, high - half + normal * 0.03f));
-            }
         }
         Cap(mesh, ridge, top, tiles, true);
     }
@@ -194,6 +181,40 @@ public static class TownHouse
         Lantern(wall, lamp, style.GroundHeight - 0.7f);
     }
 
+    /// <summary>What the years leave on a wall: posters between the openings, writings, damp from the ground and from the eaves.</summary>
+    private static void Wear(Facade wall, HouseStyle style, bool arcaded, Random random)
+    {
+        var bays = Bays(wall.Width, style);
+        if (bays == 0) return;
+        var bay = wall.Width / bays;
+        string One(IReadOnlyList<string> from) => from[random.Next(from.Count)];
+        // One after the other: the same advert twice on a wall looks like a mistake.
+        var poster = random.Next(Ads.Posters.Count);
+        for (var i = 0; i <= bays; i++)
+        {
+            // Between two openings, or at the ends of the wall.
+            var room = arcaded ? Math.Max(0.6f, bay - 2.3f) : bay - 1.7f;
+            var x = bay * i;
+            // At the ends there is only half the space.
+            if (i == 0 || i == bays) { room /= 2f; x = i == 0 ? room / 2f : wall.Width - room / 2f; }
+            var width = Math.Min(room - 0.08f, 0.62f);
+            var what = random.Next(10);
+            if (what < 3 && width > 0.42f && !(arcaded && style.Buttresses))
+            {
+                var y = 0.95f + (float)random.NextDouble() * 0.25f;
+                wall.Print(Ads.Posters[(poster += 5) % Ads.Posters.Count], x - width / 2f, y, x + width / 2f, y + width / Ads.PosterShape, 0.03f);
+            }
+            else if (what == 3 && !arcaded && room > 0.7f)
+                wall.Print(One(Ads.Writings), x - room / 2f, 0.7f, x + room / 2f, 0.7f + room / Ads.WritingShape, 0.03f);
+            if (random.Next(3) == 0)
+            {
+                var size = 0.8f + (float)random.NextDouble() * 0.8f;
+                float left = Math.Clamp(x - size / 2f, 0f, Math.Max(0f, wall.Width - size)), y = random.Next(2) == 0 ? 0.5f : style.Height - 0.2f - size;
+                if (size < wall.Width) wall.Print(One(Ads.Stains), left, y, left + size, y + size, 0.012f);
+            }
+        }
+    }
+
     private static void Joints(Facade wall, HouseStyle style, float upTo)
     {
         var color = Paint.Shade(style.Base ?? style.Wall, 0.8f);
@@ -220,7 +241,7 @@ public static class TownHouse
             for (var b = 0; b < bays; b++)
             {
                 float center = bay * (b + 0.5f), half = Math.Min(bay / 2f - 0.2f, 0.95f);
-                var sign = Paint.Signs[random.Next(Paint.Signs.Length)];
+                var (name, sign) = Ads.Shops[random.Next(Ads.Shops.Count)];
                 wall.Slab(center - half - 0.08f, 0f, center + half + 0.08f, 2.45f, 0.05f, Paint.DarkWood);
                 wall.Rect(center - half, 0.45f, center + half, 2.35f, 0.06f, Paint.Glass, Surface.Window);
                 mesh.At(Detail.Far, () =>
@@ -231,7 +252,7 @@ public static class TownHouse
                 if (b % 2 == 0) wall.Rect(center - 0.03f, 0.05f, center + 0.03f, 2.35f, 0.07f, Paint.DarkWood);
                 else wall.Slab(center - half, 0.05f, center - 0.02f, 2.3f, 0.09f, Paint.Wood);
                 wall.Slab(center - half - 0.08f, 2.5f, center + half + 0.08f, 2.95f, 0.1f, sign);
-                wall.Rect(center - half * 0.7f, 2.66f, center + half * 0.7f, 2.78f, 0.105f, Paint.White);
+                wall.Print(name, center - half - 0.08f, 2.5f, center + half + 0.08f, 2.95f, 0.105f);
             }
         }
     }
@@ -254,7 +275,7 @@ public static class TownHouse
                     wall.Rect(center - 0.015f, 0f, center + 0.015f, 2.5f, 0.075f, Paint.DarkWood);
                     break;
                 case 1 when style.Shops:
-                    var sign = Paint.Signs[random.Next(Paint.Signs.Length)];
+                    var (name, sign) = Ads.Shops[random.Next(Ads.Shops.Count)];
                     wall.Mesh.At(Detail.Far, () =>
                     {
                         wall.Rect(center - 0.75f, 0f, center + 0.75f, 2.45f, 0.06f, Paint.Glass, Surface.Window);
@@ -263,6 +284,7 @@ public static class TownHouse
                     wall.Slab(center - 0.8f, 0f, center + 0.8f, 2.5f, 0.07f, Paint.DarkWood);
                     wall.Rect(center - 0.7f, 0.5f, center + 0.7f, 2.4f, 0.08f, Paint.Glass, Surface.Window);
                     wall.Slab(center - 0.8f, 2.55f, center + 0.8f, 2.95f, 0.1f, sign);
+                    wall.Print(name, center - 0.8f, 2.55f, center + 0.8f, 2.95f, 0.105f);
                     break;
                 default:
                     Window(wall, style, center, 1.15f, 0.8f, 1.2f, random, false);
@@ -348,7 +370,7 @@ public static class TownHouse
         {
             for (var i = 0; i < outline.Count; i++)
                 if (style.Fine && sides[i] is not Side.Blind && Facade.Over(mesh, outline, i) is var eaves) mesh.At(Detail.Near, () => eaves.Brackets(style.Height - 0.14f, 0.14f, 0.35f, 0.5f, Paint.Shade(Paint.Beam, 0.9f)));
-            TiledRoof(mesh, outline, style.Height, style.Roof, Paint.Shade(style.Wall, 0.8f), i => sides[i] != Side.Blind, fine: style.Fine);
+            TiledRoof(mesh, outline, style.Height, style.Roof, Paint.Shade(style.Wall, 0.8f), i => sides[i] != Side.Blind);
             return;
         }
         Cap(mesh, outline, style.Height, style.Roof, true);

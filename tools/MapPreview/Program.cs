@@ -26,6 +26,15 @@ var mesh = OldTown.Build(File.ReadAllText(Path.Combine(FindRoot(), "src/Grosseto
 foreach (var g in mesh.Triangles.GroupBy(t => t.Detail)) Console.WriteLine($"  {g.Key}: {g.Count()}");
 Console.WriteLine($"{mesh.Triangles.Count} triangles, {mesh.Colors.Count} colours, {mesh.Solid.Count / 3} solid, {mesh.Lights.Count} lights, {clock.ElapsedMilliseconds} ms");
 
+Console.WriteLine($"{mesh.Pictures.Count} pictures, {mesh.Props.Count} props: " + string.Join(", ", mesh.Props.GroupBy(p => p.Kind).Select(g => $"{g.Key} {g.Count()}")));
+// Pictures and the game's things are not here: plain shapes stand in for them.
+foreach (var p in mesh.Pictures) mesh.At(Detail.Near, () => mesh.Face(p.Out, p.Name.StartsWith(Ads.GameMark) ? 0x5A5248u : 0xC08030u, p.A, p.B, p.C, p.D));
+foreach (var (kind, at, degrees) in mesh.Props)
+{
+    var size = MapMesh.SizeOf(kind);
+    mesh.Box(Frame.Standing(at, degrees), -size.X / 2f, 0f, -size.Z / 2f, size.X / 2f, size.Y, size.Z / 2f, 0x3060A0);
+}
+
 var views = new Dictionary<string, (Vector3 eye, Vector3 at, float fov, bool night)>
 {
     ["south"] = (new(4f, 1.7f, 15f), new(0f, 3.6f, -12f), 65f, false),
@@ -138,7 +147,7 @@ sealed class Renderer
         {
             var normal = Vector3.Normalize(Vector3.Cross(t.B - t.A, t.C - t.A));
             if (Vector3.Dot(normal, eye - t.A) <= 0f) continue;
-            var raw = _mesh.Colors[t.Color];
+            var raw = Paint.Toned(_mesh.Colors[t.Color]);
             var paint = new Vector3((raw >> 16) & 255, (raw >> 8) & 255, raw & 255) / 255f;
             var glow = night && t.Surface != Surface.Plain;
             if (glow) paint = t.Surface == Surface.Lamp ? new(1f, 0.92f, 0.7f) : new(1f, 0.78f, 0.42f);

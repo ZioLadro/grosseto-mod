@@ -115,16 +115,7 @@ public sealed class Facade
         Block(curve[0].X, springing + Rise(arch, opening) * 0.8f, curve[^1].X, top, thick);
     }
 
-    /// <summary>Single bricks of another shade, seen only from nearby.</summary>
-    public void Bricks(float x0, float x1, float y0, float y1, uint color, float perSquareMetre = 2.6f) => Mesh.At(Detail.Near, () =>
-    {
-        var random = new Random(17);
-        for (var i = 0; i < (x1 - x0) * (y1 - y0) * perSquareMetre; i++)
-        {
-            float x = x0 + (float)random.NextDouble() * Math.Max(0f, x1 - x0 - 0.36f), y = y0 + random.Next((int)((y1 - y0) / 0.11f)) * 0.11f;
-            Rect(x, y, x + 0.34f, y + 0.07f, 0.012f, Paint.Shade(color, random.Next(2) == 0 ? 0.84f : 1.1f));
-        }
-    });
+    public void Print(string name, float x0, float y0, float x1, float y1, float z = 0.03f) => Mesh.Print(name, Frame, x0, y0, x1, y1, z);
 
     /// <summary>Rectangular teeth on top of a wall.</summary>
     public void Battlements(float y, float height, float thick, uint color, float tooth = 0.55f)
