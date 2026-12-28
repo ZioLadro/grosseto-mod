@@ -72,6 +72,8 @@ internal sealed class PetItems
                     .WithPricing(_foodPrice, 0.5f)
                     .WithStackLimit(20)
                     .Build();
+            GameApi.KeepLoaded(BowlId);
+            GameApi.KeepLoaded(FoodId);
             _log.Msg($"Cat bowl and food registered ({moment})");
         }
         catch (Exception e)

@@ -30,7 +30,8 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _tourKey;
     private readonly MelonPreferences_Entry<Key> _measureKey;
     private readonly MelonPreferences_Entry<Key> _hashKey;
-    private readonly MelonPreferences_Entry<float> _hashPrice;
+    private readonly MelonPreferences_Entry<float> _hashPrice, _sievePrice, _pressPrice;
+    private readonly MelonPreferences_Entry<int> _pressSeconds, _sieveSwings;
     private readonly MelonPreferences_Entry<bool> _petsCanDie;
     private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours, _lostDays;
     private readonly MelonPreferences_Entry<int> _quietDays, _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds, _reportReward;
@@ -89,6 +90,10 @@ internal sealed class ModConfig
         _laptopPrice = category.CreateEntry("LaptopPrice", 400f);
         _hashKey = category.CreateEntry("DebugHashKey", Key.F8, description: "Gives weed scraps and hash, a better quality at each press. From the weed in hand, or OG Kush");
         _hashPrice = category.CreateEntry("HashPriceMultiplier", 2f, description: "Value of a piece of hash compared with its weed. Kinds already made keep their price");
+        _sievePrice = category.CreateEntry("SievePrice", 150f);
+        _pressPrice = category.CreateEntry("ManualPressPrice", 800f);
+        _pressSeconds = category.CreateEntry("ManualPressSeconds", 12, description: "How long heat and pressure must be held in the green");
+        _sieveSwings = category.CreateEntry("SieveSwings", 10, description: "Swings of the sieve for one use");
         category.SaveToFile(false);
     }
 
@@ -122,6 +127,10 @@ internal sealed class ModConfig
     public Key TourKey => _tourKey.Value;
     public Key HashKey => _hashKey.Value;
     public double HashPriceMultiplier => Math.Clamp(_hashPrice.Value, 0.1f, 20f);
+    public float SievePrice => Math.Max(1f, _sievePrice.Value);
+    public float PressPrice => Math.Max(1f, _pressPrice.Value);
+    public int PressSeconds => Math.Clamp(_pressSeconds.Value, 3, 60);
+    public int SieveSwings => Math.Clamp(_sieveSwings.Value, 2, 60);
     public bool PetsCanDie => _petsCanDie.Value;
     public float FlatPrice => Math.Max(1f, _flatPrice.Value);
     public float BowlPrice => _bowlPrice.Value;

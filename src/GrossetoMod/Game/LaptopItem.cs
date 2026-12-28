@@ -61,6 +61,7 @@ internal sealed class LaptopItem
                 .WithStackLimit(1)
                 .WithGeneratedIcon(256)
                 .Build();
+            GameApi.KeepLoaded(Id);
             _log.Msg($"Laptop registered ({moment})");
         }
         catch (Exception e)

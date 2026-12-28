@@ -85,6 +85,16 @@ internal static class Portrait
         return pattern > 0.2f ? new Color(0.45f, 0.62f, 0.27f) : new Color(0.3f, 0.46f, 0.19f);
     });
 
+    public static Sprite SiftedScraps() => Draw((x, y) =>
+    {
+        // A smooth heap of fine grains.
+        var top = 0.35f - 1.15f * x * x;
+        if (y < -0.5f || y > top) return new Color(0f, 0f, 0f, 0f);
+        var grain = Mathf.Sin(x * 71f + y * 37f) * Mathf.Sin(y * 83f - x * 29f);
+        var light = 0.85f + 0.25f * (y + 0.5f) + (grain > 0.55f ? 0.18f : 0f);
+        return new Color(0.58f * light, 0.55f * light, 0.27f * light);
+    });
+
     public static Sprite Hash() => Draw((x, y) =>
     {
         // A slab seen from one corner: a lozenge for the top, and the two sides below it.

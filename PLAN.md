@@ -480,9 +480,26 @@ Come funziona e limiti:
 - I prodotti li conserva S1API nel salvataggio (`Modded/CustomProducts.json`). A ogni caricamento S1API scrive un avviso "asset-free fallback" per ciascuno: è innocuo.
 - Il prezzo di un hash già creato non cambia se si modifica `HashPriceMultiplier`.
 - Un hash nuovo non è in vendita finché il giocatore non lo attiva nell'app Prodotti.
-- **La raccolta dei botanici non dà scarti**: passa da un'altra strada nel gioco.
-- Finché non c'è B2, l'hash si ottiene solo con il tasto di prova F8.
-- **Co-op, da fare in B2:** annunciare agli altri PC un hash creato durante la partita. Chi entra dopo una creazione, prima di un ricaricamento, potrebbe essere rifiutato da S1API [?].
+- Chi entra in co-op dopo una creazione, prima di un ricaricamento, potrebbe essere rifiutato da S1API [?].
+
+### 11.2 Stato: B2 fatta (0.15.0)
+
+Setaccio, pressa manuale e scarti dai botanici. Le due macchine usano a tempo di esecuzione i pezzi delle stazioni originali: finestra a caselle, etichetta delle istruzioni, cursore, modelli e materiali. Niente di originale è modificato o copiato su disco.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] setaccio: 20 scarti alla volta, stessa qualità
+- [x] pressa: esito perfetto (6 pezzi), medio (5) e scarso (4) con la stessa qualità; varietà già nota e varietà mai pressata
+- [x] oggetti sbagliati rifiutati dalle caselle; avviso se il risultato precedente è diverso
+- [x] uscita con Esc; arresto a metà pressatura: gli ingredienti tornano in inventario, poi il gioco sequestra come al solito
+- [x] botanico assunto davvero: 12 weed e 12 scarti nello scaffale di destinazione
+- [x] posizionamento a mano, salvataggio e ricaricamento delle macchine; vendita solo nelle due ferramenta
+
+**Bug corretto, presente anche nella 0.14.0:** caricando due partite di seguito senza chiudere il gioco, gli scarti potevano sparire dall'inventario. Unity toglieva dalla memoria gli oggetti che nessuno possedeva. Ora tutti gli oggetti della mod restano in memoria.
+
+Limiti:
+- Ciò che è nelle caselle appartiene al giocatore e torna in inventario alla chiusura. Se in co-op l'host salva mentre un altro ha la macchina aperta, e il gioco di questo si chiude di colpo, quegli oggetti vanno persi.
+- In co-op gli altri non vedono muoversi la macchina, e due giocatori possono usarla insieme.
+- Se nel contenitore del botanico resta una sola casella vuota, è riservata al weed: gli scarti che non trovano posto si perdono.
 
 ## 12. Prove rimaste, da fare alla fine
 
@@ -500,16 +517,18 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] retata con meno di tre agenti disponibili in tutto
 - [ ] hash: imballaggio di barattoli e mattoni alla stazione (provata solo la bustina), vendita tramite dealer, sequestro durante una perquisizione
 - [ ] scarti: salvataggio e ricaricamento con scarti sullo scaffale (provati in inventario)
+- [ ] stazioni: acquisto in negozio e rimozione con ripresa dell'oggetto; shift+clic per spostare gli oggetti; botanico senza destinazione, con le sole provviste, o con contenitore pieno
 
 **Senza la mod, su una copia**
 - [ ] caricamento della partita sulla versione del gioco di quel momento
 - [ ] **salvataggio** senza la mod e ritorno con la mod: che cosa si perde (casa e mobili di sicuro, secondo il codice di S1API)
 
 **Da giudicare dall'utente**
+- [ ] suoni del setaccio e della pressa; difficoltà del minigioco della pressa
 - [ ] suoni: campanello, sirene, miagolio e fusa
 - [ ] aspetto del portatile e pagamenti del poker
 - [ ] mappa sul telefono con il controller
 
 **Co-op, servono due PC e due account Steam** (passi in `PROVA-COOP.md`, da aggiornare con le funzioni nuove)
-- [ ] scarti e hash: raccolta da client, hash creato con il client collegato, ingresso dopo una creazione
+- [ ] scarti e hash: raccolta da client, hash creato con il client collegato (annuncio scritto in B2 e mai provato con due PC), ingresso dopo una creazione
 - [ ] riconoscimento tra giocatori, clienti, trappole, retate, gatti, casa, mappa e segnaposti

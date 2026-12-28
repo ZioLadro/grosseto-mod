@@ -43,6 +43,7 @@ internal sealed class HashProducts
     private Material? _material;
     private Sprite? _icon;
     private static string _title = "";
+    private readonly List<(string id, float at)> _undiscovered = new();
 
     public HashProducts(MelonLogger.Instance log, Localizer texts, double multiplier)
     {
@@ -91,13 +92,28 @@ internal sealed class HashProducts
         }
     }
 
-    /// <summary>Host only. The hash of a variety, created and shown in the products app the first time. Null if it cannot be made.</summary>
-    public ProductDefinition? For(string weedId)
+    /// <summary>The host has made a new kind of hash: the weed and the price.</summary>
+    public event Action<string, int>? Made;
+
+    /// <summary>The hash of a variety, if it already exists on this PC.</summary>
+    public ProductDefinition? Known(string weedId) =>
+        WeedAndEffects(weedId) is var (weed, effects) ? Il2CppScheduleOne.Registry.GetItem(HashId.For(weed.ID, effects))?.TryCast<ProductDefinition>() : null;
+
+    private static (WeedDefinition weed, List<string> effects)? WeedAndEffects(string weedId)
     {
         var weed = Il2CppScheduleOne.Registry.GetItem(weedId)?.TryCast<WeedDefinition>();
-        if (weed == null || _kind == null) return null;
+        if (weed == null) return null;
         var effects = new List<string>();
         for (var i = 0; i < weed.Properties.Count; i++) effects.Add(weed.Properties[i].ID);
+        return (weed, effects);
+    }
+
+    /// <summary>The hash of a variety, created and shown in the products app the first time. Null if it cannot be made.</summary>
+    /// <param name="hostPrice">On the PC of a player who is not the host: the price the host has given it.</param>
+    /// <param name="othersToo">Other players must create it as well, before the game tells them about it.</param>
+    public ProductDefinition? For(string weedId, int? hostPrice = null, bool othersToo = false)
+    {
+        if (_kind == null || WeedAndEffects(weedId) is not var (weed, effects)) return null;
         var id = HashId.For(weed.ID, effects);
         if (Il2CppScheduleOne.Registry.GetItem(id)?.TryCast<ProductDefinition>() is { } existing) return existing;
         try
@@ -105,7 +121,7 @@ internal sealed class HashProducts
             var product = CustomProductItemCreator.CreateBuilder(id, _kind)
                 .WithName("Hash " + weed.Name)
                 .WithDescription(_texts.Get("hash.description", weed.Name))
-                .WithProductPrice(HashFormula.Price(weed.MarketValue, _multiplier))
+                .WithProductPrice(hostPrice ?? HashFormula.Price(weed.MarketValue, _multiplier))
                 .WithProperties((ItemManager.GetDefinition(weed.ID) as S1API.Products.ProductDefinition ?? throw new InvalidOperationException("not a product")).Properties.ToArray())
                 .WithLegalStatus(LegalStatus.Illegal)
                 .WithBaseAddictiveness(weed.BaseAddictiveness)
@@ -113,8 +129,14 @@ internal sealed class HashProducts
                 .WithValidPackaging(Packagings.Select(p => ProductPopulator.GetPackaging(p) ?? throw new InvalidOperationException($"no packaging {p}")).ToArray())
                 .WithRepresentationsFrom(ItemManager.GetDefinition(Template) as S1API.Products.ProductDefinition ?? throw new InvalidOperationException($"no {Template}"))
                 .Build();
-            KeepInThisSave(id);
-            product.Discover();
+            KeepInThisSave(id, hostPrice != null);
+            // The host's discovery reaches everybody, but the game ignores products it does not know yet.
+            if (hostPrice == null)
+            {
+                Made?.Invoke(weed.ID, (int)product.MarketValue);
+                if (othersToo) _undiscovered.Add((id, Time.unscaledTime + 3f));
+                else product.Discover();
+            }
             _log.Msg($"New product: {product.Name} ({id}), ${product.MarketValue} from weed at ${weed.MarketValue}, effects: {string.Join(", ", effects)}");
             return product.ToS1();
         }
@@ -122,6 +144,18 @@ internal sealed class HashProducts
         {
             _log.Error($"No hash from {weedId}: {e}");
             return null;
+        }
+    }
+
+    public void Forget() => _undiscovered.Clear();
+
+    public void Update()
+    {
+        for (var i = _undiscovered.Count - 1; i >= 0; i--)
+        {
+            if (Time.unscaledTime < _undiscovered[i].at) continue;
+            Il2CppScheduleOne.DevUtilities.NetworkSingleton<Il2CppScheduleOne.Product.ProductManager>.Instance.DiscoverProduct(_undiscovered[i].id);
+            _undiscovered.RemoveAt(i);
         }
     }
 
@@ -136,14 +170,14 @@ internal sealed class HashProducts
     /// S1API treats a product made by a mod as part of every save: loading another one afterwards would write it
     /// there too. It has the right mark for products of one save, but not for mods.
     /// </summary>
-    private void KeepInThisSave(string id)
+    private void KeepInThisSave(string id, bool guest)
     {
         var registry = typeof(CustomProductItemCreator).Assembly.GetType("S1API.Internal.Products.CustomProductDefinitionRegistry");
         var scope = typeof(CustomProductItemCreator).Assembly.GetType("S1API.Internal.Products.CustomProductRegistrationScope");
         var set = registry?.GetMethod("TrySetScope", BindingFlags.Static | BindingFlags.NonPublic);
         try
         {
-            if (set != null && scope != null && set.Invoke(null, new[] { id, Enum.Parse(scope, "Save") }) is true) return;
+            if (set != null && scope != null && set.Invoke(null, new[] { id, Enum.Parse(scope, guest ? "NetworkSession" : "Save") }) is true) return;
             _log.Warning($"{id} may also appear in other saves loaded before the game is restarted.");
         }
         catch (Exception e)

@@ -91,6 +91,34 @@ internal sealed class Sfx
         });
     }
 
+    /// <summary>Dry leaves over a wire mesh. The caller frees it.</summary>
+    public static AudioClip Swish()
+    {
+        var noise = new System.Random(11);
+        var last = 0f;
+        return Clip("swish", 0.28f, t =>
+        {
+            var next = (float)noise.NextDouble() * 2f - 1f;
+            var high = next - last;
+            last = next;
+            return high * 0.35f * (float)Math.Sin(Math.PI * t / 0.28f);
+        });
+    }
+
+    /// <summary>A heavy plate that comes down. The caller frees it.</summary>
+    public static AudioClip Thud()
+    {
+        var noise = new System.Random(5);
+        return Clip("thud", 0.3f, t => ((float)Math.Sin(2.0 * Math.PI * (95.0 - 120.0 * t) * t) + 0.25f * ((float)noise.NextDouble() * 2f - 1f) * (float)Math.Exp(-t * 60f)) * (float)Math.Exp(-t * 14f) * 0.8f);
+    }
+
+    /// <summary>Air that escapes. The caller frees it.</summary>
+    public static AudioClip Hiss()
+    {
+        var noise = new System.Random(9);
+        return Clip("hiss", 0.7f, t => ((float)noise.NextDouble() * 2f - 1f) * 0.3f * Fade(t, 0.7f) * Math.Min(1f, t / 0.05f));
+    }
+
     public void Card() => Play(_card);
     public void Hold() => Play(_hold);
     public void Win() => Play(_win);

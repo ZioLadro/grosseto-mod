@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.14.0";
+    public const string Version = "0.15.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -56,7 +56,7 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(_sting);
         _pets = new PetsModule(LoggerInstance, texts, _config, _session, _clients, _map);
         _modules.Register(_pets);
-        _hash = new HashModule(LoggerInstance, texts, _config);
+        _hash = new HashModule(LoggerInstance, texts, _config, _session);
         _modules.Register(_hash);
         GameLifecycle.OnPreLoad += () => _hash.RegisterItems("pre-load");
         _probe = new NavMeshProbe(LoggerInstance, texts);
@@ -116,6 +116,7 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Shutdown();
         _videoPoker.ForgetPlacedItems();
         _pets.ForgetPlacedItems();
+        _hash.ForgetPlacedItems();
     }
 
     private static string? ReadText(string name)

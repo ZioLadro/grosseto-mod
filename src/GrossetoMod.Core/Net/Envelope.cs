@@ -13,6 +13,8 @@ public enum MessageType : byte
     PetWarning = 8,
     FlatAsk = 9,
     FlatNews = 10,
+    HashAsk = 11,
+    HashNews = 12,
 }
 
 /// <summary>Outer frame of every mod message: "GR", protocol version, type, payload.</summary>

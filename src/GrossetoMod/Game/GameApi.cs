@@ -224,6 +224,59 @@ internal static class GameApi
         return true;
     }
 
+    /// <summary>
+    /// For an item of ours that has just been registered. Otherwise Unity throws it away between two saves when nobody
+    /// owns one, and the next save loses the ones it contains.
+    /// </summary>
+    public static void KeepLoaded(string itemId)
+    {
+        var item = Il2CppScheduleOne.Registry.GetItem(itemId);
+        if (item != null) item.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+    }
+
+    /// <summary>All of it, or nothing.</summary>
+    public static bool TryGiveAll(Il2CppScheduleOne.ItemFramework.ItemInstance item)
+    {
+        var inventory = PlayerSingleton<PlayerInventory>.Instance;
+        if (!inventory.CanItemFitInInventory(item, item.Quantity)) return false;
+        inventory.AddItemToInventory(item);
+        return true;
+    }
+
+    private static IEnumerable<HotbarSlot> Pockets()
+    {
+        var slots = PlayerSingleton<PlayerInventory>.Instance.hotbarSlots;
+        for (var i = 0; i < slots.Count; i++) yield return slots[i];
+    }
+
+    public static int EmptyPockets => Pockets().Count(s => s.ItemInstance == null);
+
+    /// <summary>There is room on top of the same things.</summary>
+    public static bool FitsWithoutNewSlot(Il2CppScheduleOne.ItemFramework.ItemInstance item, int quantity) =>
+        Pockets().Where(s => s.ItemInstance != null && s.ItemInstance.CanStackWith(item, false)).Sum(s => s.ItemInstance.StackLimit - s.Quantity) >= quantity;
+
+    /// <summary>From 0 to 4.</summary>
+    public static int QualityOf(Il2CppScheduleOne.ItemFramework.ItemInstance item) =>
+        (int)(item.TryCast<Il2CppScheduleOne.ItemFramework.QualityItemInstance>()?.Quality ?? Il2CppScheduleOne.ItemFramework.EQuality.Standard);
+
+    public static void AcceptOnly(Il2CppScheduleOne.ItemFramework.ItemSlot slot, params string[] ids)
+    {
+        var list = new Il2CppSystem.Collections.Generic.List<string>();
+        foreach (var id in ids) list.Add(id);
+        slot.AddFilter(new Il2CppScheduleOne.ItemFramework.ItemFilter_ID(list));
+    }
+
+    /// <summary>Any variety of weed, the players' mixes included, out of its packaging.</summary>
+    public static void AcceptLooseWeed(Il2CppScheduleOne.ItemFramework.ItemSlot slot)
+    {
+        var products = NetworkSingleton<Il2CppScheduleOne.Product.ProductManager>.Instance.AllProducts;
+        var weed = new List<string>();
+        for (var i = 0; i < products.Count; i++)
+            if (products[i].TryCast<Il2CppScheduleOne.Product.WeedDefinition>() != null) weed.Add(products[i].ID);
+        AcceptOnly(slot, weed.ToArray());
+        slot.AddFilter(new Il2CppScheduleOne.ItemFramework.ItemFilter_UnpackagedProduct());
+    }
+
     /// <summary>Dead, arrested, unconscious or asleep: our screens must close.</summary>
     public static bool PlayerIncapacitated
     {

@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.14.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.15.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -21,7 +21,11 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Video poker.** Compra il portatile in ferramenta, posalo e premi E.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. In Via Galilei c'è un appartamento in vendita a $15.000, che si paga dal conto in banca. La città è anche sulla mappa del telefono.
 
-- **Hashish (in costruzione).** Raccogliendo a mano le piante di weed ottieni anche uno scarto per ogni cima, della stessa qualità. L'hashish esiste già come prodotto: vale il doppio del suo weed, ne eredita gli effetti, si imballa, si vende e si usa. **Le macchine per produrlo arrivano con le prossime versioni.** I botanici non raccolgono scarti.
+- **Hashish (in costruzione).** Ogni cima di weed raccolta lascia anche uno scarto, della stessa qualità. Quelli dei botanici finiscono nel contenitore di destinazione del vaso, o in quello delle provviste, se c'è posto. In ferramenta trovi le due macchine:
+  1. **Setaccio**: prepara fino a 20 scarti alla volta. Trascinalo a destra e a sinistra.
+  2. **Pressa manuale**: con 5 weed e 10 scarti setacciati fa da 2 a 6 pezzi di hash, secondo la qualità. Metti il pacchetto sotto la piastra, poi tieni nel verde il calore (manopola) e la pressione (leva). Una pressata perfetta dà un pezzo in più, una scarsa uno in meno.
+
+  L'hashish vale il doppio del suo weed, ne eredita gli effetti, si imballa, si vende e si usa. Mettilo in vendita dall'app Prodotti. I dipendenti non usano queste macchine. La pressa automatica arriva con la prossima versione.
 
 ## Impostazioni
 
@@ -46,6 +50,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `PetsCanDie` | `true` | se non lo ritrovi muore; con `false` lo adotta un'altra famiglia |
 | `FlatPrice`, `LaptopPrice`, `CatBowlPrice`, `CatFoodPrice` | 15000, 400, 20, 8 | prezzi |
 | `HashPriceMultiplier` | 2 | valore dell'hashish rispetto al suo weed; i tipi già creati tengono il loro prezzo |
+| `SievePrice`, `ManualPressPrice` | 150, 800 | prezzi delle macchine |
+| `SieveSwings`, `ManualPressSeconds` | 10, 12 | durata dei due lavori: passate del setaccio e secondi da tenere nel verde |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
 Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
