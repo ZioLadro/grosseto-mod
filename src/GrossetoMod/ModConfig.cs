@@ -36,6 +36,9 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<int> _townOfficers, _townCars, _raidLongestSeconds;
     private readonly MelonPreferences_Entry<int> _marketSurcharge, _marketNights, _marketShutMinutes, _marketPatrolMeters;
     private readonly MelonPreferences_Entry<float> _marketTip, _marketScrapPrice;
+    private readonly MelonPreferences_Entry<int> _dealerUnits, _dealerFee, _dealerCut, _dealerLate;
+    private readonly MelonPreferences_Entry<float> _dealerRelation;
+    private readonly MelonPreferences_Entry<Key> _dealerKey;
     private readonly MelonPreferences_Entry<bool> _petsCanDie;
     private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours, _lostDays;
     private readonly MelonPreferences_Entry<int> _quietDays, _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds, _reportReward;
@@ -128,6 +131,12 @@ internal sealed class ModConfig
         _raidLongestSeconds = category.CreateEntry("RaidLongestSeconds", 120, description: "In Grosseto the police really have to get there: real seconds after which the seizure starts anyway");
         _townOfficers = category.CreateEntry("TownOfficers", 4, description: "Officers on foot in Grosseto, from 0 to 4. In co-op the host decides");
         _marketScrapPrice = category.CreateEntry("MarketScrapPrice", 4f, description: "Price of low quality weed scraps, before the surcharge");
+        _dealerUnits = category.CreateEntry("DealerUnits", 40, description: "Units to sell to Dude before he offers to work for you");
+        _dealerRelation = category.CreateEntry("DealerRelation", 5f, description: "From 0 to 5: the relation Dude asks for as well");
+        _dealerFee = category.CreateEntry("DealerFee", 2000, description: "What you pay Dude to hire him, in cash");
+        _dealerCut = category.CreateEntry("DealerCutPercent", 20, description: "What Dude keeps of every sale");
+        _dealerLate = category.CreateEntry("DealerLateMinutes", 45, description: "Dude takes it easy: game minutes he lets go by before he leaves for a delivery. He never misses one because of this");
+        _dealerKey = category.CreateEntry("DebugDealerKey", Key.Numpad1, description: "Dude has everything he asks for before he works for you");
         category.SaveToFile(false);
     }
 
@@ -185,6 +194,9 @@ internal sealed class ModConfig
     public float MarketPatrolMeters => Math.Clamp(_marketPatrolMeters.Value, 1, 200);
     public float MarketTipRelation => _marketTip.Value;
     public float MarketScrapPrice => Math.Max(1f, _marketScrapPrice.Value);
+    public Key DealerKey => _dealerKey.Value;
+    public Core.Clients.Partnership Partner => new(Math.Max(0, _dealerUnits.Value), Math.Clamp(_dealerRelation.Value, 0f, 5f), Math.Max(1, _dealerFee.Value), Math.Clamp(_dealerLate.Value, 0, 1440));
+    public float PartnerCut => Math.Clamp(_dealerCut.Value, 0, 100) / 100f;
     public bool PetsCanDie => _petsCanDie.Value;
     public float FlatPrice => Math.Max(1f, _flatPrice.Value);
     public float BowlPrice => _bowlPrice.Value;

@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.23.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.24.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -18,6 +18,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Clienti di Grosseto.** Venti clienti vivono nel centro storico, ognuno con casa, orari, gusti, soldi e modi suoi. Si sbloccano come quelli di Hyland Point: nella regione "Grosseto" dei Contatti cominci da Fedem, GG e Ciaccino con un campione gratuito, poi ogni cliente ti presenta altri. Di sera bussa a casa loro. Ordinano via messaggio e li incontri in un punto della città. Se vendi hashish lo chiedono in circa 7 ordini su 10, e lo pagano il 15% in più.
 - **Visite a domicilio.** Un cliente di Grosseto con relazione da 3 in su viene anche a casa tua. Puoi accettare, chiedere di più, rimandare o rifiutare. Se accetti scegli dove, poi avvicinati al cliente alla porta e premi E. Sotto 2,5 le visite si fermano finché la relazione non torna a 3. Il cliente te lo scrive.
 - **Numeri sconosciuti.** I clienti di Grosseto non si firmano: vedi solo le ultime tre cifre del loro numero, sempre le stesse, e scopri chi sono incontrandoli. A relazione 5 il cliente si presenta e resta in rubrica per sempre, con nome e ritratto.
+- **Dude, spacciatore di Grosseto.** Con relazione 5 e 40 unità vendute a lui, Dude ti scrive e si offre di lavorare per te. L'avanzamento è sulla sua scheda nei Contatti. Per assumerlo vai a parlargli e pagalo $2.000 in contanti. Da lì è uno spacciatore come quelli del gioco: gli assegni i clienti dall'app Dealers, gli dai la merce, ritiri i contanti, e lui tiene il 20%. Serve solo clienti di Grosseto. È affidabile ma lento: parte per ogni consegna con 45 minuti di gioco di ritardo. Da quel momento non compra più. La conversazione continua nello stesso contatto.
 - **Trappole.** Dopo i primi 5 giorni, e quando almeno due clienti vengono a casa tua, la polizia può scriverti da un numero mai visto fingendosi uno di loro. A volte però un cliente vero ha davvero cambiato telefono: conta quello che scrive. Le trappole hanno sempre almeno due indizi, e nessuno può fingersi un cliente che hai in rubrica. Se accetti, arriva una retata: 30 secondi di sirene (a Grosseto il tempo che gli agenti impiegano dalla stazione alla porta, in auto o a piedi), poi la polizia porta via il 70% della merce e il 50% dei contanti nei contenitori di quella proprietà. Se segnali un messaggio della polizia ricevi 50 XP.
 - **Negozi.** Tre banchi a Grosseto, con la schermata e il carrello del gioco. Quello che puoi comprare dipende dal tuo grado, come a Hyland Point.
   - **Alimentari Maremma**, Corso Carducci, 7:00-20:00: ingredienti per le miscele, cibo e ciotole per gatti.
@@ -42,7 +43,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer` | `true` | accende o spegne ogni parte |
 | `ClientsOpenRequests` | 3 | richieste aperte insieme, tra visite e appuntamenti |
 | `ClientsDailyRequests` | 8 | richieste al giorno, al massimo |
 | `ClientsDailyVisits` | 2 | di queste, visite a casa tua |
@@ -73,13 +74,18 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `MarketTipRelation`, `MarketScrapPrice` | 2, 4 | relazione a cui Blackmouth te ne parla, e prezzo degli scarti prima del rincaro |
 | `TownOfficers` | 4 | agenti a piedi a Grosseto, da 0 a 4 |
 | `TownCars` | 2 | volanti a Grosseto, da 0 a 2; con 0 restano ferme e le retate arrivano a piedi |
+| `DealerUnits`, `DealerRelation` | 40, 5 | quanto vendere a Dude, e a che relazione, prima che si offra |
+| `DealerFee`, `DealerCutPercent` | 2000, 20 | quanto costa assumerlo, e quanto trattiene ogni 100 |
+| `DealerLateMinutes` | 45 | minuti di gioco di ritardo con cui parte per una consegna |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
-Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, e dopo un arresto esci a Hyland Point. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
+Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, e dopo un arresto esci a Hyland Point. Con `EnableDealer` spento Dude, se già assunto, sparisce con merce e contanti e i suoi clienti aspettano: riaccendendolo ritrovi tutto. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
 
 ## Togliere la mod
 
 **Se hai comprato l'appartamento, prima svuotalo.** La partita si carica anche senza la mod, ma appena la salvi l'appartamento e i mobili al suo interno vanno persi, insieme agli oggetti della mod. Fai prima una copia dei salvataggi.
+
+Se Dude lavora per te, ritira prima merce e contanti: senza la mod si perdono al primo salvataggio.
 
 Poi cancella `Mods\GrossetoMod.dll` e, se vuoi, `UserData\GrossetoMod.cfg`.
 
@@ -87,11 +93,14 @@ Poi cancella `Mods\GrossetoMod.dll` e, se vuoi, `UserData\GrossetoMod.cfg`.
 
 I clienti che avevi già servito restano sbloccati e continuano a venire a casa. Se la relazione era tra 2 e 2,5 sale a 2,5. Le loro conversazioni passano dal nome al numero, finché non arrivano a relazione 5.
 
+Dalla 0.24.0 si contano le unità vendute a Dude: quelle vendute prima non valgono. I clienti di Grosseto assegnati a spacciatori di Hyland Point tornano liberi al primo caricamento.
+
 Dalla 0.21.0 la pressa automatica non si vende più in ferramenta, ma al Sottobanco. Quelle già comprate restano.
 
 ## Limiti conosciuti
 
-- Uno spacciatore di Hyland Point non può raggiungere Grosseto: non assegnargli clienti di Grosseto.
+- Uno spacciatore di Hyland Point non può raggiungere Grosseto, quindi i clienti di Grosseto non compaiono nel suo elenco. Li serve solo Dude.
+- Con Dude assunto, a ogni caricamento S1API scrive nel log un avviso `Dealer_Load_Prefix failed`: è innocuo, la mod completa il caricamento da sola.
 - Se carichi una partita con `EnableMap` o `EnableClients` spento, gli appuntamenti già fissati a Grosseto scadono.
 - Non si entra negli edifici di Grosseto, tranne l'appartamento, la Fortezza e il chiostro di San Francesco.
 - L'appartamento non ha dipendenti, consegne o acqua.
@@ -122,6 +131,6 @@ Crediti e licenze: [CREDITS.md](CREDITS.md).
 
 ## In English
 
-Twenty customers who live in the old town of Grosseto and unlock like those of Hyland Point, visits at your door, police stings by text message, two cats, a video poker laptop, three shops (one of them a black market), a police station with officers on foot, and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.8f10 and, more briefly, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
+Twenty customers who live in the old town of Grosseto and unlock like those of Hyland Point, visits at your door, police stings by text message, a customer who ends up working for you as a dealer, two cats, a video poker laptop, three shops (one of them a black market), a police station with officers on foot, and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.8f10 and, more briefly, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
 
 Back up your saves, install MelonLoader and S1API.Forked, then copy `GrossetoMod.dll` into the game's `Mods` folder. For English texts set `Language = "en"` in `UserData\GrossetoMod.cfg` while the game is closed. Before removing the mod, empty the flat in Grosseto: saving without the mod deletes the flat and its furniture.

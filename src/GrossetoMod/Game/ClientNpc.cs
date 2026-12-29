@@ -4,7 +4,6 @@ using Il2CppScheduleOne.Avatar;
 using Il2CppScheduleOne.Core.Avatar;
 using Il2CppScheduleOne.Core.Weather;
 using Il2CppScheduleOne.Economy;
-using Il2CppScheduleOne.NPCs.Schedules;
 using HarmonyLib;
 using S1API.Entities;
 using S1API.Economy;
@@ -13,7 +12,6 @@ using S1API.Map;
 using S1API.Messaging;
 using S1API.Products;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace GrossetoMod.Game;
 
@@ -67,71 +65,15 @@ public abstract class ClientNpc : NPC
     private static readonly Dictionary<string, IntPtr> Accepted = new();
 
     /// <summary>The visits take the client away from the day's round. Host only.</summary>
-    internal void LeaveTown()
-    {
-        Schedule.Disable();
-        var npc = this.ToS1();
-        if (npc.isInBuilding && npc.CurrentBuilding != null) npc.ExitBuilding(npc.CurrentBuilding);
-        npc.Movement.Stop();
-    }
+    internal void LeaveTown() => Townsfolk.LeaveTown(this);
 
     /// <summary>Back in front of the house, and on with the day. Host only.</summary>
-    internal void ReturnToTown()
-    {
-        var npc = this.ToS1();
-        npc.Movement.Stop();
-        npc.Movement.Warp(ClientBook.Doorstep(Look.ClientId));
-        if (!npc.isVisible) npc.SetVisible(true, true);
-        Schedule.Enable();
-        Schedule.EnforceState();
-    }
+    internal void ReturnToTown() => Townsfolk.ReturnToTown(this, ClientBook.Doorstep(Look.ClientId));
 
     /// <summary>Out of sight and still, for as long as the module is off. Host only.</summary>
-    internal void Retire()
-    {
-        LeaveTown();
-        var npc = this.ToS1();
-        npc.Movement.Warp(ClientBook.Doorstep(Look.ClientId));
-        npc.SetVisible(false, true);
-    }
+    internal void Retire() => Townsfolk.Retire(this, ClientBook.Doorstep(Look.ClientId));
 
-    /// <summary>S1API only corrects the height of the places to walk to: some would end up inside a wall.</summary>
-    /// <returns>How many were moved, and how many have no ground nearby.</returns>
-    internal (int moved, int lost) CheckRound()
-    {
-        int moved = 0, lost = 0;
-        var agent = this.ToS1().GetComponentInChildren<NavMeshAgent>(true);
-        var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
-        var home = ClientBook.Doorstep(Look.ClientId);
-        foreach (var walk in this.ToS1().GetComponentsInChildren<NPCSignal_WalkToLocation>(true))
-        {
-            if (walk.Destination == null) continue;
-            if (FindReachable(home, walk.Destination.position, filter) is not { } spot) lost++;
-            else if (Vector3.Distance(spot, walk.Destination.position) > 0.1f)
-            {
-                walk.Destination.position = spot;
-                moved++;
-            }
-        }
-        return (moved, lost);
-    }
-
-    /// <summary>The nearest ground is not enough: it can be a patch on top of a kerb or a step that no road leads to.</summary>
-    private static Vector3? FindReachable(Vector3 from, Vector3 wanted, NavMeshQueryFilter filter)
-    {
-        const int directions = 8;
-        const float widest = 5f;
-        for (var away = 0f; away <= widest; away += 1f)
-            for (var i = 0; i < (away == 0f ? 1 : directions); i++)
-            {
-                var angle = i * 2f * MathF.PI / directions;
-                var near = wanted + new Vector3(MathF.Cos(angle) * away, 0f, MathF.Sin(angle) * away);
-                if (!NavMesh.SamplePosition(near, out var hit, 1f, filter)) continue;
-                var path = new NavMeshPath();
-                if (NavMesh.CalculatePath(from, hit.position, filter, path) && path.status == NavMeshPathStatus.PathComplete) return hit.position;
-            }
-        return null;
-    }
+    internal (int moved, int lost) CheckRound() => Townsfolk.CheckRound(this, ClientBook.Doorstep(Look.ClientId));
 
     /// <summary>On this PC only.</summary>
     internal void ShowLocally(bool visible)

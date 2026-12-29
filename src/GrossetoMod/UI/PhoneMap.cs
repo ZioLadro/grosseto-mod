@@ -27,12 +27,16 @@ internal sealed class PhoneMap
     private const float MarkerScale = 1.3f;
     private static bool _opened, _pointed;
 
+    /// <summary>Somebody of the town was looked for from the contacts: the game would look for them on the map of Hyland Point.</summary>
+    internal static Vector3? Wanted { get; set; }
+
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
     private readonly Func<POI?> _flatMarker;
     private readonly Func<bool> _shopsOpen, _stationOpen;
     private readonly List<(Player player, RectTransform marker)> _players = new();
     private Task<TownChart>? _drawing;
+    private RectTransform? _dealer;
     private Vector3 _flatDoor;
     private MapApp? _app;
     private GameObject? _sheet, _button, _flat, _shops, _station;
@@ -95,8 +99,14 @@ internal sealed class PhoneMap
         if (_opened)
         {
             _opened = false;
+            if (Wanted is { } wanted)
+            {
+                Turn(true, false);
+                app.FocusPosition(OnSheet(wanted));
+            }
             // Whoever asked for a place of Hyland Point must see it, wherever they are.
-            Turn(!_pointed && TownWorld.IsInside(GameApi.PlayerPosition), !_pointed);
+            else Turn(!_pointed && TownWorld.IsInside(GameApi.PlayerPosition), !_pointed);
+            Wanted = null;
         }
         else if (takenOut)
         {
@@ -117,6 +127,7 @@ internal sealed class PhoneMap
         if (_sprite != null) Object.Destroy(_sprite);
         if (_picture != null) Object.Destroy(_picture);
         _sheet = _button = _flat = _shops = _station = null;
+        _dealer = null;
         _sprite = null;
         _picture = null;
         _app = null;
@@ -231,6 +242,7 @@ internal sealed class PhoneMap
     /// <summary>Everybody who is in town, seen from above.</summary>
     private void Follow()
     {
+        FollowDealer();
         for (var i = _players.Count - 1; i >= 0; i--)
         {
             if (_players[i].player != null && _players[i].marker != null) continue;
@@ -256,6 +268,19 @@ internal sealed class PhoneMap
             // Its little arrow points where the player looks.
             marker.localRotation = Quaternion.Euler(0f, 0f, -player.transform.eulerAngles.y);
         }
+    }
+
+    /// <summary>The game marks the dealers who work for the player.</summary>
+    private void FollowDealer()
+    {
+        var working = PartnerPatches.Rules != null && PartnerNpc.Find() is { Hired: true } dealer ? dealer : null;
+        if (_dealer == null)
+        {
+            if (working?.AsDealer.DealerPoI is not { IconContainer: not null } model || model.IconContainer == null) return;
+            _dealer = Copy(model, "Dealer");
+        }
+        if (_dealer.gameObject.activeSelf != (working != null)) _dealer.gameObject.SetActive(working != null);
+        if (working != null) _dealer.anchoredPosition = OnSheet(working.AsDealer.Movement.FootPosition);
     }
 
     private void ShowFlat()

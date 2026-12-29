@@ -49,6 +49,8 @@ public static class ClientTests
         var (desk, state, output) = Desk();
         Check.True(desk.Force("fedem", At(Noon)), "request refused");
         var visit = desk.VisitOf("fedem")!;
+        var sold = new List<(string, int)>();
+        desk.UnitsSold = (client, units) => sold.Add((client, units));
         Check.Equal("ogkush", visit.ProductId);
         Check.Equal("accept,price,later,reject", string.Join(",", output.Said[0].labels));
         desk.Choose("fedem", VisitDesk.Accept, At(Noon + 5));
@@ -60,6 +62,7 @@ public static class ClientTests
         Check.Equal(0, state.Visits.Count);
         Check.True(output.Relation > 0 && output.Last == "sold", "sale not rewarded");
         desk.Sold("fedem", 2);
+        Check.True(sold.Count == 1 && sold[0] == ("fedem", visit.Quantity), "units not counted once");
         Check.Equal(4, output.Said.Count);
     }
 

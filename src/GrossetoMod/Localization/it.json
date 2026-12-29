@@ -818,5 +818,12 @@
   "shop.closed": "Chiuso. Aperto dalle {0} alle {1}",
   "shop.market.closed": "Un tavolino vuoto. Adesso non c'è nessuno",
   "shop.market.found": "Hai trovato il Sottobanco: solo contanti, dalle 22 alle 4.",
-  "blackmouth.market": "Oh, io non ti ho detto niente, eh! Ma nel vicolo vicino al Cassero, dalle dieci di sera alle quattro, c'è uno con un tavolino che vende di tutto. Solo contanti. E se passa una pattuglia sparisce per un'ora!"
+  "blackmouth.market": "Oh, io non ti ho detto niente, eh! Ma nel vicolo vicino al Cassero, dalle dieci di sera alle quattro, c'è uno con un tavolino che vende di tutto. Solo contanti. E se passa una pattuglia sparisce per un'ora!",
+  "dude.dealer": "ehi... pensavo... io conosco un po' tutti qui... e tu hai la roba... se vuoi la porto in giro io... passa a trovarmi e ne parliamo... con calma...",
+  "dude.hired": "grande... inizio subito... cioè, tra un po'...",
+  "dealer.hire": "Vuoi lavorare per me? (${0})",
+  "dealer.cash": "Ti servono ${0} in contanti",
+  "dealer.progress": "Potrebbe lavorare per te: relazione {0} su {1}, venduto {2} su {3}",
+  "dealer.ready": "Vuole lavorare per te: parlagli di persona",
+  "dealer.debug": "Dude è pronto a lavorare per te."
 }

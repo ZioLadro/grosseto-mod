@@ -1,13 +1,11 @@
 using GrossetoMod.Core.Map;
 using GrossetoMod.Core.Shops;
 using GrossetoMod.UI;
-using Il2CppScheduleOne.Core.Localization;
 using Il2CppScheduleOne.Dialogue;
 using S1API.Entities;
 using S1API.Entities.Appearances.CustomizationFields;
 using S1API.Entities.Appearances.FaceLayerFields;
 using UnityEngine;
-using UnityEngine.Events;
 using static GrossetoMod.Game.Palette;
 
 namespace GrossetoMod.Game;
@@ -87,21 +85,10 @@ public abstract class ClerkNpc : NPC
     /// <summary>The same words as in the shops of Hyland Point. On every PC.</summary>
     internal DialogueController.DialogueChoice? AddChoice(string text, string greeting, Action onChosen)
     {
-        var controller = gameObject.GetComponentInChildren<DialogueController>(true);
-        if (controller == null) return null;
-        var choice = new DialogueController.DialogueChoice { Enabled = false, _choiceText = Plain(text), onChoosen = new UnityEvent() };
-        choice.onChoosen.AddListener((UnityAction)onChosen);
-        controller.AddDialogueChoice(choice, 10);
-        controller.AddGreetingOverride(new DialogueController.GreetingOverride { _text = Plain(greeting), ShouldShow = true });
+        var choice = Townsfolk.AddChoice(this, text, onChosen);
+        if (choice != null)
+            gameObject.GetComponentInChildren<DialogueController>(true).AddGreetingOverride(new DialogueController.GreetingOverride { _text = Townsfolk.Plain(greeting), ShouldShow = true });
         return choice;
-    }
-
-    private static LocalizableString Plain(string text)
-    {
-        var plain = new LocalizableString();
-        plain.SetNonLocalizedString(text);
-        plain.SetMode(LocalizableString.EMode.NonLocalized);
-        return plain;
     }
 
     internal void EnsureDressed() => Look.Dress(this);

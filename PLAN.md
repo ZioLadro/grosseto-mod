@@ -657,7 +657,7 @@ Difetti corretti durante le prove: agenti fermi sulla porta se il turno iniziava
 Limiti:
 - In co-op non provata.
 
-### 11.10 Stato: G2 fatta (0.23.0), da approvare
+### 11.10 Stato: G2 fatta (0.23.0), approvata
 
 - **Volanti** (`Game/TownCars.cs`): due copie della volante del gioco, create a ogni caricamento e mai salvate, al posto di quelle di arredo. Percorso nostro (`Core/Police/PoliceRoads.cs`, `Drive.cs`): anello esterno di 1.273 m, circa 150 secondi a giro. Alla guida due agenti in più (Pellegrini, Santini).
 - **Turni** (`Core/Police/CarPlan.cs`): una 10:00-12:00, 16:00-18:00 e 20:30-4:30; l'altra 22:00-3:30. A fine turno rientrano in piazzale.
@@ -683,6 +683,28 @@ Limiti:
 - Le volanti non aggirano gli ostacoli e non inseguono in auto.
 - In co-op non provata.
 
+### 11.11 Stato: H fatta (0.24.0), da approvare
+
+- **Due personaggi collegati** (`Game/PartnerNpc.cs`): Dude cliente e Dude spacciatore, con stesso aspetto, orari e casa. Uno solo in giro alla volta. All'assunzione il secondo prende il posto del primo dove si trova, con relazione, messaggi e posto nei Contatti.
+- **Regole** (`Core/Clients/Partnership.cs`): 40 unità e relazione 5, offerta una volta sola, ritardo di 45 minuti, clienti solo della propria città.
+- **Vendite contate** sull'host: consegne del gioco, vendite di persona e visite in casa. Campioni gratuiti esclusi.
+- **Caricamento:** S1API 3.3.0 applica i dati dello spacciatore prima che possa parlare, si ferma con un errore e perde merce, contanti, clienti, ordini e voci del dialogo. La mod ripete il caricamento quando è pronto; la merce, che S1API non riporta, è in `PartnerSave`.
+- **Mappa del telefono:** segnaposto di Dude su Grosseto; «Show on map» apre la mappa giusta.
+- **Vecchi salvataggi:** i clienti di Grosseto assegnati a spacciatori di Hyland Point tornano liberi.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova (requisiti completati con il comando di prova, ordini avviati da codice):
+- [x] avanzamento sulla scheda; 20 unità vendute di persona contate
+- [x] messaggio, contanti insufficienti, assunzione parlando e pagando $2.000, scambio dei due personaggi, cronologia
+- [x] elenco dei clienti: solo Grosseto per Dude, solo Hyland Point per Benji
+- [x] due consegne ai lati opposti della città nella stessa fascia, partenza in ritardo, 80% incassato; ritiro dei contanti
+- [x] ricaricamento con merce, contanti, clienti e un ordine aperto, poi consegnato
+- [x] `EnableDealer` spento, salvataggio, riacceso: tutto al suo posto
+- [x] **senza la mod e senza S1API**: la partita con Dude assunto si carica
+
+Limiti:
+- L'avviso di S1API nel log a ogni caricamento con Dude assunto resta.
+- In co-op non provata.
+
 ## 12. Prove rimaste, da fare alla fine
 
 Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le prove di funzioni che la seconda parte riscrive sono indicate con la forma nuova.
@@ -699,6 +721,7 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] F: tre notti giocate davvero con cambio di merce; acquisto di arredi da Mobili del Corso; venditore colpito o spaventato che poi torna al banco
 - [ ] G1: perquisizione decisa da un agente da solo durante il giro; chiamata alla polizia fatta davvero da un passante; agente di Grosseto colpito o steso, che poi torna in servizio; ore di gioco con i giri che si alternano; `TownOfficers` a 0, 1 e 2
 - [ ] G2: retata vera nata da una trappola nella casa di Grosseto; giocatore o auto del giocatore che blocca a lungo la volante durante la retata (limite di 120 secondi); volante e agente alla guida colpiti; `TownCars` a 1
+- [ ] H: requisiti raggiunti giocando davvero, senza il comando di prova; tasto `DebugDealerKey` (il comando è stato chiamato solo da codice); vendita a Dude in una visita a casa (il conteggio è coperto solo da un test unitario); più giorni con Dude al lavoro e molti clienti, controllando le consegne mancate; Dude colpito o derubato; assunzione mentre è in casa o ha un appuntamento
 - [ ] relazione −0,3 dopo la segnalazione di un cliente vero
 - [ ] "Torna dopo" non ha reagito al clic in alcune prove: da tenere d'occhio
 - [ ] retata con meno di tre agenti disponibili in tutto
@@ -726,5 +749,6 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] F: venditori, scorte e chiusure visti da chi non è host; acquisto di chi non è host; ingresso a partita iniziata
 - [ ] G1: agenti di Grosseto visti da chi non è host, anche entrando a partita iniziata; arresto di chi non è host e riapparizione alla stazione
 - [ ] G2: volanti, lampeggianti e retata visti da chi non è host; arresto di chi non è host da una volante
+- [ ] H: assunzione fatta da chi non è host; scambio dei due Dude, messaggi e contatti visti da entrambi; ingresso a partita iniziata con Dude assunto
 - [ ] pressa automatica usata da due giocatori, miscela di hash fatta da chi non è host
 - [ ] riconoscimento tra giocatori, clienti, trappole, retate, gatti, casa, mappa e segnaposti

@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.23.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.24.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -53,6 +53,10 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 34. Dopo le 22:00, fuori dalle mura: vedete le stesse due volanti negli stessi punti, con i fari accesi e senza scatti.
 35. **Chi non è host** si mette davanti a una volante durante il coprifuoco: si ferma, l'agente scende e lo arresta. Poi la volante riparte.
 36. L'host fa partire una retata nella casa di Grosseto (con `DebugMode`): tutti e due vedete la volante arrivare con i lampeggianti, gli agenti alla porta e la volante che torna in stazione.
+37. L'host preme 1 del tastierino: Dude si offre di lavorare, e il messaggio arriva a entrambi. **Chi non è host** va a parlargli e lo assume: i $2.000 calano solo a lui.
+38. Dopo pochi secondi entrambi vedete un solo Dude, nello stesso punto; un solo Dude nei messaggi, con tutta la cronologia, e uno solo nei Contatti.
+39. Chi non è host gli dà merce, gli assegna un cliente dall'app Dealers e più tardi ritira i contanti: l'altro vede gli stessi valori.
+40. Chi non è host esce e rientra: Dude lavora ancora, e gli si può parlare di merce e incassi.
 
 ## Dopo
 

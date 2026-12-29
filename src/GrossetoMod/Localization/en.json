@@ -818,5 +818,12 @@
   "shop.closed": "Closed. Open from {0} to {1}",
   "shop.market.closed": "An empty folding table. There's nobody here now",
   "shop.market.found": "You found Il Sottobanco: cash only, from 22 to 4.",
-  "blackmouth.market": "I never told you this, eh! But in the alley near the Cassero, from ten at night to four, there's someone with a folding table who sells all sorts. Cash only. And if a patrol walks by they vanish for an hour!"
+  "blackmouth.market": "I never told you this, eh! But in the alley near the Cassero, from ten at night to four, there's someone with a folding table who sells all sorts. Cash only. And if a patrol walks by they vanish for an hour!",
+  "dude.dealer": "hey... i was thinking... i kinda know everybody here... and you've got the stuff... i could take it around for you... come see me and we'll talk... no rush...",
+  "dude.hired": "awesome... i'll start right away... i mean, in a bit...",
+  "dealer.hire": "Want to work for me? (${0})",
+  "dealer.cash": "You need ${0} in cash",
+  "dealer.progress": "Could work for you: relationship {0} of {1}, sold {2} of {3}",
+  "dealer.ready": "Wants to work for you: talk to him in person",
+  "dealer.debug": "Dude is ready to work for you."
 }

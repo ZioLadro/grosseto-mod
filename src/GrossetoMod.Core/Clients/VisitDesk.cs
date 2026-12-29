@@ -106,6 +106,9 @@ public sealed class VisitDesk
         _random = randomBelow;
     }
 
+    /// <summary>Goods handed over at the door: client, units.</summary>
+    public Action<string, int> UnitsSold { get; set; } = (_, _) => { };
+
     /// <summary>Clients who cannot lose patience right now, because a sale is going on.</summary>
     public Func<string, bool> Busy { get; set; } = _ => false;
 
@@ -234,6 +237,7 @@ public sealed class VisitDesk
     {
         var visit = VisitOf(clientId);
         if (visit is not { Stage: VisitStage.Waiting }) return;
+        UnitsSold(clientId, visit.Quantity);
         _output.AddRelation(clientId, quality > visit.MinQuality ? 0.25 : 0.15);
         End(visit, "sold");
     }

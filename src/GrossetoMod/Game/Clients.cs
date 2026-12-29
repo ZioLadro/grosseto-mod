@@ -29,7 +29,10 @@ public sealed class GgNpc : ClientNpc
 /// <summary>Relaxed and always late.</summary>
 public sealed class DudeNpc : ClientNpc
 {
-    internal override ClientLook Look => new("dude", "Dude")
+    internal override ClientLook Look => Appear;
+
+    /// <summary>Also of <see cref="PartnerNpc"/>.</summary>
+    internal static ClientLook Appear => new("dude", "Dude")
     {
         Height = 1.04f, Weight = 0.55f, EyesOpen = 0.3f,
         Skin = new Color32(214, 164, 128, 255), Hair = new Color(0.62f, 0.45f, 0.22f), HairPath = HairStyle.ShoulderLength, LongHair = true,

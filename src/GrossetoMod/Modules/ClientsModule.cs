@@ -117,6 +117,17 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     /// <summary>Set by the police module: takes some requests over. See <see cref="VisitDesk.Divert"/>.</summary>
     public Func<Visit, int, bool>? Divert { get; set; }
 
+    /// <summary>Clients who are not clients any more.</summary>
+    public Func<string, bool> Retired { get; set; } = _ => false;
+
+    /// <summary>Goods sold at the player's door: client, units. Host only.</summary>
+    public event Action<string, int>? UnitsSold;
+
+    /// <summary>What the host says, on the other PCs.</summary>
+    public DoorState? Told { get; private set; }
+
+    public bool IsVisiting(string id) => (_desk?.VisitOf(id)) != null || Told?.At(id) != null;
+
     /// <summary>A client knocks, at this position.</summary>
     public event Action<Vector3>? SomeoneArrived;
 
@@ -133,7 +144,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
             _guestDoors = new GuestDoors(_profiles.Select(p => p.Id).ToList(),
                 () => _session.Send(_session.HostId, MessageType.AskDoors, Array.Empty<byte>()), NewPrompt, Knock);
             foreach (var profile in _profiles)
-                if (ClientNpc.Find(profile.Id) is { IsReady: true } npc && !npc.ToS1().isInBuilding) npc.ShowLocally(true);
+                if (!Retired(profile.Id) && ClientNpc.Find(profile.Id) is { IsReady: true } npc && !npc.ToS1().isInBuilding) npc.ShowLocally(true);
             _log.Msg("Module Clients: started, the host decides the visits");
             return;
         }
@@ -141,6 +152,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         _desk = new VisitDesk(_profiles, ClientsSave.State, this, _config.ClientsMaxActive, _config.ClientsMessagesPerDay, _config.ClientsVisitsPerDay, _random.Next)
         {
             Taste = _config.HashTaste,
+            UnitsSold = (client, units) => UnitsSold?.Invoke(client, units),
             OpenAppointments = () => _guests.Values.Count(g => g.Npc.HasAppointment) + (StingSave.State.Contact == null ? 0 : 1),
         };
         _sales = new SaleDesk(_desk);
@@ -203,6 +215,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         {
             if (type == MessageType.Doors && DoorState.TryDecode(payload, out var state))
             {
+                Told = state;
                 _guestDoors.Receive(state);
                 _phone.Receive(state);
             }
@@ -214,7 +227,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     private void TellWatchers()
     {
         if (_watchers.Count == 0) return;
-        var state = new DoorState { Saved = ClientsSave.State.Saved, Lines = StingSave.State.Lines.Select(l => l.Digits).ToList() };
+        var state = new DoorState { Saved = ClientsSave.State.Saved, Lines = StingSave.State.Lines.Select(l => l.Digits).ToList(), PartnerSold = PartnerSave.State.Sold, PartnerOffered = PartnerSave.State.Offered };
         foreach (var guest in _guests.Values)
             if (guest.Visitor.AtDoor && DoorOf(guest.Id) is { } door) state.Doors.Add(door);
         var data = state.Encode();
@@ -238,6 +251,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
                 if (guest.Visitor.Usable) guest.Visitor.SendHome();
         _guestDoors?.Stop();
         _guestDoors = null;
+        Told = null;
         _sales = null;
         _mail.Clear();
         _watchers.Clear();
@@ -385,6 +399,11 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
 
     private void Meet(string id)
     {
+        if (Retired(id))
+        {
+            _guests.Remove(id);
+            return;
+        }
         if (_guests.TryGetValue(id, out var known) && known.Visitor.Usable) return;
         _guests.Remove(id);
         var npc = ClientNpc.Find(id);
