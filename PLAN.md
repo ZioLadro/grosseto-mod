@@ -781,7 +781,7 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] pressa automatica usata da due giocatori, miscela di hash fatta da chi non è host
 - [ ] riconoscimento tra giocatori, clienti, trappole, retate, gatti, casa, mappa e segnaposti
 
-## 13. Richieste del 29 dicembre 2026 (0.26.0), da approvare
+## 13. Richieste del 29 dicembre 2026 (0.26.0), approvate il 30 dicembre 2026
 
 - **Ritratti** (`Game/PhotoStudio.cs`): i clienti di Grosseto sono fotografati con il loro modello, nello stile di quelli del gioco.
 - **Insegne** (`Core/Map/RealShops.cs`): 29 nomi di negozi veri dentro le mura, da OpenStreetMap, ognuno vicino al suo posto. Niente loghi e niente grandi catene. "Mobili del Corso" e "Il Sottobanco" restano inventati: nessun negozio di mobili vero trovato in centro.
@@ -804,7 +804,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 
 Difetti corretti durante le prove: assumere in una nostra proprietà chiudeva la partita (il gioco manda in rete la proprietà come oggetto di rete, che le nostre non hanno); dipendenti fermi (usano un tipo di navigazione loro); saracinesca attraversata da chiusa; recinti dei giardini in mezzo alle strade allargate; spigolo di una casa sul camminamento delle mura vicino a Porta Vecchia.
 
-## 14. Insegne vere, richiesta del 30 dicembre 2026 (0.27.0), da approvare
+## 14. Insegne vere, richiesta del 30 dicembre 2026 (0.27.0), approvata il 30 dicembre 2026
 
 - **Nomi**: tolte tutte le insegne con la sola categoria (BAR, PANIFICIO, ...). `tools/Ads/signs.js` è l'unico elenco: 192 negozi veri, 128 del centro con la loro via e 64 del resto della città. `node tools/signs.mjs` ne scrive `Core/Map/Signs.cs`, `tools/Ads/render.ps1` ridisegna il foglio. Fonti: OpenStreetMap, PagineGialle, PagineBianche, Grosseto Notizie (2018), Il Tirreno e altri giornali locali. Niente grandi catene.
 - **Dove** (`Core/Map/RealShops.cs`): ogni nome una volta sola. Prima chi ha una posizione vera, poi gli altri nella loro via, infine quelli di fuori dove c'è posto. Chi resta senza nome non ha insegna: saracinesca abbassata o vetrina vuota.
