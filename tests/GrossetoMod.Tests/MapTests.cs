@@ -42,7 +42,7 @@ public static class MapTests
         Check.True(far < 180_000, $"{far} triangles from afar");
         var crowded = Town.Triangles.Where(t => t.Detail == Detail.Near).GroupBy(t => (MathF.Floor(t.A.X / 24f), MathF.Floor(t.A.Z / 24f))).Max(g => g.Count());
         Check.True(crowded < 45_000, $"{crowded} small triangles in one place");
-        Check.True(Town.Colors.Count <= 256, $"{Town.Colors.Count} colours");
+        Check.True(Town.Colors.Count <= 1024, $"{Town.Colors.Count} colours");
     }
 
     public static void CatsHaveARealPlaceToWait()

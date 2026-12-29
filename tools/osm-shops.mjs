@@ -1,7 +1,7 @@
 // Writes the real shops, bars and restaurants inside the walls into src/GrossetoMod/Data/map.json, without touching the rest of the plan.
 //   node tools/osm-shops.mjs            downloads the data
 //   node tools/osm-shops.mjs file.json  uses an Overpass export (with "out center tags")
-// Big chains are left out: their names are trademarks. Each name needs its sign, see tools/Ads/ads.html and Ads.RealShops.
+// Big chains are left out: their names are trademarks. Each name needs its sign, see tools/Ads/signs.js.
 // Data © OpenStreetMap contributors, ODbL.
 import { readFileSync, writeFileSync } from 'node:fs';
 

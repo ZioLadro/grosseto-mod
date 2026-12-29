@@ -607,7 +607,7 @@ Limiti:
 
 ### 11.8 Stato: F fatta (0.21.0), approvata
 
-- **Dove:** Alimentari Maremma (dalla 0.26.0 "Mercato Coperto") in Corso Carducci, Mobili del Corso in Via Caroli (la traversa più vicina con spazio), Il Sottobanco nel vicolo a 58 metri dal Cassero. Sono banchi davanti a una porta (`Core/Map/Stalls.cs`), con venditore, insegna e luce.
+- **Dove:** Alimentari Maremma (dalla 0.26.0 "Mercato Coperto") in Corso Carducci, Mobili del Corso (dalla 0.27.0 "Il Rigattiere") in Via Caroli (la traversa più vicina con spazio), Il Sottobanco nel vicolo a 58 metri dal Cassero. Sono banchi davanti a una porta (`Core/Map/Stalls.cs`), con venditore, insegna e luce.
 - **Schermata:** copia di quella del gioco (`Game/TownShop.cs`), con lo stesso carrello, gli stessi pagamenti e gli stessi lucchetti di grado. Gli originali non cambiano, e i nostri negozi non entrano nel salvataggio del gioco.
 - **Merce e prezzi** dei due negozi legali letti dai negozi di Hyland Point, più gli oggetti della mod.
 - **Grado del giocatore** (richiesta dell'utente): vale per i lucchetti in tutti e tre i negozi, e decide quali rarità possono uscire al Sottobanco. In co-op il gioco ha un grado solo per tutti.
@@ -803,3 +803,16 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] co-op: `PROVA-COOP.md`, passi 41-44
 
 Difetti corretti durante le prove: assumere in una nostra proprietà chiudeva la partita (il gioco manda in rete la proprietà come oggetto di rete, che le nostre non hanno); dipendenti fermi (usano un tipo di navigazione loro); saracinesca attraversata da chiusa; recinti dei giardini in mezzo alle strade allargate; spigolo di una casa sul camminamento delle mura vicino a Porta Vecchia.
+
+## 14. Insegne vere, richiesta del 30 dicembre 2026 (0.27.0), da approvare
+
+- **Nomi**: tolte tutte le insegne con la sola categoria (BAR, PANIFICIO, ...). `tools/Ads/signs.js` è l'unico elenco: 192 negozi veri, 128 del centro con la loro via e 64 del resto della città. `node tools/signs.mjs` ne scrive `Core/Map/Signs.cs`, `tools/Ads/render.ps1` ridisegna il foglio. Fonti: OpenStreetMap, PagineGialle, PagineBianche, Grosseto Notizie (2018), Il Tirreno e altri giornali locali. Niente grandi catene.
+- **Dove** (`Core/Map/RealShops.cs`): ogni nome una volta sola. Prima chi ha una posizione vera, poi gli altri nella loro via, infine quelli di fuori dove c'è posto. Chi resta senza nome non ha insegna: saracinesca abbassata o vetrina vuota.
+- **Aspetto**: 34 caratteri e 9 stili (legno, neon, box luminoso, oro, rilievo, ovale...). Le vetrine prendono il colore dell'insegna. Neon e box si accendono di sera.
+- **Mobili del Corso** ora è "Il Rigattiere", nome di un negozio vero di Grosseto. Il Sottobanco resta inventato: è il mercato nero.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] insegne di giorno in Corso Carducci, Via San Martino e Piazza Dante; neon e box luminosi di sera; banco del Rigattiere
+- [x] 67 luoghi su 67 raggiungibili a piedi
+- [ ] fluidità: il portatile era a batteria, bloccato a 30 fotogrammi al secondo con e senza la città
+- [ ] co-op

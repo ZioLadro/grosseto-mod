@@ -2,12 +2,13 @@
 <!-- The sheet with all the invented adverts of Grosseto. Render it with tools/Ads/render.ps1. Places must match src/GrossetoMod.Core/Map/Ads.cs. -->
 <style>
 html,body{margin:0;background:transparent}
-#s{position:relative;width:2048px;height:2760px;overflow:hidden}
+#s{position:relative;width:2048px;height:5700px;overflow:hidden}
 #s>svg{position:absolute}
 text{text-anchor:middle;font-family:Impact,'Arial Black',sans-serif}
 .b{font-family:'Arial Black',Arial,sans-serif;font-weight:900}.a{font-family:Arial,sans-serif;font-weight:700}.g{font-family:Georgia,serif;font-weight:700}
 .h{font-family:'Segoe Print','Comic Sans MS',cursive;font-weight:700}.i{font-style:italic}
 </style><div id="s"></div>
+<script src="signs.js"></script>
 <script>
 const T=(x,y,s,f,t,c='',e='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" class="${c}" ${e}>${t}</text>`;
 const R=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
@@ -49,23 +50,46 @@ const posters=[
 ];
 const wall=(t,c,r,s=70)=>T(192,170,s,c,t,'h',`textLength="350" lengthAdjust="spacingAndGlyphs" transform="rotate(${r} 192 140)" stroke="${c}" stroke-width="7" stroke-linejoin="round"`);
 const writings=[wall('FORZA MAREMMA','#a3222a',-5),wall('KETY SEI LA + BELLA','#2b4d9b',3,58),wall('CHI LEGGE PAGA','#1b1b1b',-3),wall('QUI SI DORME','#e6e2d6',4)];
-// Insegne generiche per le vetrine senza un nome: vedi Ads.Shops.
-const shops=[['BAR','#7a2f28','#f3e6c4'],['PANIFICIO','#b98232','#fff4d6'],['TABACCHI','#1f3f66','#ffffff'],['FERRAMENTA','#3d4a50','#ffd23c'],['MACELLERIA','#8a2230','#ffffff'],['AUTOSCUOLA','#1f4f8a','#ffd23c'],['GELATERIA','#2f7f78','#ffffff'],['PARRUCCHIERE','#5a3e6b','#f4d7e6'],['OTTICA','#2e5e3f','#ffffff'],['PIZZERIA','#a8452a','#fff1cf'],['COMPRO ORO','#c09a2b','#2a2010'],['AFFITTASI','#54606a','#ffffff'],
- // Le tre della mod: vedi Ads.OwnShops.
- ['MERCATO COPERTO','#2f6b4f','#fff4d6'],['MOBILI DEL CORSO','#6b3a22','#f3e6c4'],['IL SOTTOBANCO','#9a7a50','#2a2010'],
- // La stazione: vedi PoliceHouse.
- ['POLIZIA','#1f4f8a','#ffffff'],
- // Negozi veri, solo i nomi, nell'ordine di Ads.Named.
- ["13 GOBBI PUB",'#7a2f28','#f3e6c4'],["AL NUMERO NOVE",'#2f6b4f','#fff4d6'],["ARCHETTO PIZZA TAXI",'#1f3f66','#ffffff'],["BAR GALLERY CAFE",'#b98232','#fff4d6'],["BISTROT 19",'#3d4a50','#ffd23c'],["CAFFÈ CARDUCCI",'#5a3e6b','#f4d7e6'],["CAFFÈ RICASOLI",'#8a2230','#ffffff'],["CANAPONE",'#2f7f78','#ffffff'],["CAPOLINARO",'#e8dcc0','#4a2f1c'],["COMIX CAFÉ",'#2b2b2b','#e9c46a'],["FARMACIA BILLI",'#a8452a','#fff1cf'],["FARMACIA SEVERI",'#54606a','#ffffff'],["GAMEPEOPLE",'#7a2f28','#f3e6c4'],["HOTEL BASTIANI",'#2f6b4f','#fff4d6'],["I BORGIA",'#1f3f66','#ffffff'],["IL MATTARELLO",'#b98232','#fff4d6'],["IL MELOGRANO",'#3d4a50','#ffd23c'],["IRISH SOUL PUB",'#5a3e6b','#f4d7e6'],["JAB",'#8a2230','#ffffff'],["L'ETRUSCO",'#2f7f78','#ffffff'],["L'UVA E IL MALTO",'#e8dcc0','#4a2f1c'],["LA BOCCA DELLA VERITÀ",'#2b2b2b','#e9c46a'],["LA LUNA",'#a8452a','#fff1cf'],["POKE FLASH",'#54606a','#ffffff'],["QB - BAR LIBRERIA",'#7a2f28','#f3e6c4'],["RUDENESS",'#2f6b4f','#fff4d6'],["SAN MARTINO CAFÉ",'#1f3f66','#ffffff'],["SOL CAFFÈ",'#b98232','#fff4d6'],["TEATRO DEGLI INDUSTRI",'#3d4a50','#ffd23c']];
+// Le tre della mod (Ads.OwnShops), la stazione (PoliceHouse), poi i negozi veri di signs.js.
+const shops=[{text:'Mercato Coperto',small:'alimentari',look:'board',font:'syl',back:'#2f6b4f',ink:'#fff4d6'},{text:'Il Rigattiere',small:'mobili e altro',look:'wood',font:'pal',back:'#6b3a22',ink:'#f3e6c4'},{text:'IL SOTTOBANCO',small:'',look:'wood',font:'pri',back:'#9a7a50',ink:'#2a2010'},{text:'POLIZIA',small:'',look:'police',font:'imp',back:'#1f4f8a',ink:'#ffffff'},...SIGNS];
+// Carattere, peso, stile.
+const FONTS={imp:['Impact',400],abk:['Arial Black',900],bah:['Bahnschrift',400],bac:['Bahnschrift Condensed',700],fra:['Franklin Gothic Medium',400],tre:['Trebuchet MS',700],ver:['Verdana',700],seb:['Segoe UI Black',900],sel:['Segoe UI Light',300],cor:['Corbel',700],can:['Candara',700],rub:['Rubik',700],geo:['Georgia',700],pal:['Palatino Linotype',700],con:['Constantia',700],cam:['Cambria',700],sit:['Sitka Display',600],lib:['Linux Libertine Display G',400],tim:['Times New Roman',700],syl:['Sylfaen',400],gab:['Gabriola',700],scr:['Segoe Script',700],pri:['Segoe Print',700],ink:['Ink Free',700],mvb:['MV Boli',400],com:['Comic Sans MS',700],cou:['Courier New',700],cas:['Cascadia Mono',600],luc:['Lucida Console',400],bio:['Linux Biolinum G',700],alg:['Frank Ruehl CLM',700],sma:['Gentium Basic',700,'font-variant:small-caps'],jav:['Javanese Text',400],sho:['Reem Kufi',700]};
+const pen=document.createElement('canvas').getContext('2d');
+// Una riga centrata in y, alta al massimo h e larga al massimo w: misurata sull'inchiostro, che ogni carattere ha un'altezza sua.
+function line(text,font,x,y,w,h,fill,extra=''){
+ const [family,weight,css='']=FONTS[font];
+ pen.font=weight+' 100px "'+family+'"';const m=pen.measureText(font=='sma'?text.toUpperCase():text);
+ const up=m.actualBoundingBoxAscent,down=m.actualBoundingBoxDescent,wide=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
+ const size=Math.min(h/(up+down),w/wide)*100;
+ return '<text x="'+x+'" y="'+(y+(up-down)/2*size/100)+'" style="font-family:\''+family+'\';font-weight:'+weight+';font-size:'+size+'px;'+css+'" fill="'+fill+'" '+extra+'>'+text.replace(/&/g,'&amp;')+'</text>';
+}
+const mix=(c,to,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+to*k).toString(16).padStart(2,'0')).join('');
+function sign(s,i){
+ const {look,font,back:b,ink:c}=s,two=!!s.small,narrow=look=='oval'?350:look=='board'?404:416;
+ const top=two?44:54,tall=(two?50:62)-(look=='bands'?6:0);
+ // Il testo piccolo sta in un carattere semplice, che si legga da lontano.
+ const text=(fill,e='')=>line(s.text,font,228,top,narrow,tall,fill,e)+(two?line(s.small,'tre',228,86,narrow*.8,18,fill,e?'opacity=".9"':''):'');
+ const g=id=>'url(#'+id+i+')';
+ if(look=='police')return R(0,0,456,108,b)+R(6,6,444,96,'none','stroke="'+c+'" stroke-width="3" opacity=".6"')+T(228,83,80,c,'POLIZIA','','textLength="350"');
+ if(look=='board')return R(0,0,456,108,b)+R(7,7,442,94,'none','stroke="'+c+'" stroke-width="3" opacity=".7" rx="'+[0,12,4][i%3]+'"')+text(c);
+ if(look=='box')return R(0,0,456,108,mix(c,0,.25))+R(8,8,440,92,b,'rx="10"')+text(c)+(i%2&&!two?R(8,92,440,8,c):'');
+ if(look=='neon')return R(0,0,456,108,b)+'<filter id="n'+i+'" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="7"/></filter><g filter="'+g('n')+'" opacity=".95">'+text(c)+'</g>'+text(mix(c,255,.45))+(i%2?R(10,10,436,88,'none','stroke="'+c+'" stroke-width="3" rx="16"'):'');
+ if(look=='gold')return R(0,0,456,108,b)+'<linearGradient id="g'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+mix(c,255,.35)+'"/><stop offset=".5" stop-color="'+c+'"/><stop offset="1" stop-color="'+mix(c,0,.3)+'"/></linearGradient>'+R(0,4,456,3,c)+R(0,101,456,3,c)+text(g('g'));
+ if(look=='relief')return R(0,0,456,108,b)+'<g transform="translate(3 4)" opacity=".45">'+line(s.text,font,228,top,narrow,tall,'#000000')+'</g>'+text(c);
+ if(look=='bands')return R(0,0,456,108,b)+R(0,0,456,10,c)+R(0,98,456,10,c)+text(c);
+ if(look=='wood')return R(0,0,456,108,b)+[0,1,2].map(k=>R(0,36*k,456,34,mix(b,k%2?255:0,.07))+R(0,36*k+34,456,2,mix(b,0,.5))).join('')+[14,442].map(x=>C(x,16,4,mix(b,0,.55))+C(x,92,4,mix(b,0,.55))).join('')+text(c);
+ if(look=='oval')return R(0,0,456,108,mix(b,0,.4))+E(228,54,220,48,b)+E(228,54,211,42,'none','stroke="'+c+'" stroke-width="2.5"')+text(c);
+ return R(0,0,456,108,b)+text(c);
+}
 let id=0;
 function put(x,y,w,h,vw,vh,body,paper){id++;
- const f=paper?`<filter id="f${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${paper==2?'.02 .3':'.035'}" numOctaves="4" seed="${id}"/><feColorMatrix values="0 0 0 0 .16  0 0 0 0 .13  0 0 0 0 .1  0 0 0 2.6 -1.25"/></filter>`
+ const f=paper?`<filter id="f${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${paper>=2?'.02 .3':'.035'}" numOctaves="4" seed="${id}"/><feColorMatrix values="0 0 0 0 .16  0 0 0 0 .13  0 0 0 0 .1  0 0 0 2.6 -1.25"/></filter>`
   :`<filter id="f${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="${id}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>`;
- const inner=paper?`<g style="filter:saturate(.72) brightness(.9)">${body}</g>`+R(0,0,vw,vh,'#fff',`filter="url(#f${id})" opacity=".32"`):`<g filter="url(#f${id})">${body}</g>`;
+ const inner=paper?`<g style="filter:saturate(${paper>1?.88:.72}) brightness(${paper>2?1:.9})">${body}</g>`+R(0,0,vw,vh,'#fff',`filter="url(#f${id})" opacity="${paper>2?.1:paper>1?.22:.32}"`):`<g filter="url(#f${id})">${body}</g>`;
  return `<svg style="left:${x}px;top:${y}px" width="${w}" height="${h}" viewBox="0 0 ${vw} ${vh}">${f}${inner}</svg>`;}
 let out='';
 posters.forEach((p,i)=>out+=put(8+i%5*408,8+Math.floor(i/5)*560,384,544,384,544,p,1));
 writings.forEach((p,i)=>{const k=13+(i>>1);out+=put(8+k%5*408,8+Math.floor(k/5)*560+(i&1)*280,384,264,384,264,p,0)});
-shops.forEach(([t,b,c],i)=>out+=put(8+i%5*408,1692+Math.floor(i/5)*118,384,91,456,108,R(0,0,456,108,b)+R(6,6,444,96,'none',`stroke="${c}" stroke-width="3" opacity=".6"`)+(t=='POLIZIA'?T(228,83,80,c,t,'','textLength="350"'):T(228,76,58,c,t,['','g','b'][i%3],t.length>9?'textLength="416" lengthAdjust="spacingAndGlyphs"':'')),2));
+shops.forEach((s,i)=>out+=put(8+i%5*408,1692+Math.floor(i/5)*100,384,91,456,108,sign(s,i),s.look=='neon'||s.look=='box'?3:2));
 document.getElementById('s').innerHTML=out;
 </script>

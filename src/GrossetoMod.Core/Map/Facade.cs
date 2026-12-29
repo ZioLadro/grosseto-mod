@@ -115,7 +115,7 @@ public sealed class Facade
         Block(curve[0].X, springing + Rise(arch, opening) * 0.8f, curve[^1].X, top, thick);
     }
 
-    public void Print(string name, float x0, float y0, float x1, float y1, float z = 0.03f) => Mesh.Print(name, Frame, x0, y0, x1, y1, z);
+    public void Print(string name, float x0, float y0, float x1, float y1, float z = 0.03f, bool lit = false) => Mesh.Print(name, Frame, x0, y0, x1, y1, z, lit);
 
     /// <summary>Rectangular teeth on top of a wall.</summary>
     public void Battlements(float y, float height, float thick, uint color, float tooth = 0.55f)

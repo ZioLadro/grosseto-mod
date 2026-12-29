@@ -242,7 +242,7 @@ internal sealed class TownWorld
         var skin = _skin!;
 
         // One small picture holds all the flat colours, so the small things are drawn with a single material.
-        const int side = 16;
+        const int side = 32;
         if (map.Colors.Count > side * side) throw new InvalidOperationException($"{map.Colors.Count} colours do not fit in the palette");
         var palette = Own(new Texture2D(side, side, TextureFormat.RGBA32, false) { name = "GrossetoPalette", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp });
         for (var i = 0; i < side * side; i++) palette.SetPixel(i % side, i / side, i < map.Colors.Count ? TownSkin.Tone(map.Colors[i]) : Color.magenta);

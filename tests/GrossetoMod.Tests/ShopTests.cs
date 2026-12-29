@@ -146,10 +146,32 @@ public static class ShopTests
     public static void RealShopsHaveOneSignEach()
     {
         var layout = OldTown.Plan(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json")));
-        Check.True(layout.Shops.Select(s => s.Name).OrderBy(n => n).SequenceEqual(Ads.Named.OrderBy(n => n)), "map.json and the sheet do not have the same shops");
-        foreach (var name in Ads.Named) Check.True(Town.Value.Pictures.Count(p => p.Name == RealShops.SignOf(name)) <= 1, $"{name} is there twice");
-        var missing = Ads.Named.Where(n => Town.Value.Pictures.All(p => p.Name != RealShops.SignOf(n))).ToList();
-        Check.True(missing.Count <= 5, $"no room for {string.Join(", ", missing)}");
+        foreach (var (name, _) in layout.Shops) Check.True(Signs.All.Any(s => s.Name == name), $"{name} of map.json has no sign");
+        var streets = layout.Streets.Select(s => s.Name).Concat(layout.Squares.Select(s => s.Name)).ToHashSet();
+        foreach (var sign in Signs.All)
+        {
+            Check.Equal(1, Town.Value.Pictures.Count(p => p.Name == RealShops.SignOf(sign.Name)));
+            Check.True(Ads.Names.Contains(RealShops.SignOf(sign.Name)), $"{sign.Name} is not drawn");
+            Check.True(sign.Street == "" || streets.Contains(sign.Street), $"{sign.Name}: there is no {sign.Street}");
+        }
+    }
+
+    public static void NoShopHasTheNameOfItsTrade()
+    {
+        var known = Ads.OwnShops.Append(PoliceHouse.Sign).Concat(Signs.All.Select(s => RealShops.SignOf(s.Name))).ToHashSet();
+        foreach (var p in Town.Value.Pictures.Where(p => p.Name.StartsWith("shop ") || p.Name.StartsWith("sign "))) Check.True(known.Contains(p.Name), $"{p.Name} is nobody's sign");
+    }
+
+    public static void MostShopsAreInTheirStreet()
+    {
+        var layout = OldTown.Plan(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json")));
+        var away = Signs.All.Where(s => s.Street != "").Where(s =>
+        {
+            var p = Town.Value.Pictures.First(p => p.Name == RealShops.SignOf(s.Name));
+            var at = new Vector2((p.A.X + p.B.X) / 2f + p.Out.X, (p.A.Z + p.B.Z) / 2f + p.Out.Z);
+            return !layout.Squares.Any(q => q.Name == s.Street && Outline.Contains(q.Outline, at)) && !layout.Streets.Any(l => l.Name == s.Street && Vector2.Distance(Streets.Nearest(at, l.Line), at) < l.Width / 2f + 6f);
+        }).Select(s => $"{s.Name} ({s.Street})").ToList();
+        Check.True(away.Count <= 30, $"{away.Count} away from their street: {string.Join(", ", away)}");
     }
 
     public static void OurSignsAreOnOurShopsOnly()

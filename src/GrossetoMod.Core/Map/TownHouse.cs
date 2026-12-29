@@ -241,18 +241,7 @@ public static class TownHouse
             for (var b = 0; b < bays; b++)
             {
                 float center = bay * (b + 0.5f), half = Math.Min(bay / 2f - 0.2f, 0.95f);
-                var (name, sign) = Ads.Shops[random.Next(Ads.Shops.Count)];
-                wall.Slab(center - half - 0.08f, 0f, center + half + 0.08f, 2.45f, 0.05f, Paint.DarkWood);
-                wall.Rect(center - half, 0.45f, center + half, 2.35f, 0.06f, Paint.Glass, Surface.Window);
-                mesh.At(Detail.Far, () =>
-                {
-                    wall.Rect(center - half, 0f, center + half, 2.35f, 0.06f, Paint.Glass, Surface.Window);
-                    wall.Rect(center - half, 2.5f, center + half, 2.95f, 0.06f, sign);
-                });
-                if (b % 2 == 0) wall.Rect(center - 0.03f, 0.05f, center + 0.03f, 2.35f, 0.07f, Paint.DarkWood);
-                else wall.Slab(center - half, 0.05f, center - 0.02f, 2.3f, 0.09f, Paint.Wood);
-                wall.Slab(center - half - 0.08f, 2.5f, center + half + 0.08f, 2.95f, 0.1f, sign);
-                wall.Print(name, center - half - 0.08f, 2.5f, center + half + 0.08f, 2.95f, 0.105f);
+                mesh.Windows.Add((new ShopWindow(wall, center, half + 0.08f, 2.5f, random.Next(12)), mesh.Rise));
             }
         }
     }
@@ -276,16 +265,7 @@ public static class TownHouse
                     wall.Rect(center - 0.015f, 0f, center + 0.015f, 2.5f, 0.075f, Paint.DarkWood);
                     break;
                 case 1 when style.Shops:
-                    var (name, sign) = Ads.Shops[random.Next(Ads.Shops.Count)];
-                    wall.Mesh.At(Detail.Far, () =>
-                    {
-                        wall.Rect(center - 0.75f, 0f, center + 0.75f, 2.45f, 0.06f, Paint.Glass, Surface.Window);
-                        wall.Rect(center - 0.8f, 2.55f, center + 0.8f, 2.95f, 0.06f, sign);
-                    });
-                    wall.Slab(center - 0.8f, 0f, center + 0.8f, 2.5f, 0.07f, Paint.DarkWood);
-                    wall.Rect(center - 0.7f, 0.5f, center + 0.7f, 2.4f, 0.08f, Paint.Glass, Surface.Window);
-                    wall.Slab(center - 0.8f, 2.55f, center + 0.8f, 2.95f, 0.1f, sign);
-                    wall.Print(name, center - 0.8f, 2.55f, center + 0.8f, 2.95f, 0.105f);
+                    wall.Mesh.Windows.Add((new ShopWindow(wall, center, 0.8f, 2.55f, random.Next(12)), wall.Mesh.Rise));
                     break;
                 default:
                     Window(wall, style, center, 1.15f, 0.8f, 1.2f, random, false);

@@ -89,8 +89,8 @@ public static class OldTown
         mesh.Doors.Clear();
         mesh.Doors.AddRange(doors);
         Stalls.Build(mesh, layout, rampart, lots);
+        RealShops.Open(mesh, layout, rampart.Covers);
         Covered.Remove(mesh);
-        RealShops.Name(mesh, layout);
         mesh.Tufts.AddRange(Meadow.Sow(mesh, Edge(layout.OuterWall, Outside + 32f)));
         Bushes(mesh, rampart);
         // Last: the street furniture keeps away from the places above, and the square is already furnished.
