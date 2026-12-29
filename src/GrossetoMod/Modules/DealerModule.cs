@@ -295,7 +295,8 @@ internal sealed class DealerModule : IGameModule
         var state = PartnerSave.State;
         var dealer = _dealer!.AsDealer;
         var done = new List<string>();
-        if (state.Goods.Any(g => g.Length > 0) && dealer.GetTotalInventoryItemCount() == 0)
+        // Not the total: the game itself brings back what did not fit in his pockets.
+        if (state.Goods.Any(g => g.Length > 0) && _dealer.Goods().Count == 0)
         {
             _dealer.TakeBack(state.Goods);
             done.Add($"{dealer.GetTotalInventoryItemCount()} items");

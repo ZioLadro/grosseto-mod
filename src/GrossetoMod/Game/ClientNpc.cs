@@ -4,6 +4,7 @@ using Il2CppScheduleOne.Avatar;
 using Il2CppScheduleOne.Core.Avatar;
 using Il2CppScheduleOne.Core.Weather;
 using Il2CppScheduleOne.Economy;
+using Il2CppScheduleOne.NPCs.Relation;
 using HarmonyLib;
 using S1API.Entities;
 using S1API.Economy;
@@ -199,6 +200,22 @@ internal sealed record ClientLook(string ClientId, string Name)
 
 internal enum Glasses { None, Clear, Dark }
 
+/// <summary>
+/// The game takes a free sample only to friends of a customer. Those nobody introduces are where one starts in Grosseto:
+/// everybody has heard of them.
+/// </summary>
+[HarmonyPatch(typeof(NPCRelationData), nameof(NPCRelationData.IsMutuallyKnown))]
+internal static class FirstClientsPatch
+{
+    [HarmonyPostfix]
+    private static void Known(NPCRelationData __instance, ref bool __result)
+    {
+        if (__result || __instance.NPC is not { } npc || npc == null || npc.ID is not { } id || !id.StartsWith(ClientLook.Prefix)) return;
+        var client = id[ClientLook.Prefix.Length..];
+        __result = ClientBook.Profiles.Any(p => p.Id == client && p.IntroducedBy.Length == 0);
+    }
+}
+
 /// <summary>The game's own requests from our clients follow this mod's limits. Everybody else is left alone.</summary>
 [HarmonyPatch(typeof(Customer))]
 internal static class ClientRequestsPatch
@@ -209,7 +226,15 @@ internal static class ClientRequestsPatch
     /// <summary>Clients cannot walk to Hyland Point to ask in person.</summary>
     [HarmonyPatch(nameof(Customer.ShouldTryApproachPlayer)), HarmonyPrefix]
     private static bool ShouldTryApproachPlayer(Customer __instance, ref bool __result) =>
-        Allow(__instance, ref __result) && (IdOf(__instance) == null || GameApi.AnyPlayer(TownWorld.IsInside));
+        Allow(__instance, ref __result) && GameApi.AnyPlayer(at => InReach(__instance, at));
+
+    /// <summary>The same when there are players in both places.</summary>
+    [HarmonyPatch(nameof(Customer.RequestProduct), typeof(Il2CppScheduleOne.PlayerScripts.Player)), HarmonyPrefix]
+    private static bool RequestProduct(Customer __instance, Il2CppScheduleOne.PlayerScripts.Player target) =>
+        target == null || InReach(__instance, target.PlayerBasePosition);
+
+    /// <summary>Nobody goes from one place to the other on foot, whoever lives in Hyland Point included.</summary>
+    private static bool InReach(Customer customer, Vector3 player) => TownWorld.IsInside(player) == (IdOf(customer) != null);
 
     /// <summary>The game pays more for a delivery in the rain, but no weather of its own reaches the town: without this the deal breaks off halfway.</summary>
     [HarmonyPatch(nameof(Customer.ProcessHandover)), HarmonyPrefix]

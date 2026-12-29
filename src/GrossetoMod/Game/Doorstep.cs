@@ -61,7 +61,7 @@ internal static class Doorstep
         return shortest < float.MaxValue;
     }
 
-    private static float LengthOf(NavMeshPath path)
+    public static float LengthOf(NavMeshPath path)
     {
         var length = 0f;
         var corners = path.corners;

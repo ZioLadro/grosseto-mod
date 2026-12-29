@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.24.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.25.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -15,7 +15,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 
 ## Cosa aggiunge
 
-- **Clienti di Grosseto.** Venti clienti vivono nel centro storico, ognuno con casa, orari, gusti, soldi e modi suoi. Si sbloccano come quelli di Hyland Point: nella regione "Grosseto" dei Contatti cominci da Fedem, GG e Ciaccino con un campione gratuito, poi ogni cliente ti presenta altri. Di sera bussa a casa loro. Ordinano via messaggio e li incontri in un punto della città. Se vendi hashish lo chiedono in circa 7 ordini su 10, e lo pagano il 15% in più.
+- **Clienti di Grosseto.** Venti clienti vivono nel centro storico, ognuno con casa, orari, gusti, soldi e modi suoi. Si sbloccano come quelli di Hyland Point: nella regione "Grosseto" dei Contatti cominci da Fedem, GG e Ciaccino con un campione gratuito, poi ogni cliente ti presenta altri. Di sera bussa a casa loro. Ordinano via messaggio e li incontri in un punto della città. Se sei a Grosseto, a volte ti cercano di persona. Se vendi hashish lo chiedono in circa 7 ordini su 10, e lo pagano il 15% in più.
 - **Visite a domicilio.** Un cliente di Grosseto con relazione da 3 in su viene anche a casa tua. Puoi accettare, chiedere di più, rimandare o rifiutare. Se accetti scegli dove, poi avvicinati al cliente alla porta e premi E. Sotto 2,5 le visite si fermano finché la relazione non torna a 3. Il cliente te lo scrive.
 - **Numeri sconosciuti.** I clienti di Grosseto non si firmano: vedi solo le ultime tre cifre del loro numero, sempre le stesse, e scopri chi sono incontrandoli. A relazione 5 il cliente si presenta e resta in rubrica per sempre, con nome e ritratto.
 - **Dude, spacciatore di Grosseto.** Con relazione 5 e 40 unità vendute a lui, Dude ti scrive e si offre di lavorare per te. L'avanzamento è sulla sua scheda nei Contatti. Per assumerlo vai a parlargli e pagalo $2.000 in contanti. Da lì è uno spacciatore come quelli del gioco: gli assegni i clienti dall'app Dealers, gli dai la merce, ritiri i contanti, e lui tiene il 20%. Serve solo clienti di Grosseto. È affidabile ma lento: parte per ogni consegna con 45 minuti di gioco di ritardo. Da quel momento non compra più. La conversazione continua nello stesso contatto.
@@ -28,8 +28,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Alimentari Maremma) con del cibo (Gas-Mart o Alimentari Maremma): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
 - **Video poker.** Compra il portatile in ferramenta o da Mobili del Corso, posalo e premi E.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. In Via Galilei c'è un appartamento in vendita a $15.000, che si paga dal conto in banca. La città è anche sulla mappa del telefono.
-
-- **Hashish (in costruzione).** Ogni cima di weed raccolta lascia anche uno scarto, della stessa qualità. Quelli dei botanici finiscono nel contenitore di destinazione del vaso, o in quello delle provviste, se c'è posto. Setaccio e pressa manuale sono in ferramenta e da Mobili del Corso, la pressa automatica solo al Sottobanco:
+- **Hashish.** Ogni cima di weed raccolta lascia anche uno scarto, della stessa qualità. Quelli dei botanici finiscono nel contenitore di destinazione del vaso, o in quello delle provviste, se c'è posto. Setaccio e pressa manuale sono in ferramenta e da Mobili del Corso, la pressa automatica solo al Sottobanco:
   1. **Setaccio**: prepara fino a 20 scarti alla volta. Trascinalo a destra e a sinistra.
   2. **Pressa manuale**: con 5 weed e 10 scarti setacciati fa da 2 a 6 pezzi di hash, secondo la qualità. Metti il pacchetto sotto la piastra, poi tieni nel verde il calore (manopola) e la pressione (leva). Una pressata perfetta dà un pezzo in più, una scarsa uno in meno.
   3. **Pressa automatica** (dal grado Enforcer): stesse dosi, ma mette in coda fino a 8 cicli da un'ora di gioco e lavora da sola, anche mentre dormi. Niente minigioco, quindi niente pezzo in più. Una varietà e una qualità alla volta; va svuotata prima di riprenderla.
@@ -83,7 +82,7 @@ Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti,
 
 ## Togliere la mod
 
-**Se hai comprato l'appartamento, prima svuotalo.** La partita si carica anche senza la mod, ma appena la salvi l'appartamento e i mobili al suo interno vanno persi, insieme agli oggetti della mod. Fai prima una copia dei salvataggi.
+**Se hai comprato l'appartamento, prima svuotalo.** La partita si carica anche senza la mod, ma appena la salvi l'appartamento e i mobili al suo interno vanno persi, insieme a tutto quello che è della mod: progressi con i clienti, gatti, hashish e macchine. Rimettendola, si ricomincia da capo a Grosseto; il resto della partita non cambia. Fai prima una copia dei salvataggi.
 
 Se Dude lavora per te, ritira prima merce e contanti: senza la mod si perdono al primo salvataggio.
 
@@ -100,6 +99,8 @@ Dalla 0.21.0 la pressa automatica non si vende più in ferramenta, ma al Sottoba
 ## Limiti conosciuti
 
 - Uno spacciatore di Hyland Point non può raggiungere Grosseto, quindi i clienti di Grosseto non compaiono nel suo elenco. Li serve solo Dude.
+- Se Dude ha tre consegne nella stessa fascia oraria, o se dormi durante una consegna notturna, può perderne una.
+- La finestra di consegna del gioco mostra il nome del cliente anche quando non si è ancora presentato.
 - Con Dude assunto, a ogni caricamento S1API scrive nel log un avviso `Dealer_Load_Prefix failed`: è innocuo, la mod completa il caricamento da sola.
 - Se carichi una partita con `EnableMap` o `EnableClients` spento, gli appuntamenti già fissati a Grosseto scadono.
 - Non si entra negli edifici di Grosseto, tranne l'appartamento, la Fortezza e il chiostro di San Francesco.
@@ -131,6 +132,6 @@ Crediti e licenze: [CREDITS.md](CREDITS.md).
 
 ## In English
 
-Twenty customers who live in the old town of Grosseto and unlock like those of Hyland Point, visits at your door, police stings by text message, a customer who ends up working for you as a dealer, two cats, a video poker laptop, three shops (one of them a black market), a police station with officers on foot, and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.8f10 and, more briefly, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
+Twenty customers who live in the old town of Grosseto and unlock like those of Hyland Point, visits at your door, police stings by text message, a customer who ends up working for you as a dealer, two cats, a video poker laptop, three shops (one of them a black market), a police station with officers on foot, and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
 
-Back up your saves, install MelonLoader and S1API.Forked, then copy `GrossetoMod.dll` into the game's `Mods` folder. For English texts set `Language = "en"` in `UserData\GrossetoMod.cfg` while the game is closed. Before removing the mod, empty the flat in Grosseto: saving without the mod deletes the flat and its furniture.
+Back up your saves, install MelonLoader and S1API.Forked, then copy `GrossetoMod.dll` into the game's `Mods` folder. For English texts set `Language = "en"` in `UserData\GrossetoMod.cfg` while the game is closed. Before removing the mod, empty the flat in Grosseto: saving without the mod deletes the flat, its furniture and all progress made in Grosseto.

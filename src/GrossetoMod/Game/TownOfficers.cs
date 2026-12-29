@@ -80,6 +80,8 @@ internal sealed class TownOfficers
             model.name = $"GrossetoMod_Officer{i + 1}";
             model.SetActive(true);
             Undress(model);
+            // The game wakes up everything they can do and then turns off what is not for them. Without that, knocking them out is an error.
+            foreach (var ability in model.GetComponentsInChildren<Il2CppScheduleOne.NPCs.Behaviour.Behaviour>(true)) ability.gameObject.SetActive(true);
             var officer = model.GetComponent<PoliceOfficer>();
             // The card with name and looks is a file of the game: ours is a copy.
             var card = Object.Instantiate(from._defaultNPCData);

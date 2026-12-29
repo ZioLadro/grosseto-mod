@@ -99,6 +99,7 @@ internal sealed class TownWorld
         _ground = new GameObject("GrossetoMod_Ground");
         _ground.transform.position = Origin;
         _ground.AddComponent<MeshCollider>().sharedMesh = _solid;
+        TownPhysics.Widen();
         Bake(_solid);
         _log.Msg($"Town: ground ready, {map.Solid.Count / 3} triangles, waited {drawn} ms for the shapes, {clock.ElapsedMilliseconds - drawn} ms for the rest");
     }
@@ -109,6 +110,7 @@ internal sealed class TownWorld
         _baking.Clear();
         foreach (var ground in _navigation) NavMesh.RemoveNavMeshData(ground);
         _navigation.Clear();
+        TownPhysics.Restore();
         if (_ground != null) Object.Destroy(_ground);
         if (_solid != null) Object.Destroy(_solid);
         _ground = null;

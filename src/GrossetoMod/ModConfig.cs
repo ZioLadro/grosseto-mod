@@ -135,7 +135,7 @@ internal sealed class ModConfig
         _dealerRelation = category.CreateEntry("DealerRelation", 5f, description: "From 0 to 5: the relation Dude asks for as well");
         _dealerFee = category.CreateEntry("DealerFee", 2000, description: "What you pay Dude to hire him, in cash");
         _dealerCut = category.CreateEntry("DealerCutPercent", 20, description: "What Dude keeps of every sale");
-        _dealerLate = category.CreateEntry("DealerLateMinutes", 45, description: "Dude takes it easy: game minutes he lets go by before he leaves for a delivery. He never misses one because of this");
+        _dealerLate = category.CreateEntry("DealerLateMinutes", 45, description: "Dude takes it easy: game minutes he lets go by before he leaves for a delivery. He hardly ever misses one because of this");
         _dealerKey = category.CreateEntry("DebugDealerKey", Key.Numpad1, description: "Dude has everything he asks for before he works for you");
         category.SaveToFile(false);
     }

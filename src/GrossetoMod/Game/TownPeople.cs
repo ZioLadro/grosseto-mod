@@ -7,6 +7,7 @@ using Il2CppScheduleOne.Doors;
 using Il2CppScheduleOne.Economy;
 using Il2CppScheduleOne.Localization;
 using Il2CppScheduleOne.Map;
+using Il2CppScheduleOne.NPCs;
 using MelonLoader;
 using UnityEngine;
 using UnityEngine.Localization;
@@ -30,6 +31,7 @@ internal static class TownPeople
         var homes = AddHouses();
         var meetings = AddMeetings(texts);
         _root.SetActive(true);
+        AddSteps();
 
         var region = Singleton<Map>.Instance.GetRegionData((EMapRegion)(int)ClientBook.Region.Value);
         if (region == null) throw new InvalidOperationException("the town is not on the game's list of regions");
@@ -39,6 +41,7 @@ internal static class TownPeople
 
     public static void Forget()
     {
+        TakeStepsAway();
         if (_root != null) Object.Destroy(_root);
         _root = null;
         ShopHouses.Clear();
@@ -50,6 +53,30 @@ internal static class TownPeople
 
     /// <summary>The id of the building behind a shop, or null without the town.</summary>
     public static string? ShopHouse(string shop) => ShopHouses.GetValueOrDefault(shop);
+
+    /// <summary>
+    /// Whoever looks for the player in person first appears at the nearest of these points, and the game only has them in
+    /// Hyland Point. In the town people come out of the houses.
+    /// </summary>
+    private static void AddSteps()
+    {
+        if (NetworkSingleton<NPCManager>.Instance is not { } people || people == null) throw new InvalidOperationException("the game has no list of its people yet");
+        var steps = new List<Transform>();
+        foreach (var (client, _) in ClientBook.Homes)
+        {
+            var step = new GameObject("Step " + client).transform;
+            step.SetParent(_root!.transform, false);
+            step.position = ClientBook.Doorstep(client);
+            steps.Add(step);
+        }
+        people._npcsWarpPoints = new Il2CppReferenceArray<Transform>(people._npcsWarpPoints.Concat(steps).ToArray());
+    }
+
+    private static void TakeStepsAway()
+    {
+        if (_root == null || NetworkSingleton<NPCManager>.Instance is not { } people || people == null || people._npcsWarpPoints == null) return;
+        people._npcsWarpPoints = new Il2CppReferenceArray<Transform>(people._npcsWarpPoints.Where(p => p != null && p.parent != _root.transform).ToArray());
+    }
 
     private static int AddHouses()
     {

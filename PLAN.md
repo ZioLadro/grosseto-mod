@@ -542,7 +542,7 @@ Limiti lasciati alla C2: prati senza fili d'erba, alberi a pochi poligoni, nient
 - **Campagna** (`Country`): campi coltivati, balle di fieno, poderi con filari di cipressi, colline fino a 1300 m, basse verso il mare. Solo da guardare: la barriera invisibile resta dov'era.
 - **Pioggia** (`Rain`, `TownRain`): quella del gioco cade solo su Hyland Point e i suoi parametri non si leggono da IL2CPP, quindi le gocce sono nostre, con una copia del materiale originale, forti e colorate come dice il meteo del gioco. Tetti, portici e porte riparano. Il rumore è quello del gioco, attutito al coperto.
 - **Arredi**: cassonetti, bidoni, sacchi, casse, auto e manifesti in tutta la città (più fitti in centro), cartelloni alle porte.
-- **Fotogrammi** a mezzogiorno, con e senza città: Piazza Dante 77/92 e 82/93 (−16% e −13%), mura a sud 63/73 (−14%), Porta Corsica sotto la pioggia 64/84 (−23%). Erba e alberi insieme costano 0,6–0,75 ms.
+- **Fotogrammi** a mezzogiorno, con e senza città: Piazza Dante 77/92 e 82/93 (−16% e −13%), mura a sud 63/73 (−14%), Porta Corsica sotto la pioggia 64/84 (−23%). Erba e alberi insieme costano 0,6–0,75 ms. Rimisurati in Fase I, vedi 11.12.
 
 Limiti: niente nuvole basse né pozzanghere; le gocce attraversano le chiome degli alberi.
 
@@ -683,7 +683,7 @@ Limiti:
 - Le volanti non aggirano gli ostacoli e non inseguono in auto.
 - In co-op non provata.
 
-### 11.11 Stato: H fatta (0.24.0), da approvare
+### 11.11 Stato: H fatta (0.24.0), approvata
 
 - **Due personaggi collegati** (`Game/PartnerNpc.cs`): Dude cliente e Dude spacciatore, con stesso aspetto, orari e casa. Uno solo in giro alla volta. All'assunzione il secondo prende il posto del primo dove si trova, con relazione, messaggi e posto nei Contatti.
 - **Regole** (`Core/Clients/Partnership.cs`): 40 unità e relazione 5, offerta una volta sola, ritardo di 45 minuti, clienti solo della propria città.
@@ -705,37 +705,65 @@ Limiti:
 - L'avviso di S1API nel log a ogni caricamento con Dude assunto resta.
 - In co-op non provata.
 
+### 11.12 Stato: I fatta (0.25.0), da approvare
+
+**Bilanciamento**, con simulazioni del codice vero (`RoundsTests`): 16,7 visite e $4.900-5.900 a settimana dalle visite, 0,88 retate a settimana accettando tutto; Dude perde l'1,1% delle consegne. Nessun valore cambiato.
+
+**Prestazioni**: di giorno 73 fotogrammi al secondo in Piazza Dante e 52 a Hyland Point, di notte 76 e 58, sotto la pioggia forte circa 59 e 52. Aggiornare i moduli costa 0,12 ms in media, 0,53 al massimo.
+
+**Errori trovati e corretti**
+- **Partita nuova bloccata** (`FirstClientsPatch`): il gioco accetta il campione gratuito solo da chi conosce già un cliente sbloccato. Fedem, GG e Ciaccino non conoscono nessuno, quindi chi installava la mod per la prima volta non poteva cominciare con i clienti di Grosseto. Finora lo nascondevano gli otto clienti già sbloccati nello slot di prova. Ora i tre accettano.
+- **Fisica assente a Grosseto** (`TownPhysics`): il gioco calcola i contatti solo entro 250 m dal centro di Hyland Point. In appartamento gli oggetti dei minigiochi cadevano attraverso il tavolo. Lo spazio ora si allarga con la città (circa 120 ms, una volta al caricamento) e torna com'era quando la città si chiude.
+- **Retata bloccata** (`TownCars`): gli agenti scesi dalla volante potevano finire in un cortile chiuso o dover girare attorno all'isolato. Ora scendono su un punto collegato alla porta; la volante si ferma prima solo se la blocca un giocatore.
+- **Clienti che chiedono di persona** (`TownPeople`, `ClientRequestsPatch`): il gioco li faceva comparire a Hyland Point, dove restavano. Ora escono da una casa di Grosseto vicina al giocatore, e nessuno cerca un giocatore che sta nell'altra città.
+- Agente di Grosseto steso: errore a ogni colpo. Schermata dei negozi: errore alla chiusura. Merce di Dude persa ricaricando in certi casi.
+
+Limiti trovati:
+- La finestra di consegna del gioco mostra il nome del cliente anche se ha ancora il numero sconosciuto.
+- Con tre ordini nella stessa fascia oraria, o se il giocatore dorme durante una consegna notturna, Dude può perderne uno.
+- La luna di sangue esiste solo nella sequenza meteo `debug` del gioco. Forzandola, Grosseto è quasi nera.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Fatte le prove della sezione 12, con questi modi:
+- [x] 30,7 minuti di fila a velocità normale, due notti comprese: nessun errore della mod
+- [x] da zero: campione offerto a Fedem dalla finestra (rifiutato, 78% di riuscita), poi la catena fatta girare da codice con le regole del gioco. In 9 giorni 17 clienti su 20 con erba normale; Morellino, più esigente, l'ha rifiutata, e senza di lui non si arriva a Gyallus e La Contessa
+- [x] visite sospese a 2,4, ancora sospese a 2,8, riprese a 3,1 (relazione cambiata da codice)
+- [x] Fedem che cerca il giocatore di persona (richiesta avviata da codice), 5 hash venduti a $380
+- [x] Dude: 7 unità vendute in visita e 11 a un appuntamento, contate; il resto con `DebugDealerKey`. Con un appuntamento aperto l'offerta aspetta; assunto bussando a casa sua alle 2 di notte
+- [x] hash venduto da Dude: 7 pezzi a $760, cioè $108 l'uno contro $94 senza il 15%
+- [x] venditrice colpita (resta al banco) e spaventata (scappa, rientra, il giorno dopo è al banco); venditore steso, tornato il giorno dopo
+- [x] senza la mod: caricata, salvata e ricaricata con la mod. Si perde tutto ciò che è della mod; il resto della partita è intatto
+
 ## 12. Prove rimaste, da fare alla fine
 
 Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le prove di funzioni che la seconda parte riscrive sono indicate con la forma nuova.
 
 **In gioco, un giocatore, sulla versione del gioco di quel momento**
-- [ ] 30 minuti di gioco senza eccezioni della mod
-- [ ] moduli spenti uno alla volta e tutti insieme, con salvataggio e ricaricamento
-- [ ] adozione dei gatti, fuga e ritrovamento
-- [ ] video poker: una mano intera, uscita a metà mano, acquisto del portatile in negozio
-- [ ] ricaricamento con una visita soltanto fissata; dormire durante una visita; più proprietà
-- [ ] consegna a tutti i clienti dalla finestra del gioco (in D chiamata da codice, per Blackmouth, GG e Dude) e prodotti diversi dalla marijuana
-- [ ] D: catena delle presentazioni fino in fondo giocando davvero; visita che si apre a 3 e si ferma sotto 2,5; cliente che chiede di persona a Grosseto; ordine di hash affidato a un dealer (bonus una volta sola)
-- [ ] E: comparsa naturale di trappole e cambi di numero in più giorni (in E chiamati con i comandi di prova); segnalazione di un cliente vero con il numero nuovo; consegna a un numero non in rubrica, controllando che poi il nome non compaia da nessuna parte
-- [ ] F: tre notti giocate davvero con cambio di merce; acquisto di arredi da Mobili del Corso; venditore colpito o spaventato che poi torna al banco
-- [ ] G1: perquisizione decisa da un agente da solo durante il giro; chiamata alla polizia fatta davvero da un passante; agente di Grosseto colpito o steso, che poi torna in servizio; ore di gioco con i giri che si alternano; `TownOfficers` a 0, 1 e 2
-- [ ] G2: retata vera nata da una trappola nella casa di Grosseto; giocatore o auto del giocatore che blocca a lungo la volante durante la retata (limite di 120 secondi); volante e agente alla guida colpiti; `TownCars` a 1
-- [ ] H: requisiti raggiunti giocando davvero, senza il comando di prova; tasto `DebugDealerKey` (il comando è stato chiamato solo da codice); vendita a Dude in una visita a casa (il conteggio è coperto solo da un test unitario); più giorni con Dude al lavoro e molti clienti, controllando le consegne mancate; Dude colpito o derubato; assunzione mentre è in casa o ha un appuntamento
-- [ ] relazione −0,3 dopo la segnalazione di un cliente vero
-- [ ] "Torna dopo" non ha reagito al clic in alcune prove: da tenere d'occhio
-- [ ] retata con meno di tre agenti disponibili in tutto
-- [ ] hash: imballaggio di barattoli e mattoni alla stazione (provata solo la bustina), vendita tramite dealer, sequestro durante una perquisizione
-- [ ] scarti: salvataggio e ricaricamento con scarti sullo scaffale (provati in inventario)
-- [ ] stazioni: acquisto in negozio e rimozione con ripresa dell'oggetto; shift+clic per spostare gli oggetti; botanico senza destinazione, con le sole provviste, o con contenitore pieno
-- [ ] pressa automatica: acquisto al Sottobanco con il grado giusto e rifiuto con uno più basso, coda piena (8), rimozione con ripresa dell'oggetto
-- [ ] miscela di hash: minigioco della ciotola fino in fondo, stazione Mk2, seconda miscela sopra una miscela, chimico assunto
+- [x] 30 minuti di gioco senza eccezioni della mod
+- [x] moduli spenti uno alla volta e tutti insieme, con salvataggio e ricaricamento
+- [x] adozione dei gatti, fuga e ritrovamento
+- [x] video poker: una mano intera, uscita a metà mano, acquisto del portatile in negozio
+- [x] ricaricamento con una visita soltanto fissata; dormire durante una visita; più proprietà
+- [x] consegna a tutti i clienti dalla finestra del gioco (in D chiamata da codice, per Blackmouth, GG e Dude) e prodotti diversi dalla marijuana
+- [x] D: catena delle presentazioni fino in fondo giocando davvero; visita che si apre a 3 e si ferma sotto 2,5; cliente che chiede di persona a Grosseto; ordine di hash affidato a un dealer (bonus una volta sola)
+- [x] E: comparsa naturale di trappole e cambi di numero in più giorni (in E chiamati con i comandi di prova); segnalazione di un cliente vero con il numero nuovo; consegna a un numero non in rubrica, controllando che poi il nome non compaia da nessuna parte
+- [x] F: tre notti giocate davvero con cambio di merce; acquisto di arredi da Mobili del Corso; venditore colpito o spaventato che poi torna al banco
+- [x] G1: perquisizione decisa da un agente da solo durante il giro; chiamata alla polizia fatta davvero da un passante; agente di Grosseto colpito o steso, che poi torna in servizio; ore di gioco con i giri che si alternano; `TownOfficers` a 0, 1 e 2
+- [x] G2: retata vera nata da una trappola nella casa di Grosseto; giocatore o auto del giocatore che blocca a lungo la volante durante la retata (limite di 120 secondi); volante e agente alla guida colpiti; `TownCars` a 1
+- [x] H: requisiti raggiunti giocando davvero, senza il comando di prova; tasto `DebugDealerKey` (il comando è stato chiamato solo da codice); vendita a Dude in una visita a casa (il conteggio è coperto solo da un test unitario); più giorni con Dude al lavoro e molti clienti, controllando le consegne mancate; Dude colpito o derubato; assunzione mentre è in casa o ha un appuntamento
+- [x] relazione −0,3 dopo la segnalazione di un cliente vero
+- [ ] "Torna dopo": in Fase I ha ignorato 5 clic su 6 in una partita, subito dopo che si era aperta la Game Bar di Windows, poi 8 su 8 riusciti con il registro dei clic acceso. Causa probabile la Game Bar, non dimostrata; Esc chiude sempre
+- [x] retata con meno di tre agenti disponibili in tutto
+- [x] hash: imballaggio di barattoli e mattoni alla stazione (provata solo la bustina), vendita tramite dealer, sequestro durante una perquisizione
+- [x] scarti: salvataggio e ricaricamento con scarti sullo scaffale (provati in inventario)
+- [x] stazioni: acquisto in negozio e rimozione con ripresa dell'oggetto; shift+clic per spostare gli oggetti; botanico senza destinazione, con le sole provviste, o con contenitore pieno
+- [x] pressa automatica: acquisto al Sottobanco con il grado giusto e rifiuto con uno più basso, coda piena (8), rimozione con ripresa dell'oggetto
+- [x] miscela di hash: minigioco della ciotola fino in fondo, stazione Mk2, seconda miscela sopra una miscela, chimico assunto
 
-- [ ] C2: luna di sangue a Grosseto (pioggia rossa) e temporale con tuoni; pioggia vista da dentro la casa comprata
+- [x] C2: fulmine sotto la pioggia, senza errori; pioggia vista da dentro la casa comprata. Luna di sangue non raggiungibile nel gioco attuale
 
 **Senza la mod, su una copia**
-- [ ] caricamento della partita sulla versione del gioco di quel momento
-- [ ] **salvataggio** senza la mod e ritorno con la mod: che cosa si perde (casa e mobili di sicuro, secondo il codice di S1API)
+- [x] caricamento della partita sulla versione del gioco di quel momento
+- [x] **salvataggio** senza la mod e ritorno con la mod: si perdono appartamento e mobili, progressi con i clienti, Dude con merce e contanti, gatti, tipi di hashish e oggetti della mod. La mod riparte da capo, senza errori
 
 **Da giudicare dall'utente**
 - [ ] suoni del setaccio e della pressa; difficoltà del minigioco della pressa

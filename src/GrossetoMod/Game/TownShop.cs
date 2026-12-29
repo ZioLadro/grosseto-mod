@@ -58,6 +58,10 @@ internal sealed class TownShop
             if (copy.State != null) copy.State._defaultParent = null;
             // The original has already filled its shelves; the last child is not a listing.
             foreach (var old in copy.ListingContainer.GetComponentsInChildren<ListingUI>(true)) Object.DestroyImmediate(old.gameObject);
+            // The panels still count them, and the game stumbles on them when it comes back to this screen or looks for a button with the controller.
+            foreach (var panel in copy.GetComponentsInChildren<Il2CppScheduleOne.UIPanel>(true))
+                for (var i = (panel.selectables?.Count ?? 0) - 1; i >= 0; i--)
+                    if (panel.selectables![i] == null) panel.selectables.RemoveAt(i);
             copy.Listings = new Il2CppSystem.Collections.Generic.List<ShopListing>();
             foreach (var offer in offers)
             {
@@ -96,7 +100,16 @@ internal sealed class TownShop
 
     public void Hide()
     {
-        if (IsOpen) _shop.SetIsOpen(false);
+        if (!IsOpen) return;
+        try
+        {
+            _shop.SetIsOpen(false);
+        }
+        catch (Il2CppInterop.Runtime.Il2CppException e)
+        {
+            // The game can stumble on whatever screen was behind. Not a reason to lose all the shops.
+            MelonLoader.MelonLogger.Warning($"[GrossetoMod] {_shop.name} closed badly: {e.Message.Split('\n')[0]}");
+        }
     }
 
     public IEnumerable<(string id, int stock)> Stock()

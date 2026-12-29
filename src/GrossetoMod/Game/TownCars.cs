@@ -56,6 +56,10 @@ internal sealed class TownCars
         public Vector3 Pivot;
         public float Height, Since, Clear = float.MaxValue, NextLook, NextNear, Held, IgnoreUntil, DeafUntil, Steered;
         public readonly List<Transform> Near = new();
+        /// <summary>It is a player that stands in the way.</summary>
+        public bool ByPlayer;
+        /// <summary>The door of the raid.</summary>
+        public Vector3 Goal;
         public string? Wanted;
         public List<PoliceOfficer> Crew = new();
         public (Track Track, float Joined)? WayOut;
@@ -261,7 +265,43 @@ internal sealed class TownCars
     {
         var entry = car.Vehicle.driverEntryPoint;
         var at = entry != null ? entry.position : car.Vehicle.transform.position - car.Vehicle.transform.right * 1.6f;
-        return NavMesh.SamplePosition(at, out var hit, 3f, NavMesh.AllAreas) ? hit.position : at;
+        return OnStreet(car, at);
+    }
+
+    /// <summary>
+    /// In a narrow street the door of the car is beyond the wall, and inside the houses there is ground as well, with no
+    /// way out: the nearest place from where one can walk to the car.
+    /// </summary>
+    /// <param name="goal">Where they go next. A car that stands still closes a narrow street: on its far side they would walk around the houses.</param>
+    private static Vector3 OnStreet(Car car, Vector3 wanted, Vector3? goal = null)
+    {
+        if (!NavMesh.SamplePosition(car.Vehicle.transform.position, out var middle, 3f, NavMesh.AllAreas)) return wanted;
+        var path = new NavMeshPath();
+        bool Joined(Vector3 at, float reach, out Vector3 found)
+        {
+            var ground = NavMesh.SamplePosition(at, out var hit, reach, NavMesh.AllAreas);
+            found = hit.position;
+            return ground && NavMesh.CalculatePath(found, middle.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+        }
+        if (Joined(wanted, 1.5f, out var best) && goal == null) return best;
+        best = middle.position;
+        var nearest = float.MaxValue;
+        // Ahead and behind there is always room: 3.4 m is just beyond the bumpers.
+        foreach (var distance in new[] { 1.6f, 2.4f, 3.4f })
+            for (var i = 0; i < 12; i++)
+            {
+                if (!Joined(middle.position + Quaternion.Euler(0f, i * 30f, 0f) * car.Vehicle.transform.forward * distance, 0.5f, out var at)) continue;
+                float away;
+                if (goal is { } next)
+                {
+                    if (!NavMesh.CalculatePath(at, next, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+                    away = Doorstep.LengthOf(path);
+                }
+                else away = Vector3.Distance(at, wanted);
+                if (away >= nearest) continue;
+                (best, nearest) = (at, away);
+            }
+        return best;
     }
 
     /// <summary>The driver has seen somebody the police are looking for.</summary>
@@ -287,6 +327,7 @@ internal sealed class TownCars
     {
         var driver = car.Driver!;
         LeaveCar(car, driver);
+        ToStreet(car, driver);
         if (car.Wanted is { } wanted) driver.BeginFootPursuit_Networked(wanted, false);
         car.Wanted = null;
         Enter(car, Stage.Chasing);
@@ -298,6 +339,13 @@ internal sealed class TownCars
     {
         if (!officer.IsInVehicle) return;
         officer.ExitVehicle();
+    }
+
+    private static void ToStreet(Car car, PoliceOfficer officer, Vector3? goal = null)
+    {
+        var feet = officer.Movement.FootPosition;
+        var street = OnStreet(car, feet, goal);
+        if (Vector3.Distance(street, feet) > 0.5f) officer.Movement.Warp(street);
     }
 
     /// <summary>In the yard and empty, from wherever it is.</summary>
@@ -386,9 +434,12 @@ internal sealed class TownCars
         foreach (var other in _cars)
             if (other != car && other.Vehicle != null) Meets(car, other.Vehicle.transform.position, 2f, ref clear);
         car.Clear = clear;
+        car.ByPlayer = byPlayer;
         if (clear > 1f || byPlayer) car.Held = byPlayer && clear <= 1f ? car.Held + LookSeconds : 0f;
         else if ((car.Held += LookSeconds) > Patience)
         {
+            // It goes on. Only a player can make the officers get out, see RaidStops.
+            car.Held = 0f;
             car.Near.Clear();
             car.IgnoreUntil = Time.time + 4f;
         }
@@ -439,6 +490,7 @@ internal sealed class TownCars
         var into = TownPlan.Roads.Into(car.Index, Ground(door));
         car.WayOut = TownPlan.Roads.Outwards(car.Index, Ground(door));
         car.Drive = new Drive(into, RaidSpeed, PoliceRoads.Wheelbase);
+        car.Goal = NavMesh.SamplePosition(door, out var ground, 3f, NavMesh.AllAreas) ? ground.position : door;
         car.Crew = new List<PoliceOfficer> { driver };
         car.Crew.AddRange(TownOfficers.Free().Take(size - 1));
         crew.AddRange(car.Crew);
@@ -456,8 +508,12 @@ internal sealed class TownCars
     /// <returns>True once, when everybody has got out.</returns>
     public static bool RaidStops()
     {
-        if (_current?._cars.FirstOrDefault(c => c.Stage == Stage.ToRaid) is not { } car || !car.Drive!.Arrived && car.Held < Patience) return false;
-        foreach (var officer in car.Crew) LeaveCar(car, officer);
+        if (_current?._cars.FirstOrDefault(c => c.Stage == Stage.ToRaid) is not { } car || !car.Drive!.Arrived && !(car.ByPlayer && car.Held >= Patience)) return false;
+        foreach (var officer in car.Crew)
+        {
+            LeaveCar(car, officer);
+            ToStreet(car, officer, car.Goal);
+        }
         Enter(car, Stage.AtRaid);
         return true;
     }
