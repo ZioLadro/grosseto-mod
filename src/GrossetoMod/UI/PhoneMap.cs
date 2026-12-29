@@ -1,5 +1,6 @@
 using GrossetoMod.Core.Localization;
 using GrossetoMod.Core.Map;
+using GrossetoMod.Core.Shops;
 using GrossetoMod.Game;
 using HarmonyLib;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
@@ -29,11 +30,12 @@ internal sealed class PhoneMap
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
     private readonly Func<POI?> _flatMarker;
+    private readonly Func<bool> _shopsOpen;
     private readonly List<(Player player, RectTransform marker)> _players = new();
     private Task<TownChart>? _drawing;
     private Vector3 _flatDoor;
     private MapApp? _app;
-    private GameObject? _sheet, _button, _flat;
+    private GameObject? _sheet, _button, _flat, _shops;
     private Text? _buttonText;
     private CanvasGroup? _smallNames;
     private Texture2D? _picture;
@@ -41,11 +43,12 @@ internal sealed class PhoneMap
     private bool _town, _held, _failed;
 
     /// <param name="flatMarker">The game's marker of the flat, to copy the icon from.</param>
-    public PhoneMap(MelonLogger.Instance log, Localizer texts, Func<POI?> flatMarker)
+    public PhoneMap(MelonLogger.Instance log, Localizer texts, Func<POI?> flatMarker, Func<bool> shopsOpen)
     {
         _log = log;
         _texts = texts;
         _flatMarker = flatMarker;
+        _shopsOpen = shopsOpen;
     }
 
     /// <summary>Draws the plan in the background. Touches nothing of the game.</summary>
@@ -112,7 +115,7 @@ internal sealed class PhoneMap
         if (_button != null) Object.Destroy(_button);
         if (_sprite != null) Object.Destroy(_sprite);
         if (_picture != null) Object.Destroy(_picture);
-        _sheet = _button = _flat = null;
+        _sheet = _button = _flat = _shops = null;
         _sprite = null;
         _picture = null;
         _app = null;
@@ -127,6 +130,7 @@ internal sealed class PhoneMap
         _sheet!.SetActive(town);
         _buttonText!.text = town ? "Hyland Point" : "Grosseto";
         if (town) ShowFlat();
+        _shops!.SetActive(_shopsOpen());
         if (!focus) return;
         var player = GameApi.PlayerPosition;
         var here = TownWorld.IsInside(player);
@@ -155,10 +159,15 @@ internal sealed class PhoneMap
         foreach (var spot in chart.Spots) Name(app, spot.Main ? large : small, spot.Name, spot.At, spot.Main ? 30f : 15f);
         Name(app, small, "© OpenStreetMap contributors", TownChart.Middle - new System.Numerics.Vector2(0f, TownChart.Half - 5f), 14f);
         var stop = new System.Numerics.Vector2(PiazzaDante.BusStop.X, PiazzaDante.BusStop.Z);
-        var dot = Ui.Centered("Bus stop", large, new Color(1f, 0.8f, 0.3f), 11f, 11f);
-        dot.rectTransform.anchoredPosition = OnSheet(stop);
-        dot.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-        dot.raycastTarget = false;
+        Dot("Bus stop", large, new Color(1f, 0.8f, 0.3f), stop);
+        var shops = Group("Shops");
+        _shops = shops.gameObject;
+        foreach (var front in TownPlan.Map.Fronts.Where(f => TownShops.OnTheMap(f.Shop)))
+        {
+            var at = new System.Numerics.Vector2(front.Counter.X, front.Counter.Z);
+            Dot(front.Shop, shops, new Color(0.45f, 0.85f, 0.5f), at);
+            Name(app, shops, _texts.Get($"shop.{front.Shop}.name"), at - new System.Numerics.Vector2(0f, 4f), 15f);
+        }
         Name(app, large, _texts.Get("map.stop"), stop - new System.Numerics.Vector2(0f, 4f), 15f);
 
         var bar = app.appContainer.Find("Topbar") ?? throw new InvalidOperationException("the bar of the map is missing");
@@ -176,6 +185,14 @@ internal sealed class PhoneMap
             group.sizeDelta = Vector2.zero;
             return group;
         }
+    }
+
+    private static void Dot(string name, Transform parent, Color color, System.Numerics.Vector2 at)
+    {
+        var dot = Ui.Centered(name, parent, color, 11f, 11f);
+        dot.rectTransform.anchoredPosition = OnSheet(at);
+        dot.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        dot.raycastTarget = false;
     }
 
     private static void Name(MapApp app, Transform parent, string name, System.Numerics.Vector2 at, float size)

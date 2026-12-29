@@ -84,10 +84,12 @@ internal sealed class StationItems
         }
     }
 
-    public void AddToShops()
+    /// <param name="hidden">The automatic press is left to the black market of Grosseto.</param>
+    public void AddToShops(bool hidden)
     {
         foreach (var (id, item) in _definitions)
         {
+            if (hidden && id == AutoPressId) continue;
             ShopManager.AddToShops(item, HardwareStores);
             var sellers = string.Join(", ", ShopManager.FindShopsByItem(id).Select(s => s.Name));
             _log.Msg($"{id} sold by: {(sellers.Length == 0 ? "nobody" : sellers)}");

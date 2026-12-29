@@ -32,6 +32,9 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _hashKey;
     private readonly MelonPreferences_Entry<float> _hashPrice, _hashShare, _hashBonus, _sievePrice, _pressPrice, _autoPressPrice;
     private readonly MelonPreferences_Entry<int> _pressSeconds, _sieveSwings, _autoPressMinutes, _autoPressQueue;
+    private readonly MelonPreferences_Entry<Key> _marketKey;
+    private readonly MelonPreferences_Entry<int> _marketSurcharge, _marketNights, _marketShutMinutes, _marketPatrolMeters;
+    private readonly MelonPreferences_Entry<float> _marketTip, _marketScrapPrice;
     private readonly MelonPreferences_Entry<bool> _petsCanDie;
     private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours, _lostDays;
     private readonly MelonPreferences_Entry<int> _quietDays, _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds, _reportReward;
@@ -113,6 +116,13 @@ internal sealed class ModConfig
         _autoPressPrice = category.CreateEntry("AutoPressPrice", 3000f);
         _autoPressMinutes = category.CreateEntry("AutoPressMinutes", 60, description: "Game minutes for one cycle of the automatic press. In co-op the host's value counts");
         _autoPressQueue = category.CreateEntry("AutoPressQueue", 8, description: "Cycles that the automatic press can hold");
+        _marketKey = category.CreateEntry("DebugMarketKey", Key.Numpad0, description: "The black market opens at once for six hours, and you are there");
+        _marketSurcharge = category.CreateEntry("MarketSurchargePercent", 25, description: "How much more than in Hyland Point everything costs at the black market. In co-op keep the host's value");
+        _marketNights = category.CreateEntry("MarketNights", 3, description: "Nights before the black market changes its goods");
+        _marketShutMinutes = category.CreateEntry("MarketShutMinutes", 60, description: "Game minutes that a patrol keeps the black market shut");
+        _marketPatrolMeters = category.CreateEntry("MarketPatrolMeters", 25, description: "How near a patrol must come");
+        _marketTip = category.CreateEntry("MarketTipRelation", 2f, description: "From 0 to 5: from here on Blackmouth tells you about the black market");
+        _marketScrapPrice = category.CreateEntry("MarketScrapPrice", 4f, description: "Price of low quality weed scraps, before the surcharge");
         category.SaveToFile(false);
     }
 
@@ -161,6 +171,11 @@ internal sealed class ModConfig
     public int AutoPressQueue => Math.Clamp(_autoPressQueue.Value, 1, 100);
     public int PressSeconds => Math.Clamp(_pressSeconds.Value, 3, 60);
     public int SieveSwings => Math.Clamp(_sieveSwings.Value, 2, 60);
+    public Key MarketKey => _marketKey.Value;
+    public Core.Shops.MarketRules Market => new(Math.Clamp(_marketSurcharge.Value, 0, 1000) / 100.0, Math.Clamp(_marketNights.Value, 1, 100), Math.Clamp(_marketShutMinutes.Value, 1, 1440));
+    public float MarketPatrolMeters => Math.Clamp(_marketPatrolMeters.Value, 1, 200);
+    public float MarketTipRelation => _marketTip.Value;
+    public float MarketScrapPrice => Math.Max(1f, _marketScrapPrice.Value);
     public bool PetsCanDie => _petsCanDie.Value;
     public float FlatPrice => Math.Max(1f, _flatPrice.Value);
     public float BowlPrice => _bowlPrice.Value;

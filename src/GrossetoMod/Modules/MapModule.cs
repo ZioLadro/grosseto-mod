@@ -30,11 +30,14 @@ internal sealed class MapModule : IGameModule
         _texts = texts;
         _town = new TownWorld(log, adverts);
         _flat = new FlatDesk(log, texts, config, session);
-        _phone = new PhoneMap(log, texts, () => _flat.Marker);
+        _phone = new PhoneMap(log, texts, () => _flat.Marker, () => ShopsOpen());
         _meter = new FrameMeter(log, _town.Show);
     }
 
     public ModuleId Id => ModuleId.Map;
+
+    /// <summary>Whether the shops have a place on the phone's map.</summary>
+    public Func<bool> ShopsOpen { get; set; } = () => false;
 
     /// <summary>The bus runs, even if nobody has taken it yet.</summary>
     public bool Open => _running;
@@ -124,6 +127,13 @@ internal sealed class MapModule : IGameModule
         var place = _town.Places[_tour++ % _town.Places.Count];
         _log.Msg($"Tour: {place.Name}");
         _travel.Go(TownWorld.ToWorld(place.At), place.Degrees, () => { });
+    }
+
+    public void DebugGo(string place)
+    {
+        if (!_running) return;
+        var (_, at, degrees) = TownPlan.Map.Places.First(p => p.Name == place);
+        _travel.Go(TownWorld.ToWorld(at), degrees, BuildTown);
     }
 
     public void DebugMeasure() => _meter.Start();

@@ -21,6 +21,9 @@ namespace GrossetoMod.Game;
 /// </summary>
 internal static class GameApi
 {
+    /// <summary>0 Street Rat, 5 Enforcer, 10 Kingpin.</summary>
+    public static int Rank => NetworkSingleton<Il2CppScheduleOne.Levelling.LevelManager>.InstanceExists ? (int)NetworkSingleton<Il2CppScheduleOne.Levelling.LevelManager>.Instance.Rank : 0;
+
     /// <summary>A save is loaded and the local player exists.</summary>
     public static bool InGame =>
         Singleton<LoadManager>.InstanceExists

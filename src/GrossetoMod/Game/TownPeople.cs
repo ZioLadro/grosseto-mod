@@ -19,6 +19,7 @@ namespace GrossetoMod.Game;
 internal static class TownPeople
 {
     private static GameObject? _root;
+    private static readonly Dictionary<string, string> ShopHouses = new();
 
     public static void Create(MelonLogger.Instance log, Localizer texts)
     {
@@ -26,7 +27,7 @@ internal static class TownPeople
         _root = new GameObject("GrossetoMod_People");
         // Everything is filled in first and wakes up at the end: that is when the game registers it.
         _root.SetActive(false);
-        var homes = AddHomes();
+        var homes = AddHouses();
         var meetings = AddMeetings(texts);
         _root.SetActive(true);
 
@@ -40,22 +41,34 @@ internal static class TownPeople
     {
         if (_root != null) Object.Destroy(_root);
         _root = null;
+        ShopHouses.Clear();
     }
 
-    private static int AddHomes()
+    /// <summary>The id of the building behind a shop, or null without the town.</summary>
+    public static string? ShopHouse(string shop) => ShopHouses.GetValueOrDefault(shop);
+
+    private static int AddHouses()
     {
         var doors = Object.FindObjectsOfType<StaticDoor>(true);
         var model = doors.FirstOrDefault(d => d.IntObj != null && d.AccessPoint != null && d.KnockSound != null && d.EnterSound != null)
             ?? throw new InvalidOperationException("there is no door to copy");
         var number = 0;
-        foreach (var (client, place) in ClientBook.Homes)
+        foreach (var (client, place) in ClientBook.Homes) Add(ClientBook.HouseOf(client), place, ClientBook.Doorstep(client), 0, true);
+        var homes = number;
+        number = 0;
+        foreach (var front in TownPlan.Map.Fronts)
+            // Behind the counter nobody knocks: it opens when it opens.
+            ShopHouses[front.Shop] = Add(ClerkNpc.HouseOf(front.Shop), front.Door, TownWorld.ToWorld(front.Clerk), 100, false);
+        return homes;
+
+        string Add(string buildingName, MapMesh.Door place, Vector3 step, int series, bool knock)
         {
             number++;
-            var house = new GameObject(ClientBook.HouseOf(client));
+            var house = new GameObject(buildingName);
             house.transform.SetParent(_root!.transform, false);
             house.transform.SetPositionAndRotation(TownWorld.ToWorld(place.At), Quaternion.LookRotation(new Vector3(place.Out.X, place.Out.Y, place.Out.Z), Vector3.up));
             var building = house.AddComponent<NPCEnterableBuilding>();
-            building.BakedGUID = $"6f1b1a52-7c1e-4d0b-9a36-{number:000000000000}";
+            building.BakedGUID = $"6f1b1a52-7c1e-4d0b-9a36-{series + number:000000000000}";
             building._legacyName = house.name;
             var name = new LocalizableString();
             name.SetNonLocalizedString("Grosseto");
@@ -70,13 +83,14 @@ internal static class TownPeople
             door.transform.localRotation = Quaternion.identity;
             foreach (var renderer in door.GetComponentsInChildren<Renderer>(true)) renderer.enabled = false;
             // As on the doors of the game, it looks into the house: who comes out turns the other way.
-            door.AccessPoint.SetPositionAndRotation(ClientBook.Doorstep(client), Quaternion.LookRotation(-house.transform.forward, Vector3.up));
+            door.AccessPoint.SetPositionAndRotation(step, Quaternion.LookRotation(-house.transform.forward, Vector3.up));
             door.Building = building;
-            door.Usable = door.CanKnock = true;
+            door.Usable = true;
+            door.CanKnock = knock;
             door.gameObject.SetActive(true);
             building.Doors = new Il2CppReferenceArray<StaticDoor>(new[] { door });
+            return building.BakedGUID;
         }
-        return number;
     }
 
     private static List<DeliveryLocation> AddMeetings(Localizer texts)

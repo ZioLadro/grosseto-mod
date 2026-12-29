@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.20.0";
+    public const string Version = "0.21.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -33,6 +33,7 @@ public sealed class GrossetoMelon : MelonMod
     private MapModule _map = null!;
     private HashModule _hash = null!;
     private PhoneBook _phone = null!;
+    private ShopsModule _shops = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -52,6 +53,7 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += ClientsSave.Reset;
         GameLifecycle.OnPreLoad += StingSave.Reset;
         GameLifecycle.OnPreLoad += PetsSave.Reset;
+        GameLifecycle.OnPreLoad += MarketSave.Reset;
         GameLifecycle.OnPreLoad += AutoPressSave.Reset;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
         _phone = new PhoneBook(LoggerInstance, texts);
@@ -64,6 +66,10 @@ public sealed class GrossetoMelon : MelonMod
         _hash = new HashModule(LoggerInstance, texts, _config, _session);
         _modules.Register(_hash);
         GameLifecycle.OnPreLoad += () => _hash.RegisterItems("pre-load");
+        // The last: its shelves show what the modules above bring.
+        _shops = new ShopsModule(LoggerInstance, texts, _config, _session, _clients, () => _modules.Running);
+        _modules.Register(_shops, needs: ModuleId.Map);
+        _map.ShopsOpen = () => _shops.Open;
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
         if (_config.EnabledModules.HasFlag(ModuleId.Clients) && !_config.EnabledModules.HasFlag(ModuleId.Map))
@@ -94,6 +100,7 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Update();
         _clients.KeepHiddenWhileOff();
         _clients.Dress();
+        _shops.Dress();
         _phone.Update();
 
         if (!_config.DebugMode) return;
@@ -119,6 +126,11 @@ public sealed class GrossetoMelon : MelonMod
         if (GameApi.KeyPressed(_config.ColderKey)) _clients.DebugRelation(-0.5f);
         if (GameApi.KeyPressed(_config.AppointmentKey)) _clients.DebugAppointment();
         if (GameApi.KeyPressed(_config.HashKey)) _hash.DebugGive();
+        if (GameApi.KeyPressed(_config.MarketKey))
+        {
+            _shops.DebugMarket();
+            _map.DebugGo("shop " + Core.Shops.TownShops.Market);
+        }
         _probe.Update();
     }
 

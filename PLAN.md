@@ -577,14 +577,14 @@ Limiti:
 - Un dealer di Hyland Point non può raggiungere Grosseto: da risolvere in fase H.
 - Il messaggio che avvisa della sospensione delle visite arriva in fase E.
 
-### 11.7 Stato: E fatta (0.20.0), da approvare
+### 11.7 Stato: E fatta (0.20.0), approvata
 
 - **Numero al posto del nome** (`Game/PhoneBook.cs`): ogni cliente di Grosseto scrive da "Numero sconosciuto ...427", con tre cifre fisse e diverse per ognuno (`clients.json`). Niente nome, ritratto o barra della relazione in elenco, conversazione e notifiche; il numero sta anche in diario e schermo. Nei Contatti il cliente si vede, ma niente lo lega al numero.
 - **Relazione 5**: il cliente si presenta e resta in rubrica per sempre, con nome e ritratto, anche se poi la relazione cala. I messaggi vecchi restano.
 - **Visite**: messaggio del cliente quando si aprono a 3, quando si fermano sotto 2,5 e quando riprendono.
 - **Trappole**: la polizia scrive da un numero mai visto fingendosi un cliente già aperto alle visite, di cui cita il vecchio numero. Un numero nuovo non è più un indizio: 5 messaggi su 100 sono di clienti veri con un altro telefono, al massimo uno ogni 7 giorni per cliente. Servono almeno 2 clienti aperti alle visite. Chi è in rubrica non può essere imitato. I limiti di prima restano.
 - **Quattro conversazioni di riserva** usate a turno per i numeri nuovi: la quinta prende il posto della più vecchia, che viene svuotata.
-- **Scelta da confermare:** il cliente che cambia numero lo fa per un messaggio solo (telefono in prestito). Il suo numero resta quello, e gli avvisi di arrivo vengono da lì.
+- **Scelta** (E approvata così): il cliente che cambia numero lo fa per un messaggio solo (telefono in prestito). Il suo numero resta quello, e gli avvisi di arrivo vengono da lì.
 
 Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] numero e sagoma vuota in elenco, conversazione, notifica, diario e schermo; clienti di Hyland Point invariati
@@ -605,6 +605,33 @@ Limiti:
 - Gli appuntamenti non hanno un segnaposto sulla mappa di Grosseto, solo l'indicazione della via e la bussola.
 - Quando un campione gratuito sblocca un cliente il gioco ne mostra nome e ritratto: è l'incontro di persona.
 
+### 11.8 Stato: F fatta (0.21.0), da approvare
+
+- **Dove:** Alimentari Maremma in Corso Carducci, Mobili del Corso in Via Caroli (la traversa più vicina con spazio), Il Sottobanco nel vicolo a 58 metri dal Cassero. Sono banchi davanti a una porta (`Core/Map/Stalls.cs`), con venditore, insegna e luce.
+- **Schermata:** copia di quella del gioco (`Game/TownShop.cs`), con lo stesso carrello, gli stessi pagamenti e gli stessi lucchetti di grado. Gli originali non cambiano, e i nostri negozi non entrano nel salvataggio del gioco.
+- **Merce e prezzi** dei due negozi legali letti dai negozi di Hyland Point, più gli oggetti della mod.
+- **Grado del giocatore** (richiesta dell'utente): vale per i lucchetti in tutti e tre i negozi, e decide quali rarità possono uscire al Sottobanco. In co-op il gioco ha un grado solo per tutti.
+- **Sottobanco** (`Core/Shops/MarketDesk.cs`): pressa automatica e scarti sempre, più 5 rarità tra 25; mai le stesse due volte di fila, finché ce ne sono altre. La merce cambia ogni 3 notti, mai a metà notte.
+- **Pressa automatica** tolta dalle ferramenta quando i negozi sono accesi. Setaccio, pressa manuale, portatile, ciotola e cibo restano anche a Hyland Point.
+- **Venditori:** Norma, Ivo e il Talpa. A negozio chiuso stanno in casa, e il banco dice quando riapre.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] apertura e chiusura dei tre negozi secondo l'orario, con i venditori al loro posto
+- [x] acquisto dal conto (Alimentari) e in contanti (Sottobanco), con il clic su "Buy"; scarti di qualità bassa
+- [x] lucchetti di grado; merce diversa a grado 0 e a grado 3
+- [x] agente vicino: schermata chiusa, venditore sparito, chiuso per 60 minuti
+- [x] merce rinnovata alla scadenza (scadenza anticipata da codice; il calcolo delle 3 notti è nei test)
+- [x] messaggio di Blackmouth e scoperta da soli; segnaposti dei due negozi legali, nessuno per il Sottobanco
+- [x] salvataggio e ricaricamento: un oggetto esaurito resta esaurito
+- [x] negozi spenti: venditori in casa e pressa automatica di nuovo in ferramenta
+- [x] **senza la mod e senza S1API**: la partita si carica e gli oggetti del gioco comprati al Sottobanco restano
+
+Difetti corretti durante le prove: Ivo dentro il muro (spazio dietro il banco troppo stretto); venditore visibile a negozio chiuso dopo il caricamento; nome del negozio tagliato.
+
+Limiti:
+- A Grosseto non ci sono ancora pattuglie: arrivano in G1. Per ora il Sottobanco chiude solo se un agente ci arriva per altri motivi.
+- Il Sottobanco apre durante il coprifuoco (21:00-5:00).
+
 ## 12. Prove rimaste, da fare alla fine
 
 Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le prove di funzioni che la seconda parte riscrive sono indicate con la forma nuova.
@@ -618,13 +645,14 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] consegna a tutti i clienti dalla finestra del gioco (in D chiamata da codice, per Blackmouth, GG e Dude) e prodotti diversi dalla marijuana
 - [ ] D: catena delle presentazioni fino in fondo giocando davvero; visita che si apre a 3 e si ferma sotto 2,5; cliente che chiede di persona a Grosseto; ordine di hash affidato a un dealer (bonus una volta sola)
 - [ ] E: comparsa naturale di trappole e cambi di numero in più giorni (in E chiamati con i comandi di prova); segnalazione di un cliente vero con il numero nuovo; consegna a un numero non in rubrica, controllando che poi il nome non compaia da nessuna parte
+- [ ] F: tre notti giocate davvero con cambio di merce; acquisto di arredi da Mobili del Corso; pattuglia vera della fase G1 che fa chiudere il Sottobanco; venditore colpito o spaventato che poi torna al banco
 - [ ] relazione −0,3 dopo la segnalazione di un cliente vero
 - [ ] "Torna dopo" non ha reagito al clic in alcune prove: da tenere d'occhio
 - [ ] retata con meno di tre agenti disponibili in tutto
 - [ ] hash: imballaggio di barattoli e mattoni alla stazione (provata solo la bustina), vendita tramite dealer, sequestro durante una perquisizione
 - [ ] scarti: salvataggio e ricaricamento con scarti sullo scaffale (provati in inventario)
 - [ ] stazioni: acquisto in negozio e rimozione con ripresa dell'oggetto; shift+clic per spostare gli oggetti; botanico senza destinazione, con le sole provviste, o con contenitore pieno
-- [ ] pressa automatica: acquisto in negozio con il grado giusto e rifiuto con uno più basso, coda piena (8), rimozione con ripresa dell'oggetto
+- [ ] pressa automatica: acquisto al Sottobanco con il grado giusto e rifiuto con uno più basso, coda piena (8), rimozione con ripresa dell'oggetto
 - [ ] miscela di hash: minigioco della ciotola fino in fondo, stazione Mk2, seconda miscela sopra una miscela, chimico assunto
 
 - [ ] C2: luna di sangue a Grosseto (pioggia rossa) e temporale con tuoni; pioggia vista da dentro la casa comprata
@@ -642,5 +670,6 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 **Co-op, servono due PC e due account Steam** (passi in `PROVA-COOP.md`, da aggiornare con le funzioni nuove)
 - [ ] scarti e hash: raccolta da client, hash creato con il client collegato (annuncio scritto in B2 e mai provato con due PC), ingresso dopo una creazione
 - [ ] E: numeri, nomi in rubrica e conversazioni di riserva visti da chi non è host, anche entrando a partita iniziata
+- [ ] F: venditori, scorte e chiusure visti da chi non è host; acquisto di chi non è host; ingresso a partita iniziata
 - [ ] pressa automatica usata da due giocatori, miscela di hash fatta da chi non è host
 - [ ] riconoscimento tra giocatori, clienti, trappole, retate, gatti, casa, mappa e segnaposti

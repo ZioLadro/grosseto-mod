@@ -312,6 +312,16 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         return HomeVisits.Comes(ClientsSave.State, id) && !guest.Npc.HasAppointment && guest.Npc.AsCustomer?.AssignedDealer == null ? guest.Npc.Relationship.Normalized : null;
     }
 
+    /// <summary>A message without an answer from a customer at least this friendly. Host only.</summary>
+    /// <returns>False if this is not the moment: ask again.</returns>
+    public bool TellWhenFree(string clientId, float relation, string textKey)
+    {
+        if (_desk == null || !_guests.TryGetValue(clientId, out var guest) || !guest.Npc.Relationship.IsUnlocked || guest.Npc.Relationship.Delta < relation
+            || guest.Npc.HasAppointment || _desk.VisitOf(clientId) != null) return false;
+        ((IVisitOutput)this).Say(clientId, textKey, Array.Empty<object>(), Array.Empty<Choice>());
+        return true;
+    }
+
     /// <summary>Clients write when they start or stop coming home, and when they say who they are. Not while they wait for an answer: these messages have no buttons.</summary>
     private void TellRelations()
     {

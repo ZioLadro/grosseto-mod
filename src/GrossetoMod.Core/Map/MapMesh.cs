@@ -79,6 +79,9 @@ public sealed class MapMesh
 
     public List<Door> Doors { get; } = new();
 
+    /// <summary>The shops of the mod.</summary>
+    public List<ShopFront> Fronts { get; } = new();
+
     /// <summary>Tufts of grass.</summary>
     public List<Vector3> Tufts { get; } = new();
 

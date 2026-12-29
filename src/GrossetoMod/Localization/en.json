@@ -800,5 +800,16 @@
   "meeting.08.name": "Misericordia",
   "meeting.08.where": "in front of the Misericordia",
   "meeting.09.name": "Pozzo dello Spedale",
-  "meeting.09.where": "at the Pozzo dello Spedale well"
+  "meeting.09.where": "at the Pozzo dello Spedale well",
+  "shop.buy": "I'd like to buy something",
+  "shop.grocery.name": "Alimentari Maremma",
+  "shop.furniture.name": "Mobili del Corso",
+  "shop.market.name": "Il Sottobanco",
+  "shop.grocery.hello": "Good morning dear! It's all fresh, and I'll tell you what isn't.",
+  "shop.furniture.hello": "Tell me. If it fits through the door, I'll get it home for you.",
+  "shop.market.hello": "Keep your voice down. Cash only, and I've never seen you.",
+  "shop.closed": "Closed. Open from {0} to {1}",
+  "shop.market.closed": "An empty folding table. There's nobody here now",
+  "shop.market.found": "You found Il Sottobanco: cash only, from 22 to 4.",
+  "blackmouth.market": "I never told you this, eh! But in the alley near the Cassero, from ten at night to four, there's someone with a folding table who sells all sorts. Cash only. And if a patrol walks by they vanish for an hour!"
 }

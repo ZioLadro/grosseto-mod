@@ -21,6 +21,9 @@ public static class Ads
         ("shop icecream", 0x2F7F78), ("shop hair", 0x5A3E6B), ("shop optician", 0x2E5E3F), ("shop pizza", 0xA8452A), ("shop gold", 0xC09A2B), ("shop houses", 0x54606A),
     };
 
+    /// <summary>The shops of the mod, see <see cref="Stalls"/>: no other wall may have these signs.</summary>
+    public static readonly IReadOnlyList<string> OwnShops = Core.Shops.TownShops.All.Select(s => "shop " + s).ToArray();
+
     /// <summary>Adverts of Hyland Point that also reached Grosseto.</summary>
     public static readonly IReadOnlyList<string> FromTheGame = new[] { "Cuke banner mat off", "Taco tickler mat off", "HAM legal services banner mat off", "Rays realty banner off", "Lenny banner mat off" }.Select(n => GameMark + n).ToArray();
     public static readonly IReadOnlyList<string> GameWritings = new[] { "Graffiti_King_Mat", "Graffiti_AK_Mat", "Graffiti_STH_Mat", "Graffiti_Throne_Mat", "Graffiti_PeaceIcon_Mat", "Graffiti_LegalizeRanch_Mat" }.Select(n => GameMark + n).ToArray();
@@ -45,7 +48,8 @@ public static class Ads
         var places = new Dictionary<string, (int, int, int, int)>();
         for (var i = 0; i < Posters.Count; i++) places[Posters[i]] = (8 + i % 5 * 408, 8 + i / 5 * 560, 384, 544);
         for (var i = 0; i < Writings.Count; i++) places[Writings[i]] = (8 + (13 + i / 2) % 5 * 408, 8 + (13 + i / 2) / 5 * 560 + i % 2 * 280, 384, 264);
-        for (var i = 0; i < Shops.Count; i++) places[Shops[i].Name] = (8 + i % 4 * 512, 1692 + i / 4 * 118, 456, 108);
+        var signs = Shops.Select(s => s.Name).Concat(OwnShops).ToList();
+        for (var i = 0; i < signs.Count; i++) places[signs[i]] = (8 + i % 5 * 408, 1692 + i / 5 * 118, 384, 91);
         return places;
     }
 }

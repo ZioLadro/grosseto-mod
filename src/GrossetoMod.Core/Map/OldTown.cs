@@ -57,11 +57,12 @@ public static class OldTown
         AddPlaces(mesh, layout, rampart, lots);
         StreetLife.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || p.Length() < 19f);
         StreetLife.Hoardings(mesh, layout, rampart, lots);
-        Covered.Remove(mesh);
         // Many doors give onto a closed courtyard: only those on a street can be somebody's front door.
         var doors = mesh.Doors.Select(d => OnStreet(layout, rampart, d)).OfType<MapMesh.Door>().ToList();
         mesh.Doors.Clear();
         mesh.Doors.AddRange(doors);
+        Stalls.Build(mesh, layout, rampart, lots);
+        Covered.Remove(mesh);
         mesh.Tufts.AddRange(Meadow.Sow(mesh, Edge(layout.OuterWall, Outside + 32f)));
         Bushes(mesh, rampart);
         // Last: the street furniture keeps away from the places above, and the square is already furnished.

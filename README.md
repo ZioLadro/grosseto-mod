@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.20.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.21.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -19,11 +19,15 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Visite a domicilio.** Un cliente di Grosseto con relazione da 3 in su viene anche a casa tua. Puoi accettare, chiedere di più, rimandare o rifiutare. Se accetti scegli dove, poi avvicinati al cliente alla porta e premi E. Sotto 2,5 le visite si fermano finché la relazione non torna a 3. Il cliente te lo scrive.
 - **Numeri sconosciuti.** I clienti di Grosseto non si firmano: vedi solo le ultime tre cifre del loro numero, sempre le stesse, e scopri chi sono incontrandoli. A relazione 5 il cliente si presenta e resta in rubrica per sempre, con nome e ritratto.
 - **Trappole.** Dopo i primi 5 giorni, e quando almeno due clienti vengono a casa tua, la polizia può scriverti da un numero mai visto fingendosi uno di loro. A volte però un cliente vero ha davvero cambiato telefono: conta quello che scrive. Le trappole hanno sempre almeno due indizi, e nessuno può fingersi un cliente che hai in rubrica. Se accetti, arriva una retata: 30 secondi di sirene, poi la polizia porta via il 70% della merce e il 50% dei contanti nei contenitori di quella proprietà. Se segnali un messaggio della polizia ricevi 50 XP.
-- **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta) con del cibo (Gas-Mart): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
-- **Video poker.** Compra il portatile in ferramenta, posalo e premi E.
+- **Negozi.** Tre banchi a Grosseto, con la schermata e il carrello del gioco. Quello che puoi comprare dipende dal tuo grado, come a Hyland Point.
+  - **Alimentari Maremma**, Corso Carducci, 7:00-20:00: ingredienti per le miscele, cibo e ciotole per gatti.
+  - **Mobili del Corso**, Via Caroli, 9:00-19:00: arredi, contenitori, portatile, setaccio e pressa manuale.
+  - **Il Sottobanco**, in un vicolo vicino al Cassero, 22:00-4:00: pressa automatica, scarti di bassa qualità e cinque rarità, scelte secondo il tuo grado. Solo contanti, prezzi più alti del 25%, merce nuova ogni 3 notti. Non è sulla mappa: lo trovi da solo o te ne parla Blackmouth a relazione 2. Se passa una pattuglia chiude per un'ora di gioco.
+- **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Alimentari Maremma) con del cibo (Gas-Mart o Alimentari Maremma): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
+- **Video poker.** Compra il portatile in ferramenta o da Mobili del Corso, posalo e premi E.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. In Via Galilei c'è un appartamento in vendita a $15.000, che si paga dal conto in banca. La città è anche sulla mappa del telefono.
 
-- **Hashish (in costruzione).** Ogni cima di weed raccolta lascia anche uno scarto, della stessa qualità. Quelli dei botanici finiscono nel contenitore di destinazione del vaso, o in quello delle provviste, se c'è posto. In ferramenta trovi le tre macchine:
+- **Hashish (in costruzione).** Ogni cima di weed raccolta lascia anche uno scarto, della stessa qualità. Quelli dei botanici finiscono nel contenitore di destinazione del vaso, o in quello delle provviste, se c'è posto. Setaccio e pressa manuale sono in ferramenta e da Mobili del Corso, la pressa automatica solo al Sottobanco:
   1. **Setaccio**: prepara fino a 20 scarti alla volta. Trascinalo a destra e a sinistra.
   2. **Pressa manuale**: con 5 weed e 10 scarti setacciati fa da 2 a 6 pezzi di hash, secondo la qualità. Metti il pacchetto sotto la piastra, poi tieni nel verde il calore (manopola) e la pressione (leva). Una pressata perfetta dà un pezzo in più, una scarsa uno in meno.
   3. **Pressa automatica** (dal grado Enforcer): stesse dosi, ma mette in coda fino a 8 cicli da un'ora di gioco e lavora da sola, anche mentre dormi. Niente minigioco, quindi niente pezzo in più. Una varietà e una qualità alla volta; va svuotata prima di riprenderla.
@@ -37,7 +41,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops` | `true` | accende o spegne ogni parte |
 | `ClientsOpenRequests` | 3 | richieste aperte insieme, tra visite e appuntamenti |
 | `ClientsDailyRequests` | 8 | richieste al giorno, al massimo |
 | `ClientsDailyVisits` | 2 | di queste, visite a casa tua |
@@ -62,9 +66,12 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `SievePrice`, `ManualPressPrice`, `AutoPressPrice` | 150, 800, 3000 | prezzi delle macchine |
 | `AutoPressMinutes`, `AutoPressQueue` | 60, 8 | pressa automatica: minuti di gioco per ciclo e cicli al massimo in coda |
 | `SieveSwings`, `ManualPressSeconds` | 10, 12 | durata dei due lavori: passate del setaccio e secondi da tenere nel verde |
+| `MarketSurchargePercent`, `MarketNights` | 25, 3 | mercato nero: quanto costa in più ogni 100, e notti con la stessa merce |
+| `MarketShutMinutes`, `MarketPatrolMeters` | 60, 25 | per quanto chiude dopo una pattuglia, e da quanto vicino |
+| `MarketTipRelation`, `MarketScrapPrice` | 2, 4 | relazione a cui Blackmouth te ne parla, e prezzo degli scarti prima del rincaro |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
-Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. I clienti abitano in città: con `EnableMap` spento si spengono anche loro. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
+Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti e negozi stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
 
 ## Togliere la mod
 
@@ -76,13 +83,15 @@ Poi cancella `Mods\GrossetoMod.dll` e, se vuoi, `UserData\GrossetoMod.cfg`.
 
 I clienti che avevi già servito restano sbloccati e continuano a venire a casa. Se la relazione era tra 2 e 2,5 sale a 2,5. Le loro conversazioni passano dal nome al numero, finché non arrivano a relazione 5.
 
+Dalla 0.21.0 la pressa automatica non si vende più in ferramenta, ma al Sottobanco. Quelle già comprate restano.
+
 ## Limiti conosciuti
 
 - Uno spacciatore di Hyland Point non può raggiungere Grosseto: non assegnargli clienti di Grosseto.
 - Se carichi una partita con `EnableMap` o `EnableClients` spento, gli appuntamenti già fissati a Grosseto scadono.
 - Non si entra negli edifici di Grosseto, tranne l'appartamento, la Fortezza e il chiostro di San Francesco.
 - L'appartamento non ha dipendenti, consegne o acqua.
-- A Grosseto non ci sono pattuglie.
+- A Grosseto non ci sono ancora pattuglie: per ora il Sottobanco chiude solo se un agente ci arriva per altri motivi, per esempio inseguendoti.
 - Appuntamenti, clienti in visita e gatti non compaiono sulla mappa del telefono.
 - Con il controller il pulsante per cambiare mappa non si può premere.
 - Se la centrale è vuota, gli agenti della retata vengono presi dalle pattuglie a piedi che nessun giocatore vede, e alla fine riprendono il giro. Se non ci sono neanche quelle, alla porta arrivano meno di tre agenti o nessuno; sirene e sequestro ci sono comunque.
@@ -109,6 +118,6 @@ Crediti e licenze: [CREDITS.md](CREDITS.md).
 
 ## In English
 
-Twenty customers who live in the old town of Grosseto and unlock like those of Hyland Point, visits at your door, police stings by text message, two cats, a video poker laptop and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.8f10 and, more briefly, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
+Twenty customers who live in the old town of Grosseto and unlock like those of Hyland Point, visits at your door, police stings by text message, two cats, a video poker laptop, three shops (one of them a black market) and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.8f10 and, more briefly, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
 
 Back up your saves, install MelonLoader and S1API.Forked, then copy `GrossetoMod.dll` into the game's `Mods` folder. For English texts set `Language = "en"` in `UserData\GrossetoMod.cfg` while the game is closed. Before removing the mod, empty the flat in Grosseto: saving without the mod deletes the flat and its furniture.

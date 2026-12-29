@@ -42,24 +42,7 @@ public abstract class ClientNpc : NPC
     internal static ClientNpc? Find(string clientId) => All.OfType<ClientNpc>()
         .FirstOrDefault(npc => npc.Look.ClientId == clientId && npc.gameObject != null);
 
-    /// <summary>
-    /// S1API 3.3.0 files shirts and trousers under the naked body, where game 0.4.8 does not draw them.
-    /// Runs on every PC, since clothes are not sent over the network.
-    /// </summary>
-    internal void EnsureDressed()
-    {
-        var look = Look;
-        var avatar = this.ToS1().Avatar;
-        if (avatar == null || avatar.Appearance == null || avatar.Appearance.IsAvatarObjectApplied(look.Clothes[0].Id)) return;
-        var clothes = new Il2CppSystem.Collections.Generic.List<SerializedAvatarObject>();
-        foreach (var (id, color) in look.Clothes)
-        {
-            var garment = AvatarObjectLibrary.GetAvatarObjectById(id);
-            if (garment == null) throw new InvalidOperationException($"unknown garment '{id}'");
-            clothes.Add(garment.SerializeWithPrimaryColor(color));
-        }
-        avatar.Appearance.ApplyOutfit(clothes);
-    }
+    internal void EnsureDressed() => Look.Dress(this);
 
     /// <summary>S1API creates the clients a few seconds after the save, and gives up on one that is hidden before that.</summary>
     internal bool IsReady => this.ToS1() is { } npc && npc != null && npc.IsSpawned;
@@ -171,21 +154,7 @@ public abstract class ClientNpc : NPC
             .WithIcon(Portrait.Create(look))
             .WithSpawnPosition(ClientBook.Doorstep(look.ClientId))
             .WithRegion(ClientBook.Region)
-            .WithAppearanceDefaults(body =>
-            {
-                body.Gender = look.Gender;
-                body.Height = look.Height;
-                body.Weight = look.Weight;
-                body.SkinColor = look.Skin;
-                body.LeftEyeLidColor = look.Skin;
-                body.RightEyeLidColor = look.Skin;
-                body.LeftEye = body.RightEye = (look.EyesOpen, look.EyesOpen);
-                body.HairPath = look.HairPath;
-                body.HairColor = look.Hair;
-                body.EyebrowThickness = look.Eyebrows;
-                body.EyebrowRestingHeight = 0.2f;
-                foreach (var (path, color) in look.Face) body.WithFaceLayer(path, color);
-            })
+            .WithAppearanceDefaults(look.Shape)
             .WithCustomerDefaults(customer => customer
                 .WithSpending(profile.WeeklyBudgetMin, profile.WeeklyBudgetMax)
                 .WithOrdersPerWeek(profile.OrdersPerWeekMin, profile.OrdersPerWeekMax)
@@ -250,6 +219,40 @@ internal sealed record ClientLook(string ClientId, string Name)
     public Glasses Glasses { get; init; }
     public bool LongHair { get; init; }
     public bool Moustache { get; init; }
+
+    public void Shape(NPCPrefabBuilder.AvatarDefaultsBuilder body)
+    {
+        body.Gender = Gender;
+        body.Height = Height;
+        body.Weight = Weight;
+        body.SkinColor = Skin;
+        body.LeftEyeLidColor = Skin;
+        body.RightEyeLidColor = Skin;
+        body.LeftEye = body.RightEye = (EyesOpen, EyesOpen);
+        body.HairPath = HairPath;
+        body.HairColor = Hair;
+        body.EyebrowThickness = Eyebrows;
+        body.EyebrowRestingHeight = 0.2f;
+        foreach (var (path, color) in Face) body.WithFaceLayer(path, color);
+    }
+
+    /// <summary>
+    /// S1API 3.3.0 files shirts and trousers under the naked body, where game 0.4.8 does not draw them.
+    /// Runs on every PC, since clothes are not sent over the network.
+    /// </summary>
+    public void Dress(NPC npc)
+    {
+        var avatar = npc.ToS1().Avatar;
+        if (avatar == null || avatar.Appearance == null || avatar.Appearance.IsAvatarObjectApplied(Clothes[0].Id)) return;
+        var clothes = new Il2CppSystem.Collections.Generic.List<SerializedAvatarObject>();
+        foreach (var (id, color) in Clothes)
+        {
+            var garment = AvatarObjectLibrary.GetAvatarObjectById(id);
+            if (garment == null) throw new InvalidOperationException($"unknown garment '{id}'");
+            clothes.Add(garment.SerializeWithPrimaryColor(color));
+        }
+        avatar.Appearance.ApplyOutfit(clothes);
+    }
 }
 
 internal enum Glasses { None, Clear, Dark }

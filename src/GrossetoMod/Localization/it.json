@@ -800,5 +800,16 @@
   "meeting.08.name": "Misericordia",
   "meeting.08.where": "davanti alla Misericordia",
   "meeting.09.name": "Pozzo dello Spedale",
-  "meeting.09.where": "al Pozzo dello Spedale"
+  "meeting.09.where": "al Pozzo dello Spedale",
+  "shop.buy": "Vorrei comprare qualcosa",
+  "shop.grocery.name": "Alimentari Maremma",
+  "shop.furniture.name": "Mobili del Corso",
+  "shop.market.name": "Il Sottobanco",
+  "shop.grocery.hello": "Buongiorno caro! Roba fresca, e quella vecchia te la dico io.",
+  "shop.furniture.hello": "Dimmi tutto. Se passa dalla porta, te lo porto a casa.",
+  "shop.market.hello": "Parla piano. Solo contanti, e io non ti ho mai visto.",
+  "shop.closed": "Chiuso. Aperto dalle {0} alle {1}",
+  "shop.market.closed": "Un tavolino vuoto. Adesso non c'è nessuno",
+  "shop.market.found": "Hai trovato il Sottobanco: solo contanti, dalle 22 alle 4.",
+  "blackmouth.market": "Oh, io non ti ho detto niente, eh! Ma nel vicolo vicino al Cassero, dalle dieci di sera alle quattro, c'è uno con un tavolino che vende di tutto. Solo contanti. E se passa una pattuglia sparisce per un'ora!"
 }

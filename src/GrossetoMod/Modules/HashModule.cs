@@ -26,6 +26,7 @@ internal sealed class HashModule : IGameModule
     private readonly StationScreen _screen;
     private readonly AutoPressing _autoPressing;
     private readonly Session _session;
+    private readonly ModConfig _config;
     private bool _running;
     private int _debugQuality = 2;
     private int _refreshes;
@@ -43,6 +44,7 @@ internal sealed class HashModule : IGameModule
             else GameApi.Notify(texts.Get("station.unavailable"));
         });
         _session = session;
+        _config = config;
         _autoPressing = new AutoPressing(log, texts, config, session, _products, Prepare);
         session.Received += Receive;
         _products.Made += (weed, price) =>
@@ -71,7 +73,7 @@ internal sealed class HashModule : IGameModule
         if (!_scraps.Registered) _scraps.Register("late, saved scraps may be missing");
         if (!_stations.Registered) _stations.Register("late, saved stations may be missing");
         _scraps.Start();
-        _stations.AddToShops();
+        _stations.AddToShops(_session.AllowedModules(_config.EnabledModules) is var allowed && allowed.HasFlag(ModuleId.Shops | ModuleId.Map));
         _autoPressing.Start();
         _running = true;
         _refreshes = 4;

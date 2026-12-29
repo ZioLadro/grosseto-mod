@@ -1,0 +1,173 @@
+using System.Numerics;
+using GrossetoMod.Core.Map;
+using GrossetoMod.Core.Net;
+using GrossetoMod.Core.Shops;
+
+public static class ShopTests
+{
+    private static readonly Lazy<MapMesh> Town = new(() => OldTown.Build(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"))));
+    private static readonly MarketRules Rules = new(0.25, 3, 60);
+
+    private static int At(int day, int hour, int minute = 0) => day * 1440 + hour * 60 + minute;
+    private static MarketDesk Desk(MarketState? state = null, Func<string, bool>? exists = null) => new(state ?? new MarketState(), Rules, new Random(5), exists ?? (_ => true));
+    private static List<string> Goods(MarketDesk desk) => desk.State.Goods.Select(g => g.Id).ToList();
+
+    public static void ShopsKeepTheirHours()
+    {
+        foreach (var (shop, hour, minute, open) in new[]
+        {
+            (TownShops.Grocery, 6, 59, false), (TownShops.Grocery, 7, 0, true), (TownShops.Grocery, 19, 59, true), (TownShops.Grocery, 20, 0, false),
+            (TownShops.Furniture, 8, 59, false), (TownShops.Furniture, 9, 0, true), (TownShops.Furniture, 18, 59, true), (TownShops.Furniture, 19, 0, false),
+            (TownShops.Market, 21, 59, false), (TownShops.Market, 22, 0, true), (TownShops.Market, 23, 59, true), (TownShops.Market, 0, 0, true), (TownShops.Market, 3, 59, true), (TownShops.Market, 4, 0, false), (TownShops.Market, 12, 0, false),
+        })
+            Check.Equal(open, TownShops.HoursOf(shop).IsOpen(At(3, hour, minute)));
+    }
+
+    public static void TheBlackMarketCostsAQuarterMore()
+    {
+        Check.Equal(125f, Rules.Price(100f));
+        Check.Equal(3750f, Rules.Price(3000f));
+        Check.Equal(5f, Rules.Price(4f));
+        Check.Equal(29f, Rules.Price(23f));
+        Check.Equal(1f, Rules.Price(0f));
+        // A half goes up, also when it is even.
+        Check.Equal(13f, Rules.Price(10f));
+    }
+
+    public static void GoodsChangeEveryThreeNights()
+    {
+        var desk = Desk();
+        Check.Equal<MarketNewsKind?>(MarketNewsKind.Restocked, desk.Update(At(1, 23), 3, false));
+        var first = Goods(desk);
+        Check.Equal(2 + MarketDesk.Rarities, first.Count);
+        // The same night after midnight, and the two after it.
+        foreach (var minute in new[] { At(2, 3, 59), At(2, 13), At(3, 23), At(4, 3), At(4, 11, 59) }) Check.Equal<MarketNewsKind?>(null, desk.Update(minute, 3, false));
+        Check.True(first.SequenceEqual(Goods(desk)), "the goods changed too soon");
+        desk.State.Goods[0].Stock = 0;
+        Check.Equal<MarketNewsKind?>(MarketNewsKind.Restocked, desk.Update(At(4, 12), 3, false));
+        Check.True(desk.State.Goods.All(g => g.Stock > 0), "sold out things did not come back");
+        Check.True(Goods(desk).Skip(2).All(id => !first.Contains(id)), "the same rarities twice in a row");
+    }
+
+    public static void GoodsFollowTheRankOfThePlayer()
+    {
+        for (var rank = 0; rank <= 10; rank++)
+            for (var seed = 0; seed < 40; seed++)
+            {
+                var desk = new MarketDesk(new MarketState(), Rules, new Random(seed), _ => true);
+                desk.Update(At(1, 22), rank, false);
+                foreach (var id in Goods(desk)) Check.True(MarketDesk.Offers.First(o => o.Id == id).Rank <= rank, $"{id} at rank {rank}");
+                Check.Equal(2 + MarketDesk.Rarities, desk.State.Goods.Count);
+            }
+        Check.True(MarketDesk.Offers.Any(o => o.Rank >= 5), "nothing to look forward to");
+        Check.Equal(MarketDesk.Offers.Count, MarketDesk.Offers.Select(o => o.Id).Distinct().Count());
+    }
+
+    public static void WhatTheGameDoesNotHaveIsNotOnTheTable()
+    {
+        var desk = Desk(exists: id => id is not ("grossetomod:autopress" or "metalsign"));
+        for (var day = 1; day < 60; day += 3)
+        {
+            desk.Update(At(day, 22), 10, false);
+            Check.True(!Goods(desk).Contains("grossetomod:autopress") && !Goods(desk).Contains("metalsign"), "something that does not exist");
+        }
+    }
+
+    public static void APatrolShutsTheMarketForAnHour()
+    {
+        var desk = Desk();
+        desk.Update(At(1, 20), 0, false);
+        // By day the police find nothing.
+        Check.Equal<MarketNewsKind?>(null, desk.Update(At(1, 21), 0, true));
+        Check.True(MarketDesk.IsOpen(desk.State, At(1, 22)), "shut for a patrol that saw nothing");
+        Check.Equal<MarketNewsKind?>(MarketNewsKind.Shut, desk.Update(At(1, 23, 30), 0, true));
+        Check.True(!MarketDesk.IsOpen(desk.State, At(1, 23, 30)) && !MarketDesk.IsOpen(desk.State, At(2, 0, 29)), "still open");
+        // Staying there does not make it longer.
+        Check.Equal<MarketNewsKind?>(null, desk.Update(At(2, 0, 10), 0, true));
+        Check.True(MarketDesk.IsOpen(desk.State, At(2, 0, 30)), "more than an hour");
+        Check.Equal<MarketNewsKind?>(MarketNewsKind.Shut, desk.Update(At(2, 0, 30), 0, true));
+        // The clock goes back only in tests.
+        desk.Update(At(1, 22), 0, false);
+        Check.True(MarketDesk.IsOpen(desk.State, At(1, 22)), "shut for days");
+    }
+
+    public static void TheTestKeyOpensTheMarket()
+    {
+        var desk = Desk();
+        desk.Update(At(1, 23), 0, true);
+        desk.Update(At(1, 23, 1), 0, true);
+        desk.Force(At(2, 12), 360);
+        Check.True(MarketDesk.IsOpen(desk.State, At(2, 12)) && MarketDesk.IsOpen(desk.State, At(2, 17, 59)) && !MarketDesk.IsOpen(desk.State, At(2, 18)), "wrong hours");
+    }
+
+    public static void MarketMessagesSurviveTheTripAndNonsenseDoesNot()
+    {
+        var desk = Desk();
+        desk.Update(At(1, 23), 4, false);
+        desk.State.Known = true;
+        Check.True(MarketNews.TryDecode(new MarketNews { State = desk.State }.Encode(), out var news), "refused");
+        Check.True(news.State.Known && news.State.Since == desk.State.Since && news.State.Goods.Select(g => (g.Id, g.Stock)).SequenceEqual(desk.State.Goods.Select(g => (g.Id, g.Stock))), "something was lost");
+        Check.True(MarketAsk.TryDecode(new MarketAsk { Found = true }.Encode(), out var ask) && ask.Found, "the question was lost");
+        foreach (var bad in new[] { "", "null", "{", "[]", "{\"State\":null}", "{\"State\":{\"Goods\":null}}", "{\"State\":{\"Goods\":[null]}}", "{\"State\":{\"Goods\":[{\"Id\":\"\"}]}}", "{\"State\":{\"Goods\":[{\"Id\":\"a\",\"Stock\":-1}]}}", "{\"State\":{\"Goods\":[{\"Id\":\"a\"},{\"Id\":\"a\"}]}}", "{\"State\":{\"ShutUntil\":-1}}" })
+            Check.True(!MarketNews.TryDecode(System.Text.Encoding.UTF8.GetBytes(bad), out _), $"accepted {bad}");
+    }
+
+    public static void ShopsStandWhereTheyShould()
+    {
+        Check.True(Town.Value.Fronts.Select(f => f.Shop).SequenceEqual(TownShops.All), "a shop is missing");
+        var layout = MapLayout.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json")), OldTown.Scale);
+        float From(ShopFront f, string street) => layout.Streets.Where(s => s.Name == street).Min(s => Streets.Distance(new(f.Customer.X, f.Customer.Z), s.Line));
+        ShopFront Of(string shop) => Town.Value.Fronts.First(f => f.Shop == shop);
+        Check.True(From(Of(TownShops.Grocery), "Corso Carducci") < 3f, "the grocery is not on the Corso");
+        Check.True(From(Of(TownShops.Furniture), "Corso Carducci") is > 3f and < 45f, "the furniture is not beside the Corso");
+        var keep = Outline.Center(layout.Buildings.First(b => b.Name == "Cassero Senese").Outline);
+        Check.True(Vector2.Distance(keep, new(Of(TownShops.Market).Customer.X, Of(TownShops.Market).Customer.Z)) < 75f, "the black market is far from the Cassero");
+        Check.True(TownShops.OnTheMap(TownShops.Grocery) && TownShops.OnTheMap(TownShops.Furniture) && !TownShops.OnTheMap(TownShops.Market), "wrong places on the map");
+    }
+
+    public static void ClerkAndCustomerCanStandAtTheCounter()
+    {
+        foreach (var front in Town.Value.Fronts)
+        {
+            // From the ground to the head, in every direction.
+            foreach (var at in new[] { front.Clerk, front.Customer })
+                foreach (var height in new[] { 0.4f, 1.2f })
+                    for (var i = 0; i < 8; i++)
+                    {
+                        var way = new Vector3(MathF.Sin(i * MathF.PI / 4f), 0f, MathF.Cos(i * MathF.PI / 4f));
+                        Check.True(Hit(at + Vector3.UnitY * height, way) > 0.35f, $"{front.Shop}: something stands at {at}");
+                    }
+            // The clerk gets out on one side, the customer sees the clerk over the counter.
+            Check.True(new[] { -1f, 1f }.Any(side => Hit(front.Clerk + Vector3.UnitY * 0.4f, front.Frame.Right * side) > 1.8f), $"{front.Shop}: the clerk is locked in");
+            Check.True(Hit(front.Customer + Vector3.UnitY * 1.5f, -front.Door.Out) > 1.9f, $"{front.Shop}: the clerk is hidden");
+        }
+    }
+
+    public static void OurSignsAreOnOurShopsOnly()
+    {
+        foreach (var name in Ads.OwnShops)
+        {
+            Check.Equal(1, Town.Value.Pictures.Count(p => p.Name == name));
+            Check.True(Ads.Names.Contains(name), $"{name} is not drawn");
+        }
+    }
+
+    private static float Hit(Vector3 from, Vector3 way)
+    {
+        var nearest = float.MaxValue;
+        var solid = Town.Value.Solid;
+        for (var i = 0; i + 2 < solid.Count; i += 3)
+        {
+            Vector3 ab = solid[i + 1] - solid[i], ac = solid[i + 2] - solid[i], p = Vector3.Cross(way, ac);
+            var facing = Vector3.Dot(ab, p);
+            if (MathF.Abs(facing) < 1e-7f) continue;
+            var t = from - solid[i];
+            var u = Vector3.Dot(t, p) / facing;
+            var q = Vector3.Cross(t, ab);
+            var v = Vector3.Dot(way, q) / facing;
+            var far = Vector3.Dot(ac, q) / facing;
+            if (u >= 0f && v >= 0f && u + v <= 1f && far > 0f) nearest = Math.Min(nearest, far);
+        }
+        return nearest;
+    }
+}

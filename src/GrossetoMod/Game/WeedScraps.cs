@@ -72,7 +72,8 @@ internal sealed class WeedScraps
             .WithPricing(1f, 0.5f)
             .WithLegalStatus(LegalStatus.Legal)
             .WithStackLimit(StackLimit)
-            .WithDefaultQuality(Grade.Standard)
+            // What the harvest gives says its own quality: this is what the black market sells.
+            .WithDefaultQuality(Grade.Poor)
             .WithoutStationItem()
             .Build();
         GameApi.KeepLoaded(id);
