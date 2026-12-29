@@ -22,10 +22,15 @@ public sealed class DoorVisit
     };
 }
 
-/// <summary>Host to the others, whole every time: who is waiting at a door.</summary>
+/// <summary>Host to the others, whole every time: who is waiting at a door, and what the phone calls everybody.</summary>
 public sealed class DoorState
 {
     public List<DoorVisit> Doors { get; set; } = new();
+
+    /// <summary>See <see cref="ClientsState.Saved"/>.</summary>
+    public List<string> Saved { get; set; } = new();
+    /// <summary>The digits of the spare numbers, in order.</summary>
+    public List<string> Lines { get; set; } = new();
 
     public DoorVisit? At(string clientId) => Doors.Find(d => d.ClientId == clientId);
 
@@ -35,7 +40,7 @@ public sealed class DoorState
     {
         var read = Json.Read<DoorState>(data);
         state = read ?? new DoorState();
-        return read is { Doors: not null } && read.Doors.All(d =>
+        return read is { Doors: not null, Saved: not null, Lines: not null } && !read.Saved.Contains(null!) && !read.Lines.Contains(null!) && read.Doors.All(d =>
             d is { ClientId: not null, ProductId: not null, ProductName: not null, Quantity: > 0, Price: >= 0, MinQuality: >= 0 and <= 4 });
     }
 }

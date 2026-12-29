@@ -57,6 +57,7 @@ internal sealed class RaidReportScreen
             read?.Invoke();
         }
         else if (GameApi.PlayerIncapacitated) Close();
+        else _control.KeepMouseFree();
     }
 
     public void Close()

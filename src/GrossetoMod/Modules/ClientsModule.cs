@@ -44,6 +44,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     private readonly HashSet<string> _reportedMissing = new();
     private readonly HashSet<string> _notDressable = new();
     private readonly Session _session;
+    private readonly PhoneBook _phone;
     private readonly Queue<(ulong sender, MessageType type, byte[] payload)> _mail = new();
     private readonly Dictionary<ulong, byte[]?> _watchers = new();
     private VisitDesk? _desk;
@@ -60,12 +61,13 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     /// <summary>Clients with an appointment asked for and not answered yet.</summary>
     private readonly HashSet<string> _asking = new();
 
-    public ClientsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session)
+    public ClientsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, PhoneBook phone)
     {
         _log = log;
         _texts = texts;
         _config = config;
         _session = session;
+        _phone = phone;
         // Handled in OnUpdate, where an error stops this module and not the whole channel.
         _session.Received += (sender, type, payload) => { if (_desk != null || _guestDoors != null) _mail.Enqueue((sender, type, payload)); };
         _profiles = ClientBook.Profiles.ToList();
@@ -139,7 +141,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         _desk = new VisitDesk(_profiles, ClientsSave.State, this, _config.ClientsMaxActive, _config.ClientsMessagesPerDay, _config.ClientsVisitsPerDay, _random.Next)
         {
             Taste = _config.HashTaste,
-            OpenAppointments = () => _guests.Values.Count(g => g.Npc.HasAppointment),
+            OpenAppointments = () => _guests.Values.Count(g => g.Npc.HasAppointment) + (StingSave.State.Contact == null ? 0 : 1),
         };
         _sales = new SaleDesk(_desk);
         _desk.Divert = (visit, minute) => Divert?.Invoke(visit, minute) ?? false;
@@ -177,6 +179,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         if (_guests.Count == 0 || _guests.Values.Any(g => Time.unscaledTime < g.ReadyAt)) return;
         if (!_settled) Settle();
         CountAppointments();
+        TellRelations();
         var now = Look();
         _desk.Tick(now, Willing);
         foreach (var guest in _guests.Values) Follow(guest, now.Minute);
@@ -198,7 +201,11 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         }
         else if (_guestDoors != null && sender == _session.HostId)
         {
-            if (type == MessageType.Doors && DoorState.TryDecode(payload, out var state)) _guestDoors.Receive(state);
+            if (type == MessageType.Doors && DoorState.TryDecode(payload, out var state))
+            {
+                _guestDoors.Receive(state);
+                _phone.Receive(state);
+            }
             else if (type == MessageType.Deal && DealMessage.TryDecode(payload, out var answer)) Answered(answer);
         }
     }
@@ -207,7 +214,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     private void TellWatchers()
     {
         if (_watchers.Count == 0) return;
-        var state = new DoorState();
+        var state = new DoorState { Saved = ClientsSave.State.Saved, Lines = StingSave.State.Lines.Select(l => l.Digits).ToList() };
         foreach (var guest in _guests.Values)
             if (guest.Visitor.AtDoor && DoorOf(guest.Id) is { } door) state.Doors.Add(door);
         var data = state.Encode();
@@ -302,8 +309,21 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     private double? Willing(string id)
     {
         if (!_guests.TryGetValue(id, out var guest) || !guest.Npc.Relationship.IsUnlocked) return null;
-        var friendly = _config.HomeVisits.Update(ClientsSave.State, id, guest.Npc.Relationship.Delta);
-        return friendly && !guest.Npc.HasAppointment && guest.Npc.AsCustomer?.AssignedDealer == null ? guest.Npc.Relationship.Normalized : null;
+        return HomeVisits.Comes(ClientsSave.State, id) && !guest.Npc.HasAppointment && guest.Npc.AsCustomer?.AssignedDealer == null ? guest.Npc.Relationship.Normalized : null;
+    }
+
+    /// <summary>Clients write when they start or stop coming home, and when they say who they are. Not while they wait for an answer: these messages have no buttons.</summary>
+    private void TellRelations()
+    {
+        foreach (var guest in _guests.Values)
+        {
+            if (!guest.Npc.Relationship.IsUnlocked || guest.Npc.HasAppointment || _desk!.VisitOf(guest.Id) != null) continue;
+            foreach (var news in _config.HomeVisits.Follow(ClientsSave.State, guest.Id, guest.Npc.Relationship.Delta))
+            {
+                if (news == RelationNews.Introduce) _phone.Refresh();
+                ((IVisitOutput)this).Say(guest.Id, news.ToString().ToLowerInvariant(), Array.Empty<object>(), Array.Empty<Choice>());
+            }
+        }
     }
 
     /// <summary>Once for each save, when all the clients are there.</summary>

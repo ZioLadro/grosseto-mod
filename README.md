@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.19.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.20.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -16,8 +16,9 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 ## Cosa aggiunge
 
 - **Clienti di Grosseto.** Venti clienti vivono nel centro storico, ognuno con casa, orari, gusti, soldi e modi suoi. Si sbloccano come quelli di Hyland Point: nella regione "Grosseto" dei Contatti cominci da Fedem, GG e Ciaccino con un campione gratuito, poi ogni cliente ti presenta altri. Di sera bussa a casa loro. Ordinano via messaggio e li incontri in un punto della città. Se vendi hashish lo chiedono in circa 7 ordini su 10, e lo pagano il 15% in più.
-- **Visite a domicilio.** Un cliente di Grosseto con relazione da 3 in su viene anche a casa tua. Puoi accettare, chiedere di più, rimandare o rifiutare. Se accetti scegli dove, poi avvicinati al cliente alla porta e premi E. Sotto 2,5 le visite si fermano finché la relazione non risale.
-- **Numeri sconosciuti.** Dopo i primi 5 giorni qualche messaggio può venire dalla polizia. Le trappole hanno sempre almeno due indizi. Se accetti, arriva una retata: 30 secondi di sirene, poi la polizia porta via il 70% della merce e il 50% dei contanti nei contenitori di quella proprietà. Se segnali un messaggio della polizia ricevi 50 XP.
+- **Visite a domicilio.** Un cliente di Grosseto con relazione da 3 in su viene anche a casa tua. Puoi accettare, chiedere di più, rimandare o rifiutare. Se accetti scegli dove, poi avvicinati al cliente alla porta e premi E. Sotto 2,5 le visite si fermano finché la relazione non torna a 3. Il cliente te lo scrive.
+- **Numeri sconosciuti.** I clienti di Grosseto non si firmano: vedi solo le ultime tre cifre del loro numero, sempre le stesse, e scopri chi sono incontrandoli. A relazione 5 il cliente si presenta e resta in rubrica per sempre, con nome e ritratto.
+- **Trappole.** Dopo i primi 5 giorni, e quando almeno due clienti vengono a casa tua, la polizia può scriverti da un numero mai visto fingendosi uno di loro. A volte però un cliente vero ha davvero cambiato telefono: conta quello che scrive. Le trappole hanno sempre almeno due indizi, e nessuno può fingersi un cliente che hai in rubrica. Se accetti, arriva una retata: 30 secondi di sirene, poi la polizia porta via il 70% della merce e il 50% dei contanti nei contenitori di quella proprietà. Se segnali un messaggio della polizia ricevi 50 XP.
 - **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta) con del cibo (Gas-Mart): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
 - **Video poker.** Compra il portatile in ferramenta, posalo e premi E.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. In Via Galilei c'è un appartamento in vendita a $15.000, che si paga dal conto in banca. La città è anche sulla mappa del telefono.
@@ -43,7 +44,10 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `ClientsVisitRelation`, `ClientsVisitSuspendRelation` | 3, 2.5 | relazione (da 0 a 5) da cui iniziano le visite, e sotto cui si fermano |
 | `ClientsHashShare`, `ClientsHashBonus` | 0.7, 0.15 | quanti ordini di hashish, e quanto in più lo pagano |
 | `ClientsWaitPercent` | 100 | attesa alla porta: 100 vale da 40 a 120 minuti di gioco, secondo il cliente |
-| `StingPercent` | 10 | messaggi della polizia ogni 100 richieste (altrettanti sono di clienti veri con un numero sconosciuto) |
+| `ClientsNameRelation` | 5 | relazione a cui il cliente si presenta e resta in rubrica |
+| `ClientsNewNumberPercent`, `ClientsNewNumberDays` | 5, 7 | richieste ogni 100 da un cliente vero con un numero nuovo, e giorni minimi tra due cambi dello stesso cliente |
+| `StingPercent` | 10 | messaggi della polizia ogni 100 richieste |
+| `StingMinClients` | 2 | clienti che devono già venire a casa tua perché ci siano trappole |
 | `StingQuietDays` | 5 | giorni iniziali senza trappole |
 | `DaysBetweenRaids` | 4 | giorni minimi tra due retate |
 | `RaidWarningSeconds` | 30 | secondi reali dalle sirene al sequestro |
@@ -70,7 +74,7 @@ Poi cancella `Mods\GrossetoMod.dll` e, se vuoi, `UserData\GrossetoMod.cfg`.
 
 ## Aggiornare da una versione precedente
 
-I clienti che avevi già servito restano sbloccati e continuano a venire a casa. Se la relazione era tra 2 e 2,5 sale a 2,5.
+I clienti che avevi già servito restano sbloccati e continuano a venire a casa. Se la relazione era tra 2 e 2,5 sale a 2,5. Le loro conversazioni passano dal nome al numero, finché non arrivano a relazione 5.
 
 ## Limiti conosciuti
 
@@ -79,10 +83,11 @@ I clienti che avevi già servito restano sbloccati e continuano a venire a casa.
 - Non si entra negli edifici di Grosseto, tranne l'appartamento, la Fortezza e il chiostro di San Francesco.
 - L'appartamento non ha dipendenti, consegne o acqua.
 - A Grosseto non ci sono pattuglie.
-- Clienti in visita e gatti non compaiono sulla mappa del telefono.
+- Appuntamenti, clienti in visita e gatti non compaiono sulla mappa del telefono.
 - Con il controller il pulsante per cambiare mappa non si può premere.
 - Se la centrale è vuota, gli agenti della retata vengono presi dalle pattuglie a piedi che nessun giocatore vede, e alla fine riprendono il giro. Se non ci sono neanche quelle, alla porta arrivano meno di tre agenti o nessuno; sirene e sequestro ci sono comunque.
 - Il primo viaggio a Grosseto ferma il gioco per 3-4 secondi. Se possiedi l'appartamento succede al caricamento.
+- Per i numeri nuovi ci sono quattro conversazioni: la quinta prende il posto della più vecchia.
 - Le retate non toccano ciò che hai addosso, i vasi e le macchine.
 
 ## Se qualcosa non va

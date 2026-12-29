@@ -16,6 +16,8 @@ public sealed class ClientProfile
     public string Id { get; set; } = "";
     /// <summary>The client who knows this one. Empty for those anybody can meet in town.</summary>
     public string IntroducedBy { get; set; } = "";
+    /// <summary>Last three digits of the phone number: all that is seen of the client until the contact is saved.</summary>
+    public string Number { get; set; } = "";
     public int WeeklyBudgetMin { get; set; }
     public int WeeklyBudgetMax { get; set; }
     public int MinQuality { get; set; }
@@ -61,6 +63,7 @@ public sealed class ClientProfile
                 || p.PriceFactor <= 0 || p.MaxPriceFactor < p.PriceFactor || p.PatienceMinutes <= 0 || p.PriceRounds <= 0
                 || p.OrdersPerWeekMin <= 0 || p.OrdersPerWeekMax < p.OrdersPerWeekMin || p.OrdersPerWeekMax > 7
                 || p.Home.Length == 0 || p.Stops.Length == 0 || p.Stops[0].From != p.LeavesHome
+                || p.Number.Length != 3 || !p.Number.All(c => c is >= '0' and <= '9') || profiles.Count(q => q.Number == p.Number) != 1
                 || p.IntroducedBy.Length > 0 && profiles.All(q => q.Id != p.IntroducedBy))
                 throw new FormatException($"clients.json: invalid values for '{p.Id}'");
         return profiles;

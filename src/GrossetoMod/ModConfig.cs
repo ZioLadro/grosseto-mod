@@ -39,12 +39,12 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<float> _flatPrice;
     private readonly MelonPreferences_Entry<float> _bowlPrice;
     private readonly MelonPreferences_Entry<float> _catFoodPrice;
-    private readonly MelonPreferences_Entry<int> _stingPercent;
+    private readonly MelonPreferences_Entry<int> _stingPercent, _stingFriends, _newNumberPercent, _newNumberDays;
     private readonly MelonPreferences_Entry<float> _laptopPrice;
     private readonly MelonPreferences_Entry<int> _clientsMaxActive;
     private readonly MelonPreferences_Entry<int> _clientsMessagesPerDay;
     private readonly MelonPreferences_Entry<int> _clientsVisitsPerDay;
-    private readonly MelonPreferences_Entry<float> _visitsOpenAt, _visitsSuspendBelow;
+    private readonly MelonPreferences_Entry<float> _visitsOpenAt, _visitsSuspendBelow, _savedAt;
     private readonly MelonPreferences_Entry<Key> _unlockKey, _friendlierKey, _colderKey, _appointmentKey;
 
     public ModConfig()
@@ -66,6 +66,7 @@ internal sealed class ModConfig
         _clientsVisitsPerDay = category.CreateEntry("ClientsDailyVisits", 2, description: "Visits to the player's properties");
         _visitsOpenAt = category.CreateEntry("ClientsVisitRelation", 3f, description: "From 0 to 5: from here on a client also comes to the player's door");
         _visitsSuspendBelow = category.CreateEntry("ClientsVisitSuspendRelation", 2.5f, description: "Below this the visits stop, until the relation is good again");
+        _savedAt = category.CreateEntry("ClientsNameRelation", 5f, description: "From 0 to 5: here a client says who they are, and the number is saved for ever");
         _unlockKey = category.CreateEntry("DebugUnlockKey", Key.NumpadMultiply, description: "The chosen client becomes a customer");
         _friendlierKey = category.CreateEntry("DebugFriendlierKey", Key.NumpadPlus, description: "Relation with the chosen client, half a point up");
         _colderKey = category.CreateEntry("DebugColderKey", Key.NumpadMinus, description: "Relation with the chosen client, half a point down");
@@ -74,7 +75,10 @@ internal sealed class ModConfig
         _trapKey = category.CreateEntry("DebugTrapKey", Key.F4, description: "A police message; once accepted, the raid starts");
         _raidKey = category.CreateEntry("DebugRaidKey", Key.F3, description: "A raid on the nearest property");
         _stockKey = category.CreateEntry("DebugStockKey", Key.F2, description: "10 doses and $500 in a container of the nearest property");
-        _stingPercent = category.CreateEntry("StingPercent", 10, description: "Police messages out of 100. As many again come from real clients with an unknown number");
+        _stingPercent = category.CreateEntry("StingPercent", 10, description: "Requests to visit out of 100 that come from the police, with a new number");
+        _stingFriends = category.CreateEntry("StingMinClients", 2, description: "No police messages before this many clients come to the player's door");
+        _newNumberPercent = category.CreateEntry("ClientsNewNumberPercent", 5, description: "Requests to visit out of 100 that a real client sends from another number");
+        _newNumberDays = category.CreateEntry("ClientsNewNumberDays", 7, description: "Days between two of those from the same client");
         _quietDays = category.CreateEntry("StingQuietDays", 5, description: "Days without police messages, from the first day with the mod");
         _daysBetweenRaids = category.CreateEntry("DaysBetweenRaids", 4);
         _raidCashPercent = category.CreateEntry("RaidCashPercent", 50, description: "Taken from the containers of the raided property");
@@ -123,7 +127,7 @@ internal sealed class ModConfig
     public int ClientsMaxActive => _clientsMaxActive.Value;
     public int ClientsMessagesPerDay => _clientsMessagesPerDay.Value;
     public int ClientsVisitsPerDay => _clientsVisitsPerDay.Value;
-    public Core.Clients.HomeVisits HomeVisits => new(_visitsOpenAt.Value, Math.Min(_visitsOpenAt.Value, _visitsSuspendBelow.Value));
+    public Core.Clients.HomeVisits HomeVisits => new(_visitsOpenAt.Value, Math.Min(_visitsOpenAt.Value, _visitsSuspendBelow.Value), _savedAt.Value);
     public Key UnlockKey => _unlockKey.Value;
     public Key FriendlierKey => _friendlierKey.Value;
     public Key ColderKey => _colderKey.Value;
@@ -131,7 +135,8 @@ internal sealed class ModConfig
     public Key TrapKey => _trapKey.Value;
     public Key RaidKey => _raidKey.Value;
     public Key StockKey => _stockKey.Value;
-    public StingRules Sting => new(_stingPercent.Value, Math.Max(0, _quietDays.Value), Math.Max(0, _daysBetweenRaids.Value));
+    public StingRules Sting => new(_stingPercent.Value, Math.Max(0, _quietDays.Value), Math.Max(0, _daysBetweenRaids.Value),
+        _newNumberPercent.Value, Math.Max(0, _newNumberDays.Value), _stingFriends.Value);
     public double RaidCashShare => Math.Clamp(_raidCashPercent.Value, 0, 100) / 100.0;
     public double RaidGoodsShare => Math.Clamp(_raidGoodsPercent.Value, 0, 100) / 100.0;
     public int RaidWarningSeconds => Math.Clamp(_raidWarningSeconds.Value, 5, 300);

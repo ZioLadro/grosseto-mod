@@ -17,8 +17,8 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.19.0».
-2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte.
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.20.0».
+2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
 5. Chi non è host si avvicina, preme F7 per avere la merce, poi E e «Consegna». Deve perdere la merce e ricevere i soldi lui, non l'host.
@@ -39,11 +39,12 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 20. Pressa automatica (dal grado Enforcer in ferramenta): l'host la apre e chi non è host prova ad aprirla: legge che è occupata. L'host la chiude; **chi non è host** mette in coda due cicli. Entrambi vedono la testata muoversi e lo stesso tempo sullo schermo.
 21. Finito un ciclo, uno dei due prende i pezzi: per l'altro spariscono, e nessuno può prenderli due volte. Con qualcosa dentro, nessuno dei due riesce a riprendere la macchina.
 22. Chi non è host mescola hash e un ingrediente nella stazione di miscelazione, e dà il nome alla miscela: entrambi la vedono nell'app Prodotti come hash, con lo stesso prezzo.
+23. A Grosseto **chi non è host** offre un campione gratuito a Fedem, GG o Ciaccino: il cliente si sblocca nei Contatti di entrambi.
+24. Un cliente sbloccato ordina (sull'host, / del tastierino). **Chi non è host** accetta dal telefono, va al punto indicato e consegna: i soldi vanno a lui, e l'appuntamento sparisce dal diario di entrambi. Poi quel cliente deve poter ordinare di nuovo.
+25. Di sera bussate alla casa di un cliente: chi esce si vede su entrambi i PC, vestito allo stesso modo.
+26. L'host porta un cliente a relazione 5 (F5 per sceglierlo, + del tastierino): il numero diventa nome e ritratto su entrambi i telefoni. Chi non è host esce e rientra: il nome c'è ancora.
+27. L'host preme F4: a entrambi scrive lo stesso numero nuovo. **Chi non è host** risponde «Dimmi qualcosa che sai solo tu»: domanda e risposta compaiono a tutti e due, una volta sola.
 
 ## Dopo
 
 Tenete da parte `MelonLoader\Latest.log` di **tutti e due** i PC, prima di riavviare il gioco: ogni avvio lo riscrive.
-
-22. A Grosseto **chi non è host** offre un campione gratuito a Fedem, GG o Ciaccino: il cliente si sblocca nei Contatti di entrambi.
-23. Un cliente sbloccato ordina (sull'host, / del tastierino). **Chi non è host** accetta dal telefono, va al punto indicato e consegna: i soldi vanno a lui, e l'appuntamento sparisce dal diario di entrambi. Poi quel cliente deve poter ordinare di nuovo.
-24. Di sera bussate alla casa di un cliente: chi esce si vede su entrambi i PC, vestito allo stesso modo.

@@ -546,7 +546,7 @@ Limiti lasciati alla C2: prati senza fili d'erba, alberi a pochi poligoni, nient
 
 Limiti: niente nuvole basse né pozzanghere; le gocce attraversano le chiome degli alberi.
 
-### 11.6 Stato: D1 e D2 fatte (0.19.0), da approvare
+### 11.6 Stato: D1 e D2 fatte (0.19.0), approvata
 
 I due blocchi sono in un solo commit: i dodici nuovi usano la stessa struttura e gli stessi file degli otto.
 
@@ -577,6 +577,34 @@ Limiti:
 - Un dealer di Hyland Point non può raggiungere Grosseto: da risolvere in fase H.
 - Il messaggio che avvisa della sospensione delle visite arriva in fase E.
 
+### 11.7 Stato: E fatta (0.20.0), da approvare
+
+- **Numero al posto del nome** (`Game/PhoneBook.cs`): ogni cliente di Grosseto scrive da "Numero sconosciuto ...427", con tre cifre fisse e diverse per ognuno (`clients.json`). Niente nome, ritratto o barra della relazione in elenco, conversazione e notifiche; il numero sta anche in diario e schermo. Nei Contatti il cliente si vede, ma niente lo lega al numero.
+- **Relazione 5**: il cliente si presenta e resta in rubrica per sempre, con nome e ritratto, anche se poi la relazione cala. I messaggi vecchi restano.
+- **Visite**: messaggio del cliente quando si aprono a 3, quando si fermano sotto 2,5 e quando riprendono.
+- **Trappole**: la polizia scrive da un numero mai visto fingendosi un cliente già aperto alle visite, di cui cita il vecchio numero. Un numero nuovo non è più un indizio: 5 messaggi su 100 sono di clienti veri con un altro telefono, al massimo uno ogni 7 giorni per cliente. Servono almeno 2 clienti aperti alle visite. Chi è in rubrica non può essere imitato. I limiti di prima restano.
+- **Quattro conversazioni di riserva** usate a turno per i numeri nuovi: la quinta prende il posto della più vecchia, che viene svuotata.
+- **Scelta da confermare:** il cliente che cambia numero lo fa per un messaggio solo (telefono in prestito). Il suo numero resta quello, e gli avvisi di arrivo vengono da lì.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] numero e sagoma vuota in elenco, conversazione, notifica, diario e schermo; clienti di Hyland Point invariati
+- [x] presentazione a 5 (GG, Horseman, B8, Gyallus), con i messaggi vecchi ancora lì; GG sceso a 2 resta in rubrica
+- [x] visite aperte (Ciaccino), sospese (Fedem, GG) e riprese (GG)
+- [x] trappola: domanda di verifica, accettazione, luogo, retata e rapporto dal telefono
+- [x] cambio di numero vero (Zladro), con verifica e accettazione; nessuna trappola su chi è in rubrica
+- [x] sei trappole di fila: le quattro conversazioni girano e la più vecchia si svuota
+- [x] conversazione nascosta, anche dopo il ricaricamento (comando chiamato da codice, la croce non è stata premuta a mano)
+- [x] salvataggio e ricaricamento con trappola aperta, appuntamento fissato e contatti in rubrica
+- [x] **senza la mod e senza S1API**: la partita si carica, i messaggi di Grosseto spariscono
+- [x] costo dell'aggiornamento dei nomi: 0,09 ms, due volte al secondo
+- [ ] DLL finale: si avvia senza errori, ma la partita è stata caricata solo con quella di prova, uguale salvo i comandi di prova poi tolti
+
+Difetti corretti durante le prove: cifre tagliate in elenco e notifiche (ora il testo è più piccolo); etichetta verde sopra le cifre; conversazioni vuote in elenco; mouse bloccato sul rapporto della retata aperto durante il caricamento.
+
+Limiti:
+- Gli appuntamenti non hanno un segnaposto sulla mappa di Grosseto, solo l'indicazione della via e la bussola.
+- Quando un campione gratuito sblocca un cliente il gioco ne mostra nome e ritratto: è l'incontro di persona.
+
 ## 12. Prove rimaste, da fare alla fine
 
 Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le prove di funzioni che la seconda parte riscrive sono indicate con la forma nuova.
@@ -589,6 +617,7 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] ricaricamento con una visita soltanto fissata; dormire durante una visita; più proprietà
 - [ ] consegna a tutti i clienti dalla finestra del gioco (in D chiamata da codice, per Blackmouth, GG e Dude) e prodotti diversi dalla marijuana
 - [ ] D: catena delle presentazioni fino in fondo giocando davvero; visita che si apre a 3 e si ferma sotto 2,5; cliente che chiede di persona a Grosseto; ordine di hash affidato a un dealer (bonus una volta sola)
+- [ ] E: comparsa naturale di trappole e cambi di numero in più giorni (in E chiamati con i comandi di prova); segnalazione di un cliente vero con il numero nuovo; consegna a un numero non in rubrica, controllando che poi il nome non compaia da nessuna parte
 - [ ] relazione −0,3 dopo la segnalazione di un cliente vero
 - [ ] "Torna dopo" non ha reagito al clic in alcune prove: da tenere d'occhio
 - [ ] retata con meno di tre agenti disponibili in tutto
@@ -612,5 +641,6 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 
 **Co-op, servono due PC e due account Steam** (passi in `PROVA-COOP.md`, da aggiornare con le funzioni nuove)
 - [ ] scarti e hash: raccolta da client, hash creato con il client collegato (annuncio scritto in B2 e mai provato con due PC), ingresso dopo una creazione
+- [ ] E: numeri, nomi in rubrica e conversazioni di riserva visti da chi non è host, anche entrando a partita iniziata
 - [ ] pressa automatica usata da due giocatori, miscela di hash fatta da chi non è host
 - [ ] riconoscimento tra giocatori, clienti, trappole, retate, gatti, casa, mappa e segnaposti

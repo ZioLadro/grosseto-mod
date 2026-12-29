@@ -1,6 +1,7 @@
 using Il2CppScheduleOne;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.PlayerScripts;
+using UnityEngine;
 
 namespace GrossetoMod.Game;
 
@@ -44,6 +45,12 @@ internal sealed class PlayerControl
         inventory.SetEquippingEnabled(false);
         GameInput.RegisterExitListener(_exitListener, ExitPriority);
         return true;
+    }
+
+    /// <summary>Right after a load the game locks the mouse again, under our screen.</summary>
+    public void KeepMouseFree()
+    {
+        if (_taken && Cursor.lockState == CursorLockMode.Locked) PlayerSingleton<PlayerCamera>.Instance.FreeMouse(true);
     }
 
     public void Release()

@@ -266,12 +266,13 @@ public static class ClientTests
     public static void DoorMessagesRoundTripAndGarbageIsRefused()
     {
         var (desk, _, _, token) = AtTheDoor();
-        var state = new DoorState { Doors = { DoorVisit.From(desk.VisitOf("fedem")!) } };
+        var state = new DoorState { Doors = { DoorVisit.From(desk.VisitOf("fedem")!) }, Saved = { "gg" }, Lines = { "123", "" } };
         Check.True(DoorState.TryDecode(state.Encode(), out var read), "state unreadable");
         Check.Equal(token, read.At("fedem")!.Token);
         Check.Equal("OG Kush", read.At("fedem")!.ProductName);
+        Check.Equal("gg 123,", $"{read.Saved.Single()} {string.Join(",", read.Lines)}");
         Check.True(DealMessage.TryDecode(Deal(DealStep.Done, 5, 3).Encode(), out var deal) && deal is { Step: DealStep.Done, Token: 5, Quality: 3 }, "deal unreadable");
-        foreach (var bad in new[] { "", "null", "{", "[]", "{\"Doors\":null}", "{\"Doors\":[null]}", "{\"Doors\":[{\"ClientId\":\"x\",\"Quantity\":-1}]}" })
+        foreach (var bad in new[] { "", "null", "{", "[]", "{\"Doors\":null}", "{\"Lines\":null}", "{\"Saved\":[null]}", "{\"Doors\":[null]}", "{\"Doors\":[{\"ClientId\":\"x\",\"Quantity\":-1}]}" })
             Check.True(!DoorState.TryDecode(System.Text.Encoding.UTF8.GetBytes(bad), out _), $"accepted state {bad}");
         foreach (var bad in new[] { "", "null", "{}", "{\"Step\":99}", "{\"Step\":1,\"ClientId\":null}" })
             Check.True(!DealMessage.TryDecode(System.Text.Encoding.UTF8.GetBytes(bad), out _), $"accepted deal {bad}");
@@ -355,8 +356,14 @@ public static class ClientTests
         {
             var texts = Localizer.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Localization", language + ".json")));
             foreach (var profile in Profiles())
-            foreach (var (key, text) in texts.Where(t => t.Key.StartsWith(profile.Id + ".")))
+            foreach (var (key, text) in texts.Where(t => t.Key.StartsWith(profile.Id + ".") && t.Key != profile.Id + ".introduce"))
                 Check.True(!System.Text.RegularExpressions.Regex.IsMatch(text, $@"\b{profile.Id}\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), $"{language}: {key} tells the name");
+            foreach (var profile in Profiles())
+            {
+                Check.True(texts[profile.Id + ".introduce"].Contains(profile.Id, StringComparison.OrdinalIgnoreCase), $"{language}: {profile.Id} never says who they are");
+                foreach (var news in Enum.GetNames<RelationNews>()) Check.True(texts.ContainsKey($"{profile.Id}.{news.ToLowerInvariant()}"), $"{language}: {profile.Id} has no {news}");
+                Check.True(texts[profile.Id + ".newNumber"].Contains("{0}"), $"{language}: {profile.Id} does not say the usual number");
+            }
         }
     }
 
@@ -451,12 +458,32 @@ public static class ClientTests
     {
         var state = new ClientsState();
         var rule = new HomeVisits(3f, 2.5f);
-        Check.True(!rule.Update(state, "fedem", 2.9f), "too early");
-        Check.True(rule.Update(state, "fedem", 3f), "a friend does not come");
-        Check.True(rule.Update(state, "fedem", 2.5f), "stopped too early");
-        Check.True(!rule.Update(state, "fedem", 2.4f), "still coming");
-        Check.True(!rule.Update(state, "fedem", 2.9f), "back too early");
-        Check.True(rule.Update(state, "fedem", 3.1f), "never back");
+        // Every change is told once, and only when it happens.
+        foreach (var (relation, news, comes) in new[]
+        {
+            (2.9f, "", false), (3f, "Visits", true), (3f, "", true), (2.5f, "", true), (2.4f, "Suspended", false), (2.4f, "", false),
+            (2.9f, "", false), (3.1f, "Back", true), (3.1f, "", true), (4.9f, "", true),
+        })
+        {
+            Check.Equal(news, string.Join(",", rule.Follow(state, "fedem", relation)));
+            Check.Equal(comes, HomeVisits.Comes(state, "fedem"));
+        }
+        Check.Equal(0, rule.Follow(state, "gg", 1f).Count);
+        Check.True(!HomeVisits.Comes(state, "gg"), "a stranger comes");
+    }
+
+    public static void TheNumberBecomesANameForEver()
+    {
+        var state = new ClientsState();
+        var rule = new HomeVisits(3f, 2.5f);
+        rule.Follow(state, "fedem", 4.99f);
+        Check.Equal(0, state.Saved.Count);
+        Check.Equal("Introduce", string.Join(",", rule.Follow(state, "fedem", 5f)));
+        state = JsonSerializer.Deserialize<ClientsState>(JsonSerializer.Serialize(state))!;
+        foreach (var relation in new[] { 5f, 2f, 0f, 5f })
+            Check.True(!rule.Follow(state, "fedem", relation).Contains(RelationNews.Introduce) && state.Saved.Single() == "fedem", $"forgotten at {relation}");
+        // From nothing to everything at once: both messages, the name last.
+        Check.Equal("Visits,Introduce", string.Join(",", rule.Follow(state, "gg", 5f)));
     }
 
     public static void OldSavesKeepTheirVisits()
@@ -466,7 +493,10 @@ public static class ClientTests
         Check.Equal("fedem,gg", string.Join(",", old.HomeVisits));
         Check.Equal(6000, old.NextRequest["gg"]);
         var rule = new HomeVisits(3f, 2.5f);
-        Check.True(rule.Update(old, "gg", 2.5f) && !rule.Update(old, "gg", 2.4f) && !rule.Update(old, "dude", 2.8f), "wrong visitors");
+        Check.True(rule.Follow(old, "gg", 2.5f).Count == 0 && HomeVisits.Comes(old, "gg"), "stopped too early");
+        rule.Follow(old, "gg", 2.4f);
+        rule.Follow(old, "dude", 2.8f);
+        Check.True(!HomeVisits.Comes(old, "gg") && !HomeVisits.Comes(old, "dude"), "wrong visitors");
         Check.True(!HomeVisits.Migrate(old, new[] { "dude" }), "converted twice");
         Check.Equal("2.5 2.7 1.9", FormattableString.Invariant($"{rule.Carried(2f):0.0} {rule.Carried(2.7f):0.0} {rule.Carried(1.9f):0.0}"));
         Check.True(!HomeVisits.Migrate(new ClientsState(), new[] { "dude" }), "a new save is not an old one");

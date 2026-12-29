@@ -13,8 +13,9 @@ public static class BalanceTests
         public void Say(string clientId, string textKey, object[] args, IReadOnlyList<Choice> choices) { }
         public void ClearChoices(string clientId) { }
         public void AddRelation(string clientId, double change) => Relation[clientId] = Math.Clamp(Relation[clientId] + change / 5, 0, 1);
-        public string Say(IReadOnlyList<Line> lines, IReadOnlyList<Choice> choices) => "";
-        public void ClearChoices() { }
+        public void NewNumber(int line) { }
+        public string Say(int line, IReadOnlyList<Line> lines, IReadOnlyList<Choice> choices) => "";
+        public void ClearChoices(int line) { }
         public void Reported(string clientId, bool police) { }
         public bool Book(Visit order, Place place) => Visits!.Book(order, place);
     }
@@ -30,7 +31,7 @@ public static class BalanceTests
         ClientsState state = new();
         StingState trouble = new();
         var desk = output.Visits = new VisitDesk(profiles, state, output, 3, 8, 2, random.Next);
-        var sting = new StingDesk(trouble, output, new StingRules(), random.Next);
+        var sting = new StingDesk(trouble, output, new StingRules(), random.Next) { Friends = () => 2 };
         int traps = 0, raids = 0;
         desk.Divert = (visit, minute) =>
         {

@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.19.0";
+    public const string Version = "0.20.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -32,6 +32,7 @@ public sealed class GrossetoMelon : MelonMod
     private PetsModule _pets = null!;
     private MapModule _map = null!;
     private HashModule _hash = null!;
+    private PhoneBook _phone = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -53,9 +54,10 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += PetsSave.Reset;
         GameLifecycle.OnPreLoad += AutoPressSave.Reset;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
-        _clients = new ClientsModule(LoggerInstance, texts, _config, _session);
+        _phone = new PhoneBook(LoggerInstance, texts);
+        _clients = new ClientsModule(LoggerInstance, texts, _config, _session, _phone);
         _modules.Register(_clients, needs: ModuleId.Map);
-        _sting = new StingModule(LoggerInstance, texts, _config, _session, _clients);
+        _sting = new StingModule(LoggerInstance, texts, _config, _session, _clients, _phone);
         _modules.Register(_sting);
         _pets = new PetsModule(LoggerInstance, texts, _config, _session, _clients, _map);
         _modules.Register(_pets);
@@ -92,6 +94,7 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Update();
         _clients.KeepHiddenWhileOff();
         _clients.Dress();
+        _phone.Update();
 
         if (!_config.DebugMode) return;
         if (GameApi.KeyPressed(_config.NavMeshKey)) _probe.Toggle();
@@ -127,6 +130,7 @@ public sealed class GrossetoMelon : MelonMod
         _pets.ForgetPlacedItems();
         _hash.ForgetPlacedItems();
         _map.ForgetWorld();
+        _phone.Forget();
     }
 
     private static byte[] ReadBytes(string file)

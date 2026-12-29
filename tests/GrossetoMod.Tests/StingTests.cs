@@ -17,14 +17,18 @@ public static class StingTests
         public string Reports = "";
         public bool CanBook = true;
         public int Cleared;
+        public readonly List<int> NewNumbers = new();
+        public readonly List<int> Lines = new();
+        public void NewNumber(int line) => NewNumbers.Add(line);
 
-        public string Say(IReadOnlyList<Line> lines, IReadOnlyList<Choice> choices)
+        public string Say(int line, IReadOnlyList<Line> lines, IReadOnlyList<Choice> choices)
         {
+            Lines.Add(line);
             Said.Add((lines.Select(l => l.Key).ToArray(), choices.Select(c => c.Label).ToArray()));
             return string.Join(" ", lines.Select(l => l.Key));
         }
 
-        public void ClearChoices() => Cleared++;
+        public void ClearChoices(int line) => Cleared++;
         public void Reported(string clientId, bool police) => Reports += $"{clientId}:{police};";
 
         public bool Book(Visit order, Place place)
@@ -47,7 +51,7 @@ public static class StingTests
     {
         state ??= new StingState { FirstMinute = 0 };
         var output = new Output();
-        return (new StingDesk(state, output, new StingRules(), new Random(seed).Next), state, output);
+        return (new StingDesk(state, output, new StingRules(), new Random(seed).Next) { Friends = () => 2, TakenNumbers = new[] { "427" } }, state, output);
     }
 
     public static void TrapsHaveTwoCluesAndHonestMessagesAtMostOne()
@@ -63,7 +67,7 @@ public static class StingTests
             {
                 police++;
                 Check.True(contact.Clues.Count is 2 or 3, "a trap needs two clues");
-                if (contact.Stranger) Check.True(!contact.Clues.Contains(Clue.Style), "a stranger has no style to get wrong");
+                Check.Equal(contact.Clues.Contains(Clue.Style), output.Said[0].keys[0].StartsWith("sting."));
             }
             else
             {
@@ -73,7 +77,7 @@ public static class StingTests
             // The buttons are the same: nothing gives the police away.
             Check.Equal("accept,verify,block,ignore", string.Join(",", output.Said[0].labels));
         }
-        Check.True(police is > 400 and < 600 && honest is > 400 and < 600, $"{police} traps and {honest} honest out of 5000");
+        Check.True(police is > 400 and < 600 && honest is > 180 and < 320, $"{police} traps and {honest} honest out of 5000");
     }
 
     public static void EveryLineHasAText()
@@ -107,6 +111,64 @@ public static class StingTests
         Check.True(!desk.TrapAllowed(later), "two raids at once");
         desk.RaidDone(0, Array.Empty<LostGoods>(), later);
         Check.True(!desk.TrapAllowed(later + 4 * GameClock.Day - 1) && desk.TrapAllowed(later + 4 * GameClock.Day), "days between raids");
+        desk.Friends = () => 1;
+        Check.True(!desk.TrapAllowed(later + 4 * GameClock.Day), "a trap with one friend only");
+    }
+
+    public static void NobodyCanPretendToBeASavedContact()
+    {
+        for (var seed = 0; seed < 300; seed++)
+        {
+            var (desk, state, _) = Desk(seed);
+            desk.IsSaved = id => id == "fedem";
+            Check.True(!desk.Divert(Order(), Noon) && !desk.ForceTrap(Order(), Noon) && state.Contact == null, "somebody wrote as a saved contact");
+        }
+    }
+
+    public static void AnHonestClientChangesNumberOnceAWeek()
+    {
+        var (desk, state, _) = Desk();
+        desk.Friends = () => 0;
+        var last = -99999;
+        var times = 0;
+        for (var minute = Noon; minute < Noon + 400 * GameClock.Day; minute += 60)
+        {
+            if (!desk.Divert(Order(), minute)) continue;
+            Check.True(!state.Contact!.Police && minute - last >= 7 * GameClock.Day, "too soon");
+            last = minute;
+            times++;
+            desk.Choose(StingDesk.Ignore, At(minute));
+            state = JsonSerializer.Deserialize<StingState>(JsonSerializer.Serialize(state))!;
+            desk = Desk(times, state).desk;
+            desk.Friends = () => 0;
+        }
+        Check.True(times > 30, $"only {times} times");
+    }
+
+    public static void EveryNewNumberIsNew()
+    {
+        var (desk, state, output) = Desk();
+        var before = "";
+        for (var i = 0; i < 3000; i++)
+        {
+            Check.True(desk.ForceTrap(Order(), Noon + i), "refused");
+            var line = state.Lines[state.Contact!.Line];
+            Check.True(line.Digits.Length == 3 && line.Digits != "427" && line.Digits != before, $"number {line.Digits}");
+            Check.Equal(StingDesk.LineCount, state.Lines.Select((l, n) => l.Digits.Length > 0 ? l.Digits : "-" + n).Distinct().Count());
+            // The oldest conversation goes first, and is emptied before the message.
+            Check.Equal(i % StingDesk.LineCount, output.NewNumbers[^1]);
+            Check.Equal(output.NewNumbers[^1], output.Lines[^1]);
+            before = line.Digits;
+            desk.Choose(StingDesk.Ignore, At(Noon + i));
+        }
+    }
+
+    public static void AnOldSaveWithAnOpenConversationGoesOn()
+    {
+        var old = JsonSerializer.Deserialize<StingState>("{\"Version\":1,\"FirstMinute\":0,\"Contact\":{\"Order\":{\"ClientId\":\"fedem\",\"ArrivalMinute\":99999,\"DeadlineMinute\":99999},\"Police\":true,\"Stranger\":true}}")!;
+        var (desk, state, output) = Desk(1, old);
+        desk.Choose(VisitDesk.Accept, At(Noon));
+        Check.True(state.Raid != null && output.Lines.Single() == 0 && state.Lines.Count == StingDesk.LineCount, "old conversation lost");
     }
 
     public static void AcceptingATrapPlansARaidThatSurvivesASave()

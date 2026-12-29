@@ -43,6 +43,8 @@ public sealed class ClientsState
     /// <summary>Clients who have been good enough friends to come home, see <see cref="Clients.HomeVisits"/>.</summary>
     public List<string> HomeVisits { get; set; } = new();
     public List<string> VisitsSuspended { get; set; } = new();
+    /// <summary>Clients who have told the player who they are. For ever, whatever happens to the relation.</summary>
+    public List<string> Saved { get; set; } = new();
 }
 
 public sealed record ProductOption(string Id, string Name, string Drug, double MarketValue, bool IsHash = false);

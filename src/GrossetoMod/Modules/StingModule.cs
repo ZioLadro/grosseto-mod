@@ -12,7 +12,7 @@ using UnityEngine;
 namespace GrossetoMod.Modules;
 
 /// <summary>
-/// Messages from an unknown number, some of them from the police, and the raid on whoever falls for it.
+/// Messages from numbers never seen before, some of them from the police, and the raid on whoever falls for it.
 /// The host decides and seizes; the other players hear the sirens and read the report.
 /// </summary>
 internal sealed class StingModule : IGameModule, IStingOutput
@@ -21,6 +21,7 @@ internal sealed class StingModule : IGameModule, IStingOutput
     /// <summary>Containers close on every PC a moment before the seizure.</summary>
     private const float ClosingSeconds = 1.5f;
     private const float StaySeconds = 12f;
+    private const float OutboxSeconds = 1.5f;
 
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
@@ -28,7 +29,10 @@ internal sealed class StingModule : IGameModule, IStingOutput
     private readonly Session _session;
     private readonly ClientsModule _clients;
     private readonly System.Random _random = new();
-    private readonly Queue<string> _replies = new();
+    private readonly PhoneBook _phone;
+    private readonly Queue<(int line, string label)> _replies = new();
+    /// <summary>Written but not sent: the others must hear first which number it comes from.</summary>
+    private readonly Queue<(float at, Action send)> _outbox = new();
     private readonly Queue<RaidNews> _news = new();
     private readonly RaidReportScreen _screen;
     private readonly RaidCrew _crew;
@@ -39,18 +43,19 @@ internal sealed class StingModule : IGameModule, IStingOutput
     private bool _warned, _closing;
     private float _seizeAt, _leaveAt, _sirenEnds, _nextTick;
 
-    public StingModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, ClientsModule clients)
+    public StingModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, ClientsModule clients, PhoneBook phone)
     {
         _log = log;
         _texts = texts;
         _config = config;
         _session = session;
         _clients = clients;
+        _phone = phone;
         _screen = new RaidReportScreen(log, texts);
         _crew = new RaidCrew(log);
         _siren = new Siren(log);
-        UnknownNpc.DisplayName = texts.Get("sting.name");
-        UnknownNpc.ReplyChosen += label => { if (_desk != null) _replies.Enqueue(label); };
+        SpareNpc.DisplayName = texts.Get("sting.name");
+        SpareNpc.ReplyChosen += (line, label) => { if (_desk != null) _replies.Enqueue((line, label)); };
         session.Received += (sender, type, payload) =>
         {
             if (_guest && type == MessageType.Raid && sender == session.HostId && RaidNews.TryDecode(payload, out var news)) _news.Enqueue(news);
@@ -68,7 +73,12 @@ internal sealed class StingModule : IGameModule, IStingOutput
             return;
         }
         var state = StingSave.State;
-        _desk = new StingDesk(state, this, _config.Sting, _random.Next);
+        _desk = new StingDesk(state, this, _config.Sting, _random.Next)
+        {
+            Friends = () => ClientBook.Profiles.Count(p => HomeVisits.Comes(ClientsSave.State, p.Id)),
+            IsSaved = _phone.IsSaved,
+            TakenNumbers = ClientBook.Profiles.Select(p => p.Number).ToList(),
+        };
         _clients.Divert = _desk.Divert;
         _log.Msg($"Module PoliceSting: started. {(state.Raid is { } raid ? $"Raid on {raid.PlaceCode} at {GameClock.Format(raid.Minute)}" : "No raid planned")}, "
             + $"contact {(state.Contact == null ? "none" : "open")}, first day {state.FirstMinute / GameClock.Day}");
@@ -90,10 +100,13 @@ internal sealed class StingModule : IGameModule, IStingOutput
             return;
         }
         if (_desk == null) return;
-        while (_replies.TryDequeue(out var label))
+        while (_outbox.TryPeek(out var letter) && Time.time >= letter.at) _outbox.Dequeue().send();
+        while (_replies.TryDequeue(out var reply))
         {
-            _log.Msg($"Reply to the unknown number: {label}");
-            _desk.Choose(label, ClientsModule.Look());
+            // A button left in the conversation of an older number.
+            if (StingSave.State.Contact?.Line != reply.line) continue;
+            _log.Msg($"Reply to the unknown number: {reply.label}");
+            _desk.Choose(reply.label, ClientsModule.Look());
         }
         _crew.Update();
         if (_leaveAt > 0f && Time.time >= _leaveAt)
@@ -117,6 +130,7 @@ internal sealed class StingModule : IGameModule, IStingOutput
         if (GameApi.InGame) _crew.Dismiss();
         else _crew.Forget();
         _replies.Clear();
+        _outbox.Clear();
         _news.Clear();
         _guestReport = null;
         _desk = null;
@@ -235,34 +249,41 @@ internal sealed class StingModule : IGameModule, IStingOutput
         }
     }
 
-    string IStingOutput.Say(IReadOnlyList<Line> lines, IReadOnlyList<Choice> choices)
+    void IStingOutput.NewNumber(int line) => _phone.Refresh();
+
+    string IStingOutput.Say(int line, IReadOnlyList<Line> lines, IReadOnlyList<Choice> choices)
     {
         var text = string.Join(" ", lines.Select(l => _texts.Get(l.Key, l.Args.Select(Named).ToArray())));
-        var npc = UnknownNpc.Find();
-        if (npc == null)
-        {
-            _log.Warning("The unknown number is not in this save");
-            return text;
-        }
-        var replies = choices.Select(c => UnknownNpc.Reply(c.Label, c.TextKey.Length > 0 ? _texts.Get(c.TextKey) : c.Text)).ToArray();
-        npc.SendTextMessage(text, replies.Length > 0 ? replies : null);
-        // The log must not give the police away to a player who reads it.
-        _log.Msg("The unknown number wrote");
+        if (_session.HasReadyPeers || _outbox.Count > 0) _outbox.Enqueue((Time.time + OutboxSeconds, () => Send(line, text, choices)));
+        else Send(line, text, choices);
         return text;
     }
 
-    void IStingOutput.ClearChoices() => UnknownNpc.Find()?.ToS1().MSGConversation?.ClearResponses(true);
+    private void Send(int line, string text, IReadOnlyList<Choice> choices)
+    {
+        if (SpareNpc.Find(line) is not { } npc)
+        {
+            _log.Warning($"Spare number {line} is not in this save");
+            return;
+        }
+        var replies = choices.Select(c => npc.Reply(c.Label, c.TextKey.Length > 0 ? _texts.Get(c.TextKey) : c.Text)).ToArray();
+        npc.SendTextMessage(text, replies.Length > 0 ? replies : null);
+        // The log must not give the police away to a player who reads it.
+        _log.Msg("The unknown number wrote");
+    }
+
+    void IStingOutput.ClearChoices(int line) => SpareNpc.Find(line)?.ToS1().MSGConversation?.ClearResponses(true);
 
     void IStingOutput.Reported(string clientId, bool police)
     {
         if (police) S1API.Leveling.LevelManager.AddXP(_config.ReportReward);
         else ClientNpc.Find(clientId)?.Relationship.Add(-0.3f);
-        GameApi.Notify(police ? _texts.Get("sting.reportedPolice", _config.ReportReward) : _texts.Get("sting.reportedClient", ClientsModule.NameOf(clientId)));
+        GameApi.Notify(police ? _texts.Get("sting.reportedPolice", _config.ReportReward) : _texts.Get("sting.reportedClient"));
     }
 
     bool IStingOutput.Book(Visit order, Place place) => _clients.Book(order, place);
 
-    private static object Named(object arg) => arg is string { Length: > 1 } text && text[0] == '@' ? ClientsModule.NameOf(text[1..]) : arg;
+    private static object Named(object arg) => arg is string { Length: > 1 } text && text[0] == '@' ? ClientBook.Of(text[1..]).Number : arg;
 
     private static Property? FindPlace(string code) => GameApi.OwnedPlaces().FirstOrDefault(p => p.PropertyCode == code);
 }
