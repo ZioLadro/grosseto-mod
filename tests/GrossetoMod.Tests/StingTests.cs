@@ -189,7 +189,7 @@ public static class StingTests
     {
         var state = new ClientsState();
         var profiles = ClientProfile.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "clients.json"))).Where(p => p.Id == "fedem");
-        var desk = new VisitDesk(profiles, state, new Silent(), 2, 4, _ => 0);
+        var desk = new VisitDesk(profiles, state, new Silent(), 3, 8, 2, _ => 0);
         Visit? taken = null;
         desk.Divert = (visit, _) => { taken = visit; return true; };
         var now = new Surroundings(Noon, new[] { new ProductOption("ogkush", "OG Kush", "Marijuana", 38) }, new[] { Rv });

@@ -374,7 +374,7 @@ Data: 28 dicembre 2026. Fonte: `prompt-mod-grosseto-2.md`, che dove contrasta co
 | Clienti con lo sblocco originale | Fattibile, rischio medio | `IsCustomer` di S1API, `WithConnectionsById`; relazione su scala 0-5, la stessa del prompt [A][D] |
 | Regione "Grosseto" nei Contatti | Fattibile | `Regions.Register` [D] |
 | Appuntamenti in giro per Grosseto | Fattibile, rischio medio | Una regione nuova non ha luoghi di consegna e quindi **nessun affare** [D]: vanno creati noi e aggiunti a `MapRegionData.RegionDeliveryLocations` [A] |
-| 70% hash e bonus del 15% | Fattibile, rischio medio | Patch su `Customer.GetWeightedRandomProduct` e `TryGenerateContract`, usate anche dai dealer: il bonus sta in un punto solo [A] |
+| 70% hash e bonus del 15% | Fattibile, rischio medio | Patch su `Customer.TryGenerateContract` e `GetOrderableProductsWithQuantities`, usate anche dai dealer: il bonus sta in un punto solo [A]. `GetWeightedRandomProduct` non si può toccare: i parametri `out` rompono la chiamata per tutti i clienti |
 | Numero sconosciuto | Fattibile | Il gioco ha già i mittenti sconosciuti: `MSGConversation.SetIsKnown` e `IsSenderKnown` [A] |
 | Dude cliente e poi dealer | Fattibile, rischio medio-alto | Vedi 10.4 |
 | Stazione di polizia | Fattibile per l'edificio, **rischio alto** per agenti e auto | Vedi 10.5 |
@@ -535,7 +535,7 @@ Fotogrammi con e senza città in Piazza Dante: 80 contro 89 (−10%), 77 contro 
 
 Limiti lasciati alla C2: prati senza fili d'erba, alberi a pochi poligoni, niente colline all'orizzonte, niente pioggia.
 
-### 11.5 Stato: C2 fatta (0.18.0), da approvare
+### 11.5 Stato: C2 fatta (0.18.0), approvata
 
 - **Prati**: circa 140.000 ciuffi con la forma e una copia del materiale dell'erba di Hyland Point, solo dove visto dall'alto c'è prato (`Meadow`): non su strade, case, statue, né sulle scarpate ripide. Disegnati a gruppi entro 50 m (`TownWild`).
 - **Alberi**: tronchi nostri, chiome fatte con i cespugli del gioco: leccio, pino a ombrello, cipresso (gli stessi cespugli, più scuri). Oltre 60 m chiome semplici. Cespugli sparsi nei prati.
@@ -545,6 +545,37 @@ Limiti lasciati alla C2: prati senza fili d'erba, alberi a pochi poligoni, nient
 - **Fotogrammi** a mezzogiorno, con e senza città: Piazza Dante 77/92 e 82/93 (−16% e −13%), mura a sud 63/73 (−14%), Porta Corsica sotto la pioggia 64/84 (−23%). Erba e alberi insieme costano 0,6–0,75 ms.
 
 Limiti: niente nuvole basse né pozzanghere; le gocce attraversano le chiome degli alberi.
+
+### 11.6 Stato: D1 e D2 fatte (0.19.0), da approvare
+
+I due blocchi sono in un solo commit: i dodici nuovi usano la stessa struttura e gli stessi file degli otto.
+
+- **Regione "Grosseto"** nei Contatti, con le connessioni della tabella del prompt e 14 luoghi di consegna. Sblocco, ordini, appuntamenti e consegne sono quelli del gioco.
+- **Venti clienti** (`clients.json`): aspetto, casa con porta a cui bussare, giro della giornata, testi it/en. Un test segue le connessioni da Fedem, GG e Ciaccino fino a tutti gli altri.
+- **Visite a casa** dalla relazione 3, sospese sotto 2,5. **Limiti**: 3 richieste aperte, 8 al giorno, 2 visite.
+- **Hashish** (`HashTaste`): prima si decide hash o no, poi sceglie il gioco. Il bonus è scritto nel contratto, quindi vale una volta sola anche se consegna un dealer.
+- **Migrazione**: gli otto conservano identificatore, sblocco e visite; una relazione tra 2 e 2,5 sale a 2,5.
+- Il modulo Clienti richiede il modulo Mappa.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] vecchio salvataggio: gli otto ancora sbloccati
+- [x] campione gratuito a Ciaccino dalla finestra del gioco, sblocco, connessioni aggiornate
+- [x] consegna e pagamento di weed e hash (Blackmouth, GG, Dude); la consegna è stata chiamata da codice, non dalla finestra
+- [x] 300 ordini di prova: 70% hash, prezzo +15% (+16% con l'arrotondamento a 5 $). Kyle, di Hyland Point: 50% e nessun bonus
+- [x] visita di GG all'appartamento: arrivo a piedi, vendita alla porta, ritorno al suo giro
+- [x] tutte le tappe dei venti raggiungibili; vestiti di tutti e venti; bussare a casa di Bistecca
+- [x] salvataggio e ricaricamento con appuntamento, offerta e visita aperti
+- [x] mappa spenta: clienti spenti e nascosti, la partita si carica
+- [x] **senza la mod e senza S1API, con un appuntamento aperto**: si carica, il gioco scarta l'appuntamento
+- [x] fotogrammi in Piazza Dante: 72 con i venti clienti, 76 senza (−6%)
+
+Difetti corretti durante le prove: consegna interrotta (il gioco cerca il meteo del cliente, che in città non esisteva); case in cortili chiusi o a ridosso delle mura; clienti che uscivano di casa dando le spalle.
+
+**Dude con due ruoli: scartato.** Un personaggio insieme cliente e dealer si crea, ma con lo sblocco da cliente risulta subito assunto, perde l'etichetta di cliente e non si appoggia al terreno di Grosseto. In fase H si usa la riserva di 10.4: due personaggi collegati.
+
+Limiti:
+- Un dealer di Hyland Point non può raggiungere Grosseto: da risolvere in fase H.
+- Il messaggio che avvisa della sospensione delle visite arriva in fase E.
 
 ## 12. Prove rimaste, da fare alla fine
 
@@ -556,7 +587,8 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] adozione dei gatti, fuga e ritrovamento
 - [ ] video poker: una mano intera, uscita a metà mano, acquisto del portatile in negozio
 - [ ] ricaricamento con una visita soltanto fissata; dormire durante una visita; più proprietà
-- [ ] consegna a tutti i clienti (mai provata con GG, Horseman, Zladro, Gyallus, B8) e prodotti diversi dalla marijuana
+- [ ] consegna a tutti i clienti dalla finestra del gioco (in D chiamata da codice, per Blackmouth, GG e Dude) e prodotti diversi dalla marijuana
+- [ ] D: catena delle presentazioni fino in fondo giocando davvero; visita che si apre a 3 e si ferma sotto 2,5; cliente che chiede di persona a Grosseto; ordine di hash affidato a un dealer (bonus una volta sola)
 - [ ] relazione −0,3 dopo la segnalazione di un cliente vero
 - [ ] "Torna dopo" non ha reagito al clic in alcune prove: da tenere d'occhio
 - [ ] retata con meno di tre agenti disponibili in tutto

@@ -126,7 +126,7 @@ internal sealed class TownRain
     private static void Send(float[] from, Il2CppObjectBase to) => Marshal.Copy(from, 0, IntPtr.Add(to.Pointer, 4 * IntPtr.Size), from.Length);
 
     /// <summary>The weather of Hyland Point where <see cref="TownSky"/> stands.</summary>
-    private static WeatherVolume? Weather()
+    internal static WeatherVolume? Weather()
     {
         var volume = NetworkSingleton<EnvironmentManager>.InstanceExists ? NetworkSingleton<EnvironmentManager>.Instance._targetWeatherVolume : null;
         return volume != null && volume.WeatherProfile != null ? volume : null;

@@ -29,15 +29,23 @@ public sealed class Visit
 /// <summary>Everything the clients module saves.</summary>
 public sealed class ClientsState
 {
-    public int Version { get; set; } = 1;
+    /// <summary>1: the clients were not customers of the game.</summary>
+    public const int Current = 2;
+
+    public int Version { get; set; } = Current;
     public int LastMinute { get; set; }
     public int CountedDay { get; set; }
     public int RequestsThatDay { get; set; }
     public Dictionary<string, int> NextRequest { get; set; } = new();
     public List<Visit> Visits { get; set; } = new();
+    /// <summary>Visits agreed for each day, finished ones included.</summary>
+    public Dictionary<int, int> VisitsOn { get; set; } = new();
+    /// <summary>Clients who have been good enough friends to come home, see <see cref="Clients.HomeVisits"/>.</summary>
+    public List<string> HomeVisits { get; set; } = new();
+    public List<string> VisitsSuspended { get; set; } = new();
 }
 
-public sealed record ProductOption(string Id, string Name, string Drug, double MarketValue);
+public sealed record ProductOption(string Id, string Name, string Drug, double MarketValue, bool IsHash = false);
 
 public sealed record Place(string Code, string Name);
 
@@ -80,17 +88,19 @@ public sealed class VisitDesk
     private readonly IVisitOutput _output;
     private readonly int _maxActive;
     private readonly int _maxPerDay;
+    private readonly int _maxVisits;
     private readonly Func<int, int> _random;
 
     /// <param name="randomBelow">Returns 0..n-1.</param>
     public VisitDesk(IEnumerable<ClientProfile> profiles, ClientsState state, IVisitOutput output,
-        int maxActive, int maxPerDay, Func<int, int> randomBelow)
+        int maxActive, int maxPerDay, int maxVisits, Func<int, int> randomBelow)
     {
         _profiles = profiles.ToDictionary(p => p.Id);
         _state = state;
         _output = output;
         _maxActive = maxActive;
         _maxPerDay = maxPerDay;
+        _maxVisits = maxVisits;
         _random = randomBelow;
     }
 
@@ -99,6 +109,17 @@ public sealed class VisitDesk
 
     /// <summary>Offered every new request before it is written. True takes it over: the client stays silent.</summary>
     public Func<Visit, int, bool> Divert { get; set; } = (_, _) => false;
+
+    public HashTaste Taste { get; set; } = HashTaste.None;
+
+    /// <summary>Appointments of the game itself that are still open: they share the limits.</summary>
+    public Func<int> OpenAppointments { get; set; } = () => 0;
+
+    /// <summary>The clients have asked for enough: nobody writes for now.</summary>
+    public bool Full => _state.Visits.Count + OpenAppointments() >= _maxActive || _state.RequestsThatDay >= _maxPerDay;
+
+    /// <summary>A client has asked for an appointment of the game.</summary>
+    public void AppointmentOffered() => _state.RequestsThatDay++;
 
     public Visit? VisitOf(string clientId) => _state.Visits.Find(v => v.ClientId == clientId);
 
@@ -117,6 +138,7 @@ public sealed class VisitDesk
         {
             _state.CountedDay = GameClock.DayOf(now.Minute);
             _state.RequestsThatDay = 0;
+            foreach (var day in _state.VisitsOn.Keys.Where(d => d < _state.CountedDay).ToList()) _state.VisitsOn.Remove(day);
         }
         // Whoever has been waiting longest goes first, or the limits would always favour the same clients.
         foreach (var profile in _profiles.Values.OrderBy(p => _state.NextRequest.GetValueOrDefault(p.Id, int.MaxValue)).ToList())
@@ -131,8 +153,9 @@ public sealed class VisitDesk
             if (now.Minute < due) continue;
             var time = now.Minute % GameClock.Day;
             if (time < 9 * 60 || time > 19 * 60) continue;
-            if (_state.Visits.Count >= _maxActive || _state.RequestsThatDay >= _maxPerDay) continue;
+            if (Full) continue;
             var arrival = GameClock.NextVisitTime(now.Minute + 120 + _random(180));
+            if (_state.VisitsOn.GetValueOrDefault(GameClock.DayOf(arrival)) >= _maxVisits) continue;
             if (Draft(profile, now, arrival) is not { } visit) continue;
             if (!Divert(visit, now.Minute)) Request(visit, now.Minute);
             _state.RequestsThatDay++;
@@ -154,6 +177,7 @@ public sealed class VisitDesk
         visit.Stage = VisitStage.Scheduled;
         visit.PlaceCode = place.Code;
         _state.Visits.Add(visit);
+        Count(visit);
         return true;
     }
 
@@ -234,7 +258,9 @@ public sealed class VisitDesk
         if (product == null) return null;
 
         var weekly = profile.WeeklyBudgetMin + _random(profile.WeeklyBudgetMax - profile.WeeklyBudgetMin + 1);
-        var unit = product.MarketValue * profile.PriceFactor;
+        // The bonus is in the value from here on, never added again.
+        var value = Taste.Value(product.MarketValue, product.IsHash);
+        var unit = value * profile.PriceFactor;
         var quantity = Math.Clamp((int)(weekly / (double)profile.VisitsPerWeek / unit), 1, 20);
         return new Visit
         {
@@ -244,7 +270,7 @@ public sealed class VisitDesk
             ProductName = product.Name,
             Quantity = quantity,
             MinQuality = profile.MinQuality,
-            MarketValue = product.MarketValue * quantity,
+            MarketValue = value * quantity,
             Price = Math.Max(1, (int)Math.Round(unit * quantity)),
             ArrivalMinute = arrival,
             // No answer is an answer once the time has come.
@@ -261,7 +287,13 @@ public sealed class VisitDesk
 
     private ProductOption? PickProduct(ClientProfile profile, IReadOnlyList<ProductOption> products)
     {
+        const int precision = 1000;
         var usable = products.Where(p => p.MarketValue > 0).ToList();
+        if (usable.Any(p => p.IsHash) && usable.Any(p => !p.IsHash) && Taste.Choose(true, true, _random(precision) / (double)precision) is { } hash)
+        {
+            usable.RemoveAll(p => p.IsHash != hash);
+            if (hash) return usable[_random(usable.Count)];
+        }
         foreach (var drug in profile.Drugs)
         {
             var liked = usable.Where(p => p.Drug == drug).ToList();
@@ -320,9 +352,16 @@ public sealed class VisitDesk
         visit.Stage = VisitStage.Scheduled;
         visit.PlaceCode = place.Code;
         visit.ArrivalMinute = Math.Max(visit.ArrivalMinute, minute + WalkMinutes);
+        Count(visit);
         var late = _random(100) >= _profiles[visit.ClientId].PunctualityPercent;
         visit.ActualArrivalMinute = visit.ArrivalMinute + (late ? 15 + _random(45) : 0);
         _output.Say(visit.ClientId, "confirmed", new object[] { GameClock.Format(visit.ArrivalMinute), place.Name }, Array.Empty<Choice>());
+    }
+
+    private void Count(Visit visit)
+    {
+        var day = GameClock.DayOf(visit.ArrivalMinute);
+        _state.VisitsOn[day] = _state.VisitsOn.GetValueOrDefault(day) + 1;
     }
 
     private void ExpireIfLate(Visit visit, Surroundings now)

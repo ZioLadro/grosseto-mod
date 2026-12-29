@@ -11,7 +11,8 @@ using UnityEngine;
 namespace GrossetoMod.Modules;
 
 /// <summary>
-/// Clients who write and then come to the player's door.
+/// The clients of the town. Samples, introductions and appointments in town are the game's own; this module lets them
+/// ask only so much, and sends those who are friends to the player's door.
 /// The host decides everything. Any player can answer the messages and deal at the door: the other
 /// players' PCs show what the host says and ask it before goods and money change hands.
 /// </summary>
@@ -55,8 +56,11 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     private float _nextTick;
     private float _startedAt;
     private float _nextDressing;
+    private bool _settled;
+    /// <summary>Clients with an appointment asked for and not answered yet.</summary>
+    private readonly HashSet<string> _asking = new();
 
-    public ClientsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, string profilesJson)
+    public ClientsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session)
     {
         _log = log;
         _texts = texts;
@@ -64,7 +68,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         _session = session;
         // Handled in OnUpdate, where an error stops this module and not the whole channel.
         _session.Received += (sender, type, payload) => { if (_desk != null || _guestDoors != null) _mail.Enqueue((sender, type, payload)); };
-        _profiles = ClientProfile.Parse(profilesJson);
+        _profiles = ClientBook.Profiles.ToList();
         foreach (var profile in _profiles) profile.PatienceMinutes = Math.Max(1, (int)(profile.PatienceMinutes * config.ClientsWait));
         _debugClient = _profiles.FindIndex(p => p.Id == "fedem");
         _sale = new DoorSaleScreen(log, texts);
@@ -92,7 +96,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         }
     }
 
-    /// <summary>S1API creates and shows the clients even when this module is off: keep them out of sight.</summary>
+    /// <summary>S1API creates the clients even when this module is off: keep them still and out of sight.</summary>
     public void KeepHiddenWhileOff()
     {
         if (_desk != null || _guestDoors != null || Time.unscaledTime < _nextTick) return;
@@ -102,7 +106,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
             var npc = ClientNpc.Find(profile.Id);
             if (npc is not { IsReady: true, IsVisible: true }) continue;
             if (GameApi.Role == SessionRole.Client) npc.ShowLocally(false);
-            else npc.ToS1().SetVisible(false, true);
+            else npc.Retire();
         }
     }
 
@@ -126,14 +130,22 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         {
             _guestDoors = new GuestDoors(_profiles.Select(p => p.Id).ToList(),
                 () => _session.Send(_session.HostId, MessageType.AskDoors, Array.Empty<byte>()), NewPrompt, Knock);
+            foreach (var profile in _profiles)
+                if (ClientNpc.Find(profile.Id) is { IsReady: true } npc && !npc.ToS1().isInBuilding) npc.ShowLocally(true);
             _log.Msg("Module Clients: started, the host decides the visits");
             return;
         }
         _startedAt = Time.unscaledTime;
-        _desk = new VisitDesk(_profiles, ClientsSave.State, this, _config.ClientsMaxActive, _config.ClientsMessagesPerDay, _random.Next);
+        _desk = new VisitDesk(_profiles, ClientsSave.State, this, _config.ClientsMaxActive, _config.ClientsMessagesPerDay, _config.ClientsVisitsPerDay, _random.Next)
+        {
+            Taste = _config.HashTaste,
+            OpenAppointments = () => _guests.Values.Count(g => g.Npc.HasAppointment),
+        };
         _sales = new SaleDesk(_desk);
         _desk.Divert = (visit, minute) => Divert?.Invoke(visit, minute) ?? false;
         _desk.Busy = id => _sales.IsHeld(id, Time.unscaledTimeAsDouble);
+        ClientNpc.MayAsk = MayAsk;
+        ClientNpc.Taste = _config.HashTaste;
         var visits = ClientsSave.State.Visits.Select(v => $"{v.ClientId} {v.Stage}, {v.Quantity} x {v.ProductId}").ToList();
         _log.Msg($"Module Clients: started. Visits: {(visits.Count == 0 ? "none" : string.Join("; ", visits))}");
     }
@@ -163,8 +175,10 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         foreach (var profile in _profiles) Meet(profile.Id);
         // The desk may cancel visits for lack of time: not before everybody has settled in.
         if (_guests.Count == 0 || _guests.Values.Any(g => Time.unscaledTime < g.ReadyAt)) return;
+        if (!_settled) Settle();
+        CountAppointments();
         var now = Look();
-        _desk.Tick(now, id => _guests.TryGetValue(id, out var guest) ? guest.Npc.Relationship.Normalized : null);
+        _desk.Tick(now, Willing);
         foreach (var guest in _guests.Values) Follow(guest, now.Minute);
         TellWatchers();
     }
@@ -193,7 +207,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     private void TellWatchers()
     {
         if (_watchers.Count == 0) return;
-        var state = new DoorState { Visible = _guests.Values.Where(g => g.Visitor.About).Select(g => g.Id).ToList() };
+        var state = new DoorState();
         foreach (var guest in _guests.Values)
             if (guest.Visitor.AtDoor && DoorOf(guest.Id) is { } door) state.Doors.Add(door);
         var data = state.Encode();
@@ -214,7 +228,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         // The module may be switched off while the save stays open.
         if (_desk != null && GameApi.InGame)
             foreach (var guest in _guests.Values)
-                if (guest.Visitor.Usable) guest.Visitor.Hide();
+                if (guest.Visitor.Usable) guest.Visitor.SendHome();
         _guestDoors?.Stop();
         _guestDoors = null;
         _sales = null;
@@ -222,6 +236,10 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         _watchers.Clear();
         _guests.Clear();
         _reportedMissing.Clear();
+        _asking.Clear();
+        _settled = false;
+        ClientNpc.MayAsk = null;
+        ClientNpc.Taste = HashTaste.None;
         _desk = null;
         _replies.Clear();
         _log.Msg("Module Clients: stopped");
@@ -249,6 +267,75 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
             : _desk.Hurry(id, now.Minute) ? "clients.hurried" : _desk.Force(id, now) ? "clients.forced" : "clients.cannot";
         _log.Msg($"Debug client key: {id}, {result}, {now.Products.Count} products, {now.Places.Count} properties");
         GameApi.Notify(_texts.Get(result, NameOf(id)));
+    }
+
+    public void DebugUnlock()
+    {
+        if (_desk == null || ClientNpc.Find(_profiles[_debugClient].Id) is not { IsReady: true } npc) return;
+        npc.Relationship.Unlock();
+        GameApi.Notify(_texts.Get("clients.unlocked", npc.Look.Name));
+    }
+
+    public void DebugRelation(float change)
+    {
+        if (_desk == null || ClientNpc.Find(_profiles[_debugClient].Id) is not { IsReady: true } npc) return;
+        npc.Relationship.Add(change);
+        GameApi.Notify(_texts.Get("clients.relation", npc.Look.Name, npc.Relationship.Delta.ToString("0.0")));
+    }
+
+    /// <summary>An appointment in town, as the game would ask for it.</summary>
+    public void DebugAppointment()
+    {
+        if (_desk == null || ClientNpc.Find(_profiles[_debugClient].Id) is not { IsReady: true } npc) return;
+        var asked = npc.Relationship.IsUnlocked && !npc.HasAppointment && _desk.VisitOf(npc.Look.ClientId) == null && npc.Customer.ForceDealOffer();
+        GameApi.Notify(_texts.Get(asked ? "clients.forced" : "clients.cannot", npc.Look.Name));
+    }
+
+    /// <summary>For the game's own requests. A dealer's customers do not write to the player, so they do not count.</summary>
+    private bool MayAsk(string id)
+    {
+        if (_desk == null || !_settled || !_guests.TryGetValue(id, out var guest) || _desk.VisitOf(id) != null) return false;
+        return guest.Npc.AsCustomer is { } customer && (customer.AssignedDealer != null || !_desk.Full);
+    }
+
+    /// <summary>The relation of a client who would come to the player's door, from 0 to 1. Null for the others.</summary>
+    private double? Willing(string id)
+    {
+        if (!_guests.TryGetValue(id, out var guest) || !guest.Npc.Relationship.IsUnlocked) return null;
+        var friendly = _config.HomeVisits.Update(ClientsSave.State, id, guest.Npc.Relationship.Delta);
+        return friendly && !guest.Npc.HasAppointment && guest.Npc.AsCustomer?.AssignedDealer == null ? guest.Npc.Relationship.Normalized : null;
+    }
+
+    /// <summary>Once for each save, when all the clients are there.</summary>
+    private void Settle()
+    {
+        _settled = true;
+        var customers = _guests.Values.Where(g => g.Npc.Relationship.IsUnlocked).ToList();
+        if (HomeVisits.Migrate(ClientsSave.State, customers.Select(g => g.Id)))
+        {
+            foreach (var guest in customers)
+            {
+                var (now, carried) = (guest.Npc.Relationship.Delta, _config.HomeVisits.Carried(guest.Npc.Relationship.Delta));
+                if (carried > now) guest.Npc.Relationship.Add(carried - now);
+            }
+            _log.Msg($"Save of the first version: {string.Join(", ", ClientsSave.State.HomeVisits)} keep coming home");
+        }
+        foreach (var guest in _guests.Values)
+        {
+            // Those nobody introduces: the game only takes samples from people it has heard of.
+            if (ClientBook.Of(guest.Id).IntroducedBy.Length == 0 && guest.Npc.AsCustomer is { HasBeenRecommended: false } customer) customer.SetHasBeenRecommended();
+            if (guest.Npc.HasAppointment) _asking.Add(guest.Id);
+        }
+    }
+
+    /// <summary>The game's requests use up the day's messages like ours.</summary>
+    private void CountAppointments()
+    {
+        foreach (var guest in _guests.Values)
+        {
+            if (!guest.Npc.HasAppointment) _asking.Remove(guest.Id);
+            else if (_asking.Add(guest.Id)) _desk!.AppointmentOffered();
+        }
     }
 
     void IVisitOutput.Say(string clientId, string textKey, object[] args, IReadOnlyList<Choice> choices)
@@ -279,7 +366,10 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         var visitor = new HomeVisitor(npc, NewPrompt(npc), () => SpotsTaken(id), _log);
         var ready = Time.unscaledTime + SettleSeconds;
         _guests[id] = new Guest(id, npc, visitor) { ReadyAt = ready, ConsciousAt = ready };
-        _log.Msg($"{id} found, relation {npc.Relationship.Delta:0.0}");
+        var (moved, lost) = npc.CheckRound();
+        // It may have been hidden while the module was off.
+        if (!npc.IsVisible && !npc.ToS1().isInBuilding) npc.ReturnToTown();
+        _log.Msg($"{id} found, relation {npc.Relationship.Delta:0.0}, {(npc.Relationship.IsUnlocked ? "customer" : "not a customer yet")}, at {npc.Position}, round: {moved} places moved, {lost} without ground");
     }
 
     private void Follow(Guest guest, int minute)

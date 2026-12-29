@@ -24,6 +24,19 @@ public static class ModuleHostTests
         return (host, pets, poker, errors);
     }
 
+    public static void AModuleStopsWithTheOneItNeeds()
+    {
+        var host = new ModuleHost((_, _, _) => { });
+        host.Register(new Fake(ModuleId.Map));
+        host.Register(new Fake(ModuleId.Clients), ModuleId.Map);
+        host.Apply(ModuleId.Clients);
+        Check.Equal(ModuleId.None, host.Running);
+        host.Apply(ModuleId.Clients | ModuleId.Map);
+        Check.Equal(ModuleId.Clients | ModuleId.Map, host.Running);
+        host.Apply(ModuleId.Clients);
+        Check.Equal(ModuleId.None, host.Running);
+    }
+
     public static void OnlyAllowedModulesRun()
     {
         var (host, pets, poker, _) = Create();

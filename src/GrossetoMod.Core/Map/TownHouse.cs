@@ -269,6 +269,7 @@ public static class TownHouse
             {
                 case 0:
                     var door = random.Next(2) == 0 ? Paint.GreenShutter : Paint.Wood;
+                    if (wall.Mesh.Rise == 0f) wall.Mesh.Doors.Add(new MapMesh.Door(wall.Frame.At(center, 0f, 0f), wall.Frame.Out));
                     wall.Mesh.At(Detail.Far, () => wall.Rect(center - 0.55f, 0f, center + 0.55f, 2.45f, 0.06f, door));
                     wall.Band(Arch.Round, center, 0f, 2.05f, 1.1f, 0.15f, 0.1f, style.Trim);
                     wall.Fill(Arch.Round, center, 0f, 2.05f, 1.1f, 0.07f, door);

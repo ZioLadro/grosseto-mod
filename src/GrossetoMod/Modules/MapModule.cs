@@ -15,7 +15,6 @@ internal sealed class MapModule : IGameModule
 {
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
-    private readonly string _layout;
     private readonly TownWorld _town;
     private readonly TownTravel _travel = new();
     private readonly FrameMeter _meter;
@@ -25,11 +24,10 @@ internal sealed class MapModule : IGameModule
     private bool _running;
     private float _nextLook;
 
-    public MapModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, string layout, byte[] adverts)
+    public MapModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, byte[] adverts)
     {
         _log = log;
         _texts = texts;
-        _layout = layout;
         _town = new TownWorld(log, adverts);
         _flat = new FlatDesk(log, texts, config, session);
         _phone = new PhoneMap(log, texts, () => _flat.Marker);
@@ -53,9 +51,8 @@ internal sealed class MapModule : IGameModule
     public void OnStart()
     {
         _travel.AddStop(TownTravel.HylandStop, new Vector3(1.3f, 2.8f, 0.3f), _texts.Get("map.go"), GoToTown);
-        _town.Prepare(_layout);
         _flat.Start();
-        _phone.Prepare(_layout);
+        _phone.Prepare(TownPlan.Layout);
         _running = true;
         _log.Msg("Module Map: started");
     }
@@ -85,8 +82,30 @@ internal sealed class MapModule : IGameModule
         _log.Msg("Module Map: stopped");
     }
 
-    /// <summary>The world is there, the save is about to fill it.</summary>
-    public void PrepareWorld() => _flat.CreateProperty(_layout);
+    /// <summary>
+    /// The world is there, the save is about to fill it. The clients live in the town and the game sends them around
+    /// also when nobody looks, so ground, houses and meeting places are there from the start; what is only seen is not.
+    /// </summary>
+    public void PrepareWorld()
+    {
+        _flat.CreateProperty(TownPlan.Layout);
+        try
+        {
+            _town.LayGround();
+            TownPeople.Create(_log, _texts);
+        }
+        catch (Exception e)
+        {
+            _log.Error($"The town has no ground, its clients cannot move: {e}");
+        }
+    }
+
+    /// <summary>The world is gone.</summary>
+    public void ForgetWorld()
+    {
+        _town.ForgetGround();
+        TownPeople.Forget();
+    }
 
     /// <summary>There and back, from anywhere.</summary>
     public void DebugTravel()
@@ -122,7 +141,7 @@ internal sealed class MapModule : IGameModule
     private void BuildTown()
     {
         if (_town.Built) return;
-        _town.Build(_layout);
+        _town.Build();
         _travel.AddStop(TownWorld.ToWorld(PiazzaDante.BusStop), new Vector3(0.8f, 2.8f, 0.8f), _texts.Get("map.back"), GoHome);
     }
 

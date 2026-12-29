@@ -69,7 +69,8 @@ internal sealed class TownWorld
     private bool? _night;
     private bool _shown = true;
     private float _refreshAt;
-    private Task<MapMesh>? _drawing;
+    private GameObject? _ground;
+    private Mesh? _solid;
 
     /// <summary>Known spots, relative to the town.</summary>
     public IReadOnlyList<(string Name, System.Numerics.Vector3 At, float Degrees)> Places { get; private set; } = Array.Empty<(string, System.Numerics.Vector3, float)>();
@@ -84,16 +85,38 @@ internal sealed class TownWorld
     public static bool IsInside(Vector3 position) =>
         Mathf.Abs(position.x - Origin.x) < VisibleWithin && Mathf.Abs(position.z - Origin.z) < VisibleWithin;
 
-    /// <summary>Works out the shapes in the background, so that the first trip is short. Touches nothing of the game.</summary>
-    public void Prepare(string layout) => _drawing ??= Task.Run(() => OldTown.Build(layout));
+    /// <summary>What people walk on, and nothing to see.</summary>
+    public void LayGround()
+    {
+        ForgetGround();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var map = TownPlan.Map;
+        var drawn = clock.ElapsedMilliseconds;
+        _solid = ToMesh(map.Solid.Select(p => new Vector3(p.X, p.Y, p.Z)).ToList(), "GrossetoSolid");
+        _owned.Remove(_solid);
+        _ground = new GameObject("GrossetoMod_Ground");
+        _ground.transform.position = Origin;
+        _ground.AddComponent<MeshCollider>().sharedMesh = _solid;
+        Bake(_solid);
+        _log.Msg($"Town: ground ready, {map.Solid.Count / 3} triangles, waited {drawn} ms for the shapes, {clock.ElapsedMilliseconds - drawn} ms for the rest");
+    }
 
-    public void Build(string layout)
+    public void ForgetGround()
+    {
+        if (_hasNavigation) NavMesh.RemoveNavMeshData(_navigation);
+        _hasNavigation = false;
+        if (_ground != null) Object.Destroy(_ground);
+        if (_solid != null) Object.Destroy(_solid);
+        _ground = null;
+        _solid = null;
+    }
+
+    public void Build()
     {
         if (_root != null) return;
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        Prepare(layout);
-        var map = _drawing!.GetAwaiter().GetResult();
-        _drawing = null;
+        var map = TownPlan.Map;
+        if (_ground == null) LayGround();
         var drawn = clock.ElapsedMilliseconds;
         try
         {
@@ -108,12 +131,10 @@ internal sealed class TownWorld
             _wild = new TownWild(_log, map, Origin, Own);
             _rain = new TownRain(_log, map, Own);
             looked = clock.ElapsedMilliseconds - looked;
-            var solid = AddCollisions(map);
             AddLights(map);
             var meshes = clock.ElapsedMilliseconds;
-            Bake(solid);
             Places = map.Places;
-            _log.Msg($"Town built: {map.Triangles.Count} triangles in {pieces} pieces, {map.Solid.Count / 3} solid, {_lights.Count} lights, {map.Pictures.Count} pictures, {map.Props.Count} things, {map.Plants.Count} plants, {map.Tufts.Count} tufts of grass. Shapes {drawn} ms, meshes {meshes - drawn - looked} ms, things of the game {looked} ms, navigation {clock.ElapsedMilliseconds - meshes} ms");
+            _log.Msg($"Town built: {map.Triangles.Count} triangles in {pieces} pieces, {_lights.Count} lights, {map.Pictures.Count} pictures, {map.Props.Count} things, {map.Plants.Count} plants, {map.Tufts.Count} tufts of grass. Shapes {drawn} ms, meshes {meshes - drawn - looked} ms, things of the game {looked} ms");
         }
         catch
         {
@@ -193,8 +214,6 @@ internal sealed class TownWorld
 
     public void Discard()
     {
-        if (_hasNavigation) NavMesh.RemoveNavMeshData(_navigation);
-        _hasNavigation = false;
         if (_root != null) Object.Destroy(_root);
         _root = null;
         // Meshes, textures and materials made by code are not freed with their objects.
@@ -207,7 +226,6 @@ internal sealed class TownWorld
         _wild = null;
         _rain = null;
         _cells.Clear();
-        _drawing = null;
         _shown = true;
         _windows = _lamps = null;
         _night = null;
@@ -341,15 +359,6 @@ internal sealed class TownWorld
             var place = new Vector3(at.X, at.Y, at.Z);
             if (props.Place(_root!.transform, kind, place, degrees) is { } thing) _props.Add(new Thing(thing.Holder, thing.Parts, place));
         }
-    }
-
-    private Mesh AddCollisions(MapMesh map)
-    {
-        var mesh = ToMesh(map.Solid.Select(p => new Vector3(p.X, p.Y, p.Z)).ToList(), "GrossetoSolid");
-        var solid = new GameObject("Solid");
-        solid.transform.SetParent(_root!.transform, false);
-        solid.AddComponent<MeshCollider>().sharedMesh = mesh;
-        return mesh;
     }
 
     private void AddLights(MapMesh map)

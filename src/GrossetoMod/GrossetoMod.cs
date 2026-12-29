@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.18.0";
+    public const string Version = "0.19.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -40,7 +40,9 @@ public sealed class GrossetoMelon : MelonMod
         var texts = new Localizer(ReadText(_config.Language) ?? ReadText("en")!, ReadText("en")!);
         _modules = new ModuleHost((id, phase, e) => LoggerInstance.Error($"Module {id} switched off, error in {phase}: {e}"));
         _session = new Session(LoggerInstance, texts, () => _config.EnabledModules);
-        _map = new MapModule(LoggerInstance, texts, _config, _session, ReadText("map")!, ReadBytes("ads.png"));
+        TownPlan.Start(ReadText("map")!);
+        ClientBook.Open(ReadText("clients")!);
+        _map = new MapModule(LoggerInstance, texts, _config, _session, ReadBytes("ads.png"));
         _modules.Register(_map);
         _videoPoker = new VideoPokerModule(LoggerInstance, texts, _config);
         _modules.Register(_videoPoker);
@@ -51,8 +53,8 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += PetsSave.Reset;
         GameLifecycle.OnPreLoad += AutoPressSave.Reset;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
-        _clients = new ClientsModule(LoggerInstance, texts, _config, _session, ReadText("clients")!);
-        _modules.Register(_clients);
+        _clients = new ClientsModule(LoggerInstance, texts, _config, _session);
+        _modules.Register(_clients, needs: ModuleId.Map);
         _sting = new StingModule(LoggerInstance, texts, _config, _session, _clients);
         _modules.Register(_sting);
         _pets = new PetsModule(LoggerInstance, texts, _config, _session, _clients, _map);
@@ -62,12 +64,14 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += () => _hash.RegisterItems("pre-load");
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
+        if (_config.EnabledModules.HasFlag(ModuleId.Clients) && !_config.EnabledModules.HasFlag(ModuleId.Map))
+            LoggerInstance.Msg("Module Clients stays off: the clients live in the town, and EnableMap is false");
     }
 
     public override void OnSceneWasInitialized(int buildIndex, string sceneName)
     {
         // Before the save is read, and before the others' furniture arrives: both look for the flat's floor.
-        // Also with the module off, or the next save would lose the flat.
+        // Also with the modules off, or the next save would lose the flat and the clients.
         if (sceneName == "Main") _map.PrepareWorld();
     }
 
@@ -107,6 +111,10 @@ public sealed class GrossetoMelon : MelonMod
         if (GameApi.KeyPressed(_config.TourKey)) _map.DebugTour();
         if (GameApi.KeyPressed(_config.MeasureKey)) _map.DebugMeasure();
         if (GameApi.KeyPressed(_config.NightKey)) S1API.GameTime.TimeManager.SetTime(2200);
+        if (GameApi.KeyPressed(_config.UnlockKey)) _clients.DebugUnlock();
+        if (GameApi.KeyPressed(_config.FriendlierKey)) _clients.DebugRelation(0.5f);
+        if (GameApi.KeyPressed(_config.ColderKey)) _clients.DebugRelation(-0.5f);
+        if (GameApi.KeyPressed(_config.AppointmentKey)) _clients.DebugAppointment();
         if (GameApi.KeyPressed(_config.HashKey)) _hash.DebugGive();
         _probe.Update();
     }
@@ -118,6 +126,7 @@ public sealed class GrossetoMelon : MelonMod
         _videoPoker.ForgetPlacedItems();
         _pets.ForgetPlacedItems();
         _hash.ForgetPlacedItems();
+        _map.ForgetWorld();
     }
 
     private static byte[] ReadBytes(string file)

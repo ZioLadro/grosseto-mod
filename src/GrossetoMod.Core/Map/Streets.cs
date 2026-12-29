@@ -36,12 +36,15 @@ public static class Streets
             TownHouse.Cap(mesh, square.Outline, Square, square.Name == "Piazza Dante" ? Paint.Paving : Paint.Platform, true);
     }
 
-    public static float Distance(Vector2 p, IReadOnlyList<Vector2> line) => Enumerable.Range(0, line.Count - 1).Min(i =>
+    public static float Distance(Vector2 p, IReadOnlyList<Vector2> line) => Vector2.Distance(Nearest(p, line), p);
+
+    /// <summary>The point of the line closest to another.</summary>
+    public static Vector2 Nearest(Vector2 p, IReadOnlyList<Vector2> line) => Enumerable.Range(0, line.Count - 1).Select(i =>
     {
         Vector2 a = line[i], b = line[i + 1];
         var t = Math.Clamp(Vector2.Dot(p - a, b - a) / Math.Max(1e-6f, (b - a).LengthSquared()), 0f, 1f);
-        return Vector2.Distance(a + (b - a) * t, p);
-    });
+        return a + (b - a) * t;
+    }).MinBy(q => Vector2.DistanceSquared(q, p));
 
     /// <summary>A ribbon on the ground, only where it is wanted.</summary>
     private static void Strip(MapMesh mesh, IReadOnlyList<Vector2> line, float width, float y, uint color, Func<Vector2, bool> wanted, float ground)

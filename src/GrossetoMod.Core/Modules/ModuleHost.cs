@@ -8,8 +8,9 @@ public sealed class ModuleHost
 {
     private sealed class Slot
     {
-        public Slot(IGameModule module) => Module = module;
+        public Slot(IGameModule module, ModuleId needs) => (Module, Needs) = (module, needs);
         public IGameModule Module { get; }
+        public ModuleId Needs { get; }
         public bool Running;
         public bool Failed;
     }
@@ -32,12 +33,13 @@ public sealed class ModuleHost
         }
     }
 
-    public void Register(IGameModule module)
+    /// <param name="needs">Modules registered before this one, without which it stays off.</param>
+    public void Register(IGameModule module, ModuleId needs = ModuleId.None)
     {
         if ((Registered & module.Id) != 0)
             throw new ArgumentException($"Module {module.Id} is already registered");
         Registered |= module.Id;
-        _slots.Add(new Slot(module));
+        _slots.Add(new Slot(module, needs));
     }
 
     /// <summary>Starts and stops modules so that exactly the allowed ones run (failed ones stay off).</summary>
@@ -45,7 +47,7 @@ public sealed class ModuleHost
     {
         foreach (var slot in _slots)
         {
-            var wanted = (allowed & slot.Module.Id) != 0 && !slot.Failed;
+            var wanted = (allowed & slot.Module.Id) != 0 && !slot.Failed && (Running & slot.Needs) == slot.Needs;
             if (wanted && !slot.Running)
             {
                 slot.Running = true;

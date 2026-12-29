@@ -17,10 +17,10 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.18.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.19.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte.
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
-4. L'host preme ancora F7: Fedem arriva. Entrambi lo vedono camminare, vestito allo stesso modo.
+4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
 5. Chi non è host si avvicina, preme F7 per avere la merce, poi E e «Consegna». Deve perdere la merce e ricevere i soldi lui, non l'host.
 6. Dopo la vendita Fedem ringrazia e se ne va su entrambi i PC.
 7. Con un altro cliente (F5 su tutti e due i PC): tutti e due aprite la finestra e premete «Consegna» insieme. Solo uno vende; all'altro la finestra si chiude o dice «Troppo tardi», e la merce gli resta.
@@ -43,3 +43,7 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 ## Dopo
 
 Tenete da parte `MelonLoader\Latest.log` di **tutti e due** i PC, prima di riavviare il gioco: ogni avvio lo riscrive.
+
+22. A Grosseto **chi non è host** offre un campione gratuito a Fedem, GG o Ciaccino: il cliente si sblocca nei Contatti di entrambi.
+23. Un cliente sbloccato ordina (sull'host, / del tastierino). **Chi non è host** accetta dal telefono, va al punto indicato e consegna: i soldi vanno a lui, e l'appuntamento sparisce dal diario di entrambi. Poi quel cliente deve poter ordinare di nuovo.
+24. Di sera bussate alla casa di un cliente: chi esce si vede su entrambi i PC, vestito allo stesso modo.

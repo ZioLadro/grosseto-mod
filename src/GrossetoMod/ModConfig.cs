@@ -30,7 +30,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _tourKey;
     private readonly MelonPreferences_Entry<Key> _measureKey;
     private readonly MelonPreferences_Entry<Key> _hashKey;
-    private readonly MelonPreferences_Entry<float> _hashPrice, _sievePrice, _pressPrice, _autoPressPrice;
+    private readonly MelonPreferences_Entry<float> _hashPrice, _hashShare, _hashBonus, _sievePrice, _pressPrice, _autoPressPrice;
     private readonly MelonPreferences_Entry<int> _pressSeconds, _sieveSwings, _autoPressMinutes, _autoPressQueue;
     private readonly MelonPreferences_Entry<bool> _petsCanDie;
     private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours, _lostDays;
@@ -43,6 +43,9 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<float> _laptopPrice;
     private readonly MelonPreferences_Entry<int> _clientsMaxActive;
     private readonly MelonPreferences_Entry<int> _clientsMessagesPerDay;
+    private readonly MelonPreferences_Entry<int> _clientsVisitsPerDay;
+    private readonly MelonPreferences_Entry<float> _visitsOpenAt, _visitsSuspendBelow;
+    private readonly MelonPreferences_Entry<Key> _unlockKey, _friendlierKey, _colderKey, _appointmentKey;
 
     public ModConfig()
     {
@@ -58,8 +61,15 @@ internal sealed class ModConfig
         _saveKey = category.CreateEntry("DebugSaveKey", Key.F6, description: "Saves the game at once");
         _clientKey = category.CreateEntry("DebugClientKey", Key.F7, description: "The chosen client writes; once accepted, comes at once; while waiting, gives you the goods");
         _nextClientKey = category.CreateEntry("DebugNextClientKey", Key.F5, description: "Chooses the next client for the key above");
-        _clientsMaxActive = category.CreateEntry("ClientsMaxActive", 2);
-        _clientsMessagesPerDay = category.CreateEntry("ClientsMessagesPerDay", 4);
+        _clientsMaxActive = category.CreateEntry("ClientsOpenRequests", 3, description: "Requests waiting for an answer or a meeting, visits and appointments together");
+        _clientsMessagesPerDay = category.CreateEntry("ClientsDailyRequests", 8, description: "Visits and appointments together");
+        _clientsVisitsPerDay = category.CreateEntry("ClientsDailyVisits", 2, description: "Visits to the player's properties");
+        _visitsOpenAt = category.CreateEntry("ClientsVisitRelation", 3f, description: "From 0 to 5: from here on a client also comes to the player's door");
+        _visitsSuspendBelow = category.CreateEntry("ClientsVisitSuspendRelation", 2.5f, description: "Below this the visits stop, until the relation is good again");
+        _unlockKey = category.CreateEntry("DebugUnlockKey", Key.NumpadMultiply, description: "The chosen client becomes a customer");
+        _friendlierKey = category.CreateEntry("DebugFriendlierKey", Key.NumpadPlus, description: "Relation with the chosen client, half a point up");
+        _colderKey = category.CreateEntry("DebugColderKey", Key.NumpadMinus, description: "Relation with the chosen client, half a point down");
+        _appointmentKey = category.CreateEntry("DebugAppointmentKey", Key.NumpadDivide, description: "The chosen client asks for an appointment in town");
         _clientsWaitPercent = category.CreateEntry("ClientsWaitPercent", 100, description: "How long clients wait at the door: 100 is 40 to 120 game minutes, depending on the client");
         _trapKey = category.CreateEntry("DebugTrapKey", Key.F4, description: "A police message; once accepted, the raid starts");
         _raidKey = category.CreateEntry("DebugRaidKey", Key.F3, description: "A raid on the nearest property");
@@ -89,6 +99,8 @@ internal sealed class ModConfig
         _catFoodPrice = category.CreateEntry("CatFoodPrice", 8f);
         _laptopPrice = category.CreateEntry("LaptopPrice", 400f);
         _hashKey = category.CreateEntry("DebugHashKey", Key.F8, description: "Gives weed scraps and hash, a better quality at each press. From the weed in hand, or OG Kush");
+        _hashShare = category.CreateEntry("ClientsHashShare", 0.7f, description: "How many orders of the clients of Grosseto are for hash, 0 to 1, when you sell both hash and something else");
+        _hashBonus = category.CreateEntry("ClientsHashBonus", 0.15f, description: "How much more than its value the clients of Grosseto pay for hash: 0.15 is 15% more");
         _hashPrice = category.CreateEntry("HashPriceMultiplier", 2f, description: "Value of a piece of hash compared with its weed. Kinds already made keep their price");
         _sievePrice = category.CreateEntry("SievePrice", 150f);
         _pressPrice = category.CreateEntry("ManualPressPrice", 800f);
@@ -110,6 +122,12 @@ internal sealed class ModConfig
     public Key NextClientKey => _nextClientKey.Value;
     public int ClientsMaxActive => _clientsMaxActive.Value;
     public int ClientsMessagesPerDay => _clientsMessagesPerDay.Value;
+    public int ClientsVisitsPerDay => _clientsVisitsPerDay.Value;
+    public Core.Clients.HomeVisits HomeVisits => new(_visitsOpenAt.Value, Math.Min(_visitsOpenAt.Value, _visitsSuspendBelow.Value));
+    public Key UnlockKey => _unlockKey.Value;
+    public Key FriendlierKey => _friendlierKey.Value;
+    public Key ColderKey => _colderKey.Value;
+    public Key AppointmentKey => _appointmentKey.Value;
     public Key TrapKey => _trapKey.Value;
     public Key RaidKey => _raidKey.Value;
     public Key StockKey => _stockKey.Value;
@@ -129,6 +147,7 @@ internal sealed class ModConfig
     public Key NightKey => _nightKey.Value;
     public Key TourKey => _tourKey.Value;
     public Key HashKey => _hashKey.Value;
+    public Core.Clients.HashTaste HashTaste => new(Math.Clamp(_hashShare.Value, 0f, 1f), Math.Clamp(_hashBonus.Value, 0f, 5f));
     public double HashPriceMultiplier => Math.Clamp(_hashPrice.Value, 0.1f, 20f);
     public float SievePrice => Math.Max(1f, _sievePrice.Value);
     public float PressPrice => Math.Max(1f, _pressPrice.Value);

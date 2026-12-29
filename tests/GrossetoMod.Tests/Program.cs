@@ -6,7 +6,8 @@ var tests = Assembly.GetExecutingAssembly().GetTypes()
     .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
     .ToList();
 var failed = 0;
-foreach (var test in tests)
+// Half of the processors: the computer stays usable meanwhile.
+Parallel.ForEach(tests, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) }, test =>
 {
     var name = $"{test.DeclaringType!.Name}.{test.Name}";
     try
@@ -16,10 +17,10 @@ foreach (var test in tests)
     }
     catch (TargetInvocationException e)
     {
-        failed++;
+        Interlocked.Increment(ref failed);
         Console.WriteLine($"FAIL {name}: {e.InnerException}");
     }
-}
+});
 Console.WriteLine($"{tests.Count - failed}/{tests.Count} passed");
 return failed == 0 && tests.Count > 0 ? 0 : 1;
 

@@ -58,7 +58,6 @@ internal sealed class GuestDoors
                 _prompts.Remove(id);
                 continue;
             }
-            npc.ShowLocally(_state != null && _state.Visible.Contains(id));
             if (_prompts.TryGetValue(id, out var taken) && taken.npc != npc) _prompts.Remove(id);
             if (At(id) == null) ReturnPrompt(id);
             else if (_prompts.TryGetValue(id, out taken)) taken.prompt.Refresh();

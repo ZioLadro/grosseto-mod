@@ -191,7 +191,7 @@ internal static class GameApi
     {
         var products = S1API.Products.ProductManager.ListedProducts;
         if (products.Length == 0) products = S1API.Products.ProductManager.DiscoveredProducts;
-        return products.Select(p => new ProductOption(p.ID, p.Name, p.PrimaryDrugType.ToString(), p.MarketValue)).ToList();
+        return products.Select(p => new ProductOption(p.ID, p.Name, p.PrimaryDrugType.ToString(), p.MarketValue, HashProducts.IsHash(p.ID))).ToList();
     }
 
     public static float Cash => Money.GetCashBalance();

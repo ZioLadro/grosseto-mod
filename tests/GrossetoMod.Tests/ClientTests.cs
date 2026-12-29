@@ -1,6 +1,7 @@
 using System.Text.Json;
 using GrossetoMod.Core.Clients;
 using GrossetoMod.Core.Localization;
+using GrossetoMod.Core.Map;
 using GrossetoMod.Core.Net;
 
 public static class ClientTests
@@ -37,7 +38,7 @@ public static class ClientTests
     {
         state ??= new ClientsState();
         var output = new Output();
-        return (new VisitDesk(Profiles().Where(p => only == null || p.Id == only), state, output, 2, 4, random ?? (_ => 0)), state, output);
+        return (new VisitDesk(Profiles().Where(p => only == null || p.Id == only), state, output, 3, 8, 2, random ?? (_ => 0)), state, output);
     }
 
     private static Surroundings At(int minute, params Place[] places) =>
@@ -173,7 +174,7 @@ public static class ClientTests
                 var arrival = state.Visits[0].ArrivalMinute % GameClock.Day;
                 Check.True(arrival is >= 540 and <= 1200, $"visit at {GameClock.Format(arrival)}");
             }
-            Check.True(state.Visits.Count <= 2 && state.RequestsThatDay <= 4, "limits exceeded");
+            Check.True(state.Visits.Count <= 3 && state.RequestsThatDay <= 8, "limits exceeded");
         }
         // Three a week over four weeks, give or take.
         Check.True(requests is >= 8 and <= 16, $"{requests} requests in four weeks");
@@ -265,13 +266,12 @@ public static class ClientTests
     public static void DoorMessagesRoundTripAndGarbageIsRefused()
     {
         var (desk, _, _, token) = AtTheDoor();
-        var state = new DoorState { Visible = { "fedem", "gg" }, Doors = { DoorVisit.From(desk.VisitOf("fedem")!) } };
+        var state = new DoorState { Doors = { DoorVisit.From(desk.VisitOf("fedem")!) } };
         Check.True(DoorState.TryDecode(state.Encode(), out var read), "state unreadable");
-        Check.Equal("fedem,gg", string.Join(",", read.Visible));
         Check.Equal(token, read.At("fedem")!.Token);
         Check.Equal("OG Kush", read.At("fedem")!.ProductName);
         Check.True(DealMessage.TryDecode(Deal(DealStep.Done, 5, 3).Encode(), out var deal) && deal is { Step: DealStep.Done, Token: 5, Quality: 3 }, "deal unreadable");
-        foreach (var bad in new[] { "", "null", "{", "[]", "{\"Visible\":null}", "{\"Doors\":[null]}", "{\"Doors\":[{\"ClientId\":\"x\",\"Quantity\":-1}]}" })
+        foreach (var bad in new[] { "", "null", "{", "[]", "{\"Doors\":null}", "{\"Doors\":[null]}", "{\"Doors\":[{\"ClientId\":\"x\",\"Quantity\":-1}]}" })
             Check.True(!DoorState.TryDecode(System.Text.Encoding.UTF8.GetBytes(bad), out _), $"accepted state {bad}");
         foreach (var bad in new[] { "", "null", "{}", "{\"Step\":99}", "{\"Step\":1,\"ClientId\":null}" })
             Check.True(!DealMessage.TryDecode(System.Text.Encoding.UTF8.GetBytes(bad), out _), $"accepted deal {bad}");
@@ -284,13 +284,13 @@ public static class ClientTests
         for (var minute = 0; minute < 28 * GameClock.Day; minute++)
         {
             desk.Tick(At(minute), _ => 0.5);
-            Check.True(state.Visits.Count <= 2 && state.RequestsThatDay <= 4, "limits exceeded");
+            Check.True(state.Visits.Count <= 3 && state.RequestsThatDay <= 8, "limits exceeded");
             Check.Equal(state.Visits.Count, state.Visits.Select(v => v.ClientId).Distinct().Count());
         }
         foreach (var profile in Profiles())
         {
             var offers = output.Said.Where((said, n) => said.key.StartsWith("offer") && output.Clients[n] == profile.Id).Count();
-            Check.True(offers >= 3, $"{profile.Id} wrote only {offers} times in four weeks");
+            Check.True(offers >= 2, $"{profile.Id} wrote only {offers} times in four weeks");
         }
     }
 
@@ -348,6 +348,141 @@ public static class ClientTests
         }
     }
 
-    public static void EightClientsAsPlanned() =>
-        Check.Equal("b8,blackmouth,dude,fedem,gg,gyallus,horseman,zladro", string.Join(",", Profiles().Select(p => p.Id).OrderBy(id => id, StringComparer.Ordinal)));
+    public static void NoTextGivesTheClientAway()
+    {
+        // From an unknown number the name would spoil the guessing.
+        foreach (var language in new[] { "it", "en" })
+        {
+            var texts = Localizer.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Localization", language + ".json")));
+            foreach (var profile in Profiles())
+            foreach (var (key, text) in texts.Where(t => t.Key.StartsWith(profile.Id + ".")))
+                Check.True(!System.Text.RegularExpressions.Regex.IsMatch(text, $@"\b{profile.Id}\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), $"{language}: {key} tells the name");
+        }
+    }
+
+    public static void TwentyClientsAsPlanned() => Check.Equal(
+        "b8,bacco,bistecca,blackmouth,ciaccino,cinghio,contessa,dude,fedem,gg,gyallus,horseman,lampo,morellino,nebbia,spigola,tordo,tramontana,zanzara,zladro",
+        string.Join(",", Profiles().Select(p => p.Id).OrderBy(id => id, StringComparer.Ordinal)));
+
+    public static void EveryClientCanBeReachedThroughIntroductions()
+    {
+        var profiles = Profiles();
+        var known = profiles.Where(p => p.IntroducedBy == "").Select(p => p.Id).ToHashSet();
+        Check.Equal("ciaccino,fedem,gg", string.Join(",", known.Order()));
+        while (profiles.Any(p => known.Contains(p.IntroducedBy) && known.Add(p.Id))) { }
+        Check.Equal(profiles.Count, known.Count);
+    }
+
+    public static void HashIsAskedForMostOfTheTime()
+    {
+        var taste = new HashTaste(0.7, 0.15);
+        Check.Equal(700, Enumerable.Range(0, 1000).Count(i => taste.Choose(true, true, i / 1000.0) == true));
+        Check.True(taste.Choose(true, false, 0) == null && taste.Choose(false, true, 0) == null, "a choice between one thing only");
+        Check.True(HashTaste.None.Choose(true, true, 0) == null, "a choice without a taste");
+    }
+
+    public static void HashIsPaidMoreOnce()
+    {
+        var taste = new HashTaste(1, 0.15);
+        Check.Equal("185 215 40 100", FormattableString.Invariant($"{taste.Payment(185, false)} {taste.Payment(185, true)} {taste.Payment(35, true)} {HashTaste.None.Payment(100, true)}"));
+        // Home visits: the price, and what a client can be talked into, start from the same value.
+        foreach (var (hash, value) in new[] { (false, 100.0), (true, 115.0) })
+        {
+            var (desk, state, _) = Desk(only: "fedem");
+            desk.Taste = taste;
+            desk.Force("fedem", new Surroundings(Noon, new[] { new ProductOption("a", "A", "Marijuana", 100, hash) }, new[] { Rv }));
+            var visit = state.Visits.Single();
+            var factor = Profiles().First(p => p.Id == "fedem").PriceFactor;
+            Check.Equal(value, Math.Round(visit.MarketValue / visit.Quantity, 3));
+            Check.Equal((int)Math.Round(value * factor * visit.Quantity), visit.Price);
+        }
+    }
+
+    private static readonly Lazy<MapMesh> Town = new(() => OldTown.Build(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"))));
+
+    public static void EveryClientHasADoorOfTheirOwn()
+    {
+        var homes = TownHomes.Assign(Town.Value, Profiles());
+        Check.Equal(20, homes.Count);
+        foreach (var (id, door) in homes)
+        {
+            Check.True(Math.Abs(door.At.Y) < 0.01f && Math.Abs(door.Out.Length() - 1f) < 0.01f, $"{id}: door at {door.At}, out {door.Out}");
+            Check.True(System.Numerics.Vector3.Distance(door.Street, door.At) < 15f, $"{id}: the door is not on a street");
+            Check.True(homes.All(h => h.Key == id || System.Numerics.Vector3.Distance(h.Value.At, door.At) > 3f), $"{id} shares a doorstep");
+            var near = Town.Value.Places.First(p => p.Name == Profiles().First(c => c.Id == id).Home);
+            Check.True(System.Numerics.Vector3.Distance(near.At, door.At) < 60f, $"{id} lives {System.Numerics.Vector3.Distance(near.At, door.At):0} m away from {near.Name}");
+        }
+    }
+
+    public static void EveryRoundGoesToKnownPlacesInOrder()
+    {
+        var places = Town.Value.Places.Select(p => p.Name).ToHashSet();
+        foreach (var profile in Profiles())
+        {
+            // Minutes after leaving home, so that nights are not a special case.
+            int After(int hhmm) => (GameClock.Absolute(1, hhmm) - GameClock.Absolute(0, profile.LeavesHome)) % GameClock.Day;
+            for (var i = 0; i < profile.Stops.Length; i++)
+            {
+                Check.True(places.Contains(profile.Stops[i].At), $"{profile.Id}: unknown place {profile.Stops[i].At}");
+                Check.True(i == 0 || After(profile.Stops[i].From) > After(profile.Stops[i - 1].From), $"{profile.Id}: stop {i} is out of order");
+            }
+            Check.True(After(profile.BackHome) > After(profile.Stops[^1].From), $"{profile.Id} is never at the last stop");
+            Check.Equal(GameClock.Day, After(profile.BackHome) + profile.MinutesAtHome);
+            Check.True(profile.OrderTime % 100 < 60 && profile.OrderTime < 2400, $"{profile.Id}: order time");
+        }
+        foreach (var meeting in Meeting.All) Check.True(places.Contains(meeting.Place), $"unknown meeting place {meeting.Place}");
+        Check.Equal(Meeting.All.Count, Meeting.All.Select(m => m.Id).Distinct().Count());
+        foreach (var language in new[] { "it", "en" })
+        {
+            var texts = Localizer.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Localization", language + ".json")));
+            foreach (var meeting in Meeting.All) Check.True(texts.ContainsKey($"meeting.{meeting.Key}.name") && texts.ContainsKey($"meeting.{meeting.Key}.where"), $"{language}: no text for {meeting.Place}");
+        }
+    }
+
+    public static void ClientsAtTheSamePlaceDoNotOverlap()
+    {
+        var spots = Enumerable.Range(0, 20).Select(n => TownHomes.Spot(Town.Value, "Piazza Dante", n)).ToList();
+        for (var i = 0; i < spots.Count; i++)
+        for (var j = 0; j < i; j++)
+            Check.True(System.Numerics.Vector3.Distance(spots[i], spots[j]) > 0.5f, $"{i} and {j} stand in one another");
+    }
+
+    public static void OnlyFriendsComeHome()
+    {
+        var state = new ClientsState();
+        var rule = new HomeVisits(3f, 2.5f);
+        Check.True(!rule.Update(state, "fedem", 2.9f), "too early");
+        Check.True(rule.Update(state, "fedem", 3f), "a friend does not come");
+        Check.True(rule.Update(state, "fedem", 2.5f), "stopped too early");
+        Check.True(!rule.Update(state, "fedem", 2.4f), "still coming");
+        Check.True(!rule.Update(state, "fedem", 2.9f), "back too early");
+        Check.True(rule.Update(state, "fedem", 3.1f), "never back");
+    }
+
+    public static void OldSavesKeepTheirVisits()
+    {
+        var old = JsonSerializer.Deserialize<ClientsState>("{\"Version\":1,\"LastMinute\":5000,\"NextRequest\":{\"gg\":6000}}")!;
+        Check.True(HomeVisits.Migrate(old, new[] { "fedem", "gg" }), "not converted");
+        Check.Equal("fedem,gg", string.Join(",", old.HomeVisits));
+        Check.Equal(6000, old.NextRequest["gg"]);
+        var rule = new HomeVisits(3f, 2.5f);
+        Check.True(rule.Update(old, "gg", 2.5f) && !rule.Update(old, "gg", 2.4f) && !rule.Update(old, "dude", 2.8f), "wrong visitors");
+        Check.True(!HomeVisits.Migrate(old, new[] { "dude" }), "converted twice");
+        Check.Equal("2.5 2.7 1.9", FormattableString.Invariant($"{rule.Carried(2f):0.0} {rule.Carried(2.7f):0.0} {rule.Carried(1.9f):0.0}"));
+        Check.True(!HomeVisits.Migrate(new ClientsState(), new[] { "dude" }), "a new save is not an old one");
+    }
+
+    public static void AppointmentsShareTheLimits()
+    {
+        var random = new Random(3);
+        var (desk, state, output) = Desk(random: random.Next);
+        desk.OpenAppointments = () => 3;
+        for (var minute = 0; minute < 7 * GameClock.Day; minute += 5) desk.Tick(At(minute), _ => 0.5);
+        Check.Equal(0, output.Said.Count);
+        desk.OpenAppointments = () => 0;
+        for (var i = 0; i < 8; i++) desk.AppointmentOffered();
+        Check.True(desk.Full, "more than eight requests a day");
+        desk.Tick(At(8 * GameClock.Day), _ => 0.5);
+        Check.True(!desk.Full, "a new day changes nothing");
+    }
 }

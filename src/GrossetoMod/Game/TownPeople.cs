@@ -1,0 +1,124 @@
+using GrossetoMod.Core.Localization;
+using GrossetoMod.Core.Map;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppScheduleOne.Core.Localization;
+using Il2CppScheduleOne.DevUtilities;
+using Il2CppScheduleOne.Doors;
+using Il2CppScheduleOne.Economy;
+using Il2CppScheduleOne.Localization;
+using Il2CppScheduleOne.Map;
+using MelonLoader;
+using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using Object = UnityEngine.Object;
+
+namespace GrossetoMod.Game;
+
+/// <summary>What the clients of the town need from the game: a house with a door to knock on, and places to meet the player.</summary>
+internal static class TownPeople
+{
+    private static GameObject? _root;
+
+    public static void Create(MelonLogger.Instance log, Localizer texts)
+    {
+        Forget();
+        _root = new GameObject("GrossetoMod_People");
+        // Everything is filled in first and wakes up at the end: that is when the game registers it.
+        _root.SetActive(false);
+        var homes = AddHomes();
+        var meetings = AddMeetings(texts);
+        _root.SetActive(true);
+
+        var region = Singleton<Map>.Instance.GetRegionData((EMapRegion)(int)ClientBook.Region.Value);
+        if (region == null) throw new InvalidOperationException("the town is not on the game's list of regions");
+        region.RegionDeliveryLocations = new Il2CppReferenceArray<DeliveryLocation>(meetings.ToArray());
+        log.Msg($"Town: {homes} houses and {meetings.Count} meeting places, region {ClientBook.Region.Value}");
+    }
+
+    public static void Forget()
+    {
+        if (_root != null) Object.Destroy(_root);
+        _root = null;
+    }
+
+    private static int AddHomes()
+    {
+        var doors = Object.FindObjectsOfType<StaticDoor>(true);
+        var model = doors.FirstOrDefault(d => d.IntObj != null && d.AccessPoint != null && d.KnockSound != null && d.EnterSound != null)
+            ?? throw new InvalidOperationException("there is no door to copy");
+        var number = 0;
+        foreach (var (client, place) in ClientBook.Homes)
+        {
+            number++;
+            var house = new GameObject(ClientBook.HouseOf(client));
+            house.transform.SetParent(_root!.transform, false);
+            house.transform.SetPositionAndRotation(TownWorld.ToWorld(place.At), Quaternion.LookRotation(new Vector3(place.Out.X, place.Out.Y, place.Out.Z), Vector3.up));
+            var building = house.AddComponent<NPCEnterableBuilding>();
+            building.BakedGUID = $"6f1b1a52-7c1e-4d0b-9a36-{number:000000000000}";
+            building._legacyName = house.name;
+            var name = new LocalizableString();
+            name.SetNonLocalizedString("Grosseto");
+            name.SetMode(LocalizableString.EMode.NonLocalized);
+            building._localizedName = name;
+            building._visibleOnMapApp = false;
+
+            // The town already has the picture of the door: only what makes it work is taken from the game.
+            var door = Object.Instantiate(model.gameObject, house.transform).GetComponent<StaticDoor>();
+            door.name = "Door";
+            door.transform.localPosition = Vector3.zero;
+            door.transform.localRotation = Quaternion.identity;
+            foreach (var renderer in door.GetComponentsInChildren<Renderer>(true)) renderer.enabled = false;
+            // As on the doors of the game, it looks into the house: who comes out turns the other way.
+            door.AccessPoint.SetPositionAndRotation(ClientBook.Doorstep(client), Quaternion.LookRotation(-house.transform.forward, Vector3.up));
+            door.Building = building;
+            door.Usable = door.CanKnock = true;
+            door.gameObject.SetActive(true);
+            building.Doors = new Il2CppReferenceArray<StaticDoor>(new[] { door });
+        }
+        return number;
+    }
+
+    private static List<DeliveryLocation> AddMeetings(Localizer texts)
+    {
+        var known = TownPlan.Map.Places;
+        var model = Object.FindObjectsOfType<DeliveryLocation>(true).FirstOrDefault(l => l.LocalizedName is { IsEmpty: false } && l.LocalizedDescription is { IsEmpty: false }) ?? throw new InvalidOperationException("there is no meeting place to copy");
+        var all = new List<DeliveryLocation>();
+        foreach (var meeting in Meeting.All)
+        {
+            var (_, at, degrees) = known.First(p => p.Name == meeting.Place);
+            var holder = new GameObject("Meeting " + meeting.Key);
+            holder.transform.SetParent(_root!.transform, false);
+            holder.transform.SetPositionAndRotation(TownWorld.ToWorld(at), Quaternion.Euler(0f, degrees, 0f));
+            Transform Point(string name)
+            {
+                var point = new GameObject(name).transform;
+                point.SetParent(holder.transform, false);
+                return point;
+            }
+            var location = holder.AddComponent<DeliveryLocation>();
+            location.StaticGUID = meeting.Id;
+            location._locationId = "grossetomod_" + meeting.Key;
+            location.LocalizedName = Tell(model.LocalizedName, $"grossetomod.meeting.{meeting.Key}.name", texts.Get($"meeting.{meeting.Key}.name"));
+            location.LocalizedDescription = Tell(model.LocalizedDescription, $"grossetomod.meeting.{meeting.Key}.where", texts.Get($"meeting.{meeting.Key}.where"));
+            location.CustomerStandPoint = Point("CustomerStandPoint");
+            location.TeleportPoint = Point("TeleportPoint");
+            all.Add(location);
+        }
+        return all;
+    }
+
+    /// <summary>
+    /// The game shows its places through its own translation tables: ours are added to them in memory, never on disk.
+    /// The first language of the game is the one it falls back on when it is played in another.
+    /// </summary>
+    private static LocalizedString Tell(LocalizedString model, string key, string text)
+    {
+        var database = LocalizationSettings.StringDatabase;
+        foreach (var locale in new[] { LocalizationUtility.SourceLocale, LocalizationSettings.SelectedLocale })
+            if (locale != null) database.GetTable(model.TableReference, locale)?.AddEntry(key, text);
+        var told = new LocalizedString();
+        told.SetReference(model.TableReference, key);
+        return told;
+    }
+}

@@ -58,9 +58,26 @@ public static class OldTown
         StreetLife.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || p.Length() < 19f);
         StreetLife.Hoardings(mesh, layout, rampart, lots);
         Covered.Remove(mesh);
+        // Many doors give onto a closed courtyard: only those on a street can be somebody's front door.
+        var doors = mesh.Doors.Select(d => OnStreet(layout, rampart, d)).OfType<MapMesh.Door>().ToList();
+        mesh.Doors.Clear();
+        mesh.Doors.AddRange(doors);
         mesh.Tufts.AddRange(Meadow.Sow(mesh, Edge(layout.OuterWall, Outside + 32f)));
         Bushes(mesh, rampart);
+        // Last: the street furniture keeps away from the places above, and the square is already furnished.
+        mesh.Places.Add(("Piazza Dante", PiazzaDante.Arrival, PiazzaDante.ArrivalDegrees));
         return mesh;
+    }
+
+    private static MapMesh.Door? OnStreet(MapLayout layout, Rampart rampart, MapMesh.Door door)
+    {
+        const float pavement = 1.5f;
+        var step = new Vector2(door.At.X + door.Out.X, door.At.Z + door.Out.Z);
+        // Between a house and the foot of the walls there is often no way through.
+        const float clear = 4f;
+        if (Enumerable.Range(0, 8).Any(i => rampart.Covers(step + new Vector2(MathF.Cos(i * MathF.PI / 4f), MathF.Sin(i * MathF.PI / 4f)) * clear))) return null;
+        var street = layout.Streets.Select(s => (Middle: Streets.Nearest(step, s.Line), s.Width)).MinBy(s => Vector2.Distance(s.Middle, step) - s.Width / 2f);
+        return Vector2.Distance(street.Middle, step) < street.Width / 2f + pavement ? door with { Street = Shapes.Ground(street.Middle) } : null;
     }
 
     private static void AddPlaces(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots)

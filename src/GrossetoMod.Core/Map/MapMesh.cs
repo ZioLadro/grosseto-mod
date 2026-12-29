@@ -70,6 +70,15 @@ public sealed class MapMesh
 
     public void Grow(Plant kind, Vector3 at, Vector3 size, Quaternion turn) => Plants.Add(new Growth(kind, at + Vector3.UnitY * Rise, size, turn, Detail));
 
+    /// <summary>A front door at street level: the middle of its threshold, and the way out.</summary>
+    public sealed record Door(Vector3 At, Vector3 Out)
+    {
+        /// <summary>The middle of the street it gives onto, once the town is finished.</summary>
+        public Vector3 Street { get; init; }
+    }
+
+    public List<Door> Doors { get; } = new();
+
     /// <summary>Tufts of grass.</summary>
     public List<Vector3> Tufts { get; } = new();
 

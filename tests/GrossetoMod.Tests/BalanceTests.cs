@@ -29,7 +29,7 @@ public static class BalanceTests
         var random = new Random(seed);
         ClientsState state = new();
         StingState trouble = new();
-        var desk = output.Visits = new VisitDesk(profiles, state, output, 2, 4, random.Next);
+        var desk = output.Visits = new VisitDesk(profiles, state, output, 3, 8, 2, random.Next);
         var sting = new StingDesk(trouble, output, new StingRules(), random.Next);
         int traps = 0, raids = 0;
         desk.Divert = (visit, minute) =>
@@ -75,7 +75,7 @@ public static class BalanceTests
             Console.WriteLine($"  {name}: {week.PerWeek:0.0} visits and ${week.Money:0} a week, {week.Traps:0.00} traps, {week.Raids:0.00} raids; "
                 + string.Join(", ", week.Clients.Select(c => $"{c.Key} {c.Value.visits / (double)Weeks:0.0} x ${c.Value.money / Math.Max(1, c.Value.visits)}")));
             Check.True(week.PerWeek is > 10 and < 28, $"{week.PerWeek} visits a week");
-            Check.True(week.Clients.Values.All(c => c.visits > Weeks * 0.75), "somebody hardly ever comes");
+            Check.True(week.Clients.Values.All(c => c.visits > Weeks * 0.5), "somebody hardly ever comes");
             Check.True(week.Raids is > 0.2 and < 1.75, $"{week.Raids} raids a week");
         }
     }

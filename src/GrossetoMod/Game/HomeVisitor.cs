@@ -7,10 +7,10 @@ using UnityEngine.AI;
 
 namespace GrossetoMod.Game;
 
-/// <summary>Moves one client: hidden at home, walking to the door, waiting there, leaving.</summary>
+/// <summary>Moves one client: living in town, walking to the player's door, waiting there, leaving.</summary>
 internal sealed class HomeVisitor
 {
-    private enum Step { Hidden, Walking, AtDoor, Leaving }
+    private enum Step { InTown, Walking, AtDoor, Leaving }
 
     /// <summary>Game minutes, which are real seconds.</summary>
     private const int TravelMinutes = 40;
@@ -19,7 +19,7 @@ internal sealed class HomeVisitor
     /// <summary>Clients walk about a metre a second.</summary>
     private const float LongestWay = 50f;
 
-    private readonly NPC _npc;
+    private readonly ClientNpc _npc;
     private readonly MelonLogger.Instance _log;
     private readonly Func<IReadOnlyList<Vector3>> _othersAt;
     private readonly DoorPrompt _prompt;
@@ -28,7 +28,7 @@ internal sealed class HomeVisitor
     private float _stepStarted, _nextOrder;
 
     /// <param name="othersAt">Where other visitors are standing or heading.</param>
-    public HomeVisitor(NPC npc, DoorPrompt prompt, Func<IReadOnlyList<Vector3>> othersAt, MelonLogger.Instance log)
+    public HomeVisitor(ClientNpc npc, DoorPrompt prompt, Func<IReadOnlyList<Vector3>> othersAt, MelonLogger.Instance log)
     {
         _othersAt = othersAt;
         _npc = npc;
@@ -41,9 +41,6 @@ internal sealed class HomeVisitor
     /// <summary>The place taken at a door, if any.</summary>
     public Vector3? Spot => _step is Step.Walking or Step.AtDoor ? _door : null;
 
-    /// <summary>On the way, at a door or going away.</summary>
-    public bool About => _step != Step.Hidden;
-
     public bool AtDoor => _step == Step.AtDoor;
 
     public bool Hurt => !_npc.IsConscious;
@@ -55,10 +52,9 @@ internal sealed class HomeVisitor
             || (visit.Stage == VisitStage.Scheduled && minute >= visit.ActualArrivalMinute - TravelMinutes));
         switch (_step)
         {
-            case Step.Hidden or Step.Leaving when expected:
+            case Step.InTown or Step.Leaving when expected:
                 return Depart(visit!);
-            case Step.Hidden:
-                SetVisible(false);
+            case Step.InTown:
                 return false;
             case Step.Walking or Step.AtDoor when !expected:
                 Leave();
@@ -71,19 +67,19 @@ internal sealed class HomeVisitor
                 else if (!_npc.Movement.IsMoving) _npc.Movement.FacePoint(LookTarget());
                 return false;
             default:
-                if (Distance(_start) < 3f || Time.time - _stepStarted > LeaveLimit) Hide();
+                if (Distance(_start) < 3f || Time.time - _stepStarted > LeaveLimit) SendHome();
                 else Order(_start);
                 return false;
         }
     }
 
-    public void Hide()
+    /// <summary>Back to town at once, wherever the client is.</summary>
+    public void SendHome()
     {
+        if (_step == Step.InTown) return;
         _prompt.Return();
-        _npc.Movement.Stop();
-        _npc.Movement.Warp(ClientNpc.Home);
-        SetVisible(false);
-        _step = Step.Hidden;
+        _npc.ReturnToTown();
+        _step = Step.InTown;
     }
 
     private bool Depart(Visit visit)
@@ -102,6 +98,7 @@ internal sealed class HomeVisitor
         // A save made while the client was already at the door.
         var direct = visit.Stage == VisitStage.Waiting;
         var found = Doorstep.TryFindStart(agent, _door, GameApi.PlayerPosition, LongestWay, out _start);
+        _npc.LeaveTown();
         _npc.Movement.Warp(direct ? _door : _start);
         SetVisible(true);
         _step = Step.Walking;

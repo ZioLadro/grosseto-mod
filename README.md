@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.18.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.19.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -15,7 +15,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 
 ## Cosa aggiunge
 
-- **Clienti a domicilio.** Otto clienti, ognuno con gusti, soldi e modi suoi, scrivono sul telefono. Puoi accettare, chiedere di più, rimandare o rifiutare. Se accetti scegli dove, poi il cliente viene alla porta: avvicinati e premi E.
+- **Clienti di Grosseto.** Venti clienti vivono nel centro storico, ognuno con casa, orari, gusti, soldi e modi suoi. Si sbloccano come quelli di Hyland Point: nella regione "Grosseto" dei Contatti cominci da Fedem, GG e Ciaccino con un campione gratuito, poi ogni cliente ti presenta altri. Di sera bussa a casa loro. Ordinano via messaggio e li incontri in un punto della città. Se vendi hashish lo chiedono in circa 7 ordini su 10, e lo pagano il 15% in più.
+- **Visite a domicilio.** Un cliente di Grosseto con relazione da 3 in su viene anche a casa tua. Puoi accettare, chiedere di più, rimandare o rifiutare. Se accetti scegli dove, poi avvicinati al cliente alla porta e premi E. Sotto 2,5 le visite si fermano finché la relazione non risale.
 - **Numeri sconosciuti.** Dopo i primi 5 giorni qualche messaggio può venire dalla polizia. Le trappole hanno sempre almeno due indizi. Se accetti, arriva una retata: 30 secondi di sirene, poi la polizia porta via il 70% della merce e il 50% dei contanti nei contenitori di quella proprietà. Se segnali un messaggio della polizia ricevi 50 XP.
 - **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta) con del cibo (Gas-Mart): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
 - **Video poker.** Compra il portatile in ferramenta, posalo e premi E.
@@ -36,8 +37,11 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
 | `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash` | `true` | accende o spegne ogni parte |
-| `ClientsMaxActive` | 2 | clienti in ballo insieme |
-| `ClientsMessagesPerDay` | 4 | richieste al giorno, al massimo |
+| `ClientsOpenRequests` | 3 | richieste aperte insieme, tra visite e appuntamenti |
+| `ClientsDailyRequests` | 8 | richieste al giorno, al massimo |
+| `ClientsDailyVisits` | 2 | di queste, visite a casa tua |
+| `ClientsVisitRelation`, `ClientsVisitSuspendRelation` | 3, 2.5 | relazione (da 0 a 5) da cui iniziano le visite, e sotto cui si fermano |
+| `ClientsHashShare`, `ClientsHashBonus` | 0.7, 0.15 | quanti ordini di hashish, e quanto in più lo pagano |
 | `ClientsWaitPercent` | 100 | attesa alla porta: 100 vale da 40 a 120 minuti di gioco, secondo il cliente |
 | `StingPercent` | 10 | messaggi della polizia ogni 100 richieste (altrettanti sono di clienti veri con un numero sconosciuto) |
 | `StingQuietDays` | 5 | giorni iniziali senza trappole |
@@ -56,7 +60,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `SieveSwings`, `ManualPressSeconds` | 10, 12 | durata dei due lavori: passate del setaccio e secondi da tenere nel verde |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
-Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
+Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. I clienti abitano in città: con `EnableMap` spento si spengono anche loro. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
 
 ## Togliere la mod
 
@@ -64,8 +68,14 @@ Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Con `Ena
 
 Poi cancella `Mods\GrossetoMod.dll` e, se vuoi, `UserData\GrossetoMod.cfg`.
 
+## Aggiornare da una versione precedente
+
+I clienti che avevi già servito restano sbloccati e continuano a venire a casa. Se la relazione era tra 2 e 2,5 sale a 2,5.
+
 ## Limiti conosciuti
 
+- Uno spacciatore di Hyland Point non può raggiungere Grosseto: non assegnargli clienti di Grosseto.
+- Se carichi una partita con `EnableMap` o `EnableClients` spento, gli appuntamenti già fissati a Grosseto scadono.
 - Non si entra negli edifici di Grosseto, tranne l'appartamento, la Fortezza e il chiostro di San Francesco.
 - L'appartamento non ha dipendenti, consegne o acqua.
 - A Grosseto non ci sono pattuglie.
@@ -94,6 +104,6 @@ Crediti e licenze: [CREDITS.md](CREDITS.md).
 
 ## In English
 
-Clients who come to your door, police stings by text message, two cats, a video poker laptop and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.8f10 and, more briefly, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
+Twenty customers who live in the old town of Grosseto and unlock like those of Hyland Point, visits at your door, police stings by text message, two cats, a video poker laptop and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.8f10 and, more briefly, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
 
 Back up your saves, install MelonLoader and S1API.Forked, then copy `GrossetoMod.dll` into the game's `Mods` folder. For English texts set `Language = "en"` in `UserData\GrossetoMod.cfg` while the game is closed. Before removing the mod, empty the flat in Grosseto: saving without the mod deletes the flat and its furniture.
