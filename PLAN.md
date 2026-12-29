@@ -705,7 +705,7 @@ Limiti:
 - L'avviso di S1API nel log a ogni caricamento con Dude assunto resta.
 - In co-op non provata.
 
-### 11.12 Stato: I fatta (0.25.0), da approvare
+### 11.12 Stato: I fatta (0.25.0), approvata
 
 **Bilanciamento**, con simulazioni del codice vero (`RoundsTests`): 16,7 visite e $4.900-5.900 a settimana dalle visite, 0,88 retate a settimana accettando tutto; Dude perde l'1,1% delle consegne. Nessun valore cambiato.
 
