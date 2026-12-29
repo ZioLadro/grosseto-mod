@@ -2,7 +2,7 @@
 <!-- The sheet with all the invented adverts of Grosseto. Render it with tools/Ads/render.ps1. Places must match src/GrossetoMod.Core/Map/Ads.cs. -->
 <style>
 html,body{margin:0;background:transparent}
-#s{position:relative;width:2048px;height:2048px;overflow:hidden}
+#s{position:relative;width:2048px;height:2176px;overflow:hidden}
 #s>svg{position:absolute}
 text{text-anchor:middle;font-family:Impact,'Arial Black',sans-serif}
 .b{font-family:'Arial Black',Arial,sans-serif;font-weight:900}.a{font-family:Arial,sans-serif;font-weight:700}.g{font-family:Georgia,serif;font-weight:700}
@@ -51,7 +51,9 @@ const wall=(t,c,r,s=70)=>T(192,170,s,c,t,'h',`textLength="350" lengthAdjust="spa
 const writings=[wall('FORZA MAREMMA','#a3222a',-5),wall('KETY SEI LA + BELLA','#2b4d9b',3,58),wall('CHI LEGGE PAGA','#1b1b1b',-3),wall('QUI SI DORME','#e6e2d6',4)];
 const shops=[['BAR DEL TEMPO PERSO','#7a2f28','#f3e6c4'],['PANIFICIO IL CROSTONE','#b98232','#fff4d6'],['TABACCHI DA ILVO','#1f3f66','#ffffff'],['FERRAMENTA VITE E DESTINO','#3d4a50','#ffd23c'],['MACELLERIA IL RIMORSO','#8a2230','#ffffff'],['AUTOSCUOLA LA FRIZIONE','#1f4f8a','#ffd23c'],['GELATERIA MAREMMA FREDDA','#2f7f78','#ffffff'],['CIUFFO & SFUMA','#5a3e6b','#f4d7e6'],['OTTICA NON CI VEDO','#2e5e3f','#ffffff'],['PIZZERIA DOPPIO FONDO','#a8452a','#fff1cf'],['COMPRO ORO E ANCHE RAME','#c09a2b','#2a2010'],['IMMOBILIARE MURA UMIDE','#54606a','#ffffff'],
  // Le tre della mod: vedi Ads.OwnShops.
- ['ALIMENTARI MAREMMA','#2f6b4f','#fff4d6'],['MOBILI DEL CORSO','#6b3a22','#f3e6c4'],['IL SOTTOBANCO','#9a7a50','#2a2010']];
+ ['ALIMENTARI MAREMMA','#2f6b4f','#fff4d6'],['MOBILI DEL CORSO','#6b3a22','#f3e6c4'],['IL SOTTOBANCO','#9a7a50','#2a2010'],
+ // La stazione: vedi PoliceHouse.
+ ['POLIZIA','#1f4f8a','#ffffff']];
 let id=0;
 function put(x,y,w,h,vw,vh,body,paper){id++;
  const f=paper?`<filter id="f${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${paper==2?'.02 .3':'.035'}" numOctaves="4" seed="${id}"/><feColorMatrix values="0 0 0 0 .16  0 0 0 0 .13  0 0 0 0 .1  0 0 0 2.6 -1.25"/></filter>`
@@ -61,6 +63,6 @@ function put(x,y,w,h,vw,vh,body,paper){id++;
 let out='';
 posters.forEach((p,i)=>out+=put(8+i%5*408,8+Math.floor(i/5)*560,384,544,384,544,p,1));
 writings.forEach((p,i)=>{const k=13+(i>>1);out+=put(8+k%5*408,8+Math.floor(k/5)*560+(i&1)*280,384,264,384,264,p,0)});
-shops.forEach(([t,b,c],i)=>out+=put(8+i%5*408,1692+Math.floor(i/5)*118,384,91,456,108,R(0,0,456,108,b)+R(6,6,444,96,'none',`stroke="${c}" stroke-width="3" opacity=".6"`)+T(228,76,58,c,t,['','g','b'][i%3],'textLength="416" lengthAdjust="spacingAndGlyphs"'),2));
+shops.forEach(([t,b,c],i)=>out+=put(8+i%5*408,1692+Math.floor(i/5)*118,384,91,456,108,R(0,0,456,108,b)+R(6,6,444,96,'none',`stroke="${c}" stroke-width="3" opacity=".6"`)+(t=='POLIZIA'?T(228,83,80,c,t,'','textLength="350"'):T(228,76,58,c,t,['','g','b'][i%3],'textLength="416" lengthAdjust="spacingAndGlyphs"')),2));
 document.getElementById('s').innerHTML=out;
 </script>

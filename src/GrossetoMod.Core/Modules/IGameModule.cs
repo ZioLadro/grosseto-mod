@@ -12,6 +12,7 @@ public enum ModuleId : ushort
     VideoPoker = 16,
     Hash = 32,
     Shops = 64,
+    Police = 128,
 }
 
 public interface IGameModule

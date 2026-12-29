@@ -24,6 +24,7 @@ public static class OldTown
         var rampart = Rampart.Plan(layout);
         var monuments = new Monuments(layout, rampart);
         var mesh = new MapMesh();
+        var police = new PoliceHouse(layout);
         var lots = new Lots(layout.Buildings.Concat(layout.Backdrop));
 
         // As far as grass and trees are seen from close by.
@@ -36,7 +37,7 @@ public static class OldTown
         monuments.Build(mesh, lots);
         foreach (var lot in layout.Buildings.Concat(layout.Backdrop))
         {
-            if (PiazzaDante.Owns(lot.Id) || Monuments.Owns(lot.Id) || lot.Id == Flat.HouseId || InTheWay(lot, rampart)) continue;
+            if (PiazzaDante.Owns(lot.Id) || Monuments.Owns(lot.Id) || lot.Id is Flat.HouseId or PoliceHouse.LotId || InTheWay(lot, rampart)) continue;
             var raised = rampart.IsOnTop(Outline.Center(lot.Outline));
             if (raised) TownHouse.Shell(mesh, lot.Outline, 0f, Rampart.Height, Paint.DarkStone, true);
             mesh.Rise = raised ? Rampart.Height : 0f;
@@ -45,17 +46,18 @@ public static class OldTown
         }
         var flat = new Flat(layout);
         flat.Build(mesh, layout.Buildings.First(b => b.Id == Flat.HouseId), lots.LooksOnto);
+        police.Build(mesh, lots.LooksOnto);
         foreach (var fence in layout.Fences)
             for (var i = 0; i + 1 < fence.Count; i++)
                 if (!rampart.Covers(fence[i]) && !rampart.Covers(fence[i + 1])) Furniture.GardenWall(mesh, fence[i], fence[i + 1]);
-        Trees(mesh, layout, rampart, lots, monuments, near);
+        Trees(mesh, layout, rampart, lots, p => monuments.Claims(p, 1.2f) || police.Claims(p, 1.5f), near);
         Country.Furnish(mesh, layout, near, lots);
         Barrier(mesh, layout.OuterWall);
         var inwards = MathF.Atan2(-flat.Front.Out.X, -flat.Front.Out.Z) * 180f / MathF.PI;
         mesh.Places.Insert(0, ("flat, inside", flat.Inside, inwards));
         mesh.Places.Insert(0, ("flat, door", flat.Doorstep, inwards));
         AddPlaces(mesh, layout, rampart, lots);
-        StreetLife.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || p.Length() < 19f);
+        StreetLife.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || police.Claims(p, 0.3f) || p.Length() < 19f);
         StreetLife.Hoardings(mesh, layout, rampart, lots);
         // Many doors give onto a closed courtyard: only those on a street can be somebody's front door.
         var doors = mesh.Doors.Select(d => OnStreet(layout, rampart, d)).OfType<MapMesh.Door>().ToList();
@@ -133,7 +135,7 @@ public static class OldTown
     public static bool InTheWay(MapLayout.Lot lot, Rampart rampart) =>
         rampart.Passages.Any(g => Enumerable.Range(-6, (int)g.Length + 12).Any(d => Outline.Contains(lot.Outline, g.Middle(d)) || Outline.Contains(lot.Outline, g.Middle(d) + g.Along * 1.4f) || Outline.Contains(lot.Outline, g.Middle(d) - g.Along * 1.4f)));
 
-    private static void Trees(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots, Monuments monuments, IReadOnlyList<Vector2> near)
+    private static void Trees(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots, Func<Vector2, bool> taken, IReadOnlyList<Vector2> near)
     {
         var random = new Random(1572);
         var standing = new List<Vector2>();
@@ -141,7 +143,7 @@ public static class OldTown
         {
             var raised = rampart.IsOnTop(at);
             // Not in a house, a gate, a street or another tree.
-            if (!Outline.Contains(near, at) || lots.Near(at, 0.9f) || monuments.Claims(at, 1.2f) || !raised && rampart.Covers(at) || standing.Any(p => Vector2.Distance(p, at) < 2.6f)
+            if (!Outline.Contains(near, at) || lots.Near(at, 0.9f) || taken(at) || !raised && rampart.Covers(at) || standing.Any(p => Vector2.Distance(p, at) < 2.6f)
                 || rampart.Passages.Any(g => g.Contains(at, 3f)) || rampart.Ramps.Any(r => r.Contains(at, 1.5f)) || Vector2.Distance(at, Vector2.Zero) < 26f
                 || !raised && layout.Streets.Any(s => !s.Foot && Streets.Distance(at, s.Line) < s.Width / 2f + 0.4f)) continue;
             standing.Add(at);

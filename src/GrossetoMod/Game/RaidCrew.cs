@@ -75,7 +75,7 @@ internal sealed class RaidCrew
         for (var i = 0; all != null && i < all.Count; i++)
         {
             var officer = all[i];
-            if (officer == null || !officer.IsConscious || officer.IgnorePlayers || officer.PursuitTarget != null) continue;
+            if (officer == null || TownOfficers.IsOurs(officer) || !officer.IsConscious || officer.IgnorePlayers || officer.PursuitTarget != null) continue;
             var patrol = officer.FootPatrolBehaviour;
             // Only when the patrol is all it does, and not under somebody's eyes.
             if (patrol == null || !patrol.Active || patrol.Group == null || officer.IsVisibleToAnyPlayer(false)) continue;

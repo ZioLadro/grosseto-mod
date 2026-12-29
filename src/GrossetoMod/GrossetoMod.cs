@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.21.0";
+    public const string Version = "0.22.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -34,6 +34,7 @@ public sealed class GrossetoMelon : MelonMod
     private HashModule _hash = null!;
     private PhoneBook _phone = null!;
     private ShopsModule _shops = null!;
+    private PoliceModule _police = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -70,6 +71,9 @@ public sealed class GrossetoMelon : MelonMod
         _shops = new ShopsModule(LoggerInstance, texts, _config, _session, _clients, () => _modules.Running);
         _modules.Register(_shops, needs: ModuleId.Map);
         _map.ShopsOpen = () => _shops.Open;
+        _police = new PoliceModule(LoggerInstance, _config);
+        _modules.Register(_police, needs: ModuleId.Map);
+        _map.StationOpen = () => _police.Open;
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
         if (_config.EnabledModules.HasFlag(ModuleId.Clients) && !_config.EnabledModules.HasFlag(ModuleId.Map))
@@ -130,6 +134,11 @@ public sealed class GrossetoMelon : MelonMod
         {
             _shops.DebugMarket();
             _map.DebugGo("shop " + Core.Shops.TownShops.Market);
+        }
+        if (GameApi.KeyPressed(_config.PoliceKey))
+        {
+            LoggerInstance.Msg("Police: " + _police.Describe());
+            _map.DebugGo(Core.Map.PoliceHouse.PlaceName);
         }
         _probe.Update();
     }

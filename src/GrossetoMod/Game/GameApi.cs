@@ -81,6 +81,24 @@ internal static class GameApi
         return false;
     }
 
+    /// <summary>
+    /// All the ways in which the game's people walk. An officer who runs after somebody and a client who runs away
+    /// change kind on the way, and each kind has its own navigation.
+    /// </summary>
+    public static List<(string Name, int Id)> WalkerTypes()
+    {
+        var found = new List<(string, int)>();
+        foreach (var name in Enum.GetNames<Il2CppScheduleOne.NPCs.NPCMovement.EAgentType>())
+            for (var i = 0; i < NavMesh.GetSettingsCount(); i++)
+            {
+                var id = NavMesh.GetSettingsByIndex(i).agentTypeID;
+                if (NavMesh.GetSettingsNameFromID(id).Replace(" ", "") != name || found.Any(f => f.Item2 == id)) continue;
+                found.Add((name, id));
+            }
+        if (found.Count == 0 && TryGetNpcAgentType(out var usual)) found.Add(("everybody", usual));
+        return found;
+    }
+
     /// <summary>The game cuts its notifications to one short line: longer texts are repeated in full in its hint box.</summary>
     public static void Notify(string text)
     {

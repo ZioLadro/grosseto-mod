@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.21.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.22.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -47,6 +47,9 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 28. Di giorno, tutti e due ad Alimentari Maremma: vedete Norma nello stesso punto e vestita allo stesso modo. **Chi non è host** compra una banana: paga lui e la riceve lui.
 29. L'host preme 0 del tastierino: il Sottobanco apre. **Chi non è host** lo raggiunge: stessa merce, stessi prezzi e stesse quantità. Compra l'unico pezzo di una rarità: per l'host risulta esaurita.
 30. Chi non è host esce e rientra: al Sottobanco la rarità è ancora esaurita.
+31. Tra le 21:00 e le 4:00, tutti e due a Grosseto: vedete gli stessi agenti camminare negli stessi punti, vestiti allo stesso modo.
+32. **Chi non è host** si fa arrestare durante il coprifuoco: esce davanti alla stazione di Porta Nuova, e l'host resta dov'era. Poi fate il contrario.
+33. Chi non è host esce e rientra mentre gli agenti sono in giro: deve riuscire a entrare e rivederli.
 
 ## Dopo
 

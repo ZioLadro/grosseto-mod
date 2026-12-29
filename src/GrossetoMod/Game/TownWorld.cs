@@ -64,8 +64,8 @@ internal sealed class TownWorld
     private TownRain? _rain;
     private GameObject? _root;
     private Material? _windows, _lamps;
-    private NavMeshDataInstance _navigation;
-    private bool _hasNavigation;
+    private readonly List<NavMeshDataInstance> _navigation = new();
+    private readonly List<NavMeshData> _baking = new();
     private bool? _night;
     private bool _shown = true;
     private float _refreshAt;
@@ -103,8 +103,10 @@ internal sealed class TownWorld
 
     public void ForgetGround()
     {
-        if (_hasNavigation) NavMesh.RemoveNavMeshData(_navigation);
-        _hasNavigation = false;
+        foreach (var data in _baking) NavMeshBuilder.Cancel(data);
+        _baking.Clear();
+        foreach (var ground in _navigation) NavMesh.RemoveNavMeshData(ground);
+        _navigation.Clear();
         if (_ground != null) Object.Destroy(_ground);
         if (_solid != null) Object.Destroy(_solid);
         _ground = null;
@@ -381,15 +383,29 @@ internal sealed class TownWorld
 
     private void Bake(Mesh solid)
     {
-        if (!GameApi.TryGetNpcAgentType(out var agentType)) _log.Warning("Town: no NPC found, using the default navigation size");
+        var walkers = GameApi.WalkerTypes();
+        if (walkers.Count == 0) throw new InvalidOperationException("the game has no kinds of walkers");
         var sources = new Il2CppSystem.Collections.Generic.List<NavMeshBuildSource>();
         sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = solid, transform = Matrix4x4.TRS(Origin, Quaternion.identity, Vector3.one), area = 0 });
         // Up to the walk on the walls. Roofs are not solid, so nobody will try to walk on them.
         const float size = OldTown.Reach * 2f;
-        var data = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(agentType), sources, new Bounds(new Vector3(OldTown.Middle.X, 2.5f, OldTown.Middle.Y), new Vector3(size, 8f, size)), Origin, Quaternion.identity);
-        if (data == null) throw new InvalidOperationException("no navigation for the town");
-        _navigation = NavMesh.AddNavMeshData(data);
-        _hasNavigation = true;
+        foreach (var (name, type) in walkers)
+        {
+            var bounds = new Bounds(new Vector3(OldTown.Middle.X, 2.5f, OldTown.Middle.Y), new Vector3(size, 8f, size));
+            if (_navigation.Count == 0)
+            {
+                // The usual one is needed at once: people appear while the save is read.
+                var data = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(type), sources, bounds, Origin, Quaternion.identity);
+                if (data == null) throw new InvalidOperationException($"no navigation for the town ({name})");
+                _navigation.Add(NavMesh.AddNavMeshData(data));
+                continue;
+            }
+            // Nobody runs in the first seconds: the others are made in the background.
+            var later = new NavMeshData(type) { position = Origin, rotation = Quaternion.identity };
+            _navigation.Add(NavMesh.AddNavMeshData(later));
+            NavMeshBuilder.UpdateNavMeshDataAsync(later, NavMesh.GetSettingsByID(type), sources, bounds);
+            _baking.Add(later);
+        }
     }
 
     /// <summary>Whether somebody on foot gets from the bus stop to every known spot. For testing.</summary>

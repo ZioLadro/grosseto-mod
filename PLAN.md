@@ -605,7 +605,7 @@ Limiti:
 - Gli appuntamenti non hanno un segnaposto sulla mappa di Grosseto, solo l'indicazione della via e la bussola.
 - Quando un campione gratuito sblocca un cliente il gioco ne mostra nome e ritratto: è l'incontro di persona.
 
-### 11.8 Stato: F fatta (0.21.0), da approvare
+### 11.8 Stato: F fatta (0.21.0), approvata
 
 - **Dove:** Alimentari Maremma in Corso Carducci, Mobili del Corso in Via Caroli (la traversa più vicina con spazio), Il Sottobanco nel vicolo a 58 metri dal Cassero. Sono banchi davanti a una porta (`Core/Map/Stalls.cs`), con venditore, insegna e luce.
 - **Schermata:** copia di quella del gioco (`Game/TownShop.cs`), con lo stesso carrello, gli stessi pagamenti e gli stessi lucchetti di grado. Gli originali non cambiano, e i nostri negozi non entrano nel salvataggio del gioco.
@@ -629,8 +629,34 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 Difetti corretti durante le prove: Ivo dentro il muro (spazio dietro il banco troppo stretto); venditore visibile a negozio chiuso dopo il caricamento; nome del negozio tagliato.
 
 Limiti:
-- A Grosseto non ci sono ancora pattuglie: arrivano in G1. Per ora il Sottobanco chiude solo se un agente ci arriva per altri motivi.
 - Il Sottobanco apre durante il coprifuoco (21:00-5:00).
+
+### 11.9 Stato: G1 fatta (0.22.0), da approvare
+
+- **Stazione** (`Core/Map/PoliceHouse.cs`): un isolato a Porta Nuova, con insegna "POLIZIA", inferriate, due lampade e un piazzale con due volanti. Le volanti copiano la forma di quella del gioco: sono arredo, non si guidano. Segnaposto sulla mappa del telefono.
+- **Agenti** (`Game/TownOfficers.cs`): quattro copie degli agenti del gioco, con nome e identità proprie, create a ogni caricamento e mai salvate. Quelli di Hyland Point restano dieci e non vengono toccati.
+- **Giri** (`Core/Police/PatrolPlan.cs`): una coppia 9:00-13:00 e 15:00-19:00, più il Corso dalle 20:00 alle 4:00; una seconda coppia 21:00-4:30, che una notte su tre passa dal Sottobanco. Fuori turno stanno in stazione.
+- **Chiamate:** se la polizia viene chiamata mentre sei a Grosseto rispondono loro, a piedi. Altrove tutto come prima.
+- **Arresto:** il gioco sposta il giocatore a Hyland Point (o in una sua casa, durante il coprifuoco), poi la mod lo porta davanti alla stazione, dietro l'avviso della multa.
+- **Navigazione:** la città ora ha il terreno per tutti i modi di camminare del gioco. Prima chi inseguiva o fuggiva restava fermo.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] stazione di giorno e di notte; segnaposto sulla mappa
+- [x] turni di giorno e di notte, rientro in stazione a fine turno, ripresa del giro dopo un arresto
+- [x] coprifuoco: la pattuglia vede il giocatore, lo raggiunge e lo arresta; riapparizione davanti alla stazione, di giorno e di notte
+- [x] perquisizione (avviata da codice) che trova la weed e finisce in arresto
+- [x] chiamata alla polizia: partono gli agenti di Grosseto (chiamata da codice)
+- [x] pattuglia vera che fa chiudere il Sottobanco
+- [x] arresto a Hyland Point invariato
+- [x] due caricamenti nella stessa sessione; nessuna traccia degli agenti nel salvataggio
+- [x] `EnablePolice` spento: nessun agente in più, riapparizione originale
+- [x] **senza la mod e senza S1API**: la partita si carica
+
+Difetti corretti durante le prove: agenti fermi sulla porta se il turno iniziava durante il caricamento; inseguitori fermi (mancava il terreno per chi corre); riapparizione in casa a Hyland Point durante il coprifuoco; "Porta Nuova" sopra "Polizia" sulla mappa.
+
+Limiti:
+- Auto in movimento fuori dalle mura e retate che partono da qui: G2.
+- In co-op non provata.
 
 ## 12. Prove rimaste, da fare alla fine
 
@@ -645,7 +671,8 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] consegna a tutti i clienti dalla finestra del gioco (in D chiamata da codice, per Blackmouth, GG e Dude) e prodotti diversi dalla marijuana
 - [ ] D: catena delle presentazioni fino in fondo giocando davvero; visita che si apre a 3 e si ferma sotto 2,5; cliente che chiede di persona a Grosseto; ordine di hash affidato a un dealer (bonus una volta sola)
 - [ ] E: comparsa naturale di trappole e cambi di numero in più giorni (in E chiamati con i comandi di prova); segnalazione di un cliente vero con il numero nuovo; consegna a un numero non in rubrica, controllando che poi il nome non compaia da nessuna parte
-- [ ] F: tre notti giocate davvero con cambio di merce; acquisto di arredi da Mobili del Corso; pattuglia vera della fase G1 che fa chiudere il Sottobanco; venditore colpito o spaventato che poi torna al banco
+- [ ] F: tre notti giocate davvero con cambio di merce; acquisto di arredi da Mobili del Corso; venditore colpito o spaventato che poi torna al banco
+- [ ] G1: perquisizione decisa da un agente da solo durante il giro; chiamata alla polizia fatta davvero da un passante; agente di Grosseto colpito o steso, che poi torna in servizio; ore di gioco con i giri che si alternano; `TownOfficers` a 0, 1 e 2
 - [ ] relazione −0,3 dopo la segnalazione di un cliente vero
 - [ ] "Torna dopo" non ha reagito al clic in alcune prove: da tenere d'occhio
 - [ ] retata con meno di tre agenti disponibili in tutto
@@ -671,5 +698,6 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] scarti e hash: raccolta da client, hash creato con il client collegato (annuncio scritto in B2 e mai provato con due PC), ingresso dopo una creazione
 - [ ] E: numeri, nomi in rubrica e conversazioni di riserva visti da chi non è host, anche entrando a partita iniziata
 - [ ] F: venditori, scorte e chiusure visti da chi non è host; acquisto di chi non è host; ingresso a partita iniziata
+- [ ] G1: agenti di Grosseto visti da chi non è host, anche entrando a partita iniziata; arresto di chi non è host e riapparizione alla stazione
 - [ ] pressa automatica usata da due giocatori, miscela di hash fatta da chi non è host
 - [ ] riconoscimento tra giocatori, clienti, trappole, retate, gatti, casa, mappa e segnaposti

@@ -42,7 +42,11 @@ internal static class TownPeople
         if (_root != null) Object.Destroy(_root);
         _root = null;
         ShopHouses.Clear();
+        Station = null;
     }
+
+    /// <summary>The id of the police station, or null without the town.</summary>
+    public static string? Station { get; private set; }
 
     /// <summary>The id of the building behind a shop, or null without the town.</summary>
     public static string? ShopHouse(string shop) => ShopHouses.GetValueOrDefault(shop);
@@ -59,6 +63,8 @@ internal static class TownPeople
         foreach (var front in TownPlan.Map.Fronts)
             // Behind the counter nobody knocks: it opens when it opens.
             ShopHouses[front.Shop] = Add(ClerkNpc.HouseOf(front.Shop), front.Door, TownWorld.ToWorld(front.Clerk), 100, false);
+        number = 0;
+        if (TownPlan.Map.Station is { } station) Station = Add("grossetomod_station", station.Door, TownWorld.ToWorld(station.Step), 200, false);
         return homes;
 
         string Add(string buildingName, MapMesh.Door place, Vector3 step, int series, bool knock)
@@ -126,7 +132,7 @@ internal static class TownPeople
     /// The game shows its places through its own translation tables: ours are added to them in memory, never on disk.
     /// The first language of the game is the one it falls back on when it is played in another.
     /// </summary>
-    private static LocalizedString Tell(LocalizedString model, string key, string text)
+    internal static LocalizedString Tell(LocalizedString model, string key, string text)
     {
         var database = LocalizationSettings.StringDatabase;
         foreach (var locale in new[] { LocalizationUtility.SourceLocale, LocalizationSettings.SelectedLocale })

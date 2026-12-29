@@ -30,7 +30,7 @@ internal sealed class MapModule : IGameModule
         _texts = texts;
         _town = new TownWorld(log, adverts);
         _flat = new FlatDesk(log, texts, config, session);
-        _phone = new PhoneMap(log, texts, () => _flat.Marker, () => ShopsOpen());
+        _phone = new PhoneMap(log, texts, () => _flat.Marker, () => ShopsOpen(), () => StationOpen());
         _meter = new FrameMeter(log, _town.Show);
     }
 
@@ -38,6 +38,9 @@ internal sealed class MapModule : IGameModule
 
     /// <summary>Whether the shops have a place on the phone's map.</summary>
     public Func<bool> ShopsOpen { get; set; } = () => false;
+
+    /// <summary>Whether the police station has a place on the phone's map.</summary>
+    public Func<bool> StationOpen { get; set; } = () => false;
 
     /// <summary>The bus runs, even if nobody has taken it yet.</summary>
     public bool Open => _running;
@@ -96,6 +99,7 @@ internal sealed class MapModule : IGameModule
         {
             _town.LayGround();
             TownPeople.Create(_log, _texts);
+            TownOfficers.Prepare(_log, _texts);
         }
         catch (Exception e)
         {
@@ -108,6 +112,7 @@ internal sealed class MapModule : IGameModule
     {
         _town.ForgetGround();
         TownPeople.Forget();
+        TownOfficers.Forget();
     }
 
     /// <summary>There and back, from anywhere.</summary>

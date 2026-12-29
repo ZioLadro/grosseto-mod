@@ -1,0 +1,289 @@
+using GrossetoMod.Core.Clients;
+using GrossetoMod.Core.Localization;
+using GrossetoMod.Core.Police;
+using HarmonyLib;
+using Il2CppFishNet;
+using Il2CppFishNet.Managing.Object;
+using Il2CppFishNet.Object;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppScheduleOne.Core.Avatar;
+using Il2CppScheduleOne.Map;
+using Il2CppScheduleOne.NPCs;
+using Il2CppScheduleOne.NPCs.Behaviour;
+using Il2CppScheduleOne.PlayerScripts;
+using Il2CppScheduleOne.Police;
+using MelonLoader;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace GrossetoMod.Game;
+
+/// <summary>
+/// The officers of Grosseto. Hyland Point has ten, all in use: these are four more, copied from its own when the world
+/// opens and never part of its station. Sight, searches, pursuit and arrest are the game's. The game does not save
+/// officers, so they leave nothing behind.
+/// </summary>
+internal sealed class TownOfficers
+{
+    /// <summary>Our own list of things that can appear over the network: the game's keeps its numbers.</summary>
+    private const ushort Collection = 7436;
+    private const string IdStart = "grossetomod_officer_";
+    private const float TickSeconds = 1f, SettleSeconds = 4f;
+    /// <summary>Seconds after which an order that had no effect is given again from the start.</summary>
+    private const int Patience = 5;
+
+    private static readonly List<NetworkObject> Models = new();
+    private static GameObject? _shelf;
+    private static TownOfficers? _current;
+
+    private readonly MelonLogger.Instance _log;
+    private readonly List<PoliceOfficer> _officers = new();
+    private readonly Pair[] _pairs = Enumerable.Range(0, PatrolPlan.Pairs).Select(_ => new Pair()).ToArray();
+    private readonly Dictionary<string, FootPatrolRoute> _routes = new();
+    private readonly Dictionary<IntPtr, int> _waiting = new();
+    private GameObject? _root;
+    private float _nextTick;
+    private bool _atWork;
+
+    private sealed class Pair
+    {
+        public Beat? Beat;
+        public PatrolGroup? Group;
+    }
+
+    public TownOfficers(MelonLogger.Instance log) => _log = log;
+
+    public static bool IsOurs(NPC officer) => officer.ID?.StartsWith(IdStart, StringComparison.Ordinal) == true;
+
+    /// <summary>
+    /// The models of the officers. On every PC and before anybody appears: who joins must know what the host is
+    /// talking about. Same order everywhere, so the numbers match.
+    /// </summary>
+    public static void Prepare(MelonLogger.Instance log, Localizer texts)
+    {
+        Forget();
+        var network = InstanceFinder.NetworkManager;
+        var known = new List<PoliceOfficer>();
+        foreach (var officer in Object.FindObjectsOfType<PoliceOfficer>(true)) known.Add(officer);
+        known = known.Where(o => !IsOurs(o)).OrderBy(o => o._defaultNPCData.GetOriginalData().BasicInfo.ID, StringComparer.Ordinal).ToList();
+        if (network == null || known.Count == 0) throw new InvalidOperationException("the game has no officers to copy");
+        _shelf = new GameObject("GrossetoMod_Officers");
+        // Nothing on it wakes up.
+        _shelf.SetActive(false);
+        var collection = network.GetPrefabObjects<SinglePrefabObjects>(Collection, true);
+        for (var i = 0; i < PatrolPlan.Most; i++)
+        {
+            var from = known[i * 3 % known.Count];
+            var model = Object.Instantiate(from.gameObject, _shelf.transform);
+            model.name = $"GrossetoMod_Officer{i + 1}";
+            model.SetActive(true);
+            Undress(model);
+            var officer = model.GetComponent<PoliceOfficer>();
+            // The card with name and looks is a file of the game: ours is a copy.
+            var card = Object.Instantiate(from._defaultNPCData);
+            var info = card.GetOriginalData().BasicInfo;
+            if (info.Pointer == from._defaultNPCData.GetOriginalData().BasicInfo.Pointer) throw new InvalidOperationException("the officer's card cannot be copied");
+            info.ID = IdStart + (i + 1);
+            info.LocalizedFirstName = TownPeople.Tell(info.LocalizedFirstName, $"grossetomod.officer.{i + 1}", texts.Get($"officer.{i + 1}"));
+            officer._defaultNPCData = card;
+            officer.BakedGUID = $"6f1b1a52-7c1e-4d0b-9a36-{300 + i:000000000000}";
+            officer.AutoDeactivate = false;
+            var thing = model.GetComponent<NetworkObject>();
+            // Not the one standing in the scene.
+            thing.SceneId = 0;
+            collection.AddObject(thing, false);
+            Models.Add(thing);
+        }
+        log.Msg($"Town: {Models.Count} officers can be called");
+    }
+
+    /// <summary>The copy gets its own clothes when it wakes up: those it was wearing would hang on it twice.</summary>
+    private static void Undress(GameObject model)
+    {
+        foreach (var worn in model.GetComponentsInChildren<AvatarObject>(true)) Object.DestroyImmediate(worn.gameObject);
+        foreach (var pinned in model.GetComponentsInChildren<AvatarAttachment>(true))
+            if (pinned != null) Object.DestroyImmediate(pinned.gameObject);
+    }
+
+    /// <summary>The world is gone, and the officers with it.</summary>
+    public static void Forget()
+    {
+        Models.Clear();
+        if (InstanceFinder.NetworkManager is { } network && network != null) network.RemoveSpawnableCollection(Collection);
+        if (_shelf != null) Object.Destroy(_shelf);
+        _shelf = null;
+    }
+
+    /// <summary>Host only.</summary>
+    public void Start(int count)
+    {
+        _current = this;
+        _atWork = true;
+        _nextTick = 0f;
+        _officers.RemoveAll(o => o == null);
+        if (_officers.Count > 0 || TownPlan.Map.Station is not { } station) return;
+        var network = InstanceFinder.NetworkManager;
+        for (var i = 0; i < Math.Min(count, Models.Count); i++)
+        {
+            var made = network.GetPooledInstantiated(Models[i], TownWorld.ToWorld(station.Step), Quaternion.Euler(0f, station.Degrees, 0f), true);
+            network.ServerManager.Spawn(made, null, default);
+            _officers.Add(made.GetComponent<PoliceOfficer>());
+        }
+        // An order given before they are fully awake is taken as done and never carried out.
+        _nextTick = Time.unscaledTime + SettleSeconds;
+        _log.Msg($"Police: {_officers.Count} officers in Grosseto, {PoliceOfficer.Officers.Count} in the game");
+    }
+
+    /// <summary>Everybody inside, without waiting.</summary>
+    public void Stop()
+    {
+        _atWork = false;
+        if (_current == this) _current = null;
+        foreach (var pair in _pairs) End(pair);
+        foreach (var officer in _officers.Where(o => o != null && o.IsSpawned && !o.isInBuilding && TownPeople.Station != null)) officer.EnterBuilding(null, TownPeople.Station, 0);
+        if (_root != null) Object.Destroy(_root);
+        _root = null;
+        _routes.Clear();
+        _waiting.Clear();
+    }
+
+    public void Update(int minute)
+    {
+        if (!_atWork || Time.unscaledTime < _nextTick) return;
+        _nextTick = Time.unscaledTime + TickSeconds;
+        for (var i = 0; i < _pairs.Length; i++)
+        {
+            var pair = _pairs[i];
+            var beat = PatrolPlan.Of(i, minute);
+            if (beat?.Name != pair.Beat?.Name)
+            {
+                End(pair);
+                pair.Beat = beat;
+                if (beat != null) pair.Group = new PatrolGroup(RouteOf(beat));
+            }
+            foreach (var officer in _officers.Skip(i * PatrolPlan.PairSize).Take(PatrolPlan.PairSize))
+                if (officer != null && officer.IsSpawned) Direct(officer, pair);
+        }
+    }
+
+    private void Direct(PoliceOfficer officer, Pair pair)
+    {
+        // The timetable of the officer it was copied from leads to the station of Hyland Point.
+        var timetable = officer.Behaviour.ScheduleManager;
+        if (timetable != null && timetable.ScheduleEnabled) timetable.DisableSchedule();
+        officer.AutoDeactivate = false;
+        if (!officer.IsConscious || IsBusy(officer)) return;
+        if (pair.Group == null)
+        {
+            GoHome(officer);
+            return;
+        }
+        if (officer.isInBuilding && officer.CurrentBuilding != null)
+        {
+            officer.ExitBuilding(officer.CurrentBuilding);
+            return;
+        }
+        if (!officer.isVisible) officer.SetVisible(true, true);
+        var patrol = officer.FootPatrolBehaviour;
+        if (patrol.Active)
+        {
+            _waiting.Remove(officer.Pointer);
+            return;
+        }
+        var waited = _waiting[officer.Pointer] = _waiting.GetValueOrDefault(officer.Pointer) + 1;
+        if (waited % Patience == 0) patrol.Disable_Networked(null);
+        else if (patrol.Enabled) return;
+        else if (patrol.Group is { } group && group.Pointer == pair.Group.Pointer) patrol.Enable_Networked();
+        else officer.StartFootPatrol(pair.Group, false);
+    }
+
+    private static void GoHome(PoliceOfficer officer)
+    {
+        if (TownPeople.Station is not { } house || TownPlan.Map.Station is not { } station) return;
+        if (officer.isInBuilding)
+        {
+            // Whoever goes in while the save is loading is shown again by the game.
+            if (officer.isVisible) officer.SetVisible(false, true);
+            return;
+        }
+        var step = TownWorld.ToWorld(station.Step);
+        // As the game does with its own: nobody walks all the way when nobody looks.
+        if (Vector3.Distance(officer.Movement.FootPosition, step) < 1.5f || !officer.IsVisibleToAnyPlayer(false)) officer.EnterBuilding(null, house, 0);
+        else if (!officer.Movement.IsMoving) officer.Movement.SetDestination(step);
+    }
+
+    /// <summary>Somebody to run after, to search or to beat: the game decides.</summary>
+    private static bool IsBusy(PoliceOfficer officer)
+    {
+        if (officer.IgnorePlayers || officer.PursuitTarget != null) return true;
+        var doing = officer.Behaviour.activeBehaviour;
+        return doing != null && doing.Pointer != officer.FootPatrolBehaviour.Pointer && doing.TryCast<ScheduleBehaviour>() == null;
+    }
+
+    private static void End(Pair pair)
+    {
+        pair.Group?.DisbandGroup();
+        pair.Group = null;
+        pair.Beat = null;
+    }
+
+    private FootPatrolRoute RouteOf(Beat beat)
+    {
+        if (_routes.TryGetValue(beat.Name, out var known) && known != null) return known;
+        if (_root == null) _root = new GameObject("GrossetoMod_Beats");
+        var holder = new GameObject(beat.Name);
+        holder.transform.SetParent(_root.transform, false);
+        var route = holder.AddComponent<FootPatrolRoute>();
+        route.RouteName = "Grosseto " + beat.Name;
+        route.Waypoints = new Il2CppReferenceArray<Transform>(beat.Places.Select(name =>
+        {
+            var point = new GameObject(name).transform;
+            point.SetParent(holder.transform, false);
+            point.position = TownWorld.ToWorld(TownPlan.Map.Places.First(p => p.Name == name).At);
+            return point;
+        }).ToArray());
+        return _routes[beat.Name] = route;
+    }
+
+    /// <summary>Somebody called the police in Grosseto: its own station answers, on foot.</summary>
+    /// <returns>How many go.</returns>
+    private int Answer(Player wanted, int asked)
+    {
+        var sent = 0;
+        foreach (var officer in _officers.Where(o => o != null && o.IsSpawned && o.IsConscious && !IsBusy(o)).OrderBy(o => o.isInBuilding ? 0f : Vector3.Distance(o.Movement.FootPosition, wanted.PlayerBasePosition)))
+        {
+            if (sent == asked) break;
+            if (officer.isInBuilding && officer.CurrentBuilding != null) officer.ExitBuilding(officer.CurrentBuilding);
+            officer.BeginFootPursuit_Networked(wanted.PlayerCode, false);
+            sent++;
+        }
+        return sent;
+    }
+
+    /// <summary>For the log.</summary>
+    public string Describe() => string.Join("; ", _officers.Where(o => o != null).Select(o =>
+        $"{o.ID} at {o.Movement.FootPosition - TownWorld.Origin} visible {o.isVisible} inside {o.isInBuilding} does {o.Behaviour.activeBehaviour?.Name} beat {o.FootPatrolBehaviour.Group?.Route?.RouteName} next {o.FootPatrolBehaviour.Group?.CurrentWaypoint} timetable {o.Behaviour.ScheduleManager?.ScheduleEnabled}"));
+
+    [HarmonyPatch]
+    private static class Patches
+    {
+        /// <summary>The officers of Hyland Point have no road to Grosseto.</summary>
+        [HarmonyPatch(typeof(PoliceStation), nameof(PoliceStation.Dispatch)), HarmonyPrefix]
+        private static bool Dispatch(int requestedOfficerCount, Player targetPlayer)
+        {
+            if (_current is not { _atWork: true } police || targetPlayer == null || !TownWorld.IsInside(targetPlayer.PlayerBasePosition)) return true;
+            var sent = police.Answer(targetPlayer, requestedOfficerCount);
+            police._log.Msg($"Police: {sent} of {requestedOfficerCount} officers answer a call in Grosseto");
+            return false;
+        }
+
+        /// <summary>The game sends its officers home to Hyland Point: ours have another home.</summary>
+        [HarmonyPatch(typeof(PoliceOfficer), nameof(PoliceOfficer.Deactivate)), HarmonyPrefix]
+        private static bool Deactivate(PoliceOfficer __instance)
+        {
+            if (!IsOurs(__instance)) return true;
+            if (TownPeople.Station is { } house && !__instance.isInBuilding) __instance.EnterBuilding(null, house, 0);
+            return false;
+        }
+    }
+}

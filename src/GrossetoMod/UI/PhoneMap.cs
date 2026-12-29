@@ -30,12 +30,12 @@ internal sealed class PhoneMap
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
     private readonly Func<POI?> _flatMarker;
-    private readonly Func<bool> _shopsOpen;
+    private readonly Func<bool> _shopsOpen, _stationOpen;
     private readonly List<(Player player, RectTransform marker)> _players = new();
     private Task<TownChart>? _drawing;
     private Vector3 _flatDoor;
     private MapApp? _app;
-    private GameObject? _sheet, _button, _flat, _shops;
+    private GameObject? _sheet, _button, _flat, _shops, _station;
     private Text? _buttonText;
     private CanvasGroup? _smallNames;
     private Texture2D? _picture;
@@ -43,12 +43,13 @@ internal sealed class PhoneMap
     private bool _town, _held, _failed;
 
     /// <param name="flatMarker">The game's marker of the flat, to copy the icon from.</param>
-    public PhoneMap(MelonLogger.Instance log, Localizer texts, Func<POI?> flatMarker, Func<bool> shopsOpen)
+    public PhoneMap(MelonLogger.Instance log, Localizer texts, Func<POI?> flatMarker, Func<bool> shopsOpen, Func<bool> stationOpen)
     {
         _log = log;
         _texts = texts;
         _flatMarker = flatMarker;
         _shopsOpen = shopsOpen;
+        _stationOpen = stationOpen;
     }
 
     /// <summary>Draws the plan in the background. Touches nothing of the game.</summary>
@@ -115,7 +116,7 @@ internal sealed class PhoneMap
         if (_button != null) Object.Destroy(_button);
         if (_sprite != null) Object.Destroy(_sprite);
         if (_picture != null) Object.Destroy(_picture);
-        _sheet = _button = _flat = _shops = null;
+        _sheet = _button = _flat = _shops = _station = null;
         _sprite = null;
         _picture = null;
         _app = null;
@@ -131,6 +132,7 @@ internal sealed class PhoneMap
         _buttonText!.text = town ? "Hyland Point" : "Grosseto";
         if (town) ShowFlat();
         _shops!.SetActive(_shopsOpen());
+        _station!.SetActive(_stationOpen());
         if (!focus) return;
         var player = GameApi.PlayerPosition;
         var here = TownWorld.IsInside(player);
@@ -156,7 +158,13 @@ internal sealed class PhoneMap
         var small = Group("Names");
         _smallNames = small.gameObject.AddComponent<CanvasGroup>();
         var large = Group("Main names");
-        foreach (var spot in chart.Spots) Name(app, spot.Main ? large : small, spot.Name, spot.At, spot.Main ? 30f : 15f);
+        // The station stands right behind a gate: the big name makes room for it.
+        var crowded = TownPlan.Map.Station is { } house ? new System.Numerics.Vector2(house.Door.At.X, house.Door.At.Z) : (System.Numerics.Vector2?)null;
+        foreach (var spot in chart.Spots)
+        {
+            var room = spot.Main && crowded is { } dot && System.Numerics.Vector2.Distance(dot, spot.At) < 15f ? 12f : 0f;
+            Name(app, spot.Main ? large : small, spot.Name, spot.At + new System.Numerics.Vector2(0f, room), spot.Main ? 30f : 15f);
+        }
         Name(app, small, "© OpenStreetMap contributors", TownChart.Middle - new System.Numerics.Vector2(0f, TownChart.Half - 5f), 14f);
         var stop = new System.Numerics.Vector2(PiazzaDante.BusStop.X, PiazzaDante.BusStop.Z);
         Dot("Bus stop", large, new Color(1f, 0.8f, 0.3f), stop);
@@ -167,6 +175,14 @@ internal sealed class PhoneMap
             var at = new System.Numerics.Vector2(front.Counter.X, front.Counter.Z);
             Dot(front.Shop, shops, new Color(0.45f, 0.85f, 0.5f), at);
             Name(app, shops, _texts.Get($"shop.{front.Shop}.name"), at - new System.Numerics.Vector2(0f, 4f), 15f);
+        }
+        var police = Group("Police");
+        _station = police.gameObject;
+        if (TownPlan.Map.Station is { } station)
+        {
+            var at = new System.Numerics.Vector2(station.Door.At.X, station.Door.At.Z);
+            Dot("Station", police, new Color(0.35f, 0.6f, 1f), at);
+            Name(app, police, _texts.Get("map.police"), at - new System.Numerics.Vector2(0f, 4f), 15f);
         }
         Name(app, large, _texts.Get("map.stop"), stop - new System.Numerics.Vector2(0f, 4f), 15f);
 

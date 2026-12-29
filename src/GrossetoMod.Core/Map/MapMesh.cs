@@ -13,7 +13,7 @@ public enum Surface
 }
 
 /// <summary>Things of Hyland Point that the town uses as they are.</summary>
-public enum Prop { Dumpster, TrashCan, Bench, Suv, Sedan, Crate, GarbageBag }
+public enum Prop { Dumpster, TrashCan, Bench, Suv, Sedan, Crate, GarbageBag, PoliceCar }
 
 /// <summary>Plants of Hyland Point, stretched to the size wanted: a bush, which also makes the crowns of the trees, and the same with darker leaves for the cypresses.</summary>
 public enum Plant { Leaves, Cypress }
@@ -82,6 +82,9 @@ public sealed class MapMesh
     /// <summary>The shops of the mod.</summary>
     public List<ShopFront> Fronts { get; } = new();
 
+    /// <summary>The police station.</summary>
+    public StationFront? Station { get; set; }
+
     /// <summary>Tufts of grass.</summary>
     public List<Vector3> Tufts { get; } = new();
 
@@ -96,7 +99,7 @@ public sealed class MapMesh
     public static Vector3 SizeOf(Prop kind) => kind switch
     {
         Prop.Dumpster => new(2.2f, 1.5f, 1.25f), Prop.TrashCan => new(0.6f, 0.9f, 0.6f), Prop.Bench => new(1.8f, 0.95f, 0.7f),
-        Prop.Suv => new(2.1f, 1.8f, 4.7f), Prop.Sedan => new(1.85f, 1.5f, 4.8f), Prop.Crate => new(0.7f, 0.7f, 0.7f), _ => new(0.6f, 0.8f, 0.6f),
+        Prop.Suv or Prop.PoliceCar => new(2.1f, 1.8f, 4.7f), Prop.Sedan => new(1.85f, 1.5f, 4.8f), Prop.Crate => new(0.7f, 0.7f, 0.7f), _ => new(0.6f, 0.8f, 0.6f),
     };
 
     /// <summary>One of the game's own things, with the space it takes.</summary>

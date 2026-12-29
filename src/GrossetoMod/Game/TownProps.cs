@@ -44,7 +44,10 @@ internal sealed class TownProps
             }
             if (_shapes.Count == Known.Count) break;
         }
-        var missing = Known.Keys.Where(k => !_shapes.ContainsKey(k)).ToList();
+        // Only parked: the car is looked at where the station of Hyland Point keeps it.
+        if (Il2CppScheduleOne.Map.PoliceStation.PoliceStations is { Count: > 0 } stations && stations[0].PoliceVehicles is { Length: > 0 } cars && cars[0] != null
+            && Read(cars[0].vehicleModel.transform, true, true) is { Count: > 0 } car) _shapes[Prop.PoliceCar] = car;
+        var missing = Known.Keys.Append(Prop.PoliceCar).Where(k => !_shapes.ContainsKey(k)).ToList();
         if (missing.Count > 0) log.Warning("Town: not found in the game: " + string.Join(", ", missing));
     }
 
@@ -79,12 +82,12 @@ internal sealed class TownProps
     }
 
     /// <summary>Pieces merged with their surroundings cannot be taken alone, and police cars do not park here.</summary>
-    private static bool Usable(MeshFilter filter)
+    private static bool Usable(MeshFilter filter, bool police = false)
     {
         var mesh = filter.sharedMesh;
         if (mesh == null || mesh.name.StartsWith("Combined Mesh")) return false;
         var renderer = filter.GetComponent<MeshRenderer>();
-        return renderer != null && renderer.sharedMaterials.All(m => m != null && !m.name.Contains("police"));
+        return renderer != null && renderer.sharedMaterials.All(m => m != null && (police || !m.name.Contains("police")));
     }
 
     private static Transform? WithWheels(Transform body)
@@ -95,13 +98,13 @@ internal sealed class TownProps
         return null;
     }
 
-    private List<Part> Read(Transform root, bool along)
+    private List<Part> Read(Transform root, bool along, bool police = false)
     {
         var found = new List<(MeshFilter Filter, MeshRenderer Renderer)>();
         foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
         {
             var name = filter.name;
-            if (new[] { "LOD1", "LOD2", "LOD3", "LOD 1", "LOD 2", "LOD 3", "hadow", "ollider" }.Any(name.Contains) || !Usable(filter)) continue;
+            if (new[] { "LOD1", "LOD2", "LOD3", "LOD 1", "LOD 2", "LOD 3", "hadow", "ollider" }.Any(name.Contains) || !Usable(filter, police)) continue;
             var on = true;
             for (var t = filter.transform; on && t != null && t != root; t = t.parent) on = t.gameObject.activeSelf;
             if (on) found.Add((filter, filter.GetComponent<MeshRenderer>()));

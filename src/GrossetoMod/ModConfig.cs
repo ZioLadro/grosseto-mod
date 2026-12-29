@@ -32,7 +32,8 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _hashKey;
     private readonly MelonPreferences_Entry<float> _hashPrice, _hashShare, _hashBonus, _sievePrice, _pressPrice, _autoPressPrice;
     private readonly MelonPreferences_Entry<int> _pressSeconds, _sieveSwings, _autoPressMinutes, _autoPressQueue;
-    private readonly MelonPreferences_Entry<Key> _marketKey;
+    private readonly MelonPreferences_Entry<Key> _marketKey, _policeKey;
+    private readonly MelonPreferences_Entry<int> _townOfficers;
     private readonly MelonPreferences_Entry<int> _marketSurcharge, _marketNights, _marketShutMinutes, _marketPatrolMeters;
     private readonly MelonPreferences_Entry<float> _marketTip, _marketScrapPrice;
     private readonly MelonPreferences_Entry<bool> _petsCanDie;
@@ -122,6 +123,8 @@ internal sealed class ModConfig
         _marketShutMinutes = category.CreateEntry("MarketShutMinutes", 60, description: "Game minutes that a patrol keeps the black market shut");
         _marketPatrolMeters = category.CreateEntry("MarketPatrolMeters", 25, description: "How near a patrol must come");
         _marketTip = category.CreateEntry("MarketTipRelation", 2f, description: "From 0 to 5: from here on Blackmouth tells you about the black market");
+        _policeKey = category.CreateEntry("DebugPoliceKey", Key.NumpadPeriod, description: "Writes what the officers of Grosseto are doing and takes you to their station");
+        _townOfficers = category.CreateEntry("TownOfficers", 4, description: "Officers on foot in Grosseto, from 0 to 4. In co-op the host decides");
         _marketScrapPrice = category.CreateEntry("MarketScrapPrice", 4f, description: "Price of low quality weed scraps, before the surcharge");
         category.SaveToFile(false);
     }
@@ -172,6 +175,8 @@ internal sealed class ModConfig
     public int PressSeconds => Math.Clamp(_pressSeconds.Value, 3, 60);
     public int SieveSwings => Math.Clamp(_sieveSwings.Value, 2, 60);
     public Key MarketKey => _marketKey.Value;
+    public Key PoliceKey => _policeKey.Value;
+    public int TownOfficers => Math.Clamp(_townOfficers.Value, 0, Core.Police.PatrolPlan.Most);
     public Core.Shops.MarketRules Market => new(Math.Clamp(_marketSurcharge.Value, 0, 1000) / 100.0, Math.Clamp(_marketNights.Value, 1, 100), Math.Clamp(_marketShutMinutes.Value, 1, 1440));
     public float MarketPatrolMeters => Math.Clamp(_marketPatrolMeters.Value, 1, 200);
     public float MarketTipRelation => _marketTip.Value;
