@@ -593,11 +593,11 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] trappola: domanda di verifica, accettazione, luogo, retata e rapporto dal telefono
 - [x] cambio di numero vero (Zladro), con verifica e accettazione; nessuna trappola su chi è in rubrica
 - [x] sei trappole di fila: le quattro conversazioni girano e la più vecchia si svuota
-- [x] conversazione nascosta, anche dopo il ricaricamento (comando chiamato da codice, la croce non è stata premuta a mano)
+- [x] conversazione nascosta, anche dopo il ricaricamento; con la croce provata anche a mano
 - [x] salvataggio e ricaricamento con trappola aperta, appuntamento fissato e contatti in rubrica
 - [x] **senza la mod e senza S1API**: la partita si carica, i messaggi di Grosseto spariscono
 - [x] costo dell'aggiornamento dei nomi: 0,09 ms, due volte al secondo
-- [ ] DLL finale: si avvia senza errori, ma la partita è stata caricata solo con quella di prova, uguale salvo i comandi di prova poi tolti
+- [x] DLL finale (29/12/2026): vecchio salvataggio caricato, numeri in elenco, trappola, salvataggio, nessun errore nel log
 
 Difetti corretti durante le prove: cifre tagliate in elenco e notifiche (ora il testo è più piccolo); etichetta verde sopra le cifre; conversazioni vuote in elenco; mouse bloccato sul rapporto della retata aperto durante il caricamento.
 
