@@ -271,8 +271,8 @@ public static class StingTests
 
     public static void RaidNewsRoundTripsAndGarbageIsRefused()
     {
-        var sent = new RaidNews { Step = RaidStep.Report, PlaceCode = "rv", PlaceName = "RV", Report = new RaidReport { Cash = 5, Clues = { Clue.Hurry }, Goods = { new LostGoods { Name = "A", Units = 2 } } } };
-        Check.True(RaidNews.TryDecode(sent.Encode(), out var read) && read.Report!.Cash == 5 && read.Report.Goods[0].Units == 2, "unreadable");
+        var sent = new RaidNews { Step = RaidStep.Report, ByCar = true, PlaceCode = "rv", PlaceName = "RV", Report = new RaidReport { Cash = 5, Clues = { Clue.Hurry }, Goods = { new LostGoods { Name = "A", Units = 2 } } } };
+        Check.True(RaidNews.TryDecode(sent.Encode(), out var read) && read.ByCar && read.Report!.Cash == 5 && read.Report.Goods[0].Units == 2, "unreadable");
         foreach (var bad in new[] { "", "null", "{}", "{\"Step\":3}", "{\"Step\":3,\"Report\":{\"Goods\":[null]}}", "{\"Step\":1,\"PlaceCode\":null}" })
             Check.True(!RaidNews.TryDecode(System.Text.Encoding.UTF8.GetBytes(bad), out _), $"accepted {bad}");
     }

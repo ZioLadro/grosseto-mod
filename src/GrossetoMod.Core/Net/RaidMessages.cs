@@ -13,6 +13,8 @@ public sealed class RaidNews
     public string PlaceName { get; set; } = "";
     /// <summary>From the sirens to the seizure.</summary>
     public int Seconds { get; set; }
+    /// <summary>The officers come by car from the station of Grosseto: everybody sees its lights.</summary>
+    public bool ByCar { get; set; }
     public RaidReport? Report { get; set; }
 
     public byte[] Encode() => JsonSerializer.SerializeToUtf8Bytes(this);

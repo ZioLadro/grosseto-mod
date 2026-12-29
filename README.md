@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.22.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.23.0, provata con Schedule I 0.4.8f10 e, più brevemente, 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -18,12 +18,12 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Clienti di Grosseto.** Venti clienti vivono nel centro storico, ognuno con casa, orari, gusti, soldi e modi suoi. Si sbloccano come quelli di Hyland Point: nella regione "Grosseto" dei Contatti cominci da Fedem, GG e Ciaccino con un campione gratuito, poi ogni cliente ti presenta altri. Di sera bussa a casa loro. Ordinano via messaggio e li incontri in un punto della città. Se vendi hashish lo chiedono in circa 7 ordini su 10, e lo pagano il 15% in più.
 - **Visite a domicilio.** Un cliente di Grosseto con relazione da 3 in su viene anche a casa tua. Puoi accettare, chiedere di più, rimandare o rifiutare. Se accetti scegli dove, poi avvicinati al cliente alla porta e premi E. Sotto 2,5 le visite si fermano finché la relazione non torna a 3. Il cliente te lo scrive.
 - **Numeri sconosciuti.** I clienti di Grosseto non si firmano: vedi solo le ultime tre cifre del loro numero, sempre le stesse, e scopri chi sono incontrandoli. A relazione 5 il cliente si presenta e resta in rubrica per sempre, con nome e ritratto.
-- **Trappole.** Dopo i primi 5 giorni, e quando almeno due clienti vengono a casa tua, la polizia può scriverti da un numero mai visto fingendosi uno di loro. A volte però un cliente vero ha davvero cambiato telefono: conta quello che scrive. Le trappole hanno sempre almeno due indizi, e nessuno può fingersi un cliente che hai in rubrica. Se accetti, arriva una retata: 30 secondi di sirene, poi la polizia porta via il 70% della merce e il 50% dei contanti nei contenitori di quella proprietà. Se segnali un messaggio della polizia ricevi 50 XP.
+- **Trappole.** Dopo i primi 5 giorni, e quando almeno due clienti vengono a casa tua, la polizia può scriverti da un numero mai visto fingendosi uno di loro. A volte però un cliente vero ha davvero cambiato telefono: conta quello che scrive. Le trappole hanno sempre almeno due indizi, e nessuno può fingersi un cliente che hai in rubrica. Se accetti, arriva una retata: 30 secondi di sirene (a Grosseto il tempo che gli agenti impiegano dalla stazione alla porta, in auto o a piedi), poi la polizia porta via il 70% della merce e il 50% dei contanti nei contenitori di quella proprietà. Se segnali un messaggio della polizia ricevi 50 XP.
 - **Negozi.** Tre banchi a Grosseto, con la schermata e il carrello del gioco. Quello che puoi comprare dipende dal tuo grado, come a Hyland Point.
   - **Alimentari Maremma**, Corso Carducci, 7:00-20:00: ingredienti per le miscele, cibo e ciotole per gatti.
   - **Mobili del Corso**, Via Caroli, 9:00-19:00: arredi, contenitori, portatile, setaccio e pressa manuale.
   - **Il Sottobanco**, in un vicolo vicino al Cassero, 22:00-4:00: pressa automatica, scarti di bassa qualità e cinque rarità, scelte secondo il tuo grado. Solo contanti, prezzi più alti del 25%, merce nuova ogni 3 notti. Non è sulla mappa: lo trovi da solo o te ne parla Blackmouth a relazione 2. Se passa una pattuglia chiude per un'ora di gioco.
-- **Polizia a Grosseto.** La stazione è a Porta Nuova. Quattro agenti fanno i loro giri a piedi: una coppia di giorno (9:00-13:00 e 15:00-19:00), due dalle 21:00 alle 4:00. Perquisiscono, fanno rispettare il coprifuoco, inseguono e arrestano come quelli di Hyland Point, e una notte su tre passano davanti al Sottobanco. Se ti arrestano a Grosseto, esci davanti a questa stazione.
+- **Polizia a Grosseto.** La stazione è a Porta Nuova. Quattro agenti fanno i loro giri a piedi: una coppia di giorno (9:00-13:00 e 15:00-19:00), due dalle 21:00 alle 4:00. Perquisiscono, fanno rispettare il coprifuoco, inseguono e arrestano come quelli di Hyland Point, e una notte su tre passano davanti al Sottobanco. Se ti arrestano a Grosseto, esci davanti a questa stazione. Due volanti girano fuori dalle mura: una di giorno (10:00-12:00 e 16:00-18:00), una dalle 20:30 alle 4:30 e l'altra dalle 22:00 alle 3:30. Se chi guida ti vede e sei ricercato, o in giro durante il coprifuoco, si ferma, scende e ti insegue a piedi.
 - **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Alimentari Maremma) con del cibo (Gas-Mart o Alimentari Maremma): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
 - **Video poker.** Compra il portatile in ferramenta o da Mobili del Corso, posalo e premi E.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. In Via Galilei c'è un appartamento in vendita a $15.000, che si paga dal conto in banca. La città è anche sulla mappa del telefono.
@@ -55,7 +55,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `StingMinClients` | 2 | clienti che devono già venire a casa tua perché ci siano trappole |
 | `StingQuietDays` | 5 | giorni iniziali senza trappole |
 | `DaysBetweenRaids` | 4 | giorni minimi tra due retate |
-| `RaidWarningSeconds` | 30 | secondi reali dalle sirene al sequestro |
+| `RaidWarningSeconds` | 30 | secondi reali dalle sirene al sequestro; a Grosseto è il minimo |
+| `RaidLongestSeconds` | 120 | a Grosseto, quanto si aspettano al massimo gli agenti in viaggio |
 | `RaidGoodsPercent`, `RaidCashPercent` | 70, 50 | quanto viene sequestrato |
 | `ReportReward` | 50 | XP per una segnalazione giusta |
 | `SphinxHungerHours`, `SiameseHungerHours` | 24, 36 | ore di gioco da sazio a digiuno |
@@ -71,6 +72,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `MarketShutMinutes`, `MarketPatrolMeters` | 60, 25 | per quanto chiude dopo una pattuglia, e da quanto vicino |
 | `MarketTipRelation`, `MarketScrapPrice` | 2, 4 | relazione a cui Blackmouth te ne parla, e prezzo degli scarti prima del rincaro |
 | `TownOfficers` | 4 | agenti a piedi a Grosseto, da 0 a 4 |
+| `TownCars` | 2 | volanti a Grosseto, da 0 a 2; con 0 restano ferme e le retate arrivano a piedi |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
 Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, e dopo un arresto esci a Hyland Point. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
@@ -93,7 +95,7 @@ Dalla 0.21.0 la pressa automatica non si vende più in ferramenta, ma al Sottoba
 - Se carichi una partita con `EnableMap` o `EnableClients` spento, gli appuntamenti già fissati a Grosseto scadono.
 - Non si entra negli edifici di Grosseto, tranne l'appartamento, la Fortezza e il chiostro di San Francesco.
 - L'appartamento non ha dipendenti, consegne o acqua.
-- Le auto davanti alla stazione di Grosseto sono ferme, e le retate partono ancora da Hyland Point. Nella stazione non si entra.
+- Le volanti di Grosseto seguono un percorso fisso: davanti a un ostacolo si fermano e aspettano, e chi guida insegue solo a piedi. Nella stazione non si entra.
 - Appuntamenti, clienti in visita e gatti non compaiono sulla mappa del telefono.
 - Con il controller il pulsante per cambiare mappa non si può premere.
 - Se la centrale è vuota, gli agenti della retata vengono presi dalle pattuglie a piedi che nessun giocatore vede, e alla fine riprendono il giro. Se non ci sono neanche quelle, alla porta arrivano meno di tre agenti o nessuno; sirene e sequestro ci sono comunque.

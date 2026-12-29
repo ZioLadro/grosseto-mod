@@ -55,6 +55,8 @@ internal sealed class TownWorld
     private sealed record Thing(GameObject Holder, List<MeshRenderer> Parts, Vector3 At)
     {
         public bool? On, Shaded;
+        /// <summary>For the cars in front of the station: which one of the real ones takes its place.</summary>
+        public int? Car;
     }
 
     private readonly List<Thing> _props = new();
@@ -186,7 +188,7 @@ internal sealed class TownWorld
         foreach (var thing in _props)
         {
             var away = (thing.At - player).sqrMagnitude;
-            bool on = _shown && away < Square(PropsWithin), shaded = away < Square(PropShadowWithin);
+            bool on = _shown && away < Square(PropsWithin) && (thing.Car is not { } car || TownCars.Find(car) == null), shaded = away < Square(PropShadowWithin);
             if (thing.On != on) thing.Holder.SetActive(on);
             if (thing.Shaded != shaded)
                 foreach (var part in thing.Parts) part.shadowCastingMode = shaded ? ShadowCastingMode.On : ShadowCastingMode.Off;
@@ -356,10 +358,18 @@ internal sealed class TownWorld
     private void AddProps(MapMesh map)
     {
         var props = new TownProps(_log, Own);
+        var cars = 0;
         foreach (var (kind, at, degrees) in map.Props)
         {
             var place = new Vector3(at.X, at.Y, at.Z);
-            if (props.Place(_root!.transform, kind, place, degrees) is { } thing) _props.Add(new Thing(thing.Holder, thing.Parts, place));
+            if (props.Place(_root!.transform, kind, place, degrees) is not { } thing) continue;
+            var made = new Thing(thing.Holder, thing.Parts, place);
+            _props.Add(made);
+            if (kind != Prop.PoliceCar) continue;
+            made.Car = cars++;
+            var box = thing.Holder.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, 0.9f, 0f);
+            box.size = new Vector3(2.1f, 1.8f, 4.7f);
         }
     }
 

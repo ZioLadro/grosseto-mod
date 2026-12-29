@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.22.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.23.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -50,6 +50,9 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 31. Tra le 21:00 e le 4:00, tutti e due a Grosseto: vedete gli stessi agenti camminare negli stessi punti, vestiti allo stesso modo.
 32. **Chi non è host** si fa arrestare durante il coprifuoco: esce davanti alla stazione di Porta Nuova, e l'host resta dov'era. Poi fate il contrario.
 33. Chi non è host esce e rientra mentre gli agenti sono in giro: deve riuscire a entrare e rivederli.
+34. Dopo le 22:00, fuori dalle mura: vedete le stesse due volanti negli stessi punti, con i fari accesi e senza scatti.
+35. **Chi non è host** si mette davanti a una volante durante il coprifuoco: si ferma, l'agente scende e lo arresta. Poi la volante riparte.
+36. L'host fa partire una retata nella casa di Grosseto (con `DebugMode`): tutti e due vedete la volante arrivare con i lampeggianti, gli agenti alla porta e la volante che torna in stazione.
 
 ## Dopo
 

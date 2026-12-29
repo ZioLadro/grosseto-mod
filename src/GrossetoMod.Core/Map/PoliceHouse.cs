@@ -5,7 +5,8 @@ namespace GrossetoMod.Core.Map;
 /// <summary>What the game needs to know about the police station.</summary>
 /// <param name="Step">Where the officers come out.</param>
 /// <param name="Arrival">Where one stands after an arrest, looking away from the building.</param>
-public sealed record StationFront(MapMesh.Door Door, Vector3 Step, Vector3 Arrival, float Degrees);
+/// <param name="Parking">Middle of each place for a car, which faces the road.</param>
+public sealed record StationFront(MapMesh.Door Door, Vector3 Step, Vector3 Arrival, float Degrees, IReadOnlyList<Vector3> Parking);
 
 /// <summary>
 /// The police station: the last house of the Corso, right at Porta Nuova. An ordinary house of the town with a lit
@@ -62,7 +63,7 @@ public sealed class PoliceHouse
         });
         Yard(mesh);
         var degrees = MathF.Atan2(_frame.Out.X, _frame.Out.Z) * 180f / MathF.PI;
-        Station = new StationFront(new MapMesh.Door(At(0f, 0f), _frame.Out), At(0f, 1.1f), At(0f, 3.2f), degrees);
+        Station = new StationFront(new MapMesh.Door(At(0f, 0f), _frame.Out), At(0f, 1.1f), At(0f, 3.2f), degrees, Spots().ToList());
         mesh.Station = Station;
         mesh.Places.Add((PlaceName, Station.Arrival + Vector3.UnitY * 0.1f, degrees));
     }
@@ -71,6 +72,8 @@ public sealed class PoliceHouse
 
     /// <summary>In front of the door: x to the right of who looks at it, z away from it.</summary>
     private Vector3 At(float x, float z) => _frame.At(_width / 2f + x, Outdoors, z);
+
+    private IEnumerable<Vector3> Spots() => new[] { -YardAside + 1.45f, _width + YardAside - 1.45f }.Select(x => _frame.At(x, Outdoors + 0.016f, 4.8f));
 
     private IEnumerable<float> Windows() => new[] { 1.05f, 2.75f, _width - 2.75f, _width - 1.05f };
 
@@ -126,7 +129,7 @@ public sealed class PoliceHouse
         foreach (var x in new[] { -YardAside, -YardAside + 2.9f, _width + YardAside - 2.9f, _width + YardAside }) Flat(x - 0.05f, 2.2f, x + 0.05f, 7.4f, paint, Line);
         // Nose to the road, ready to leave.
         var degrees = MathF.Atan2(_frame.Out.X, _frame.Out.Z) * 180f / MathF.PI;
-        foreach (var x in new[] { -YardAside + 1.45f, _width + YardAside - 1.45f }) mesh.Place(Prop.PoliceCar, _frame.At(x, ground, 4.8f), degrees);
+        foreach (var spot in Spots()) mesh.Place(Prop.PoliceCar, spot, degrees);
         mesh.At(Detail.Near, () =>
         {
             foreach (var x in new[] { _width / 2f - 1.6f, _width / 2f + 1.6f })

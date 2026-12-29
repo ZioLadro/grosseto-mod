@@ -1,4 +1,5 @@
 using GrossetoMod.Core.Map;
+using GrossetoMod.Core.Police;
 
 namespace GrossetoMod.Game;
 
@@ -6,15 +7,24 @@ namespace GrossetoMod.Game;
 internal static class TownPlan
 {
     private static Task<MapMesh>? _map;
+    private static Task<PoliceRoads>? _roads;
 
     public static string Layout { get; private set; } = "";
 
     /// <summary>Waits, if it is not ready yet.</summary>
     public static MapMesh Map => (_map ?? throw new InvalidOperationException("the town has no plan")).GetAwaiter().GetResult();
 
+    /// <summary>Where the police cars drive. Waits too.</summary>
+    public static PoliceRoads Roads => (_roads ?? throw new InvalidOperationException("the town has no plan")).GetAwaiter().GetResult();
+
     public static void Start(string layout)
     {
         Layout = layout;
-        _map = Task.Run(() => OldTown.Build(layout));
+        var map = _map = Task.Run(() => OldTown.Build(layout));
+        _roads = Task.Run(async () =>
+        {
+            var town = await map;
+            return new PoliceRoads(town.Roads!, town.Station!, new Obstacles(town.Solid));
+        });
     }
 }

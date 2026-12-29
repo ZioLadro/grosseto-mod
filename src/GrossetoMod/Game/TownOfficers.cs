@@ -26,7 +26,7 @@ namespace GrossetoMod.Game;
 internal sealed class TownOfficers
 {
     /// <summary>Our own list of things that can appear over the network: the game's keeps its numbers.</summary>
-    private const ushort Collection = 7436;
+    internal const ushort Collection = 7436;
     private const string IdStart = "grossetomod_officer_";
     private const float TickSeconds = 1f, SettleSeconds = 4f;
     /// <summary>Seconds after which an order that had no effect is given again from the start.</summary>
@@ -34,6 +34,8 @@ internal sealed class TownOfficers
 
     private static readonly List<NetworkObject> Models = new();
     private static GameObject? _shelf;
+    /// <summary>On foot, then one driver for each car.</summary>
+    private const int All = PatrolPlan.Most + CarPlan.Most;
     private static TownOfficers? _current;
 
     private readonly MelonLogger.Instance _log;
@@ -71,7 +73,7 @@ internal sealed class TownOfficers
         // Nothing on it wakes up.
         _shelf.SetActive(false);
         var collection = network.GetPrefabObjects<SinglePrefabObjects>(Collection, true);
-        for (var i = 0; i < PatrolPlan.Most; i++)
+        for (var i = 0; i < All; i++)
         {
             var from = known[i * 3 % known.Count];
             var model = Object.Instantiate(from.gameObject, _shelf.transform);
@@ -95,6 +97,7 @@ internal sealed class TownOfficers
             Models.Add(thing);
         }
         log.Msg($"Town: {Models.Count} officers can be called");
+        TownCars.Prepare(log, collection, _shelf.transform);
     }
 
     /// <summary>The copy gets its own clothes when it wakes up: those it was wearing would hang on it twice.</summary>
@@ -109,6 +112,7 @@ internal sealed class TownOfficers
     public static void Forget()
     {
         Models.Clear();
+        TownCars.Forget();
         if (InstanceFinder.NetworkManager is { } network && network != null) network.RemoveSpawnableCollection(Collection);
         if (_shelf != null) Object.Destroy(_shelf);
         _shelf = null;
@@ -121,18 +125,29 @@ internal sealed class TownOfficers
         _atWork = true;
         _nextTick = 0f;
         _officers.RemoveAll(o => o == null);
-        if (_officers.Count > 0 || TownPlan.Map.Station is not { } station) return;
-        var network = InstanceFinder.NetworkManager;
-        for (var i = 0; i < Math.Min(count, Models.Count); i++)
-        {
-            var made = network.GetPooledInstantiated(Models[i], TownWorld.ToWorld(station.Step), Quaternion.Euler(0f, station.Degrees, 0f), true);
-            network.ServerManager.Spawn(made, null, default);
-            _officers.Add(made.GetComponent<PoliceOfficer>());
-        }
+        if (_officers.Count > 0) return;
+        for (var i = 0; i < Math.Min(count, PatrolPlan.Most); i++)
+            if (Call(i) is { } officer) _officers.Add(officer);
         // An order given before they are fully awake is taken as done and never carried out.
         _nextTick = Time.unscaledTime + SettleSeconds;
         _log.Msg($"Police: {_officers.Count} officers in Grosseto, {PoliceOfficer.Officers.Count} in the game");
     }
+
+    /// <summary>The driver of a car.</summary>
+    public static PoliceOfficer? CallDriver(int car) => Call(PatrolPlan.Most + car);
+
+    private static PoliceOfficer? Call(int index)
+    {
+        if (index >= Models.Count || TownPlan.Map.Station is not { } station) return null;
+        var network = InstanceFinder.NetworkManager;
+        var made = network.GetPooledInstantiated(Models[index], TownWorld.ToWorld(station.Step), Quaternion.Euler(0f, station.Degrees, 0f), true);
+        network.ServerManager.Spawn(made, null, default);
+        return made.GetComponent<PoliceOfficer>();
+    }
+
+    /// <summary>Officers of Grosseto who can leave what they are doing without being seen to vanish.</summary>
+    public static IEnumerable<PoliceOfficer> Free() => _current == null ? Enumerable.Empty<PoliceOfficer>() : _current._officers.Where(o =>
+        o != null && o.IsSpawned && o.IsConscious && !IsBusy(o) && (o.isInBuilding || !o.IsVisibleToAnyPlayer(false))).OrderBy(o => o.isInBuilding ? 0 : 1);
 
     /// <summary>Everybody inside, without waiting.</summary>
     public void Stop()
@@ -166,12 +181,17 @@ internal sealed class TownOfficers
         }
     }
 
-    private void Direct(PoliceOfficer officer, Pair pair)
+    /// <summary>The timetable of the officer it was copied from leads to the station of Hyland Point.</summary>
+    public static void Untie(PoliceOfficer officer)
     {
-        // The timetable of the officer it was copied from leads to the station of Hyland Point.
         var timetable = officer.Behaviour.ScheduleManager;
         if (timetable != null && timetable.ScheduleEnabled) timetable.DisableSchedule();
         officer.AutoDeactivate = false;
+    }
+
+    private void Direct(PoliceOfficer officer, Pair pair)
+    {
+        Untie(officer);
         if (!officer.IsConscious || IsBusy(officer)) return;
         if (pair.Group == null)
         {
@@ -197,7 +217,7 @@ internal sealed class TownOfficers
         else officer.StartFootPatrol(pair.Group, false);
     }
 
-    private static void GoHome(PoliceOfficer officer)
+    public static void GoHome(PoliceOfficer officer)
     {
         if (TownPeople.Station is not { } house || TownPlan.Map.Station is not { } station) return;
         if (officer.isInBuilding)
@@ -213,7 +233,7 @@ internal sealed class TownOfficers
     }
 
     /// <summary>Somebody to run after, to search or to beat: the game decides.</summary>
-    private static bool IsBusy(PoliceOfficer officer)
+    public static bool IsBusy(PoliceOfficer officer)
     {
         if (officer.IgnorePlayers || officer.PursuitTarget != null) return true;
         var doing = officer.Behaviour.activeBehaviour;
@@ -250,7 +270,7 @@ internal sealed class TownOfficers
     private int Answer(Player wanted, int asked)
     {
         var sent = 0;
-        foreach (var officer in _officers.Where(o => o != null && o.IsSpawned && o.IsConscious && !IsBusy(o)).OrderBy(o => o.isInBuilding ? 0f : Vector3.Distance(o.Movement.FootPosition, wanted.PlayerBasePosition)))
+        foreach (var officer in _officers.Concat(TownCars.Resting()).Where(o => o != null && o.IsSpawned && o.IsConscious && !IsBusy(o)).OrderBy(o => o.isInBuilding ? 0f : Vector3.Distance(o.Movement.FootPosition, wanted.PlayerBasePosition)))
         {
             if (sent == asked) break;
             if (officer.isInBuilding && officer.CurrentBuilding != null) officer.ExitBuilding(officer.CurrentBuilding);
@@ -259,6 +279,9 @@ internal sealed class TownOfficers
         }
         return sent;
     }
+
+    /// <summary>A driver has seen somebody and cannot get there: those on foot go.</summary>
+    public static void Radio(Player wanted, int asked) => _current?.Answer(wanted, asked);
 
     /// <summary>For the log.</summary>
     public string Describe() => string.Join("; ", _officers.Where(o => o != null).Select(o =>
@@ -282,7 +305,7 @@ internal sealed class TownOfficers
         private static bool Deactivate(PoliceOfficer __instance)
         {
             if (!IsOurs(__instance)) return true;
-            if (TownPeople.Station is { } house && !__instance.isInBuilding) __instance.EnterBuilding(null, house, 0);
+            if (TownPeople.Station is { } house && !__instance.isInBuilding && !__instance.IsInVehicle) __instance.EnterBuilding(null, house, 0);
             return false;
         }
     }

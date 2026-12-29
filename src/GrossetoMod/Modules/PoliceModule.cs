@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace GrossetoMod.Modules;
 
-/// <summary>The police of Grosseto: officers on foot, moved by the host, and the way out of the station after an arrest, on every PC.</summary>
+/// <summary>The police of Grosseto: officers on foot and cars, moved by the host, and the way out of the station after an arrest, on every PC.</summary>
 internal sealed class PoliceModule : IGameModule
 {
     /// <summary>The game has its own place for who is let out, and takes a moment to get there.</summary>
@@ -16,6 +16,7 @@ internal sealed class PoliceModule : IGameModule
     private readonly MelonLogger.Instance _log;
     private readonly ModConfig _config;
     private readonly TownOfficers _officers;
+    private readonly TownCars _cars;
     private bool _started, _arrestedHere;
     private float _releasedAt;
     private Vector3 _arrestedAt;
@@ -25,6 +26,7 @@ internal sealed class PoliceModule : IGameModule
         _log = log;
         _config = config;
         _officers = new TownOfficers(log);
+        _cars = new TownCars(log);
     }
 
     public ModuleId Id => ModuleId.Police;
@@ -35,24 +37,33 @@ internal sealed class PoliceModule : IGameModule
     {
         _started = true;
         _arrestedHere = false;
-        if (GameApi.Role != SessionRole.Client) _officers.Start(_config.TownOfficers);
+        if (GameApi.Role != SessionRole.Client)
+        {
+            _officers.Start(_config.TownOfficers);
+            _cars.Start(_config.TownCars);
+        }
         _log.Msg("Module Police: started");
     }
 
     public void OnUpdate()
     {
-        if (GameApi.Role != SessionRole.Client) _officers.Update(GameApi.Minute);
+        if (GameApi.Role != SessionRole.Client)
+        {
+            _officers.Update(GameApi.Minute);
+            _cars.Update(GameApi.Minute);
+        }
         WatchArrest();
     }
 
     public void OnStop()
     {
         _started = false;
+        _cars.Stop();
         _officers.Stop();
         _log.Msg("Module Police: stopped");
     }
 
-    public string Describe() => _officers.Describe();
+    public string Describe() => _officers.Describe() + " | " + _cars.Describe();
 
     /// <summary>
     /// Who is arrested in Grosseto is let out in Grosseto. The game puts the player at the station of Hyland Point or,

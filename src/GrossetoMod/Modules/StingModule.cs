@@ -2,6 +2,7 @@ using GrossetoMod.Core.Clients;
 using GrossetoMod.Core.Localization;
 using GrossetoMod.Core.Modules;
 using GrossetoMod.Core.Net;
+using GrossetoMod.Core.Police;
 using GrossetoMod.Core.Sting;
 using GrossetoMod.Game;
 using GrossetoMod.UI;
@@ -40,8 +41,9 @@ internal sealed class StingModule : IGameModule, IStingOutput
     private StingDesk? _desk;
     private RaidReport? _guestReport;
     private bool _guest;
-    private bool _warned, _closing;
-    private float _seizeAt, _leaveAt, _sirenEnds, _nextTick;
+    private bool _warned, _closing, _flashing;
+    private RaidClock _clock = new(0f, 0f);
+    private float _leaveAt, _seizeAt, _sirenEnds, _nextTick;
 
     public StingModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, ClientsModule clients, PhoneBook phone)
     {
@@ -127,7 +129,8 @@ internal sealed class StingModule : IGameModule, IStingOutput
         _screen.Close();
         _siren.Stop();
         // The officers are gone with the save, unless only the module is being switched off.
-        if (GameApi.InGame) _crew.Dismiss();
+        Hush();
+        if (GameApi.InGame) _crew.Finish();
         else _crew.Forget();
         _replies.Clear();
         _outbox.Clear();
@@ -187,17 +190,18 @@ internal sealed class StingModule : IGameModule, IStingOutput
         {
             // Not saved: a game closed from here to the seizure starts the raid again from the sirens.
             _warned = true;
-            _seizeAt = Time.time + _config.RaidWarningSeconds;
-            _log.Msg($"Raid on {raid.PlaceCode}: sirens. {Evidence.Describe(property)}");
-            Announce(new RaidNews { Step = RaidStep.Warning, PlaceCode = raid.PlaceCode, PlaceName = raid.PlaceName, Seconds = _config.RaidWarningSeconds });
             _crew.Send(property);
+            _clock = new RaidClock(Time.time, _config.RaidWarningSeconds, _crew.FromTown ? _config.RaidLongestSeconds : null);
+            _log.Msg($"Raid on {raid.PlaceCode}: sirens. {Evidence.Describe(property)}");
+            Announce(new RaidNews { Step = RaidStep.Warning, PlaceCode = raid.PlaceCode, PlaceName = raid.PlaceName, Seconds = _clock.Expected(_crew.Trip), ByCar = _crew.ByCar });
         }
-        if (!_closing && Time.time >= _seizeAt - ClosingSeconds)
+        if (!_closing && _clock.Due(Time.time + ClosingSeconds, _crew.AtDoor))
         {
             _closing = true;
+            _seizeAt = Time.time + ClosingSeconds;
             Announce(new RaidNews { Step = RaidStep.Seizing, PlaceCode = raid.PlaceCode, PlaceName = raid.PlaceName });
         }
-        if (Time.time < _seizeAt || Evidence.SaveInProgress) return;
+        if (!_closing || Time.time < _seizeAt || Evidence.SaveInProgress) return;
 
         Evidence.CloseContainer();
         _warned = _closing = false;
@@ -216,6 +220,7 @@ internal sealed class StingModule : IGameModule, IStingOutput
         var report = _desk.RaidDone(cash, goods, GameApi.Minute);
         _log.Msg($"Raid on {raid.PlaceCode}: took ${cash} and {string.Join(", ", report.Goods.Select(g => $"{g.Units} x {g.Name}"))}. Left: {Evidence.Describe(property)}");
         _log.Msg($"Officers: {_crew.Describe()}");
+        Hush();
         Tell(new RaidNews { Step = RaidStep.Report, PlaceCode = raid.PlaceCode, PlaceName = raid.PlaceName, Report = report });
     }
 
@@ -236,7 +241,9 @@ internal sealed class StingModule : IGameModule, IStingOutput
                 GameApi.Notify(_texts.Get("raid.warning", news.PlaceName, news.Seconds));
                 if (FindPlace(news.PlaceCode) is { } place)
                 {
-                    _siren.Start(place.SpawnPoint != null ? place.SpawnPoint.position : place.transform.position, news.Seconds);
+                    // The car has its own, and really comes closer.
+                    _flashing = news.ByCar && TownCars.Flash(true);
+                    if (!_flashing) _siren.Start(place.SpawnPoint != null ? place.SpawnPoint.position : place.transform.position, news.Seconds);
                     _sirenEnds = Time.time + news.Seconds + 4f;
                 }
                 break;
@@ -244,9 +251,16 @@ internal sealed class StingModule : IGameModule, IStingOutput
                 Evidence.CloseContainer();
                 break;
             case RaidStep.Report:
+                Hush();
                 _guestReport = news.Report;
                 break;
         }
+    }
+
+    private void Hush()
+    {
+        if (_flashing) TownCars.Flash(false);
+        _flashing = false;
     }
 
     void IStingOutput.NewNumber(int line) => _phone.Refresh();

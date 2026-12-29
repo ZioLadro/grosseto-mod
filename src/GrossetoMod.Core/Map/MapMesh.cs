@@ -85,6 +85,12 @@ public sealed class MapMesh
     /// <summary>The police station.</summary>
     public StationFront? Station { get; set; }
 
+    /// <summary>The outer line of the walls.</summary>
+    public IReadOnlyList<Vector2> Outer { get; set; } = Array.Empty<Vector2>();
+
+    /// <summary>Null only while the town is being built.</summary>
+    public RoadMap? Roads { get; set; }
+
     /// <summary>Tufts of grass.</summary>
     public List<Vector3> Tufts { get; } = new();
 
@@ -106,6 +112,8 @@ public sealed class MapMesh
     public void Place(Prop kind, Vector3 at, float degrees)
     {
         Props.Add((kind, at + Vector3.UnitY * Rise, degrees));
+        // Its place is empty while the car is out on patrol.
+        if (kind == Prop.PoliceCar) return;
         var size = SizeOf(kind);
         // A throwaway mesh, so only the solid part is kept.
         var shape = new MapMesh();

@@ -1,4 +1,5 @@
 using System.Numerics;
+using GrossetoMod.Core.Police;
 using static GrossetoMod.Core.Map.Shapes;
 
 namespace GrossetoMod.Core.Map;
@@ -26,6 +27,9 @@ public static class OldTown
         var mesh = new MapMesh();
         var police = new PoliceHouse(layout);
         var lots = new Lots(layout.Buildings.Concat(layout.Backdrop));
+
+        mesh.Outer = layout.OuterWall;
+        mesh.Roads = RoadMap.Read(layout, rampart, lots);
 
         // As far as grass and trees are seen from close by.
         var near = Edge(layout.OuterWall, Outside + 45f);
@@ -57,7 +61,11 @@ public static class OldTown
         mesh.Places.Insert(0, ("flat, inside", flat.Inside, inwards));
         mesh.Places.Insert(0, ("flat, door", flat.Doorstep, inwards));
         AddPlaces(mesh, layout, rampart, lots);
-        StreetLife.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || police.Claims(p, 0.3f) || p.Length() < 19f);
+        // The cars of the police must get to the only flat for sale.
+        var cars = new PoliceRoads(mesh.Roads, police.Station!);
+        var home = new Vector2(flat.Doorstep.X, flat.Doorstep.Z);
+        var driven = new[] { cars.Into(0, home), cars.Outwards(0, home)?.Track }.OfType<Track>().Select(t => t.Cut(0f, t.Length)).ToList();
+        StreetLife.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || police.Claims(p, 0.3f) || p.Length() < 19f, p => driven.Any(d => Streets.Distance(p, d) < 2f));
         StreetLife.Hoardings(mesh, layout, rampart, lots);
         // Many doors give onto a closed courtyard: only those on a street can be somebody's front door.
         var doors = mesh.Doors.Select(d => OnStreet(layout, rampart, d)).OfType<MapMesh.Door>().ToList();

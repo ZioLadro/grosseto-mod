@@ -631,7 +631,7 @@ Difetti corretti durante le prove: Ivo dentro il muro (spazio dietro il banco tr
 Limiti:
 - Il Sottobanco apre durante il coprifuoco (21:00-5:00).
 
-### 11.9 Stato: G1 fatta (0.22.0), da approvare
+### 11.9 Stato: G1 fatta (0.22.0), approvata
 
 - **Stazione** (`Core/Map/PoliceHouse.cs`): un isolato a Porta Nuova, con insegna "POLIZIA", inferriate, due lampade e un piazzale con due volanti. Le volanti copiano la forma di quella del gioco: sono arredo, non si guidano. Segnaposto sulla mappa del telefono.
 - **Agenti** (`Game/TownOfficers.cs`): quattro copie degli agenti del gioco, con nome e identità proprie, create a ogni caricamento e mai salvate. Quelli di Hyland Point restano dieci e non vengono toccati.
@@ -655,7 +655,32 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 Difetti corretti durante le prove: agenti fermi sulla porta se il turno iniziava durante il caricamento; inseguitori fermi (mancava il terreno per chi corre); riapparizione in casa a Hyland Point durante il coprifuoco; "Porta Nuova" sopra "Polizia" sulla mappa.
 
 Limiti:
-- Auto in movimento fuori dalle mura e retate che partono da qui: G2.
+- In co-op non provata.
+
+### 11.10 Stato: G2 fatta (0.23.0), da approvare
+
+- **Volanti** (`Game/TownCars.cs`): due copie della volante del gioco, create a ogni caricamento e mai salvate, al posto di quelle di arredo. Percorso nostro (`Core/Police/PoliceRoads.cs`, `Drive.cs`): anello esterno di 1.273 m, circa 150 secondi a giro. Alla guida due agenti in più (Pellegrini, Santini).
+- **Turni** (`Core/Police/CarPlan.cs`): una 10:00-12:00, 16:00-18:00 e 20:30-4:30; l'altra 22:00-3:30. A fine turno rientrano in piazzale.
+- **Inseguimento:** chi guida vede come gli agenti a piedi. Con un ricercato o durante il coprifuoco ferma l'auto, scende, insegue a piedi e poi riprende il giro.
+- **Retate a Grosseto:** partono dalla stazione, tre agenti su una volante con i lampeggianti, a piedi se le auto mancano. Il sequestro scatta quando gli agenti sono alla porta, con minimo `RaidWarningSeconds` e massimo `RaidLongestSeconds` (`Core/Police/RaidClock.cs`). A Hyland Point come prima.
+- **Arredi:** tolte 15 cose che stavano sulla strada delle volanti (da 193 a 178). Case, negozi e Sottobanco non si sono spostati.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova (retate e ricercato avviati da codice):
+- [x] pattuglia di giorno e di notte, due volanti insieme, fari; sosta davanti a chi è in mezzo alla strada; rientro in piazzale in retromarcia
+- [x] coprifuoco e ricercato: sosta, inseguimento, arresto, ripresa del giro
+- [x] retata in auto: 38 secondi di viaggio, agenti alla porta, sequestro, risalita e rientro
+- [x] retata a piedi con `TownCars` a 0: 92 secondi, volanti di arredo al loro posto
+- [x] retata a Hyland Point: 30 secondi, agenti di Hyland Point
+- [x] il livello di ricercato resta nel viaggio in autobus, nei due sensi
+- [x] due caricamenti nella stessa sessione; nessuna traccia di auto e agenti nel salvataggio
+- [x] `EnablePolice` spento: nessun agente e nessuna auto creati (dal log)
+- [x] **senza la mod e senza S1API**: la partita si carica
+
+Difetti corretti durante le prove: volanti invisibili; volante della retata che rientrava subito; risalita lenta nei vicoli; lampeggianti accesi dopo il sequestro; auto che poteva sparire e riapparire in piazzale davanti al giocatore; tempo annunciato troppo basso per le retate a piedi.
+
+Limiti:
+- Ai cinque o sei angoli più stretti la carrozzeria sfiora i muri di 10-30 cm.
+- Le volanti non aggirano gli ostacoli e non inseguono in auto.
 - In co-op non provata.
 
 ## 12. Prove rimaste, da fare alla fine
@@ -673,6 +698,7 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] E: comparsa naturale di trappole e cambi di numero in più giorni (in E chiamati con i comandi di prova); segnalazione di un cliente vero con il numero nuovo; consegna a un numero non in rubrica, controllando che poi il nome non compaia da nessuna parte
 - [ ] F: tre notti giocate davvero con cambio di merce; acquisto di arredi da Mobili del Corso; venditore colpito o spaventato che poi torna al banco
 - [ ] G1: perquisizione decisa da un agente da solo durante il giro; chiamata alla polizia fatta davvero da un passante; agente di Grosseto colpito o steso, che poi torna in servizio; ore di gioco con i giri che si alternano; `TownOfficers` a 0, 1 e 2
+- [ ] G2: retata vera nata da una trappola nella casa di Grosseto; giocatore o auto del giocatore che blocca a lungo la volante durante la retata (limite di 120 secondi); volante e agente alla guida colpiti; `TownCars` a 1
 - [ ] relazione −0,3 dopo la segnalazione di un cliente vero
 - [ ] "Torna dopo" non ha reagito al clic in alcune prove: da tenere d'occhio
 - [ ] retata con meno di tre agenti disponibili in tutto
@@ -699,5 +725,6 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] E: numeri, nomi in rubrica e conversazioni di riserva visti da chi non è host, anche entrando a partita iniziata
 - [ ] F: venditori, scorte e chiusure visti da chi non è host; acquisto di chi non è host; ingresso a partita iniziata
 - [ ] G1: agenti di Grosseto visti da chi non è host, anche entrando a partita iniziata; arresto di chi non è host e riapparizione alla stazione
+- [ ] G2: volanti, lampeggianti e retata visti da chi non è host; arresto di chi non è host da una volante
 - [ ] pressa automatica usata da due giocatori, miscela di hash fatta da chi non è host
 - [ ] riconoscimento tra giocatori, clienti, trappole, retate, gatti, casa, mappa e segnaposti

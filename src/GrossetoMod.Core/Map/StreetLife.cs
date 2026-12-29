@@ -14,7 +14,8 @@ public static class StreetLife
     private static readonly Thing[] Turns = { Thing.Dumpster, Thing.Bin, Thing.Board, Thing.Bags, Thing.Bin, Thing.Crates, Thing.Bin, Thing.Board };
 
     /// <param name="mesh">With its known places already set: they stay free.</param>
-    public static void Build(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots, Func<Vector2, bool> taken)
+    /// <param name="driven">Where the police pass: what would stand there is left out, and everything else stays where it was.</param>
+    public static void Build(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots, Func<Vector2, bool> taken, Func<Vector2, bool> driven)
     {
         var random = new Random(1987);
         var placed = new List<(Vector2 at, float room)>();
@@ -42,7 +43,8 @@ public static class StreetLife
                     if (!Enumerable.Range(-2, 5).All(k => Clear(at + along * half * k / 2f) && Clear(at + along * half * k / 2f + away * (street - depth) / 2f) && Clear(at + along * half * k / 2f + away * (street - depth)))) continue;
                     if (Vector2.Distance(at, stop) < half + 4f || placed.Any(p => Vector2.Distance(p.at, at) < p.room + half + 1.8f) || mesh.Places.Any(p => Vector2.Distance(new(p.At.X, p.At.Z), at) < half + 2f)) continue;
                     placed.Add((at, half));
-                    Put(mesh, thing, at, MathF.Atan2(away.X, away.Y) * 180f / MathF.PI, along, random);
+                    var passes = Enumerable.Range(-2, 5).Any(k => driven(at + along * half * k / 2f));
+                    Put(passes ? new MapMesh() : mesh, thing, at, MathF.Atan2(away.X, away.Y) * 180f / MathF.PI, along, random);
                     turn++;
                     break;
                 }
