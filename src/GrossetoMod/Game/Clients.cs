@@ -35,8 +35,8 @@ public sealed class DudeNpc : ClientNpc
     internal static ClientLook Appear => new("dude", "Dude")
     {
         Height = 1.04f, Weight = 0.55f, EyesOpen = 0.3f,
-        Skin = new Color32(214, 164, 128, 255), Hair = new Color(0.62f, 0.45f, 0.22f), HairPath = HairStyle.ShoulderLength, LongHair = true,
-        Face = new[] { (Face.SlightSmile, Color.black), (FacialHair.Goatee, new Color(0.55f, 0.4f, 0.2f)) }, Moustache = true,
+        Skin = new Color32(214, 164, 128, 255), Hair = new Color(0.62f, 0.45f, 0.22f), HairPath = HairStyle.ShoulderLength,
+        Face = new[] { (Face.SlightSmile, Color.black), (FacialHair.Goatee, new Color(0.55f, 0.4f, 0.2f)) },
         Clothes = new[] { ("tshirt", new Color(0.95f, 0.55f, 0.2f)), ("jorts", new Color(0.35f, 0.47f, 0.62f)), ("sandals", DarkBrown) },
     };
 }
@@ -54,7 +54,6 @@ public sealed class HorsemanNpc : ClientNpc
             ("buttonupshirtrolled", new Color(0.78f, 0.7f, 0.55f)), ("openvest", new Color(0.35f, 0.22f, 0.12f)), ("jeans", new Color(0.33f, 0.27f, 0.2f)),
             ("belt", DarkBrown), ("combatboots", DarkBrown), ("cowboyhat", new Color(0.25f, 0.17f, 0.1f)),
         },
-        Hat = new Color(0.25f, 0.17f, 0.1f), WideBrim = true,
     };
 }
 
@@ -71,7 +70,6 @@ public sealed class ZladroNpc : ClientNpc
             ("vneckshirt", new Color(0.55f, 0.08f, 0.1f)), ("bikerjacket", Black), ("jeans", Black),
             ("sneakers", White), ("chain", new Color(0.9f, 0.7f, 0.2f)), ("flatcap", Grey),
         },
-        Hat = Grey,
     };
 }
 
@@ -82,7 +80,7 @@ public sealed class GyallusNpc : ClientNpc
     {
         Height = 1.06f, Weight = 0.25f, Eyebrows = 0.6f,
         Skin = new Color32(228, 186, 160, 255), Hair = new Color(0.16f, 0.12f, 0.1f), HairPath = HairStyle.LongSlicked,
-        Face = new[] { (Face.Neutral, Color.black), (FacialHair.Swirl, new Color(0.16f, 0.12f, 0.1f)) }, Moustache = true,
+        Face = new[] { (Face.Neutral, Color.black), (FacialHair.Swirl, new Color(0.16f, 0.12f, 0.1f)) },
         Clothes = new[]
         {
             ("blazer", new Color(0.32f, 0.06f, 0.14f)), ("buttonupshirt", White), ("jeans", Black),
@@ -104,7 +102,6 @@ public sealed class B8Npc : ClientNpc
             ("collarjacket", new Color(0.3f, 0.34f, 0.2f)), ("tshirt", Grey), ("cargopants", new Color(0.25f, 0.27f, 0.2f)),
             ("combatboots", Black), ("gloves", Black), ("buckethat", new Color(0.3f, 0.34f, 0.2f)), ("thelegendsunglasses", Black),
         },
-        Hat = new Color(0.3f, 0.34f, 0.2f), WideBrim = true, Glasses = Glasses.Dark,
     };
 }
 
@@ -115,13 +112,12 @@ public sealed class BlackmouthNpc : ClientNpc
     {
         Height = 0.99f, Weight = 0.9f, Eyebrows = 1.1f,
         Skin = new Color32(232, 180, 152, 255), Hair = new Color(0.3f, 0.2f, 0.14f), HairPath = HairStyle.Balding,
-        Face = new[] { (Face.OpenMouthSmile, Color.black), (FacialHair.Goatee, Black) }, Moustache = true,
+        Face = new[] { (Face.OpenMouthSmile, Color.black), (FacialHair.Goatee, Black) },
         Clothes = new[]
         {
             ("overalls", Denim), ("tshirt", new Color(0.92f, 0.8f, 0.25f)), ("sneakers", DarkBrown),
             ("rectangularframeglasses", Black), ("porkpiehat", new Color(0.55f, 0.42f, 0.28f)),
         },
-        Hat = new Color(0.55f, 0.42f, 0.28f), Glasses = Glasses.Clear,
     };
 }
 
@@ -138,7 +134,6 @@ public sealed class FedemNpc : ClientNpc
             ("flannelbuttonupshirt", new Color(0.25f, 0.5f, 0.4f)), ("jeans", Denim),
             ("sneakers", new Color(0.9f, 0.88f, 0.82f)), ("smallroundglasses", new Color(0.15f, 0.12f, 0.1f)),
         },
-        Glasses = Glasses.Clear,
     };
 }
 
@@ -151,7 +146,6 @@ public sealed class CiaccinoNpc : ClientNpc
         Skin = new Color32(234, 190, 164, 255), Hair = DarkBrown, HairPath = HairStyle.CloseBuzzCut,
         Face = new[] { (Face.SlightSmile, Color.black), (Eyes.TiredEyes, new Color(0.35f, 0.2f, 0.18f)), (FacialHair.Stubble, DarkBrown) },
         Clothes = new[] { ("tshirt", White), ("apron", new Color(0.86f, 0.82f, 0.74f)), ("jeans", Grey), ("sneakers", White), ("chefhat", White) },
-        Hat = White,
     };
 }
 
@@ -164,7 +158,6 @@ public sealed class LampoNpc : ClientNpc
         Skin = new Color32(172, 122, 92, 255), Hair = Black, HairPath = HairStyle.Spiky,
         Face = new[] { (Face.Agape, Color.black) },
         Clothes = new[] { ("vneckshirt", new Color(0.95f, 0.75f, 0.1f)), ("jorts", Black), ("sneakers", new Color(0.9f, 0.2f, 0.15f)), ("fingerlessgloves", Black), ("cap", new Color(0.95f, 0.75f, 0.1f)) },
-        Hat = new Color(0.95f, 0.75f, 0.1f),
     };
 }
 
@@ -175,7 +168,7 @@ public sealed class BisteccaNpc : ClientNpc
     {
         Height = 1.08f, Weight = 1f, Eyebrows = 1.5f,
         Skin = new Color32(232, 168, 146, 255), Hair = new Color(0.45f, 0.18f, 0.08f), HairPath = HairStyle.Balding,
-        Face = new[] { (Face.OpenMouthSmile, Color.black), (FacialHair.Goatee, new Color(0.45f, 0.18f, 0.08f)) }, Moustache = true,
+        Face = new[] { (Face.OpenMouthSmile, Color.black), (FacialHair.Goatee, new Color(0.45f, 0.18f, 0.08f)) },
         Clothes = new[] { ("buttonupshirtrolled", White), ("apron", new Color(0.6f, 0.1f, 0.1f)), ("jeans", Denim), ("combatboots", Black), ("gloves", White) },
     };
 }
@@ -189,7 +182,6 @@ public sealed class ZanzaraNpc : ClientNpc
         Skin = new Color32(240, 208, 184, 255), Hair = new Color(0.55f, 0.3f, 0.12f), HairPath = HairStyle.Mohawk,
         Face = new[] { (Face.Surprised, Color.black), (Eyes.Freckles, new Color(0.6f, 0.35f, 0.22f)) },
         Clothes = new[] { ("stainedsinglet", new Color(0.7f, 0.85f, 0.75f)), ("cargopants", new Color(0.4f, 0.42f, 0.3f)), ("sneakers", new Color(0.2f, 0.4f, 0.8f)), ("smallroundglasses", Black) },
-        Glasses = Glasses.Clear,
     };
 }
 
@@ -199,10 +191,9 @@ public sealed class NebbiaNpc : ClientNpc
     internal override ClientLook Look => new("nebbia", "Nebbia")
     {
         Height = 1.05f, Weight = 0.2f, EyesOpen = 0.25f,
-        Skin = new Color32(222, 188, 166, 255), Hair = new Color(0.5f, 0.5f, 0.55f), HairPath = HairStyle.LongCurly, LongHair = true,
+        Skin = new Color32(222, 188, 166, 255), Hair = new Color(0.5f, 0.5f, 0.55f), HairPath = HairStyle.LongCurly,
         Face = new[] { (Face.NeutralPout, Color.black), (FacialHair.Stubble, Grey) },
         Clothes = new[] { ("openvest", new Color(0.3f, 0.25f, 0.42f)), ("tshirt", Grey), ("jeans", new Color(0.12f, 0.14f, 0.22f)), ("combatboots", DarkBrown), ("smallroundglasses", new Color(0.2f, 0.2f, 0.4f)) },
-        Glasses = Glasses.Dark,
     };
 }
 
@@ -225,13 +216,12 @@ public sealed class CinghioNpc : ClientNpc
     {
         Height = 1f, Weight = 0.8f, Eyebrows = 1.6f, EyesOpen = 0.35f,
         Skin = new Color32(204, 146, 112, 255), Hair = DarkBrown, HairPath = HairStyle.Receding,
-        Face = new[] { (Face.FrownPout, Color.black), (Eyes.OldPersonWrinkles, new Color(0.35f, 0.2f, 0.14f)), (FacialHair.Goatee, DarkBrown) }, Moustache = true,
+        Face = new[] { (Face.FrownPout, Color.black), (Eyes.OldPersonWrinkles, new Color(0.35f, 0.2f, 0.14f)), (FacialHair.Goatee, DarkBrown) },
         Clothes = new[]
         {
             ("tacticalvest", new Color(0.32f, 0.33f, 0.18f)), ("flannelbuttonupshirt", new Color(0.5f, 0.2f, 0.12f)), ("cargopants", new Color(0.3f, 0.28f, 0.17f)),
             ("combatboots", DarkBrown), ("flatcap", new Color(0.32f, 0.33f, 0.18f)),
         },
-        Hat = new Color(0.32f, 0.33f, 0.18f),
     };
 }
 
@@ -244,7 +234,6 @@ public sealed class TordoNpc : ClientNpc
         Skin = new Color32(190, 134, 100, 255), Hair = White, HairPath = HairStyle.Monk,
         Face = new[] { (Face.Neutral, Color.black), (Eyes.OldPersonWrinkles, new Color(0.32f, 0.2f, 0.13f)) },
         Clothes = new[] { ("overalls", new Color(0.28f, 0.38f, 0.3f)), ("buttonupshirtrolled", new Color(0.85f, 0.8f, 0.68f)), ("combatboots", new Color(0.16f, 0.2f, 0.14f)), ("buckethat", new Color(0.82f, 0.7f, 0.42f)) },
-        Hat = new Color(0.82f, 0.7f, 0.42f), WideBrim = true,
     };
 }
 
@@ -257,7 +246,6 @@ public sealed class SpigolaNpc : ClientNpc
         Skin = new Color32(196, 142, 108, 255), Hair = new Color(0.72f, 0.58f, 0.34f), HairPath = HairStyle.LowBun,
         Face = new[] { (Face.Smile, Color.black), (Eyes.Freckles, new Color(0.5f, 0.3f, 0.2f)) },
         Clothes = new[] { ("collarjacket", new Color(0.12f, 0.28f, 0.42f)), ("tshirt", White), ("cargopants", new Color(0.2f, 0.25f, 0.3f)), ("combatboots", new Color(0.8f, 0.65f, 0.15f)), ("beanie", new Color(0.6f, 0.12f, 0.12f)) },
-        Hat = new Color(0.6f, 0.12f, 0.12f),
     };
 }
 
@@ -268,7 +256,7 @@ public sealed class BaccoNpc : ClientNpc
     {
         Height = 0.98f, Weight = 1f, Eyebrows = 1.1f, EyesOpen = 0.55f,
         Skin = new Color32(236, 164, 140, 255), Hair = Grey, HairPath = HairStyle.Franklin,
-        Face = new[] { (Face.OpenMouthSmile, Color.black), (FacialHair.Swirl, Grey) }, Moustache = true,
+        Face = new[] { (Face.OpenMouthSmile, Color.black), (FacialHair.Swirl, Grey) },
         Clothes = new[] { ("openvest", new Color(0.4f, 0.07f, 0.16f)), ("buttonupshirtrolled", new Color(0.93f, 0.88f, 0.78f)), ("jeans", new Color(0.24f, 0.18f, 0.14f)), ("belt", DarkBrown), ("dressshoes", DarkBrown) },
     };
 }
@@ -280,13 +268,12 @@ public sealed class MorellinoNpc : ClientNpc
     {
         Height = 1.03f, Weight = 0.35f, Eyebrows = 0.8f,
         Skin = new Color32(216, 168, 138, 255), Hair = new Color(0.6f, 0.58f, 0.55f), HairPath = HairStyle.Tony,
-        Face = new[] { (Face.SlightSmile, Color.black), (FacialHair.Goatee, new Color(0.6f, 0.58f, 0.55f)) }, Moustache = true,
+        Face = new[] { (Face.SlightSmile, Color.black), (FacialHair.Goatee, new Color(0.6f, 0.58f, 0.55f)) },
         Clothes = new[]
         {
             ("blazer", new Color(0.42f, 0.34f, 0.24f)), ("buttonupshirt", new Color(0.75f, 0.82f, 0.9f)), ("jeans", new Color(0.36f, 0.3f, 0.24f)),
             ("dressshoes", DarkBrown), ("rectangularframeglasses", DarkBrown), ("porkpiehat", new Color(0.45f, 0.36f, 0.26f)),
         },
-        Hat = new Color(0.45f, 0.36f, 0.26f), Glasses = Glasses.Clear,
     };
 }
 

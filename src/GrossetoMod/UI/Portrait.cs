@@ -4,44 +4,47 @@ using UnityEngine;
 
 namespace GrossetoMod.UI;
 
-/// <summary>A simple drawn face for the phone.</summary>
+/// <summary>The faces on the phone, and the drawn icons.</summary>
 internal static class Portrait
 {
     private const int Size = 128;
 
-    public static Sprite Create(ClientLook look)
+    private static readonly Dictionary<string, (Sprite Sprite, Texture2D Film)> Faces = new();
+    private static readonly HashSet<string> Taken = new();
+    private static readonly Dictionary<string, float> Due = new();
+
+    /// <summary>A grey outline until <see cref="Shoot"/>: the same sprite then shows the face, wherever the game has put it.</summary>
+    public static Sprite Of(string saveId)
     {
-        Color skin = look.Skin;
-        var hair = look.Hair;
-        var shirt = look.Clothes[0].Color;
-        var background = new Color(0.78f, 0.84f, 0.82f);
-        var dark = new Color(0.12f, 0.1f, 0.1f);
-        var pixels = new Il2CppStructArray<Color>(Size * Size);
-        for (var py = 0; py < Size; py++)
-        for (var px = 0; px < Size; px++)
-        {
-            var x = (px + 0.5f) / Size * 2f - 1f;
-            var y = (py + 0.5f) / Size * 2f - 1f;
-            var color = background;
-            if (Oval(x, y, 0f, -1.05f, 0.78f, 0.55f)) color = shirt;
-            if (look.LongHair && Math.Abs(x) < 0.5f && y is > -0.55f and < 0.2f) color = hair;
-            if (Math.Abs(x) < 0.17f && y is > -0.65f and < -0.2f) color = skin;
-            if (Oval(x, y, 0f, 0.2f, 0.52f, 0.6f)) color = hair;
-            if (Oval(x, y, 0f, 0.05f, 0.42f, 0.52f) && y < 0.38f - 0.25f * x) color = skin;
-            if (look.Glasses == Glasses.Clear && Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.13f, 0.12f) && !Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.1f, 0.09f)) color = dark;
-            if (Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.04f, 0.045f)) color = dark;
-            if (look.Glasses == Glasses.Dark && Oval(Math.Abs(x), y, 0.17f, 0.1f, 0.15f, 0.12f)) color = dark;
-            if (look.Moustache && Oval(x, y, 0f, -0.13f, 0.17f, 0.045f)) color = hair;
-            if (Oval(x, y, 0f, -0.17f, 0.18f, 0.11f) && y < -0.19f) color = new Color(0.62f, 0.22f, 0.2f);
-            if (look.Hat is { } hat && ((Oval(x, y, 0f, 0.36f, 0.5f, 0.5f) && y > 0.36f)
-                || Oval(x, y, 0f, 0.38f, look.WideBrim ? 0.85f : 0.58f, 0.08f))) color = hat;
-            pixels[py * Size + px] = color;
-        }
-        return ToSprite(pixels);
+        if (Faces.TryGetValue(saveId, out var face)) return face.Sprite;
+        const int large = PhotoStudio.Size, times = large / Size;
+        var small = Outline();
+        var pixels = new Il2CppStructArray<Color>(large * large);
+        for (var i = 0; i < pixels.Length; i++) pixels[i] = small[i / large / times * Size + i % large / times];
+        var film = new Texture2D(large, large, TextureFormat.RGBA32, true) { hideFlags = HideFlags.HideAndDontSave };
+        film.SetPixels(pixels);
+        film.Apply();
+        var sprite = Sprite.Create(film, new Rect(0f, 0f, large, large), new Vector2(0.5f, 0.5f));
+        sprite.hideFlags = HideFlags.HideAndDontSave;
+        Faces[saveId] = (sprite, film);
+        return sprite;
+    }
+
+    /// <summary>Once for each character, as soon as they are dressed. Faces do not change from save to save.</summary>
+    public static void Shoot(string saveId, Il2CppScheduleOne.NPCs.NPC model)
+    {
+        if (!Faces.TryGetValue(saveId, out var face) || Taken.Contains(saveId)) return;
+        // Hair and make-up arrive a moment after the clothes.
+        if (!Due.TryGetValue(saveId, out var due)) Due[saveId] = due = Time.unscaledTime + 4f;
+        if (Time.unscaledTime < due) return;
+        Taken.Add(saveId);
+        MelonLoader.MelonCoroutines.Start(PhotoStudio.TakeSoon(model, face.Film, e => MelonLoader.MelonLogger.Warning($"[GrossetoMod] No portrait of {saveId}: {e.Message}")));
     }
 
     /// <summary>A grey outline for a number that is not in the address book.</summary>
-    public static Sprite Unknown()
+    public static Sprite Unknown() => ToSprite(Outline());
+
+    private static Il2CppStructArray<Color> Outline()
     {
         var pixels = new Il2CppStructArray<Color>(Size * Size);
         for (var py = 0; py < Size; py++)
@@ -52,7 +55,7 @@ internal static class Portrait
             var person = Oval(x, y, 0f, -1.05f, 0.78f, 0.6f) || Oval(x, y, 0f, 0.12f, 0.42f, 0.5f);
             pixels[py * Size + px] = person ? new Color(0.42f, 0.45f, 0.5f) : new Color(0.75f, 0.77f, 0.8f);
         }
-        return ToSprite(pixels);
+        return pixels;
     }
 
     /// <summary>A tin with a paw on the label.</summary>

@@ -52,7 +52,7 @@ public sealed class PartnerNpc : NPC
         var day = ClientBook.Of(Partnership.Who);
         var home = ClientBook.HouseOf(Partnership.Who);
         builder.WithIdentity(SaveId, look.Name, "")
-            .WithIcon(Portrait.Create(look))
+            .WithIcon(Portrait.Of(look.SaveId))
             .WithSpawnPosition(Doorstep)
             .WithRegion(ClientBook.Region)
             .WithAppearanceDefaults(look.Shape)

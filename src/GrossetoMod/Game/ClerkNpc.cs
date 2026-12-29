@@ -95,7 +95,7 @@ public abstract class ClerkNpc : NPC
 
     protected override void ConfigurePrefab(NPCPrefabBuilder builder) =>
         builder.WithIdentity(Look.SaveId, Look.Name, "")
-            .WithIcon(Portrait.Create(Look))
+            .WithIcon(Portrait.Of(Look.SaveId))
             .WithSpawnPosition(TownWorld.ToWorld(FrontOf(Shop).Clerk))
             .WithRegion(ClientBook.Region)
             .WithAppearanceDefaults(Look.Shape);
@@ -115,10 +115,9 @@ public sealed class GrocerNpc : ClerkNpc
     internal override ClientLook Look => new("clerk_grocery", "Norma")
     {
         Gender = 1f, Height = 0.96f, Weight = 0.6f, Eyebrows = 0.7f,
-        Skin = new Color32(230, 186, 160, 255), Hair = Grey, HairPath = HairStyle.SidePartBob, LongHair = true,
+        Skin = new Color32(230, 186, 160, 255), Hair = Grey, HairPath = HairStyle.SidePartBob,
         Face = new[] { (Face.Smile, Color.black), (Eyes.OldPersonWrinkles, new Color(0.45f, 0.28f, 0.22f)) },
         Clothes = new[] { ("buttonupshirtrolled", new Color(0.72f, 0.82f, 0.86f)), ("apron", new Color(0.2f, 0.42f, 0.3f)), ("jeans", Denim), ("sneakers", White), ("smallroundglasses", DarkBrown) },
-        Glasses = Glasses.Clear,
     };
 }
 
@@ -130,7 +129,7 @@ public sealed class FurnitureSellerNpc : ClerkNpc
     {
         Height = 1.07f, Weight = 0.75f, Eyebrows = 1.3f,
         Skin = new Color32(214, 162, 130, 255), Hair = DarkBrown, HairPath = HairStyle.Receding,
-        Face = new[] { (Face.SlightSmile, Color.black), (FacialHair.Goatee, DarkBrown) }, Moustache = true,
+        Face = new[] { (Face.SlightSmile, Color.black), (FacialHair.Goatee, DarkBrown) },
         Clothes = new[] { ("flannelbuttonupshirt", new Color(0.5f, 0.2f, 0.14f)), ("overalls", DarkBrown), ("combatboots", Black) },
     };
 }
@@ -145,6 +144,5 @@ public sealed class MarketSellerNpc : ClerkNpc
         Skin = new Color32(198, 148, 118, 255), Hair = Black, HairPath = HairStyle.CloseBuzzCut,
         Face = new[] { (Face.Neutral, Color.black), (FacialHair.Stubble, Black), (Eyes.TiredEyes, new Color(0.3f, 0.18f, 0.16f)) },
         Clothes = new[] { ("collarjacket", new Color(0.16f, 0.17f, 0.2f)), ("tshirt", Grey), ("jeans", Black), ("combatboots", Black), ("fingerlessgloves", Black), ("beanie", new Color(0.2f, 0.2f, 0.22f)) },
-        Hat = new Color(0.2f, 0.2f, 0.22f),
     };
 }

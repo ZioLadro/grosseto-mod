@@ -14,7 +14,7 @@ public static class ChartTests
 
     public static void ThePhoneMapHoldsTheWholeTown()
     {
-        var layout = MapLayout.Read(Json.Value, OldTown.Scale);
+        var layout = OldTown.Plan(Json.Value);
         // The barrier stands 14 m from the walls.
         foreach (var p in OldTown.Edge(layout.OuterWall, 14f))
         {
@@ -27,7 +27,7 @@ public static class ChartTests
 
     public static void ThePhoneMapShowsWhatIsThere()
     {
-        var layout = MapLayout.Read(Json.Value, OldTown.Scale);
+        var layout = OldTown.Plan(Json.Value);
         var flat = new Flat(layout);
         uint inside = At(new Vector2(flat.Inside.X, flat.Inside.Z)), street = At(new Vector2(flat.Doorstep.X, flat.Doorstep.Z));
         Check.True(inside != street, "the flat looks like the street");

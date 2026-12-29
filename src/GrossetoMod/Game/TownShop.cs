@@ -10,7 +10,8 @@ namespace GrossetoMod.Game;
 
 /// <param name="Price">Null for the price of Hyland Point.</param>
 /// <param name="Stock">Null for as many as one wants.</param>
-internal sealed record ShopOffer(string ItemId, float? Price = null, int? Stock = null);
+/// <param name="Shown">A variable of the game that has to be true, or empty.</param>
+internal sealed record ShopOffer(string ItemId, float? Price = null, int? Stock = null, string Shown = "");
 
 /// <summary>
 /// A shop screen of the mod: a copy of one of the game's, with its cart, its payments and its rank locks, and our goods.
@@ -31,6 +32,16 @@ internal sealed class TownShop
         var listings = Original(code).Listings;
         for (var i = 0; i < listings.Count; i++)
             if (listings[i].Item is { } item && !listings[i].ConditionalVisibility && wanted(item)) yield return item.ID;
+    }
+
+    /// <summary>All that a shop of the game sells, with its prices and its conditions.</summary>
+    /// <param name="price">From the price of the game to ours.</param>
+    public static IEnumerable<ShopOffer> CopyOf(string code, Func<float, float> price)
+    {
+        var listings = Original(code).Listings;
+        for (var i = 0; i < listings.Count; i++)
+            if (listings[i] is { Item: { } item } l && !item.ID.StartsWith("grossetomod:"))
+                yield return new ShopOffer(item.ID, price(l.Price), null, l.ConditionalVisibility ? l.ConditionalVisibilityVariableName : "");
     }
 
     public static StorableItemDefinition? Item(string id) => Il2CppScheduleOne.Registry.GetItem(id)?.TryCast<StorableItemDefinition>();
@@ -70,7 +81,7 @@ internal sealed class TownShop
                 {
                     name = item.Name, Item = item, OverridePrice = offer.Price != null, OverriddenPrice = offer.Price ?? 0f,
                     LimitedStock = offer.Stock != null, DefaultStock = offer.Stock ?? -1, RestockRate = ShopListing.ERestockRate.Never,
-                    StockVariableName = "", PurchasedQuantityVariableName = "", ConditionalVisibilityVariableName = "",
+                    StockVariableName = "", PurchasedQuantityVariableName = "", ConditionalVisibility = offer.Shown.Length > 0, ConditionalVisibilityVariableName = offer.Shown,
                 });
             }
             copy.transform.SetParent(original.transform.parent, false);

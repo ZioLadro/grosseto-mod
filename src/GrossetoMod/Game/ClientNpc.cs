@@ -93,8 +93,7 @@ public abstract class ClientNpc : NPC
         var look = Look;
         var profile = ClientBook.Of(look.ClientId);
         builder.WithIdentity(look.SaveId, look.Name, "")
-            // Portraits of custom NPCs are not generated on game 0.4.8.
-            .WithIcon(Portrait.Create(look))
+            .WithIcon(Portrait.Of(look.SaveId))
             .WithSpawnPosition(ClientBook.Doorstep(look.ClientId))
             .WithRegion(ClientBook.Region)
             .WithAppearanceDefaults(look.Shape)
@@ -156,13 +155,6 @@ internal sealed record ClientLook(string ClientId, string Name)
     /// <summary>Game ids. The first one tells whether the client is already dressed.</summary>
     public (string Id, Color Color)[] Clothes { get; init; } = Array.Empty<(string, Color)>();
 
-    /// <summary>Portrait only.</summary>
-    public Color? Hat { get; init; }
-    public bool WideBrim { get; init; }
-    public Glasses Glasses { get; init; }
-    public bool LongHair { get; init; }
-    public bool Moustache { get; init; }
-
     public void Shape(NPCPrefabBuilder.AvatarDefaultsBuilder body)
     {
         body.Gender = Gender;
@@ -186,7 +178,12 @@ internal sealed record ClientLook(string ClientId, string Name)
     public void Dress(NPC npc)
     {
         var avatar = npc.ToS1().Avatar;
-        if (avatar == null || avatar.Appearance == null || avatar.Appearance.IsAvatarObjectApplied(Clothes[0].Id)) return;
+        if (avatar == null || avatar.Appearance == null) return;
+        if (avatar.Appearance.IsAvatarObjectApplied(Clothes[0].Id))
+        {
+            Portrait.Shoot(SaveId, npc.ToS1());
+            return;
+        }
         var clothes = new Il2CppSystem.Collections.Generic.List<SerializedAvatarObject>();
         foreach (var (id, color) in Clothes)
         {
@@ -197,8 +194,6 @@ internal sealed record ClientLook(string ClientId, string Name)
         avatar.Appearance.ApplyOutfit(clothes);
     }
 }
-
-internal enum Glasses { None, Clear, Dark }
 
 /// <summary>
 /// The game takes a free sample only to friends of a customer. Those nobody introduces are where one starts in Grosseto:

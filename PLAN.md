@@ -607,7 +607,7 @@ Limiti:
 
 ### 11.8 Stato: F fatta (0.21.0), approvata
 
-- **Dove:** Alimentari Maremma in Corso Carducci, Mobili del Corso in Via Caroli (la traversa più vicina con spazio), Il Sottobanco nel vicolo a 58 metri dal Cassero. Sono banchi davanti a una porta (`Core/Map/Stalls.cs`), con venditore, insegna e luce.
+- **Dove:** Alimentari Maremma (dalla 0.26.0 "Mercato Coperto") in Corso Carducci, Mobili del Corso in Via Caroli (la traversa più vicina con spazio), Il Sottobanco nel vicolo a 58 metri dal Cassero. Sono banchi davanti a una porta (`Core/Map/Stalls.cs`), con venditore, insegna e luce.
 - **Schermata:** copia di quella del gioco (`Game/TownShop.cs`), con lo stesso carrello, gli stessi pagamenti e gli stessi lucchetti di grado. Gli originali non cambiano, e i nostri negozi non entrano nel salvataggio del gioco.
 - **Merce e prezzi** dei due negozi legali letti dai negozi di Hyland Point, più gli oggetti della mod.
 - **Grado del giocatore** (richiesta dell'utente): vale per i lucchetti in tutti e tre i negozi, e decide quali rarità possono uscire al Sottobanco. In co-op il gioco ha un grado solo per tutti.
@@ -780,3 +780,26 @@ Deciso il 28 dicembre 2026: si eseguono in Fase I, sulla versione finale. Le pro
 - [ ] H: assunzione fatta da chi non è host; scambio dei due Dude, messaggi e contatti visti da entrambi; ingresso a partita iniziata con Dude assunto
 - [ ] pressa automatica usata da due giocatori, miscela di hash fatta da chi non è host
 - [ ] riconoscimento tra giocatori, clienti, trappole, retate, gatti, casa, mappa e segnaposti
+
+## 13. Richieste del 29 dicembre 2026 (0.26.0), da approvare
+
+- **Ritratti** (`Game/PhotoStudio.cs`): i clienti di Grosseto sono fotografati con il loro modello, nello stile di quelli del gioco.
+- **Insegne** (`Core/Map/RealShops.cs`): 29 nomi di negozi veri dentro le mura, da OpenStreetMap, ognuno vicino al suo posto. Niente loghi e niente grandi catene. "Mobili del Corso" e "Il Sottobanco" restano inventati: nessun negozio di mobili vero trovato in centro.
+- **Sottobanco**: oltre alla merce che ruota, tutto quello che vendono Oscar e Stan, con i lucchetti di grado del gioco e +25%. Il Talpa assume dipendenti (`Game/Recruiter.cs`) con la conversazione e i prezzi di Manny.
+- **Strade** (`Core/Map/WideStreets.cs`): da circa 3,2 a circa 6,2 metri tra i muri, 7,4 le principali. Arretrano le facciate, al massimo di 2,4 metri; restano stretti solo i vicoli attorno al Duomo e ai monumenti.
+- **Proprietà** (`Core/Map/Estate.cs`, `Core/Map/Shed.cs`, `Game/EstateProperty.cs`): laboratorio $25.000, officina $45.000, capannone $80.000, oltre all'appartamento. I codici e gli identificativi in `Estate.cs` finiscono nei salvataggi: non vanno mai cambiati.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] ritratti nei Contatti; insegne; strade di giorno; 67 luoghi su 67 raggiungibili a piedi
+- [x] merce del Sottobanco e lucchetti di grado; assunzione dal Talpa fino in fondo
+- [x] capannone comprato alla porta; laboratorio e officina con il comando del gioco
+- [x] dipendenti dei quattro tipi ai loro posti; un manovale scarica il furgone sullo scaffale (armadietto, paga e percorso assegnati da codice)
+- [x] ordine dall'app Deliveries verso il capannone; furgoni alle banchine di capannone e officina
+- [x] salvataggio e ricaricamento con proprietà, mobili, dipendenti e furgoni
+- [x] retata in auto e visita di un cliente al capannone; segnaposto sulla mappa del telefono
+- [x] **senza la mod**: la partita con tutto questo si carica
+- [ ] botanico, chimico e addetto alle pulizie al lavoro a Grosseto; assegnazioni con il blocco appunti
+- [ ] salvataggio senza la mod con dipendenti e consegne a Grosseto
+- [ ] co-op: `PROVA-COOP.md`, passi 41-44
+
+Difetti corretti durante le prove: assumere in una nostra proprietà chiudeva la partita (il gioco manda in rete la proprietà come oggetto di rete, che le nostre non hanno); dipendenti fermi (usano un tipo di navigazione loro); saracinesca attraversata da chiusa; recinti dei giardini in mezzo alle strade allargate; spigolo di una casa sul camminamento delle mura vicino a Porta Vecchia.

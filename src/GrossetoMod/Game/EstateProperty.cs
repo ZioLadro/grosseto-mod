@@ -6,6 +6,8 @@ using Il2CppScheduleOne.Lighting;
 using Il2CppScheduleOne.Map;
 using Il2CppScheduleOne.Property;
 using Il2CppScheduleOne.Delivery;
+using Il2CppScheduleOne.DevUtilities;
+using Il2CppScheduleOne.Employees;
 using Il2CppScheduleOne.Tiles;
 using MelonLoader;
 using S1API.Property;
@@ -16,54 +18,83 @@ using Property = Il2CppScheduleOne.Property.Property;
 namespace GrossetoMod.Game;
 
 /// <summary>
-/// The flat in Via Galilei as one of the game's own properties: furniture, saving and visits then work as in the
-/// others. Every PC builds its own copy, so it has no network object: who owns it is told by <see cref="Modules.FlatDesk"/>.
+/// A place for sale in the town as one of the game's own properties: furniture, staff, deliveries, saving and visits work as in the
+/// others. Every PC builds its own copy, so it has no network object: who owns it is told by <see cref="Modules.EstateDesk"/>.
 /// </summary>
-internal sealed class FlatProperty
+internal sealed class EstateProperty
 {
-    public const string Code = "grossetomod_flat";
-    /// <summary>The save file is named after it: the same in every language.</summary>
-    public const string Name = "Appartamento Via Galilei";
-    /// <summary>Part of the saved position of every piece of furniture. Never change it.</summary>
-    private const string GridId = "6f1b1a52-7c1e-4d0b-9a35-47524f534554";
     private const int TileLayer = 7, InvisibleLayer = 19;
+    private const float StaffWithin = 3.2f;
 
-    private static FlatProperty? _current;
+    private static readonly Dictionary<string, EstateProperty> Ours = new();
 
     /// <summary>
-    /// The flat exists even when the map module is off, or saving would lose its furniture. But nobody can go there,
-    /// so clients, raids and cats must not choose it.
+    /// They exist even when the map module is off, or saving would lose their furniture. But nobody can go there,
+    /// so clients, raids and cats must not choose them.
     /// </summary>
     public static bool OutOfReach { get; set; } = true;
+
+    public static bool IsOurs(string code) => Ours.ContainsKey(code);
 
     private readonly MelonLogger.Instance _log;
     private GameObject? _root;
     private Property? _property;
 
-    public FlatProperty(MelonLogger.Instance log, float price)
+    public EstateProperty(MelonLogger.Instance log, IEstate plan, float price)
     {
         _log = log;
+        Plan = plan;
         Price = price;
-        _current = this;
+        Ours[Code] = this;
         S1API.Property.PropertyManager.Register(new CustomPropertyDefinition { Code = Code, Name = Name, Price = price, Root = () => _root == null ? null : _root.transform });
     }
 
     public float Price { get; private set; }
-    public Flat? Plan { get; private set; }
+    public IEstate Plan { get; }
+    public string Code => Plan.Deed.Code;
+    public string Name => Plan.Deed.Name;
     public POI? Marker => _property == null ? null : _property.PoI;
     public bool Exists => _property != null;
     public bool Owned => _property != null && _property.IsOwned;
 
-    /// <summary>Somebody asked the game for the flat: the estate agent, or a save being loaded.</summary>
+    /// <summary>Somebody asked the game for it: the estate agent, or a save being loaded.</summary>
     public event Action? Bought;
 
+    /// <summary>A player hired somebody to work here and paid.</summary>
+    public event Action<int>? Hired;
+
+    /// <summary>Somebody who works here is walking through the door.</summary>
+    public bool StaffAtDoor()
+    {
+        if (!Owned) return false;
+        var door = TownWorld.ToWorld(Plan.Front.At(Plan.Door.X, 0.2f));
+        var staff = _property!.Employees;
+        for (var i = 0; i < staff.Count; i++)
+            if (staff[i] != null && staff[i].Movement.IsMoving && (staff[i].transform.position - door).sqrMagnitude < StaffWithin * StaffWithin) return true;
+        return false;
+    }
+
+    /// <summary>Host only. What the game does with the request of a player.</summary>
+    public bool Employ(int kind)
+    {
+        var type = (EEmployeeType)kind;
+        if (!Owned || !Enum.IsDefined(type) || _property!.Employees.Count >= _property.EmployeeCapacity) return false;
+        var staff = NetworkSingleton<EmployeeManager>.Instance;
+        var male = UnityEngine.Random.value < EmployeeManager.MaleEmployeeChance;
+        staff.GenerateRandomName(male, out var first, out var last);
+        staff.GetRandomAppearance(male, out var looks, out _);
+        var id = $"{first}_{last}".ToLowerInvariant();
+        var at = _property.NPCSpawnPoint;
+        return staff.CreateEmployee_Server(_property, type, first, last, id, male, looks, at.position, at.rotation, Il2CppSystem.Guid.NewGuid().ToString()) != null;
+    }
+
     /// <summary>Called as soon as the world exists, before the save fills it with furniture.</summary>
-    public void Create(Flat plan)
+    public void Create()
     {
         if (_property != null) return;
-        Plan = plan;
+        var plan = Plan;
         var model = Find("sweatshop") ?? throw new InvalidOperationException("the property to copy signs and volumes from is missing");
-        var root = new GameObject("GrossetoMod_Flat");
+        var root = new GameObject(Code);
         root.SetActive(false);
         var front = plan.Front;
         // Forward is into the house, right is along the street.
@@ -79,9 +110,9 @@ internal sealed class FlatProperty
             property.Price = Price;
             property.IsOwnedVariable = "";
             property.OwnedByDefault = false;
-            property.EmployeeCapacity = 0;
-            property.EmployeeIdlePoints = new Il2CppReferenceArray<Transform>(0);
-            property.LoadingDocks = new Il2CppReferenceArray<LoadingDock>(0);
+            property.EmployeeCapacity = plan.Deed.Staff;
+            property.EmployeeIdlePoints = new Il2CppReferenceArray<Transform>(plan.Idle.Select((at, i) => Point($"Idle ({i})", at, 0f)).ToArray());
+            property.LoadingDocks = new Il2CppReferenceArray<LoadingDock>(plan.Docks.Select((at, i) => AddDock(root.transform, property, at, plan.Deed.Docks[i])).ToArray());
             property.ObjectsToCull = new Il2CppReferenceArray<GameObject>(0);
             property.ContentCullingEnabled = true;
             property.MinimumCullingDistance = 40f;
@@ -109,7 +140,7 @@ internal sealed class FlatProperty
             if (property.Grids.Count == 0) property.Grids.Add(grid);
             _root = root;
             _property = property;
-            _log.Msg($"Flat: ready, ${Price}, {grid.Tiles.Count} tiles in {grid.Width}x{grid.Height}, {property.Grids.Count} grids, container {(property.Container == null ? "missing" : "present")}, listed {Property.UnownedProperties.Contains(property)}");
+            _log.Msg($"{Name}: ready, ${Price}, staff {property.EmployeeCapacity}, docks {property.LoadingDocks.Length}, {grid.Tiles.Count} tiles in {grid.Width}x{grid.Height}, {property.Grids.Count} grids, container {(property.Container == null ? "missing" : "present")}, listed {Property.UnownedProperties.Contains(property)}");
         }
         catch
         {
@@ -149,7 +180,7 @@ internal sealed class FlatProperty
         // The game only moves it from one list to the other: hidden from the estate agent, it would end up in neither.
         Offer(true);
         _property.RecieveOwned();
-        if (!Property.OwnedProperties.Contains(_property)) throw new InvalidOperationException("the flat is not among the owned properties");
+        if (!Property.OwnedProperties.Contains(_property)) throw new InvalidOperationException($"{Name} is not among the owned properties");
     }
 
     /// <summary>The world and everything in it is gone.</summary>
@@ -159,7 +190,22 @@ internal sealed class FlatProperty
         _property = null;
     }
 
-    private static GameObject AddVolume(GameObject model, Transform root, Flat plan)
+    /// <summary>A copy of a place for deliveries of the game, with its own identity. The van stands in front of it.</summary>
+    private static LoadingDock AddDock(Transform root, Property property, System.Numerics.Vector3 at, (string Dock, string Parking) identity)
+    {
+        var model = Find("dockswarehouse")?.LoadingDocks?.FirstOrDefault() ?? throw new InvalidOperationException("the loading dock to copy is missing");
+        var dock = Object.Instantiate(model.gameObject, root).GetComponent<LoadingDock>();
+        dock.name = "Loading Dock";
+        dock.transform.position = TownWorld.ToWorld(at);
+        // Out of the house.
+        dock.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        dock.BakedGUID = identity.Dock;
+        dock.Parking.BakedGUID = identity.Parking;
+        dock.ParentProperty = property;
+        return dock;
+    }
+
+    private static GameObject AddVolume(GameObject model, Transform root, IEstate plan)
     {
         // The game keeps rain and street noise out of these volumes.
         var bounds = Object.Instantiate(model, root);
@@ -167,14 +213,14 @@ internal sealed class FlatProperty
         bounds.transform.localPosition = Vector3.zero;
         bounds.transform.localRotation = Quaternion.identity;
         bounds.transform.localScale = Vector3.one;
-        var middle = new Vector3((plan.Left + plan.Right) / 2f, Flat.Ceiling / 2f, plan.Depth / 2f + 0.15f);
-        var size = new Vector3(plan.Right - plan.Left, Flat.Ceiling + 0.2f, plan.Depth - 0.3f);
+        var middle = new Vector3((plan.Left + plan.Right) / 2f, plan.Height / 2f, plan.Depth / 2f + 0.15f);
+        var size = new Vector3(plan.Right - plan.Left, plan.Height + 0.2f, plan.Depth - 0.3f);
         foreach (var part in bounds.GetComponentsInChildren<Transform>(true))
         {
             if (part == bounds.transform) continue;
             part.localRotation = Quaternion.identity;
             var box = part.GetComponent<BoxCollider>();
-            part.localPosition = box == null ? new Vector3(Flat.DoorAt, 1.1f, 0.2f) : middle;
+            part.localPosition = box == null ? new Vector3(plan.Door.X, 1.1f, 0.2f) : middle;
             if (box == null) continue;
             part.localScale = Vector3.one;
             box.center = Vector3.zero;
@@ -184,7 +230,7 @@ internal sealed class FlatProperty
         return bounds;
     }
 
-    private static Grid AddGrid(Transform root, Property property, Flat plan)
+    private static Grid AddGrid(Transform root, Property property, IEstate plan)
     {
         var holder = new GameObject("Grid");
         holder.SetActive(false);
@@ -192,7 +238,7 @@ internal sealed class FlatProperty
         holder.transform.position = TownWorld.ToWorld(plan.Tile(0, 0));
         var grid = holder.AddComponent<Grid>();
         grid._parentProperty = property;
-        grid._guid = GridId;
+        grid._guid = plan.Deed.GridId;
         grid.Tiles ??= new();
         grid.CoordinateTilePairs ??= new();
         foreach (var (x, y) in plan.Tiles)
@@ -223,7 +269,7 @@ internal sealed class FlatProperty
     private static Vector3 V(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
 
     /// <summary>
-    /// The game tells the others through a network object, which the flat does not have. This is the call that the
+    /// The game tells the others through a network object, which ours do not have. This is the call that the
     /// estate agent and the loading of a save have in common: loading does not go through SetOwned.
     /// </summary>
     [HarmonyPatch(typeof(Property), nameof(Property.SetOwned_Server))]
@@ -231,9 +277,24 @@ internal sealed class FlatProperty
     {
         private static bool Prefix(Property __instance)
         {
-            if (_current?._property == null || __instance == null || __instance.Pointer != _current._property.Pointer) return true;
-            _current.Bought?.Invoke();
-            return false;
+            var ours = Of(__instance);
+            ours?.Bought?.Invoke();
+            return ours == null;
         }
     }
+
+    /// <summary>The game sends the property itself over the network. Without a network object that ends the connection.</summary>
+    [HarmonyPatch(typeof(EmployeeManager), nameof(EmployeeManager.CreateNewEmployee))]
+    private static class HirePatch
+    {
+        private static bool Prefix(Property property, EEmployeeType type)
+        {
+            var ours = Of(property);
+            ours?.Hired?.Invoke((int)type);
+            return ours == null;
+        }
+    }
+
+    private static EstateProperty? Of(Property? property) =>
+        property == null ? null : Ours.Values.FirstOrDefault(e => e._property != null && e._property.Pointer == property.Pointer);
 }

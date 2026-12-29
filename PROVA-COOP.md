@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.25.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.26.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -44,7 +44,7 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 25. Di sera bussate alla casa di un cliente: chi esce si vede su entrambi i PC, vestito allo stesso modo.
 26. L'host porta un cliente a relazione 5 (F5 per sceglierlo, + del tastierino): il numero diventa nome e ritratto su entrambi i telefoni. Chi non è host esce e rientra: il nome c'è ancora.
 27. L'host preme F4: a entrambi scrive lo stesso numero nuovo. **Chi non è host** risponde «Dimmi qualcosa che sai solo tu»: domanda e risposta compaiono a tutti e due, una volta sola.
-28. Di giorno, tutti e due ad Alimentari Maremma: vedete Norma nello stesso punto e vestita allo stesso modo. **Chi non è host** compra una banana: paga lui e la riceve lui.
+28. Di giorno, tutti e due al Mercato Coperto: vedete Norma nello stesso punto e vestita allo stesso modo. **Chi non è host** compra una banana: paga lui e la riceve lui.
 29. L'host preme 0 del tastierino: il Sottobanco apre. **Chi non è host** lo raggiunge: stessa merce, stessi prezzi e stesse quantità. Compra l'unico pezzo di una rarità: per l'host risulta esaurita.
 30. Chi non è host esce e rientra: al Sottobanco la rarità è ancora esaurita.
 31. Tra le 21:00 e le 4:00, tutti e due a Grosseto: vedete gli stessi agenti camminare negli stessi punti, vestiti allo stesso modo.
@@ -57,6 +57,10 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 38. Dopo pochi secondi entrambi vedete un solo Dude, nello stesso punto; un solo Dude nei messaggi, con tutta la cronologia, e uno solo nei Contatti.
 39. Chi non è host gli dà merce, gli assegna un cliente dall'app Dealers e più tardi ritira i contanti: l'altro vede gli stessi valori.
 40. Chi non è host esce e rientra: Dude lavora ancora, e gli si può parlare di merce e incassi.
+41. **Chi non è host** compra il capannone di Via Mazzini: risulta comprato per entrambi, i $80.000 calano una volta sola, e il segnaposto compare a tutti e due.
+42. **Chi non è host** assume dal Talpa un dipendente per il capannone (dal grado Hoodlum 5): i soldi calano a lui, il dipendente compare per entrambi nello stesso posto.
+43. Chi non è host ordina dall'app Deliveries verso una banchina del capannone: il furgone arriva per entrambi, e la merce si scarica una volta sola.
+44. Assegnate a un manovale un percorso dalla banchina a uno scaffale: entrambi vedete la saracinesca alzarsi quando passa.
 
 ## Dopo
 

@@ -22,9 +22,9 @@ public static class FlatTests
 
     public static void MessagesSurviveTheTrip()
     {
-        Check.True(FlatNews.TryDecode(new FlatNews { Owned = true, Price = 15000f, Answer = SaleAnswer.NoMoney }.Encode(), out var news), "news lost");
-        Check.True(news.Owned && news.Price == 15000f && news.Answer == SaleAnswer.NoMoney, "news changed");
-        Check.True(FlatRequest.TryDecode(new FlatRequest { Buy = true, Paid = true }.Encode(), out var request) && request.Buy && request.Paid, "request changed");
+        Check.True(FlatNews.TryDecode(new FlatNews { Code = "a", Owned = true, Price = 15000f, Answer = SaleAnswer.NoMoney }.Encode(), out var news), "news lost");
+        Check.True(news.Code == "a" && news.Owned && news.Price == 15000f && news.Answer == SaleAnswer.NoMoney, "news changed");
+        Check.True(FlatRequest.TryDecode(new FlatRequest { Code = "b", Hire = 2, Buy = true, Paid = true }.Encode(), out var request) && request.Code == "b" && request.Hire == 2 && request.Buy && request.Paid, "request changed");
     }
 
     public static void BadMessagesAreRefused()

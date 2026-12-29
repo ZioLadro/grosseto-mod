@@ -7,6 +7,7 @@ namespace GrossetoMod.Tests;
 public static class CarTests
 {
     private const float Axles = PoliceRoads.Wheelbase;
+    private static readonly string[] Homes = { "flat, door", "grossetomod_workshop, door", "grossetomod_garage, door", "grossetomod_warehouse, door" };
     private static readonly Lazy<(MapMesh Town, PoliceRoads Roads, Obstacles Walls, Vector2 Flat)> World = new(() =>
     {
         var town = PoliceTests.Town.Value;
@@ -121,9 +122,16 @@ public static class CarTests
         }
     }
 
-    public static void TheRaidCarReachesTheFlatAndGetsOutAgain()
+    public static void TheRaidCarReachesEveryHomeAndGetsOutAgain()
     {
-        var (_, roads, _, flat) = World.Value;
+        foreach (var name in Homes)
+            try { Raid(World.Value.Town.Places.First(p => p.Name == name).At); }
+            catch (Exception e) { throw new Exception($"{name}: {e.Message}"); }
+    }
+
+    private static void Raid(Vector3 door)
+    {
+        var (roads, flat) = (World.Value.Roads, new Vector2(door.X, door.Z));
         var into = new Drive(roads.Into(CarPlan.RaidCar, flat), 11f, Axles);
         var seconds = Run(into, StaysClear);
         Check.True(MathF.Abs(seconds - Drive.Lasting(roads.Into(CarPlan.RaidCar, flat), 11f, Axles)) < 1f, "the estimate is wrong");

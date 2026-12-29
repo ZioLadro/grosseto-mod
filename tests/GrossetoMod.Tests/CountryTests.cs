@@ -5,7 +5,7 @@ internal static class CountryTests
 {
     private static readonly string Layout = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"));
     private static readonly MapMesh Town = OldTown.Build(Layout);
-    private static readonly Rampart Walls = Rampart.Plan(MapLayout.Read(Layout, OldTown.Scale));
+    private static readonly Rampart Walls = Rampart.Plan(OldTown.Plan(Layout));
     private static readonly Shelter Roofs = new(Town);
 
     public static void GrassGrowsOnlyOnLawns()

@@ -39,6 +39,8 @@ internal sealed class ShopsModule : IGameModule
     {
         public TownShop? Shop;
         public DialogueController.DialogueChoice? Choice;
+        /// <summary>The black market only.</summary>
+        public Recruiter? Recruiter;
         public UsePrompt? Closed;
         public GameObject? Holder;
         public IntPtr Clerk;
@@ -116,6 +118,7 @@ internal sealed class ShopsModule : IGameModule
         {
             counter.Shop?.Discard();
             if (counter.Choice != null) counter.Choice.Enabled = false;
+            counter.Recruiter?.Update(false);
             if (counter.Holder != null) UnityEngine.Object.Destroy(counter.Holder);
         }
         _counters.Clear();
@@ -179,7 +182,10 @@ internal sealed class ShopsModule : IGameModule
         counter.Shop?.Discard();
         counter.Shop = null;
         _shown = Goods(state);
-        OpenShop(TownShops.Market, "oscars_store", true, state.Goods.Select(g => new ShopOffer(g.Id, _config.Market.Price(NormalPrice(g.Id)), g.Stock)));
+        // First what comes and goes, then all that the black market of Hyland Point has: Oscar's things and Stan's weapons.
+        var today = state.Goods.Select(g => new ShopOffer(g.Id, _config.Market.Price(NormalPrice(g.Id)), g.Stock)).ToList();
+        var usual = new[] { "oscars_store", "arms_dealer" }.SelectMany(code => TownShop.CopyOf(code, _config.Market.Price)).Where(o => today.All(t => t.ItemId != o.ItemId));
+        OpenShop(TownShops.Market, "oscars_store", true, today.Concat(usual));
     }
 
     /// <summary>Scraps cost next to nothing in the game's own list, because no shop sells them.</summary>
@@ -197,11 +203,13 @@ internal sealed class ShopsModule : IGameModule
             {
                 counter.Clerk = clerk.gameObject.Pointer;
                 counter.Choice = clerk.AddChoice(_texts.Get("shop.buy"), _texts.Get($"shop.{shop}.hello"), () => _counters.GetValueOrDefault(shop)?.Shop?.Show());
+                if (shop == TownShops.Market) counter.Recruiter = Recruiter.Hire(clerk, _texts.Get("shop.market.hire"));
                 _log.Msg($"Shop {shop}: {clerk.Look.Name} is there, {(counter.Choice == null ? "but cannot talk" : "ready")}");
             }
             if (!Guest) clerk.Send(open);
         }
         if (counter.Choice != null) counter.Choice.Enabled = open;
+        counter.Recruiter?.Update(open);
         if (!open) counter.Shop?.Hide();
         // At the counter of a closed shop: when it opens.
         var front = ClerkNpc.FrontOf(shop);

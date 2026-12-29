@@ -115,7 +115,7 @@ public static class ShopTests
     public static void ShopsStandWhereTheyShould()
     {
         Check.True(Town.Value.Fronts.Select(f => f.Shop).SequenceEqual(TownShops.All), "a shop is missing");
-        var layout = MapLayout.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json")), OldTown.Scale);
+        var layout = OldTown.Plan(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json")));
         float From(ShopFront f, string street) => layout.Streets.Where(s => s.Name == street).Min(s => Streets.Distance(new(f.Customer.X, f.Customer.Z), s.Line));
         ShopFront Of(string shop) => Town.Value.Fronts.First(f => f.Shop == shop);
         Check.True(From(Of(TownShops.Grocery), "Corso Carducci") < 3f, "the grocery is not on the Corso");
@@ -141,6 +141,15 @@ public static class ShopTests
             Check.True(new[] { -1f, 1f }.Any(side => Hit(front.Clerk + Vector3.UnitY * 0.4f, front.Frame.Right * side) > 1.8f), $"{front.Shop}: the clerk is locked in");
             Check.True(Hit(front.Customer + Vector3.UnitY * 1.5f, -front.Door.Out) > 1.9f, $"{front.Shop}: the clerk is hidden");
         }
+    }
+
+    public static void RealShopsHaveOneSignEach()
+    {
+        var layout = OldTown.Plan(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json")));
+        Check.True(layout.Shops.Select(s => s.Name).OrderBy(n => n).SequenceEqual(Ads.Named.OrderBy(n => n)), "map.json and the sheet do not have the same shops");
+        foreach (var name in Ads.Named) Check.True(Town.Value.Pictures.Count(p => p.Name == RealShops.SignOf(name)) <= 1, $"{name} is there twice");
+        var missing = Ads.Named.Where(n => Town.Value.Pictures.All(p => p.Name != RealShops.SignOf(n))).ToList();
+        Check.True(missing.Count <= 5, $"no room for {string.Join(", ", missing)}");
     }
 
     public static void OurSignsAreOnOurShopsOnly()

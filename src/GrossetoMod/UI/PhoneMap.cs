@@ -32,26 +32,26 @@ internal sealed class PhoneMap
 
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
-    private readonly Func<POI?> _flatMarker;
+    private readonly Func<IEnumerable<(POI? Marker, Vector3 At)>> _estates;
     private readonly Func<bool> _shopsOpen, _stationOpen;
     private readonly List<(Player player, RectTransform marker)> _players = new();
     private Task<TownChart>? _drawing;
     private RectTransform? _dealer;
-    private Vector3 _flatDoor;
     private MapApp? _app;
-    private GameObject? _sheet, _button, _flat, _shops, _station;
+    private GameObject? _sheet, _button, _shops, _station;
+    private readonly List<GameObject> _homes = new();
     private Text? _buttonText;
     private CanvasGroup? _smallNames;
     private Texture2D? _picture;
     private Sprite? _sprite;
     private bool _town, _held, _failed;
 
-    /// <param name="flatMarker">The game's marker of the flat, to copy the icon from.</param>
-    public PhoneMap(MelonLogger.Instance log, Localizer texts, Func<POI?> flatMarker, Func<bool> shopsOpen, Func<bool> stationOpen)
+    /// <param name="estates">The places for sale: the game's marker, to copy the icon from, and where they are.</param>
+    public PhoneMap(MelonLogger.Instance log, Localizer texts, Func<IEnumerable<(POI?, Vector3)>> estates, Func<bool> shopsOpen, Func<bool> stationOpen)
     {
         _log = log;
         _texts = texts;
-        _flatMarker = flatMarker;
+        _estates = estates;
         _shopsOpen = shopsOpen;
         _stationOpen = stationOpen;
     }
@@ -61,7 +61,6 @@ internal sealed class PhoneMap
     {
         _opened = _pointed = _failed = false;
         _drawing ??= Task.Run(() => TownChart.Draw(layout));
-        _flatDoor = TownWorld.ToWorld(Flat.Read(layout).Inside);
     }
 
     /// <summary>A failure here must not take the town away: the phone keeps the game's own map.</summary>
@@ -126,7 +125,8 @@ internal sealed class PhoneMap
         if (_button != null) Object.Destroy(_button);
         if (_sprite != null) Object.Destroy(_sprite);
         if (_picture != null) Object.Destroy(_picture);
-        _sheet = _button = _flat = _shops = _station = null;
+        _sheet = _button = _shops = _station = null;
+        _homes.Clear();
         _dealer = null;
         _sprite = null;
         _picture = null;
@@ -141,7 +141,7 @@ internal sealed class PhoneMap
         _town = town;
         _sheet!.SetActive(town);
         _buttonText!.text = town ? "Hyland Point" : "Grosseto";
-        if (town) ShowFlat();
+        if (town) ShowHomes();
         _shops!.SetActive(_shopsOpen());
         _station!.SetActive(_stationOpen());
         if (!focus) return;
@@ -283,16 +283,19 @@ internal sealed class PhoneMap
         if (working != null) _dealer.anchoredPosition = OnSheet(working.AsDealer.Movement.FootPosition);
     }
 
-    private void ShowFlat()
+    private void ShowHomes()
     {
         // For sale or owned: the game keeps its own marker up to date, ours is a fresh copy.
-        if (_flat != null) Object.Destroy(_flat);
-        _flat = null;
-        var model = _flatMarker();
-        if (model == null || model.IconContainer == null) return;
-        var marker = Copy(model, "Flat");
-        marker.anchoredPosition = OnSheet(_flatDoor);
-        _flat = marker.gameObject;
+        foreach (var old in _homes)
+            if (old != null) Object.Destroy(old);
+        _homes.Clear();
+        foreach (var (model, at) in _estates())
+        {
+            if (model == null || model.IconContainer == null) continue;
+            var marker = Copy(model, "Home");
+            marker.anchoredPosition = OnSheet(at);
+            _homes.Add(marker.gameObject);
+        }
         // Players stay on top.
         foreach (var (_, player) in _players)
             if (player != null) player.SetAsLastSibling();

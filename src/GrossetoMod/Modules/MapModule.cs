@@ -18,7 +18,7 @@ internal sealed class MapModule : IGameModule
     private readonly TownWorld _town;
     private readonly TownTravel _travel = new();
     private readonly FrameMeter _meter;
-    private readonly FlatDesk _flat;
+    private readonly List<EstateDesk> _estates;
     private readonly PhoneMap _phone;
     private int _tour;
     private bool _running;
@@ -29,8 +29,8 @@ internal sealed class MapModule : IGameModule
         _log = log;
         _texts = texts;
         _town = new TownWorld(log, adverts);
-        _flat = new FlatDesk(log, texts, config, session);
-        _phone = new PhoneMap(log, texts, () => _flat.Marker, () => ShopsOpen(), () => StationOpen());
+        _estates = TownPlan.ForSale.Select(plan => new EstateDesk(log, texts, plan, config.PriceOf(plan.Deed.Code), session)).ToList();
+        _phone = new PhoneMap(log, texts, () => _estates.Select(e => (e.Marker, e.Place)), () => ShopsOpen(), () => StationOpen());
         _meter = new FrameMeter(log, _town.Show);
     }
 
@@ -57,7 +57,7 @@ internal sealed class MapModule : IGameModule
     public void OnStart()
     {
         _travel.AddStop(TownTravel.HylandStop, new Vector3(1.3f, 2.8f, 0.3f), _texts.Get("map.go"), GoToTown);
-        _flat.Start();
+        foreach (var estate in _estates) estate.Start();
         _phone.Prepare(TownPlan.Layout);
         _running = true;
         _log.Msg("Module Map: started");
@@ -68,8 +68,8 @@ internal sealed class MapModule : IGameModule
         _travel.Update();
         _phone.Update();
         _meter.Update();
-        _flat.Update();
-        if (!_town.Built && (_flat.NeedsTown || SomebodyIsThere())) BuildTown();
+        foreach (var estate in _estates) estate.Update();
+        if (!_town.Built && (_estates.Any(e => e.NeedsTown) || SomebodyIsThere())) BuildTown();
         if (!_town.Built) return;
         var player = GameApi.PlayerPosition;
         _town.Update(player, GameApi.IsDark);
@@ -81,7 +81,7 @@ internal sealed class MapModule : IGameModule
     {
         _running = false;
         if (GameApi.InGame && TownWorld.IsInside(GameApi.PlayerPosition)) GameApi.TeleportPlayer(TownTravel.HylandArrival);
-        _flat.Stop();
+        foreach (var estate in _estates) estate.Stop();
         _phone.Discard();
         _travel.Discard();
         _town.Discard();
@@ -94,7 +94,7 @@ internal sealed class MapModule : IGameModule
     /// </summary>
     public void PrepareWorld()
     {
-        _flat.CreateProperty(TownPlan.Layout);
+        foreach (var estate in _estates) estate.CreateProperty();
         try
         {
             _town.LayGround();

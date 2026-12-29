@@ -3,9 +3,11 @@ using GrossetoMod.Core.Homes;
 
 namespace GrossetoMod.Core.Net;
 
-/// <summary>Host to the others: who owns the flat and what it costs.</summary>
+/// <summary>Host to the others: who owns a place for sale and what it costs.</summary>
 public sealed class FlatNews
 {
+    /// <summary>See <see cref="Map.Deed"/>.</summary>
+    public string Code { get; set; } = "";
     public bool Owned { get; set; }
     public float Price { get; set; }
     /// <summary>The answer to a player who wanted to buy.</summary>
@@ -24,10 +26,13 @@ public sealed class FlatNews
 /// <summary>Player to host.</summary>
 public sealed class FlatRequest
 {
+    public string Code { get; set; } = "";
     /// <summary>False only asks for the news.</summary>
     public bool Buy { get; set; }
     /// <summary>The estate agent already took the money.</summary>
     public bool Paid { get; set; }
+    /// <summary>Send an employee of this kind, already paid. The number is the game's own.</summary>
+    public int? Hire { get; set; }
 
     public byte[] Encode() => JsonSerializer.SerializeToUtf8Bytes(this);
 

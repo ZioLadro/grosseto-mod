@@ -23,6 +23,8 @@ public sealed class MapLayout
     /// <summary>Garden walls.</summary>
     public List<List<Vector2>> Fences { get; } = new();
     public List<Vector2> Trees { get; } = new();
+    /// <summary>Real shops, by tools/osm-shops.mjs.</summary>
+    public List<(string Name, Vector2 At)> Shops { get; } = new();
     public Dictionary<string, Vector2> Points { get; } = new();
     /// <summary>Foot of the walls towards the country, counter-clockwise.</summary>
     public List<Vector2> OuterWall { get; } = new();
@@ -49,6 +51,7 @@ public sealed class MapLayout
         layout.Streets.AddRange(root.GetProperty("streets").EnumerateArray().Select(e => new Street(
             e.GetProperty("id").GetInt64(), e.GetProperty("name").GetString() ?? "", e.GetProperty("width").GetSingle() * scale, e.GetProperty("foot").GetBoolean(), Points(e.GetProperty("line")))));
         layout.Fences.AddRange(root.GetProperty("fences").EnumerateArray().Select(e => Points(e.GetProperty("line"))));
+        layout.Shops.AddRange(root.GetProperty("shops").EnumerateArray().Select(e => (e.GetProperty("name").GetString()!, Point(e.GetProperty("at")))));
         layout.Trees.AddRange(Points(root.GetProperty("trees")));
         foreach (var point in root.GetProperty("points").EnumerateArray())
             layout.Points[point.GetProperty("name").GetString()!] = Point(point.GetProperty("at"));

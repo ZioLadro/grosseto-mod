@@ -80,7 +80,16 @@ public sealed class Rampart
             var (a, b) = (cuts[i], cuts[(i + 1) % cuts.Count]);
             var outer = Part(layout.OuterWall, a.outerStart, b.outerEnd);
             var inner = Part(layout.InnerWall, a.innerStart, b.innerEnd);
-            plan.Stretches.Add(new Stretch(outer, Slide(outer, -Lean, a.inwards, b.inwards), Slide(inner, i => BankFor(Streets.Distance(inner[i], outer)), a.inwards, b.inwards), inner));
+            plan.Stretches.Add(new Stretch(outer, Slide(outer, -Lean, a.inwards, b.inwards), Slide(inner, i =>
+            {
+                var bank = BankFor(Streets.Distance(inner[i], outer));
+                if (i > 0 && i < inner.Count - 1) return bank;
+                // Beside a gate the two walls may run askew to it: what counts is the room along the way through.
+                var (inwards, foot) = i == 0 ? (a.inwards, outer[0]) : (b.inwards, outer[^1]);
+                var skew = MathF.Max(0.35f, Facing(inner, i == 0, inwards));
+                var room = Vector2.Dot(inner[i] - foot, inwards) - Lean / MathF.Max(0.35f, Facing(outer, i == 0, inwards)) - Walk;
+                return Math.Clamp(room * skew, 0.02f, bank);
+            }, a.inwards, b.inwards), inner));
         }
         foreach (var c in cuts.Where(c => c.gate.Gap <= 0f))
         {
@@ -93,7 +102,15 @@ public sealed class Rampart
         return plan;
     }
 
-    private static float BankFor(float thickness) => Math.Clamp(thickness - Lean - Walk, 0.25f, Bank);
+    /// <summary>Where the walls are thin the bank becomes a plain wall: the walk on top needs the room.</summary>
+    private static float BankFor(float thickness) => Math.Clamp(thickness - Lean - Walk, 0.02f, Bank);
+
+    /// <summary>How squarely the first or last edge of a line stands to a gate: 1 is a right angle.</summary>
+    private static float Facing(List<Vector2> line, bool first, Vector2 inwards)
+    {
+        var edge = Vector2.Normalize(first ? line[1] - line[0] : line[^1] - line[^2]);
+        return MathF.Abs(edge.Y * inwards.X - edge.X * inwards.Y);
+    }
 
     /// <summary>Where a line cuts a ring, as edge number plus fraction: the cut nearest to a point.</summary>
     private static float Crossing(List<Vector2> ring, Vector2 from, Vector2 direction, float length, Vector2 near, string gate)
@@ -211,7 +228,7 @@ public sealed class Rampart
     public void Build(MapMesh mesh, Func<Vector2, bool> isFree)
     {
         foreach (var stretch in Stretches) BuildStretch(mesh, stretch);
-        foreach (var passage in Passages) BuildPassage(mesh, passage);
+        foreach (var passage in Passages) BuildPassage(mesh, passage, RailTo(passage, true), RailTo(passage, false));
         foreach (var ramp in Ramps) BuildRamp(mesh, ramp);
         Furnish(mesh, isFree);
     }
@@ -305,7 +322,16 @@ public sealed class Rampart
         return d.LengthSquared() < 1e-6f ? Vector2.UnitX : Vector2.Normalize(new Vector2(d.Y, -d.X));
     }
 
-    private static void BuildPassage(MapMesh mesh, Passage g)
+    /// <summary>How deep into a passage the walk on the walls begins on its town side, seen from the country. No further, or a rail would stand in it.</summary>
+    private float RailTo(Passage g, bool left)
+    {
+        var side = g.Start + g.Along * (left ? 0f : g.Width) + g.Inwards * g.Length;
+        var end = Stretches.Select(s => left ? s.InnerTop[^1] : s.InnerTop[0]).MinBy(p => Vector2.DistanceSquared(p, side));
+        var usual = g.Length - BankFor(g.Length - 0.7f) - 0.45f;
+        return Vector2.Distance(end, side) > 4f ? usual : Math.Clamp(Vector2.Dot(end - g.Start, g.Inwards) - 0.1f, usual, g.Length - 0.45f);
+    }
+
+    private static void BuildPassage(MapMesh mesh, Passage g, float leftRail, float rightRail)
     {
         const float springing = 1.75f, opening = 3.5f, rail = Height + ParapetHeight;
         var center = g.Width / 2f;
@@ -323,8 +349,8 @@ public sealed class Rampart
             wall.Slab(0f, Height, g.Width, rail, ParapetThick, Paint.OldBrick, true, from: -ParapetThick);
             wall.Slab(-0.04f, rail, g.Width + 0.04f, rail + 0.08f, ParapetThick + 0.1f, Paint.WarmStone, false, from: -ParapetThick - 0.05f);
             // The passage sticks out of the bank: rails on its two sides, up to where the walls take over.
-            var deep = (front ? Lean : BankFor(g.Length - 0.7f)) + 0.45f;
-            foreach (var x in new[] { 0f, g.Width - 0.3f }) mesh.Box(wall.Frame, x, Height, -deep, x + 0.3f, rail, -ParapetThick, Paint.OldBrick, true);
+            foreach (var (x, deep) in new[] { (0f, front ? Lean + 0.45f : g.Length - rightRail), (g.Width - 0.3f, front ? Lean + 0.45f : g.Length - leftRail) })
+                mesh.Box(wall.Frame, x, Height, -deep, x + 0.3f, rail, -ParapetThick, Paint.OldBrick, true);
             mesh.At(Detail.Near, () => TownHouse.Lantern(wall, 0.35f, 2.6f));
             if (front) wall.Slab(center - 0.4f, springing + opening / 2f + 0.36f, center + 0.4f, Height - 0.34f, 0.14f, Paint.Marble);
         }

@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.25.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.26.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -21,13 +21,24 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Dude, spacciatore di Grosseto.** Con relazione 5 e 40 unità vendute a lui, Dude ti scrive e si offre di lavorare per te. L'avanzamento è sulla sua scheda nei Contatti. Per assumerlo vai a parlargli e pagalo $2.000 in contanti. Da lì è uno spacciatore come quelli del gioco: gli assegni i clienti dall'app Dealers, gli dai la merce, ritiri i contanti, e lui tiene il 20%. Serve solo clienti di Grosseto. È affidabile ma lento: parte per ogni consegna con 45 minuti di gioco di ritardo. Da quel momento non compra più. La conversazione continua nello stesso contatto.
 - **Trappole.** Dopo i primi 5 giorni, e quando almeno due clienti vengono a casa tua, la polizia può scriverti da un numero mai visto fingendosi uno di loro. A volte però un cliente vero ha davvero cambiato telefono: conta quello che scrive. Le trappole hanno sempre almeno due indizi, e nessuno può fingersi un cliente che hai in rubrica. Se accetti, arriva una retata: 30 secondi di sirene (a Grosseto il tempo che gli agenti impiegano dalla stazione alla porta, in auto o a piedi), poi la polizia porta via il 70% della merce e il 50% dei contanti nei contenitori di quella proprietà. Se segnali un messaggio della polizia ricevi 50 XP.
 - **Negozi.** Tre banchi a Grosseto, con la schermata e il carrello del gioco. Quello che puoi comprare dipende dal tuo grado, come a Hyland Point.
-  - **Alimentari Maremma**, Corso Carducci, 7:00-20:00: ingredienti per le miscele, cibo e ciotole per gatti.
+  - **Mercato Coperto**, Corso Carducci, 7:00-20:00: ingredienti per le miscele, cibo e ciotole per gatti.
   - **Mobili del Corso**, Via Caroli, 9:00-19:00: arredi, contenitori, portatile, setaccio e pressa manuale.
-  - **Il Sottobanco**, in un vicolo vicino al Cassero, 22:00-4:00: pressa automatica, scarti di bassa qualità e cinque rarità, scelte secondo il tuo grado. Solo contanti, prezzi più alti del 25%, merce nuova ogni 3 notti. Non è sulla mappa: lo trovi da solo o te ne parla Blackmouth a relazione 2. Se passa una pattuglia chiude per un'ora di gioco.
+  - **Il Sottobanco**, in un vicolo vicino al Cassero, 22:00-4:00: pressa automatica, scarti di bassa qualità e cinque rarità, scelte secondo il tuo grado, più tutto quello che vendono i mercati neri di Hyland Point (Oscar e Stan): Mixing Station Mk II, attrezzature, ingredienti, armi. Dal grado Hoodlum 5 il Talpa ti trova anche dipendenti, alle condizioni di Manny. Solo contanti, prezzi più alti del 25%, merce nuova ogni 3 notti. Non è sulla mappa: lo trovi da solo o te ne parla Blackmouth a relazione 2. Se passa una pattuglia chiude per un'ora di gioco.
 - **Polizia a Grosseto.** La stazione è a Porta Nuova. Quattro agenti fanno i loro giri a piedi: una coppia di giorno (9:00-13:00 e 15:00-19:00), due dalle 21:00 alle 4:00. Perquisiscono, fanno rispettare il coprifuoco, inseguono e arrestano come quelli di Hyland Point, e una notte su tre passano davanti al Sottobanco. Se ti arrestano a Grosseto, esci davanti a questa stazione. Due volanti girano fuori dalle mura: una di giorno (10:00-12:00 e 16:00-18:00), una dalle 20:30 alle 4:30 e l'altra dalle 22:00 alle 3:30. Se chi guida ti vede e sei ricercato, o in giro durante il coprifuoco, si ferma, scende e ti insegue a piedi.
-- **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Alimentari Maremma) con del cibo (Gas-Mart o Alimentari Maremma): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
+- **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Mercato Coperto) con del cibo (Gas-Mart o Mercato Coperto): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
 - **Video poker.** Compra il portatile in ferramenta o da Mobili del Corso, posalo e premi E.
-- **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. In Via Galilei c'è un appartamento in vendita a $15.000, che si paga dal conto in banca. La città è anche sulla mappa del telefono.
+- **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. Le insegne portano, dove possibile, i nomi di negozi veri del centro, presi da OpenStreetMap.
+- **Proprietà in vendita.** Si comprano alla porta, premendo E due volte, o dall'agenzia immobiliare del gioco. Si paga dal conto in banca.
+
+  | Proprietà | Prezzo | Caselle | Dipendenti | Banchine |
+  |---|---|---|---|---|
+  | Appartamento, Via Galilei | $15.000 | 210 | 0 | 0 |
+  | Laboratorio, Strada Corsini | $25.000 | 303 | 3 | 0 |
+  | Officina, Via Colombo | $45.000 | 499 | 6 | 1 |
+  | Capannone, Via Mazzini | $80.000 | 1150 | 12 | 2 |
+
+  Le banchine ricevono le consegne dell'app Deliveries. Le saracinesche si alzano da sole quando passa un dipendente.
+- **Mappa.** La città è anche sulla mappa del telefono.
 - **Hashish.** Ogni cima di weed raccolta lascia anche uno scarto, della stessa qualità. Quelli dei botanici finiscono nel contenitore di destinazione del vaso, o in quello delle provviste, se c'è posto. Setaccio e pressa manuale sono in ferramenta e da Mobili del Corso, la pressa automatica solo al Sottobanco:
   1. **Setaccio**: prepara fino a 20 scarti alla volta. Trascinalo a destra e a sinistra.
   2. **Pressa manuale**: con 5 weed e 10 scarti setacciati fa da 2 a 6 pezzi di hash, secondo la qualità. Metti il pacchetto sotto la piastra, poi tieni nel verde il calore (manopola) e la pressione (leva). Una pressata perfetta dà un pezzo in più, una scarsa uno in meno.
@@ -63,7 +74,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `CatRunAwayHours` | 24 | ore a digiuno prima della fuga |
 | `CatLostDays` | 3 | giorni per ritrovarlo |
 | `PetsCanDie` | `true` | se non lo ritrovi muore; con `false` lo adotta un'altra famiglia |
-| `FlatPrice`, `LaptopPrice`, `CatBowlPrice`, `CatFoodPrice` | 15000, 400, 20, 8 | prezzi |
+| `FlatPrice`, `WorkshopPrice`, `GaragePrice`, `WarehousePrice` | 15000, 25000, 45000, 80000 | prezzi delle proprietà di Grosseto |
+| `LaptopPrice`, `CatBowlPrice`, `CatFoodPrice` | 400, 20, 8 | prezzi |
 | `HashPriceMultiplier` | 2 | valore dell'hashish rispetto al suo weed; i tipi già creati tengono il loro prezzo |
 | `SievePrice`, `ManualPressPrice`, `AutoPressPrice` | 150, 800, 3000 | prezzi delle macchine |
 | `AutoPressMinutes`, `AutoPressQueue` | 60, 8 | pressa automatica: minuti di gioco per ciclo e cicli al massimo in coda |
@@ -82,7 +94,7 @@ Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti,
 
 ## Togliere la mod
 
-**Se hai comprato l'appartamento, prima svuotalo.** La partita si carica anche senza la mod, ma appena la salvi l'appartamento e i mobili al suo interno vanno persi, insieme a tutto quello che è della mod: progressi con i clienti, gatti, hashish e macchine. Rimettendola, si ricomincia da capo a Grosseto; il resto della partita non cambia. Fai prima una copia dei salvataggi.
+**Se hai comprato proprietà a Grosseto, prima svuotale.** La partita si carica anche senza la mod, ma appena la salvi le proprietà di Grosseto, i mobili e i dipendenti al loro interno vanno persi, insieme a tutto quello che è della mod: progressi con i clienti, gatti, hashish e macchine. Rimettendola, si ricomincia da capo a Grosseto; il resto della partita non cambia. Fai prima una copia dei salvataggi.
 
 Se Dude lavora per te, ritira prima merce e contanti: senza la mod si perdono al primo salvataggio.
 
@@ -103,13 +115,13 @@ Dalla 0.21.0 la pressa automatica non si vende più in ferramenta, ma al Sottoba
 - La finestra di consegna del gioco mostra il nome del cliente anche quando non si è ancora presentato.
 - Con Dude assunto, a ogni caricamento S1API scrive nel log un avviso `Dealer_Load_Prefix failed`: è innocuo, la mod completa il caricamento da sola.
 - Se carichi una partita con `EnableMap` o `EnableClients` spento, gli appuntamenti già fissati a Grosseto scadono.
-- Non si entra negli edifici di Grosseto, tranne l'appartamento, la Fortezza e il chiostro di San Francesco.
-- L'appartamento non ha dipendenti, consegne o acqua.
+- Non si entra negli edifici di Grosseto, tranne le proprietà in vendita, la Fortezza e il chiostro di San Francesco.
+- L'appartamento non ha dipendenti né consegne. Nessuna proprietà di Grosseto ha un rubinetto.
 - Le volanti di Grosseto seguono un percorso fisso: davanti a un ostacolo si fermano e aspettano, e chi guida insegue solo a piedi. Nella stazione non si entra.
 - Appuntamenti, clienti in visita e gatti non compaiono sulla mappa del telefono.
 - Con il controller il pulsante per cambiare mappa non si può premere.
 - Se la centrale è vuota, gli agenti della retata vengono presi dalle pattuglie a piedi che nessun giocatore vede, e alla fine riprendono il giro. Se non ci sono neanche quelle, alla porta arrivano meno di tre agenti o nessuno; sirene e sequestro ci sono comunque.
-- Il primo viaggio a Grosseto ferma il gioco per 3-4 secondi. Se possiedi l'appartamento succede al caricamento.
+- Il primo viaggio a Grosseto ferma il gioco per 3-4 secondi. Se possiedi una proprietà a Grosseto succede al caricamento.
 - Per i numeri nuovi ci sono quattro conversazioni: la quinta prende il posto della più vecchia.
 - Le retate non toccano ciò che hai addosso, i vasi e le macchine.
 
@@ -132,6 +144,6 @@ Crediti e licenze: [CREDITS.md](CREDITS.md).
 
 ## In English
 
-Twenty customers who live in the old town of Grosseto and unlock like those of Hyland Point, visits at your door, police stings by text message, a customer who ends up working for you as a dealer, two cats, a video poker laptop, three shops (one of them a black market), a police station with officers on foot, and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
+Twenty customers who live in the old town of Grosseto and unlock like those of Hyland Point, visits at your door, police stings by text message, a customer who ends up working for you as a dealer, two cats, a video poker laptop, three shops (one of them a black market that also finds you employees), four properties for sale up to a warehouse with two loading docks, a police station with officers on foot, and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
 
-Back up your saves, install MelonLoader and S1API.Forked, then copy `GrossetoMod.dll` into the game's `Mods` folder. For English texts set `Language = "en"` in `UserData\GrossetoMod.cfg` while the game is closed. Before removing the mod, empty the flat in Grosseto: saving without the mod deletes the flat, its furniture and all progress made in Grosseto.
+Back up your saves, install MelonLoader and S1API.Forked, then copy `GrossetoMod.dll` into the game's `Mods` folder. For English texts set `Language = "en"` in `UserData\GrossetoMod.cfg` while the game is closed. Before removing the mod, empty your properties in Grosseto: saving without the mod deletes them, their furniture, their employees and all progress made in Grosseto.

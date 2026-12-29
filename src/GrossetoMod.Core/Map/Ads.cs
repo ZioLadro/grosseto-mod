@@ -1,13 +1,13 @@
 namespace GrossetoMod.Core.Map;
 
 /// <summary>
-/// Invented adverts, shop signs and writings of Grosseto, all on one sheet (Data/ads.png, drawn by tools/Ads).
+/// Invented adverts, shop signs (the real names, without logos) and writings of Grosseto, all on one sheet (Data/ads.png, drawn by tools/Ads).
 /// Names that start with <see cref="GameMark"/> are pictures of Hyland Point instead, found by the name of their material.
 /// </summary>
 public static class Ads
 {
     /// <summary>Of the sheet, in pixels.</summary>
-    public const int Side = 2048, Tall = 2176;
+    public const int Side = 2048, Tall = 2760;
     public const string GameMark = "game:";
     /// <summary>Width divided by height.</summary>
     public const float PosterShape = 384f / 544f, WritingShape = 384f / 264f, SignShape = 456f / 108f;
@@ -15,11 +15,21 @@ public static class Ads
     public static readonly IReadOnlyList<string> Posters = new[] { "sagra", "zanzanil", "frizione", "amaro", "materassi", "motorino", "tasselli", "terme", "acqua", "trattore", "latino", "pescheria", "teatro" };
     public static readonly IReadOnlyList<string> Writings = new[] { "maremma", "kety", "paga", "dorme" };
 
-    /// <summary>Shops, with the colour of their sign for whoever sees it from afar.</summary>
+    /// <summary>What a shop without a known name is, with the colour of its sign for whoever sees it from afar.</summary>
     public static readonly IReadOnlyList<(string Name, uint Color)> Shops = new (string, uint)[]
     {
         ("shop bar", 0x7A2F28), ("shop bakery", 0xB98232), ("shop tobacco", 0x1F3F66), ("shop hardware", 0x3D4A50), ("shop butcher", 0x8A2230), ("shop driving", 0x1F4F8A),
-        ("shop icecream", 0x2F7F78), ("shop hair", 0x5A3E6B), ("shop optician", 0x2E5E3F), ("shop pizza", 0xA8452A), ("shop gold", 0xC09A2B), ("shop houses", 0x54606A),
+        ("shop icecream", 0x2F7F78), ("shop hair", 0x5A3E6B), ("shop optician", 0x2E5E3F), ("shop pizza", 0xA8452A), ("shop gold", 0xC09A2B), ("shop tolet", 0x54606A),
+    };
+
+    /// <summary>Shops of the real town, see <see cref="RealShops"/>: the names are those of map.json.</summary>
+    public static readonly IReadOnlyList<string> Named = new[]
+    {
+        "13 Gobbi Pub", "Al numero nove", "Archetto Pizza Taxi", "Bar Gallery Cafe", "Bistrot 19", "Caffé Carducci",
+        "Caffè Ricasoli", "Canapone", "Capolinaro", "Comix Café", "Farmacia Billi", "Farmacia Severi",
+        "Gamepeople", "Hotel Bastiani", "I Borgia", "Il Mattarello", "Il Melograno", "Irish Soul Pub",
+        "JAB", "L'Etrusco", "L'uva e il malto", "La bocca della verità", "La Luna", "Poke Flash",
+        "QB - Bar Libreria", "rudeness", "San Martino Café", "Sol caffé", "Teatro degli Industri",
     };
 
     /// <summary>The shops of the mod, see <see cref="Stalls"/>: no other wall may have these signs.</summary>
@@ -49,7 +59,7 @@ public static class Ads
         var places = new Dictionary<string, (int, int, int, int)>();
         for (var i = 0; i < Posters.Count; i++) places[Posters[i]] = (8 + i % 5 * 408, 8 + i / 5 * 560, 384, 544);
         for (var i = 0; i < Writings.Count; i++) places[Writings[i]] = (8 + (13 + i / 2) % 5 * 408, 8 + (13 + i / 2) / 5 * 560 + i % 2 * 280, 384, 264);
-        var signs = Shops.Select(s => s.Name).Concat(OwnShops).Append(PoliceHouse.Sign).ToList();
+        var signs = Shops.Select(s => s.Name).Concat(OwnShops).Append(PoliceHouse.Sign).Concat(Named.Select(RealShops.SignOf)).ToList();
         for (var i = 0; i < signs.Count; i++) places[signs[i]] = (8 + i % 5 * 408, 1692 + i / 5 * 118, 384, 91);
         return places;
     }

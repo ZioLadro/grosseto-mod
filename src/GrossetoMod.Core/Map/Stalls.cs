@@ -33,8 +33,8 @@ public static class Stalls
         var keep = Ground(Outline.Center(layout.Buildings.First(b => b.Name == "Cassero Senese").Outline));
         Open(TownShops.Grocery, (d, _) => Street(d) == "Corso Carducci", 4.5f, 9f, corso);
         Open(TownShops.Furniture, (d, _) => SideStreets.Contains(Street(d)), 4.5f, 9f, corso);
-        // An alley, not a street: wide enough to pass, and no more.
-        Open(TownShops.Market, (_, room) => room < 4.5f, 3.1f, 4.5f, keep);
+        // A side street, not one of the wide ones.
+        Open(TownShops.Market, (_, room) => room < 6.6f, 3.1f, 6.6f, keep);
 
         string Street(MapMesh.Door door) => layout.Streets.MinBy(s => Streets.Distance(new(door.At.X + door.Out.X, door.At.Z + door.Out.Z), s.Line) - s.Width / 2f)!.Name;
 

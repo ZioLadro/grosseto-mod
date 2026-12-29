@@ -43,7 +43,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours, _lostDays;
     private readonly MelonPreferences_Entry<int> _quietDays, _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds, _reportReward;
     private readonly MelonPreferences_Entry<int> _clientsWaitPercent;
-    private readonly MelonPreferences_Entry<float> _flatPrice;
+    private readonly MelonPreferences_Entry<float> _flatPrice, _workshopPrice, _garagePrice, _warehousePrice;
     private readonly MelonPreferences_Entry<float> _bowlPrice;
     private readonly MelonPreferences_Entry<float> _catFoodPrice;
     private readonly MelonPreferences_Entry<int> _stingPercent, _stingFriends, _newNumberPercent, _newNumberDays;
@@ -106,6 +106,9 @@ internal sealed class ModConfig
         _runAwayHours = category.CreateEntry("CatRunAwayHours", 24, description: "Game hours without any food before a cat runs away");
         _lostDays = category.CreateEntry("CatLostDays", 3, description: "Days to find a runaway cat");
         _flatPrice = category.CreateEntry("FlatPrice", 15000f, description: "The flat in Grosseto. In co-op the host's price counts");
+        _workshopPrice = category.CreateEntry("WorkshopPrice", 25000f, description: "The workshop in Strada Corsini");
+        _garagePrice = category.CreateEntry("GaragePrice", 45000f, description: "The garage in Via Colombo, with a loading dock");
+        _warehousePrice = category.CreateEntry("WarehousePrice", 80000f, description: "The warehouse in Via Mazzini, with two loading docks");
         _bowlPrice = category.CreateEntry("CatBowlPrice", 20f);
         _catFoodPrice = category.CreateEntry("CatFoodPrice", 8f);
         _laptopPrice = category.CreateEntry("LaptopPrice", 400f);
@@ -198,7 +201,14 @@ internal sealed class ModConfig
     public Core.Clients.Partnership Partner => new(Math.Max(0, _dealerUnits.Value), Math.Clamp(_dealerRelation.Value, 0f, 5f), Math.Max(1, _dealerFee.Value), Math.Clamp(_dealerLate.Value, 0, 1440));
     public float PartnerCut => Math.Clamp(_dealerCut.Value, 0, 100) / 100f;
     public bool PetsCanDie => _petsCanDie.Value;
-    public float FlatPrice => Math.Max(1f, _flatPrice.Value);
+    /// <param name="code">See <see cref="Core.Map.Deed"/>.</param>
+    public float PriceOf(string code) => Math.Max(1f, code switch
+    {
+        "grossetomod_workshop" => _workshopPrice.Value,
+        "grossetomod_garage" => _garagePrice.Value,
+        "grossetomod_warehouse" => _warehousePrice.Value,
+        _ => _flatPrice.Value,
+    });
     public float BowlPrice => _bowlPrice.Value;
     public float CatFoodPrice => _catFoodPrice.Value;
     public float LaptopPrice => Math.Max(1f, _laptopPrice.Value);

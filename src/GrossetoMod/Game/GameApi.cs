@@ -83,12 +83,12 @@ internal static class GameApi
 
     /// <summary>
     /// All the ways in which the game's people walk. An officer who runs after somebody and a client who runs away
-    /// change kind on the way, and each kind has its own navigation.
+    /// change kind on the way, and each kind has its own navigation. So have the employees, whom the game's list leaves out.
     /// </summary>
     public static List<(string Name, int Id)> WalkerTypes()
     {
         var found = new List<(string, int)>();
-        foreach (var name in Enum.GetNames<Il2CppScheduleOne.NPCs.NPCMovement.EAgentType>())
+        foreach (var name in Enum.GetNames<Il2CppScheduleOne.NPCs.NPCMovement.EAgentType>().Append("Employee"))
             for (var i = 0; i < NavMesh.GetSettingsCount(); i++)
             {
                 var id = NavMesh.GetSettingsByIndex(i).agentTypeID;
@@ -200,7 +200,7 @@ internal static class GameApi
         for (var i = 0; properties != null && i < properties.Count; i++) places.Add(properties[i]);
         var businesses = Business.OwnedBusinesses;
         for (var i = 0; businesses != null && i < businesses.Count; i++) places.Add(businesses[i]);
-        places.RemoveAll(p => p == null || FlatProperty.OutOfReach && p.PropertyCode == FlatProperty.Code);
+        places.RemoveAll(p => p == null || EstateProperty.OutOfReach && EstateProperty.IsOurs(p.PropertyCode));
         return places.GroupBy(p => p.PropertyCode).Select(g => g.First()).ToList();
     }
 

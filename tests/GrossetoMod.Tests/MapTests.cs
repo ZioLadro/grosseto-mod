@@ -5,7 +5,7 @@ public static class MapTests
 {
     private static readonly string Layout = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"));
     private static readonly MapMesh Town = OldTown.Build(Layout);
-    private static readonly MapLayout Plan = MapLayout.Read(Layout, OldTown.Scale);
+    private static readonly MapLayout Plan = OldTown.Plan(Layout);
     private static readonly Rampart Walls = Rampart.Plan(Plan);
 
     public static void LayoutHasTheKnownPlaces()
@@ -159,6 +159,43 @@ public static class MapTests
         Check.True(Hit(flat.Inside, Vector3.UnitY) < Flat.Ceiling, "no ceiling");
     }
 
+    public static void ThePlacesForWorkCanBeFurnishedAndEntered()
+    {
+        var all = Estates.All(Plan);
+        Check.Equal(4, all.Count);
+        Check.True(all.Zip(all.Skip(1), (a, b) => a.Tiles.Count < b.Tiles.Count && a.Deed.Staff < b.Deed.Staff).All(ok => ok), "not from the smallest to the largest: " + string.Join(", ", all.Select(e => e.Tiles.Count)));
+        Check.True(all.SelectMany(e => e.Deed.Docks.SelectMany(d => new[] { d.Dock, d.Parking }).Append(e.Deed.GridId)).GroupBy(id => id).All(g => g.Count() == 1 && Guid.TryParse(g.Key, out _)), "an identity twice");
+        foreach (var shed in all.Skip(1))
+        {
+            var name = shed.Deed.Code;
+            Check.Equal(shed.Deed.Staff, shed.Idle.Count);
+            Check.Equal(shed.Deed.Docks.Count, shed.Docks.Count);
+            var random = new Random(7);
+            foreach (var (x, y) in shed.Tiles.OrderBy(_ => random.Next()).Take(150))
+            {
+                var at = shed.Tile(x, y) + Vector3.UnitY * 0.4f;
+                Check.True(Math.Abs(Hit(at, -Vector3.UnitY) - 0.4f) < 0.01f, $"{name}: no floor under tile {x},{y}");
+                for (var i = 0; i < 4; i++) Check.True(Hit(at, Towards(i, 4)) > 0.24f, $"{name}: something stands on tile {x},{y}");
+            }
+            foreach (var at in shed.Idle) for (var i = 0; i < 8; i++) Check.True(Hit(at + Vector3.UnitY, Towards(i, 8)) > 0.3f, $"{name}: nobody can wait at {at}");
+            Check.True(Hit(shed.Doorstep + Vector3.UnitY, -shed.Front.Out) > 4f, $"{name}: the door is walled up");
+            // The gate itself is not part of the walls.
+            bool ThroughTheDoor(Vector3 way)
+            {
+                var from = shed.Middle - shed.Front.Origin;
+                var outwards = Vector3.Dot(way, shed.Front.Out);
+                var there = Vector3.Dot(from, shed.Front.Right) - Vector3.Dot(way, shed.Front.Right) * Vector3.Dot(from, shed.Front.Out) / outwards;
+                return outwards > 0f && MathF.Abs(there - Vector3.Dot(shed.Doorstep - shed.Front.Origin, shed.Front.Right)) < shed.Door.Y / 2f;
+            }
+            for (var i = 0; i < 90; i++) Check.True(ThroughTheDoor(Towards(i, 90)) || Hit(shed.Middle + Vector3.UnitY * 1.5f, Towards(i, 90)) < 60f, $"{name}: a gap in the walls");
+            Check.True(Hit(shed.Inside, Vector3.UnitY) < shed.Height, $"{name}: no ceiling");
+            // A van is three metres wide, and there must be room to unload it.
+            foreach (var dock in shed.Docks)
+                foreach (var side in new[] { -1.4f, 0f, 1.4f })
+                    Check.True(Hit(dock + shed.Front.Right * side + shed.Front.Out * -0.9f + Vector3.UnitY * 0.8f, shed.Front.Out) > 5.8f, $"{name}: something stands where the vans go");
+        }
+    }
+
     private static Vector3 Towards(int i, int count) => new(MathF.Cos(i * MathF.Tau / count), 0f, MathF.Sin(i * MathF.Tau / count));
 
     /// <summary>Distance to the first solid face looking at the ray, as the game sees them.</summary>
@@ -287,5 +324,15 @@ public static class StyleTests
         foreach (var (kind, at, _) in Town.Props)
         foreach (var place in Town.Places)
             Check.True(Vector3.Distance(at, place.At) > MathF.Max(MapMesh.SizeOf(kind).X, MapMesh.SizeOf(kind).Z) / 2f + 0.6f, $"{kind} stands on {place.Name}");
+    }
+
+    public static void NoGardenWallStandsInAStreet()
+    {
+        var layout = OldTown.Plan(Layout);
+        var walls = OldTown.GardenWalls(layout, _ => false).ToList();
+        Check.True(walls.Count > 8, $"{walls.Count} walls");
+        foreach (var (from, to) in walls)
+        foreach (var street in layout.Streets)
+            Check.True(Streets.Distance((from + to) / 2f, street.Line) >= street.Width / 2f, $"{street.Name} {from} {to}");
     }
 }

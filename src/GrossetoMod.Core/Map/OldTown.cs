@@ -19,9 +19,18 @@ public static class OldTown
 
     private static readonly uint[] Walls = { Paint.Cream, Paint.Ochre, Paint.Peach, Paint.Pink, Paint.PaleYellow, Paint.Rose, Paint.OrangePlaster };
 
-    public static MapMesh Build(string layoutJson)
+    /// <summary>The plan as it is built: at our scale, with wider streets and the places for sale.</summary>
+    public static MapLayout Plan(string layoutJson)
     {
         var layout = MapLayout.Read(layoutJson, Scale);
+        Shed.Settle(layout);
+        WideStreets.Widen(layout, Rampart.Plan(layout), id => PiazzaDante.Owns(id) || Monuments.Owns(id) || Estates.Owns(id) || id == PoliceHouse.LotId);
+        return layout;
+    }
+
+    public static MapMesh Build(string layoutJson)
+    {
+        var layout = Plan(layoutJson);
         var rampart = Rampart.Plan(layout);
         var monuments = new Monuments(layout, rampart);
         var mesh = new MapMesh();
@@ -41,7 +50,7 @@ public static class OldTown
         monuments.Build(mesh, lots);
         foreach (var lot in layout.Buildings.Concat(layout.Backdrop))
         {
-            if (PiazzaDante.Owns(lot.Id) || Monuments.Owns(lot.Id) || lot.Id is Flat.HouseId or PoliceHouse.LotId || InTheWay(lot, rampart)) continue;
+            if (PiazzaDante.Owns(lot.Id) || Monuments.Owns(lot.Id) || Estates.Owns(lot.Id) || lot.Id == PoliceHouse.LotId || InTheWay(lot, rampart)) continue;
             var raised = rampart.IsOnTop(Outline.Center(lot.Outline));
             if (raised) TownHouse.Shell(mesh, lot.Outline, 0f, Rampart.Height, Paint.DarkStone, true);
             mesh.Rise = raised ? Rampart.Height : 0f;
@@ -50,22 +59,30 @@ public static class OldTown
         }
         var flat = new Flat(layout);
         flat.Build(mesh, layout.Buildings.First(b => b.Id == Flat.HouseId), lots.LooksOnto);
+        var sheds = Shed.All(layout).Cast<Shed>().ToList();
+        foreach (var shed in sheds) shed.Build(mesh, lots.LooksOnto);
         police.Build(mesh, lots.LooksOnto);
-        foreach (var fence in layout.Fences)
-            for (var i = 0; i + 1 < fence.Count; i++)
-                if (!rampart.Covers(fence[i]) && !rampart.Covers(fence[i + 1])) Furniture.GardenWall(mesh, fence[i], fence[i + 1]);
-        Trees(mesh, layout, rampart, lots, p => monuments.Claims(p, 1.2f) || police.Claims(p, 1.5f), near);
+        bool InAYard(Vector2 p, float room) => police.Claims(p, room) || sheds.Any(s => s.Claims(p, room));
+        // The cars of the police must get to every home for sale.
+        var cars = new PoliceRoads(mesh.Roads, police.Station!);
+        var homes = sheds.Select(s => s.Doorstep).Append(flat.Doorstep).Select(d => new Vector2(d.X, d.Z));
+        var driven = homes.SelectMany(home => new[] { cars.Into(0, home), cars.Outwards(0, home)?.Track }).OfType<Track>().Select(t => t.Cut(0f, t.Length)).ToList();
+        bool OnTheWay(Vector2 p) => driven.Any(d => Streets.Distance(p, d) < 2f);
+        foreach (var (a, b) in GardenWalls(layout, p => rampart.Covers(p) || InAYard(p, 0.3f) || OnTheWay(p))) Furniture.GardenWall(mesh, a, b);
+        Trees(mesh, layout, rampart, lots, p => monuments.Claims(p, 1.2f) || InAYard(p, 1.5f) || OnTheWay(p), near);
         Country.Furnish(mesh, layout, near, lots);
         Barrier(mesh, layout.OuterWall);
         var inwards = MathF.Atan2(-flat.Front.Out.X, -flat.Front.Out.Z) * 180f / MathF.PI;
         mesh.Places.Insert(0, ("flat, inside", flat.Inside, inwards));
         mesh.Places.Insert(0, ("flat, door", flat.Doorstep, inwards));
+        foreach (var shed in sheds)
+        {
+            var into = MathF.Atan2(-shed.Front.Out.X, -shed.Front.Out.Z) * 180f / MathF.PI;
+            mesh.Places.Add((shed.Deed.Code + ", door", shed.Doorstep, into));
+            mesh.Places.Add((shed.Deed.Code + ", inside", shed.Inside, into));
+        }
         AddPlaces(mesh, layout, rampart, lots);
-        // The cars of the police must get to the only flat for sale.
-        var cars = new PoliceRoads(mesh.Roads, police.Station!);
-        var home = new Vector2(flat.Doorstep.X, flat.Doorstep.Z);
-        var driven = new[] { cars.Into(0, home), cars.Outwards(0, home)?.Track }.OfType<Track>().Select(t => t.Cut(0f, t.Length)).ToList();
-        StreetLife.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || police.Claims(p, 0.3f) || p.Length() < 19f, p => driven.Any(d => Streets.Distance(p, d) < 2f));
+        StreetLife.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || InAYard(p, 0.3f) || p.Length() < 19f, OnTheWay);
         StreetLife.Hoardings(mesh, layout, rampart, lots);
         // Many doors give onto a closed courtyard: only those on a street can be somebody's front door.
         var doors = mesh.Doors.Select(d => OnStreet(layout, rampart, d)).OfType<MapMesh.Door>().ToList();
@@ -73,6 +90,7 @@ public static class OldTown
         mesh.Doors.AddRange(doors);
         Stalls.Build(mesh, layout, rampart, lots);
         Covered.Remove(mesh);
+        RealShops.Name(mesh, layout);
         mesh.Tufts.AddRange(Meadow.Sow(mesh, Edge(layout.OuterWall, Outside + 32f)));
         Bushes(mesh, rampart);
         // Last: the street furniture keeps away from the places above, and the square is already furnished.
@@ -142,6 +160,28 @@ public static class OldTown
     /// <summary>The plan is not exact to the metre: nothing may stand in a gate or on a ramp.</summary>
     public static bool InTheWay(MapLayout.Lot lot, Rampart rampart) =>
         rampart.Passages.Any(g => Enumerable.Range(-6, (int)g.Length + 12).Any(d => Outline.Contains(lot.Outline, g.Middle(d)) || Outline.Contains(lot.Outline, g.Middle(d) + g.Along * 1.4f) || Outline.Contains(lot.Outline, g.Middle(d) - g.Along * 1.4f)));
+
+    /// <summary>The streets are wider than the real ones: what is left of the garden walls beside them.</summary>
+    public static IEnumerable<(Vector2 From, Vector2 To)> GardenWalls(MapLayout layout, Func<Vector2, bool> taken)
+    {
+        const float step = 0.5f, shortest = 1.5f;
+        bool Free(Vector2 p) => !taken(p) && !layout.Streets.Any(s => Streets.Distance(p, s.Line) < s.Width / 2f + 0.4f);
+        foreach (var fence in layout.Fences)
+            for (var i = 0; i + 1 < fence.Count; i++)
+            {
+                var (from, to) = (fence[i], fence[i + 1]);
+                var steps = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(from, to) / step));
+                Vector2 At(int n) => Vector2.Lerp(from, to, n / (float)steps);
+                for (var n = 0; n <= steps; n++)
+                {
+                    if (!Free(At(n))) continue;
+                    var first = n;
+                    while (n < steps && Free(At(n + 1))) n++;
+                    var whole = first == 0 && n == steps;
+                    if (n > first && (whole || Vector2.Distance(At(first), At(n)) >= shortest)) yield return (At(first), At(n));
+                }
+            }
+    }
 
     private static void Trees(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots, Func<Vector2, bool> taken, IReadOnlyList<Vector2> near)
     {
@@ -231,6 +271,8 @@ public sealed class Lots
 
     /// <summary>The square whose arcades face it.</summary>
     public IReadOnlyList<Vector2> Square { get; set; } = Array.Empty<Vector2>();
+
+    public MapLayout.Lot? At(Vector2 p) => _cells.TryGetValue(Key(p), out var cell) ? cell.FirstOrDefault(b => Outline.Contains(b.Outline, p)) : null;
 
     public bool Occupied(Vector2 p) => _cells.TryGetValue(Key(p), out var cell) && cell.Any(b => Outline.Contains(b.Outline, p));
 

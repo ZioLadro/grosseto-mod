@@ -30,7 +30,7 @@ public sealed class TownChart
 
     public static TownChart Draw(string layoutJson)
     {
-        var layout = MapLayout.Read(layoutJson, OldTown.Scale);
+        var layout = OldTown.Plan(layoutJson);
         var rampart = Rampart.Plan(layout);
         var sheet = new Sheet(Size * Finer);
 
@@ -57,7 +57,7 @@ public sealed class TownChart
         foreach (var tree in layout.Trees) sheet.Dot(tree, 1.3f, Leaf);
         foreach (var lot in layout.Buildings.Where(b => !OldTown.InTheWay(b, rampart)))
         {
-            if (lot.Id == Flat.HouseId) Building(lot, Home, Gap);
+            if (Estates.Owns(lot.Id)) Building(lot, Home, Gap);
             else if (Monuments.Owns(lot.Id) || lot.Name.StartsWith("Cattedrale") || lot.Name.StartsWith("Chiesa") || lot.Name == "Palazzo Aldobrandeschi") Building(lot, Landmark, LandmarkEdge);
             else Building(lot, House, Gap);
         }

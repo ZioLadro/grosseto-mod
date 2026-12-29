@@ -61,7 +61,7 @@ var views = new Dictionary<string, (Vector3 eye, Vector3 at, float fov, bool nig
     ["plan"] = (new(20f, 520f, 79.9f), new(20f, 0f, 80f), 52f, false),
     ["night"] = (new(4f, 1.7f, 15f), new(0f, 3.6f, -12f), 65f, true),
 };
-var plan = Rampart.Plan(MapLayout.Read(File.ReadAllText(Path.Combine(FindRoot(), "src/GrossetoMod/Data/map.json")), OldTown.Scale));
+var plan = Rampart.Plan(OldTown.Plan(File.ReadAllText(Path.Combine(FindRoot(), "src/GrossetoMod/Data/map.json"))));
 foreach (var g in plan.Passages)
 {
     var name = g.Name.Replace("Porta ", "").Replace("alla ", "").ToLowerInvariant();
@@ -90,7 +90,7 @@ if (args.Contains("load"))
 // A street by name: ~Corso Carducci
 foreach (var name in args.Where(a => a.StartsWith('~')).Select(a => a[1..]))
 {
-    var line = MapLayout.Read(File.ReadAllText(Path.Combine(FindRoot(), "src/GrossetoMod/Data/map.json")), OldTown.Scale).Streets.Where(s => s.Name == name).OrderByDescending(s => s.Line.Zip(s.Line.Skip(1), Vector2.Distance).Sum()).First().Line;
+    var line = OldTown.Plan(File.ReadAllText(Path.Combine(FindRoot(), "src/GrossetoMod/Data/map.json"))).Streets.Where(s => s.Name == name).OrderByDescending(s => s.Line.Zip(s.Line.Skip(1), Vector2.Distance).Sum()).First().Line;
     var i = (line.Count - 1) / 2;
     Vector2 a = line[i], b = line[i + 1];
     views[name] = (new(a.X, 1.7f, a.Y), new(a.X + (b - a).X * 3f, 2.6f, a.Y + (b - a).Y * 3f), 72f, false);

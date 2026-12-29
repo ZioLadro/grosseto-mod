@@ -7,7 +7,7 @@ namespace GrossetoMod.Core.Map;
 /// The flat for sale: the ground floor of a real house in Via Galilei, with rooms one can walk into.
 /// Depths are measured from the street wall inwards.
 /// </summary>
-public sealed class Flat
+public sealed class Flat : IEstate
 {
     public const long HouseId = 485420663;
     /// <summary>Side of the squares in which the game places furniture.</summary>
@@ -27,7 +27,7 @@ public sealed class Flat
     private readonly IReadOnlyList<Vector2> _outline, _inner;
     private readonly Vector2 _corner, _along, _inwards;
 
-    private readonly record struct Hole(float X0, float Y0, float X1, float Y1);
+    internal readonly record struct Hole(float X0, float Y0, float X1, float Y1);
 
     public Flat(MapLayout layout)
     {
@@ -45,7 +45,14 @@ public sealed class Flat
         (Left, Right) = (_inner.Min(p => Vector2.Dot(p - _corner, _along)), _inner.Max(p => Vector2.Dot(p - _corner, _along)));
     }
 
-    public static Flat Read(string layoutJson) => new(MapLayout.Read(layoutJson, OldTown.Scale));
+    public Deed Deed { get; } = new("grossetomod_flat", "Appartamento Via Galilei", "6f1b1a52-7c1e-4d0b-9a35-47524f534554", 0, Array.Empty<(string, string)>());
+    public float Height => Ceiling;
+    public Vector3 Door => new(DoorAt, DoorWidth, DoorHeight);
+    public bool Rolling => false;
+    public Vector3 Middle => At(3.5f, 4.4f);
+    public float LampRange => 7.5f;
+    public IReadOnlyList<Vector3> Idle => Array.Empty<Vector3>();
+    public IReadOnlyList<Vector3> Docks => Array.Empty<Vector3>();
 
     /// <summary>The street wall: x to the right along the street, z out of the house.</summary>
     public Frame Front { get; }
@@ -92,12 +99,12 @@ public sealed class Flat
     private static Hole Window(float center) => new(center - WindowWidth / 2f, WindowBottom, center + WindowWidth / 2f, WindowTop);
 
     /// <summary>A wall one can see through, drawn on both sides.</summary>
-    private static void Outside(Facade wall, HouseStyle style, Hole? door, Hole window)
+    internal static void Outside(Facade wall, HouseStyle style, Hole? door, params Hole[] windows)
     {
         var mesh = wall.Mesh;
-        var holes = door is { } d ? new[] { d, window } : new[] { window };
-        Pierced(mesh, wall.Frame, 0f, wall.Width, GroundHeight, WallThickness, style.Wall, Paint.White, holes);
-        wall.Slab(0f, GroundHeight - 0.08f, wall.Width, GroundHeight + 0.06f, 0.07f, style.Trim);
+        var holes = door is { } d ? windows.Append(d).ToArray() : windows;
+        Pierced(mesh, wall.Frame, 0f, wall.Width, style.GroundHeight, WallThickness, style.Wall, Paint.White, holes);
+        wall.Slab(0f, style.GroundHeight - 0.08f, wall.Width, style.GroundHeight + 0.06f, 0.07f, style.Trim);
         // The plinth stops at the door.
         var x = 0f;
         if (door is { } gap)
@@ -106,16 +113,22 @@ public sealed class Flat
             x = gap.X1 + 0.16f;
         }
         wall.Slab(x, 0f, wall.Width, 0.5f, 0.05f, Paint.Shade(style.Trim, 0.9f));
+        foreach (var window in windows) Pane(wall, style, window);
+    }
 
+    private static void Pane(Facade wall, HouseStyle style, Hole window)
+    {
+        var mesh = wall.Mesh;
         var (x0, y0, x1, y1) = window;
         var middle = (x0 + x1) / 2f;
-        wall.Band(Arch.Flat, middle, y0, y1, WindowWidth, 0.1f, 0.05f, style.Trim);
+        wall.Band(Arch.Flat, middle, y0, y1, x1 - x0, 0.1f, 0.05f, style.Trim);
         wall.Slab(x0 - 0.15f, y0 - 0.1f, x1 + 0.15f, y0, 0.12f, style.Trim);
         mesh.At(Detail.Near, () =>
         {
             const float back = -0.2f, front = -0.15f;
             foreach (var bar in new[] { x0, middle - 0.03f, x1 - 0.06f }) mesh.Box(wall.Frame, bar, y0, back, bar + 0.06f, y1, front, Paint.White);
             foreach (var bar in new[] { y0, y0 + 0.8f, y1 - 0.06f }) mesh.Box(wall.Frame, x0, bar, back, x1, bar + 0.06f, front, Paint.White);
+            if (style.Shutter != 0)
             foreach (var side in new[] { x0 - 0.86f, x1 + 0.11f })
             {
                 wall.Slab(side, y0, side + 0.75f, y1, 0.07f, style.Shutter);
