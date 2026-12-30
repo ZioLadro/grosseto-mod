@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.39.0</Version>
+    <Version>0.40.0</Version>
     <!-- No symbols: they would carry the path of this folder into the DLL. -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <!-- We build for IL2CPP only, so direct game types are fine. -->

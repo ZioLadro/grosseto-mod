@@ -9,7 +9,7 @@ internal sealed class EstateDoor
 {
     private const float Thickness = 0.06f, OpenDegrees = -100f, DegreesPerSecond = 260f, GateSpeed = 0.9f;
     private const float LampsWithin = 6f;
-    private const float LampPower = 2.2f, LampSpeed = 3f;
+    private const float WarmPower = 1.9f, WhitePower = 1.3f, LampSpeed = 3f;
     /// <summary>What is still seen of a gate that is rolled up.</summary>
     private const float Rolled = 0.05f;
 
@@ -24,6 +24,7 @@ internal sealed class EstateDoor
     private readonly Vector3 _middle;
     private Bounds _inside;
     private float _angle, _power;
+    private readonly float _lampPower;
     private string _text = "";
 
     public EstateDoor(IEstate plan, Action onUsed)
@@ -98,13 +99,14 @@ internal sealed class EstateDoor
                 _prompts.Add(ReachBox.Add(_root.transform, at.localPosition, new Vector3(0.3f, 0.4f, 0.24f), " ", 2.8f, at, onUsed).Item1);
             }
 
+        _lampPower = plan.White ? WhitePower : WarmPower;
         foreach (var at in plan.Lamps)
         {
             var lamp = new GameObject("Lamp").AddComponent<Light>();
             lamp.transform.SetParent(_root.transform, false);
             lamp.transform.position = TownWorld.ToWorld(at) - Vector3.up * 0.15f;
             lamp.type = LightType.Point;
-            lamp.color = new Color(1f, 0.86f, 0.66f);
+            lamp.color = plan.White ? new Color(0.95f, 0.98f, 1f) : new Color(1f, 0.86f, 0.66f);
             lamp.range = plan.LampRange;
             lamp.shadows = LightShadows.None;
             lamp.enabled = false;
@@ -142,7 +144,7 @@ internal sealed class EstateDoor
         if (_leaf.isTrigger != moving) _leaf.isTrigger = moving;
         // The lamps have no shadows and would shine on the street through the walls: they are only lit for whoever can look in.
         var near = (player - _middle).sqrMagnitude < _lampsWithin * _lampsWithin && (_angle > 0f || _inside.Contains(_root.transform.InverseTransformPoint(player)));
-        _power = Mathf.MoveTowards(_power, near ? LampPower : 0f, LampPower * LampSpeed * Time.deltaTime);
+        _power = Mathf.MoveTowards(_power, near ? _lampPower : 0f, _lampPower * LampSpeed * Time.deltaTime);
         foreach (var lamp in _lamps)
         {
             var on = _power > 0f;

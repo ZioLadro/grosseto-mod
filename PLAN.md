@@ -1142,3 +1142,23 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] auto con qualcuno a bordo: Nedo dovrebbe rifiutare
 - [ ] il giorno dopo la lite Oreste dovrebbe servire di nuovo
 - [ ] co-op: `PROVA-COOP.md`, passo 57
+
+## 21. Coerenza grafica di banchi e interni (0.40.0), richiesta del 30 dicembre 2026, da approvare
+
+Richiesta: gli oggetti sulle bancarelle e gli interni di appartamenti e capannoni, oggetti compresi, come a Hyland Point.
+
+- `Core/Map/Model.cs`: catalogo degli oggetti presi dal gioco, con misure e verso. `MapMesh.Put` li posa.
+- `Game/TownModels.cs`: li copia a partita aperta, forma e materiali, senza script. La mappa del gioco si legge una volta sola, insieme ad auto e panchine.
+- `Core/Map/Paint.cs`, `Cover.cs`: otto materiali per interni con le tinte del gioco; i pavimenti seguono i muri della stanza (`MapMesh.Along`).
+- `Core/Map/Stalls.cs`, `PaintShop.cs`, `Flat.cs`, `Shed.cs`: banchi e stanze rifatti. Le caselle per i mobili sono le stesse di prima, quindi i salvataggi non cambiano.
+- Il banco del tatuatore era sospeso di 5 cm sulla strada: corretto.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] otto banchi, appartamento, laboratorio, officina, capannone, lavanderia, bar e autolavaggio guardati di giorno; bar e pegni anche di notte
+- [x] nessun oggetto mancante nel log; caricamento della città come prima (3,6-3,9 secondi)
+- [x] dialogo e schermata d'acquisto da Norma, senza comprare
+- [x] fluidità nell'appartamento: 54, 63 e 63 fotogrammi al secondo con la città, 67, 71 e 76 senza; con la 0.39.0 erano 55 e 68
+- [x] mobili già piazzati al loro posto in appartamento, officina e capannone; dipendenti in fila nel capannone
+- [x] la stessa partita caricata senza la mod
+- [ ] un punto non si raggiunge a piedi, il muro da dipingere di via Galilei, almeno per i personaggi del gioco: succedeva già con la 0.39.0
+- [ ] co-op

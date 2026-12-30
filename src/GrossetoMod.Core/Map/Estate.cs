@@ -32,6 +32,8 @@ public interface IEstate
     Vector3 Sign { get; }
     IEnumerable<Vector3> Lamps { get; }
     float LampRange { get; }
+    /// <summary>White light, as in the places for work of Hyland Point. Homes have a warm one.</summary>
+    bool White { get; }
     /// <summary>Middle of the door along the street wall, and its size.</summary>
     Vector3 Door { get; }
     /// <summary>A gate that rolls up instead of a door.</summary>

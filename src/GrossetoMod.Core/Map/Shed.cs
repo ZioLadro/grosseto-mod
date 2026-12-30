@@ -106,6 +106,7 @@ public sealed class Shed : IEstate
     public Vector3 Middle => At((Left + Right) / 2f, Depth / 2f);
     public (int X, int Y, int Degrees)? Counter => _kind.Counter;
     public Vector3 Sign => Front.At(_kind.SignAt, 1.55f, 0.08f);
+    public bool White => true;
     public float LampRange => _kind.Hall ? 12f : 9f;
     public IReadOnlyList<Vector3> Docks => _kind.Docks.Select(x => Front.At(x, 0.03f, 1.3f)).ToList();
 
@@ -201,7 +202,7 @@ public sealed class Shed : IEstate
         var street = Facade.Over(mesh, _outline, 0);
         var door = new Flat.Hole(Door.X - Door.Y / 2f, 0f, Door.X + Door.Y / 2f, Flat.Floor + Door.Z);
         var shop = Deed.Trade != Trade.None;
-        Flat.Outside(street, style with { Wall = style.Base ?? style.Wall, Shutter = shop ? 0 : style.Shutter }, door, _kind.Windows.Select(x => shop ? new Flat.Hole(x - 1.05f, 0.75f, x + 1.05f, 2.5f) : _kind.Hall ? new Flat.Hole(x - 1f, 3.9f, x + 1f, 4.9f) : new Flat.Hole(x - 0.8f, 1.15f, x + 0.8f, 2.5f)).ToArray());
+        Flat.Outside(street, style with { Wall = style.Base ?? style.Wall, Shutter = shop ? 0 : style.Shutter }, door, InnerWall, _kind.Windows.Select(x => shop ? new Flat.Hole(x - 1.05f, 0.75f, x + 1.05f, 2.5f) : _kind.Hall ? new Flat.Hole(x - 1f, 3.9f, x + 1f, 4.9f) : new Flat.Hole(x - 0.8f, 1.15f, x + 0.8f, 2.5f)).ToArray());
         street.Band(Arch.Flat, Door.X, 0f, Flat.Floor + Door.Z, Door.Y, 0.18f, 0.08f, Rolling ? Paint.Iron : style.Trim);
         street.Slab(door.X0 - 0.1f, 0f, door.X1 + 0.1f, Flat.Floor, 0.12f, Paint.Shade(style.Trim, 0.9f));
         mesh.At(Detail.Far, () => street.Rect(door.X0, 0f, door.X1, door.Y1, 0.02f, Rolling ? Paint.DarkStone : Paint.Wood));
@@ -210,9 +211,12 @@ public sealed class Shed : IEstate
         if (_kind.Hall) Industrial(mesh);
         if (shop) Name(street, ground);
 
-        TownHouse.Cap(mesh, _outline, Flat.Floor, Paint.Platform, true, true);
+        mesh.Along = Front.Right;
+        TownHouse.Cap(mesh, _outline, Flat.Floor, Deed.Trade is Trade.Laundry or Trade.Bar ? Paint.FloorSquares : Paint.WorkFloor, true, true);
+        mesh.Along = default;
         mesh.At(Detail.Near, () => Room(mesh));
         Equip(mesh);
+        Furnish(mesh);
         if (_kind.Docks.Length > 0) Yard(mesh);
     }
 
@@ -237,38 +241,74 @@ public sealed class Shed : IEstate
         }
     }
 
-    /// <summary>A row of washing machines with the dryers on top.</summary>
+    private uint InnerWall => Deed.Trade == Trade.Bar ? Paint.RoomWall : Paint.WorkWall;
+
+    /// <summary>The street wall seen from the room: x along the street, z inwards.</summary>
+    private Frame Street => new(Front.At(0f, Flat.Floor, -FrontWall - 0.006f), Front.Right, Vector3.UnitY, -Front.Out);
+
+    /// <summary>What stands along the street wall, where the player cannot build, and what hangs from the walls. People wait there too: they keep their room.</summary>
+    private void Furnish(MapMesh mesh)
+    {
+        var f = Street;
+        void Stand(Model model, float x, float turn = 0f) => mesh.Put(f, x, 0f, model.Space.Z / 2f + 0.03f, model, turn, true);
+        void Hang(Model model, float x, float y) => mesh.Put(f, x, y, model.Space.Z / 2f, model, hung: true);
+        switch (Deed.Code)
+        {
+            case "grossetomod_workshop":
+                Hang(Models.PigeonHoles.Times(0.8f), 3.95f, 1.2f);
+                Stand(Models.Drum, 5.3f);
+                Stand(Models.WoodCrate, 6.1f, 4f);
+                mesh.Put(f, 6.1f, Models.WoodCrate.Space.Y, 0.35f, Models.Parcel, 12f);
+                Hang(Models.WallClock, 7.1f, 2f);
+                Stand(Models.Tap, 7.1f);
+                Hang(Models.AirConditioner.Times(0.8f), 10.1f, 2.35f);
+                break;
+            case "grossetomod_garage":
+                Hang(Models.WallClock, 4.3f, 2.2f);
+                Stand(Models.Wheel.Times(0.72f), 5.5f);
+                Stand(Models.Wheel.Times(0.72f), 6.35f);
+                Stand(Models.Drum, 7.2f);
+                mesh.Put(f, 7.2f, Models.Drum.Space.Y, 0.33f, Models.MotorOil, 15f);
+                Hang(Models.AirConditioner.Times(0.8f), 7.9f, 2.6f);
+                break;
+            case "grossetomod_warehouse":
+                Stand(Models.ShopRack, 16.7f);
+                Fill(mesh, f, 16.7f, 0.26f, Models.Parcel, Models.MotorOil, Models.Gasoline, Models.Parcel, Models.Soil, Models.Cleaner, Models.Parcel);
+                for (var i = 0; i < 2; i++) Stand(Models.WoodCrate, 18.6f + i * 0.8f, i * 5f);
+                mesh.Put(f, 18.95f, Models.WoodCrate.Space.Y, 0.38f, Models.WoodCrate, -7f, true);
+                for (var i = 0; i < 3; i++) Stand(Models.Drum, 21.2f + i * 0.68f);
+                Stand(Models.Tap, 23.7f);
+                Hang(Models.WallClock.Times(1.4f), 10.4f, 2.6f);
+                Hang(Models.PigeonHoles, 5.4f, 1.6f);
+                break;
+            case "grossetomod_laundry":
+                Stand(Models.WaitingBench, 4.1f);
+                Hang(Models.WallClock, 2.35f, 2f);
+                break;
+            case "grossetomod_bar":
+                // Its back to the wall between the windows.
+                Stand(Models.Jukebox.Times(0.75f), 6.95f);
+                Hang(Models.Millie.Times(0.55f), 3.4f, 1.35f);
+                break;
+            case "grossetomod_carwash":
+                Hang(Models.WallClock, 4.6f, 2.3f);
+                Stand(Models.Drum, 4.7f);
+                break;
+        }
+    }
+
+    /// <summary>Washing machines in two rows, one on top of the other.</summary>
     private void Machines(MapMesh mesh)
     {
         var (side, from, to, deep) = _kind.Taken[0];
         var f = Wall(side);
-        var width = (to - from) / 6f;
-        mesh.Box(f, from, 0f, 0f, to, 1.9f, deep - 0.05f, Paint.White, true, false);
-        mesh.At(Detail.Near, () =>
-        {
-            for (var i = 0; i < 6; i++)
-            {
-                var x = from + i * width;
-                if (i > 0) mesh.Box(f, x - 0.012f, 0f, deep - 0.05f, x + 0.012f, 1.9f, deep - 0.04f, Paint.Iron);
-                foreach (var (y, color) in new[] { (0f, 0x4F7FA3u), (0.95f, 0xB9BEC2u) })
-                {
-                    mesh.Box(f, x + 0.04f, y + 0.76f, deep - 0.05f, x + width - 0.04f, y + 0.9f, deep - 0.03f, color);
-                    Porthole(mesh, f.Moved(x + width / 2f, y + 0.42f, deep - 0.05f), 0.25f);
-                }
-            }
-            mesh.Box(f, from, 0.94f, deep - 0.05f, to, 0.96f, deep - 0.035f, Paint.Iron);
-        });
-    }
-
-    private static void Porthole(MapMesh mesh, Frame f, float radius)
-    {
-        const int sides = 14;
-        Vector3 At(int i, float r, float z) => f.At(MathF.Cos(i * MathF.Tau / sides) * r, MathF.Sin(i * MathF.Tau / sides) * r, z);
-        for (var i = 0; i < sides; i++)
-        {
-            mesh.Face(f.Out, 0x8F959A, At(i, radius * 0.72f, 0.03f), At(i + 1, radius * 0.72f, 0.03f), At(i + 1, radius, 0.03f), At(i, radius, 0.03f));
-            mesh.Face(f.Out, Paint.Glass, false, Surface.Window, f.At(0f, 0f, 0.018f), At(i, radius * 0.72f, 0.018f), At(i + 1, radius * 0.72f, 0.018f));
-        }
+        const int columns = 5;
+        var width = (to - from) / columns;
+        var machine = Models.WashingMachine.Times((width - 0.02f) / Models.WashingMachine.Size.X);
+        for (var i = 0; i < columns; i++)
+        // The pipes are behind: the backs go into the wall.
+        for (var row = 0; row < 2; row++) mesh.Put(f, from + (i + 0.5f) * width, row * machine.Space.Y, deep - machine.Space.Z / 2f, machine);
+        mesh.BlockBox(f, from, 0f, 0f, to, 2f * machine.Space.Y, deep);
     }
 
     /// <summary>Shelves with bottles on the wall, and the counter in front of them with the coffee machine.</summary>
@@ -276,58 +316,68 @@ public sealed class Shed : IEstate
     {
         var (side, from, to, deep) = _kind.Taken[0];
         var f = Wall(side);
-        const float front = 1.95f, back = 1.35f, top = 1.05f;
-        mesh.Box(f, from, 0f, 0f, to, 0.9f, deep, Paint.DarkWood, true, false);
-        mesh.Box(f, from, 0f, back, to, top, front - 0.06f, Paint.Wood, true);
-        mesh.Box(f, from - 0.04f, top, back - 0.02f, to + 0.04f, top + 0.05f, front, Paint.Marble, true);
+        const float front = 1.95f, back = 1.35f, top = 1.05f, table = top + 0.05f;
+        mesh.Box(f, from, 0f, 0f, to, 0.9f, deep, Paint.DarkCounter, true, false);
+        mesh.Box(f, from, 0f, back, to, top, front - 0.06f, Paint.CounterWood, true);
+        mesh.Box(f, from - 0.04f, top, back - 0.02f, to + 0.04f, table, front, Paint.Marble, true);
         mesh.At(Detail.Near, () =>
         {
-            for (var x = from + 0.1f; x < to - 0.5f; x += 0.75f) mesh.Box(f, x, 0.14f, front - 0.06f, x + 0.65f, top - 0.1f, front - 0.04f, Paint.Shade(Paint.Wood, 1.2f));
-            // A mirror between the shelves.
-            mesh.Box(f, from + 0.1f, 1.05f, 0f, to - 0.1f, 2.35f, 0.02f, Paint.DarkWood);
-            var n = 0;
-            foreach (var y in new[] { 1.3f, 1.8f })
-            {
-                mesh.Box(f, from + 0.1f, y - 0.03f, 0.02f, to - 0.1f, y, 0.28f, Paint.Wood);
-                for (var x = from + 0.3f; x < to - 0.2f; x += 0.23f, n++)
-                {
-                    if (n % 7 == 5) continue;
-                    var (color, high) = (Paint.Signs[n * 5 % Paint.Signs.Length], 0.24f + n * 3 % 4 * 0.025f);
-                    mesh.Turned(f.Moved(x, y, 0.15f), color, 6, false, new Ring(0f, 0.042f, 0.042f), new Ring(high * 0.65f, 0.042f, 0.042f), new Ring(high * 0.78f, 0.016f, 0.016f), new Ring(high, 0.016f, 0.016f));
-                }
-            }
-            // The coffee machine, its handles and a pile of cups; then the glass case for the pastries.
-            var m = f.Moved(from + 1.1f, top + 0.05f, back + 0.08f);
-            mesh.Box(m, 0f, 0.12f, 0f, 0.95f, 0.5f, 0.42f, 0xA83A32);
+            for (var x = from + 0.1f; x < to - 0.5f; x += 0.75f) mesh.Box(f, x, 0.14f, front - 0.06f, x + 0.65f, top - 0.1f, front - 0.04f, Paint.DarkCounter);
+            mesh.Box(f, from + 0.1f, 1.05f, 0f, to - 0.1f, 2.45f, 0.02f, Paint.DarkCounter);
+            foreach (var y in new[] { 1.3f, 1.8f }) mesh.Box(f, from + 0.1f, y - 0.03f, 0.02f, to - 0.1f, y, 0.28f, Paint.CounterWood);
+            // The game has no coffee machine, nor a glass case for the pastries.
+            var m = f.Moved(from + 1.1f, table, back + 0.08f);
+            mesh.Box(m, 0f, 0.12f, 0f, 0.95f, 0.5f, 0.42f, Paint.SheetMetal);
             mesh.Box(m, 0f, 0f, 0f, 0.95f, 0.05f, 0.42f, Paint.Iron);
-            mesh.Box(m, 0.02f, 0.05f, 0.3f, 0.93f, 0.12f, 0.42f, 0xB9BEC2);
+            mesh.Box(m, 0.02f, 0.05f, 0.3f, 0.93f, 0.12f, 0.42f, Paint.Iron);
             foreach (var x in new[] { 0.25f, 0.68f }) mesh.Rod(m.At(x, 0.13f, 0f), m.At(x, 0.1f, -0.14f), 0.02f, Paint.DarkWood);
-            for (var i = 0; i < 5; i++) mesh.Turned(m.Moved(0.14f + i * 0.17f, 0.5f, 0.2f), Paint.White, 8, false, new Ring(0f, 0.03f, 0.03f), new Ring(0.07f, 0.045f, 0.045f));
-            var c = f.Moved(to - 1.7f, top + 0.05f, back + 0.1f);
-            mesh.Box(c, 0f, 0f, 0f, 1.3f, 0.05f, 0.4f, Paint.Iron);
-            mesh.Box(c, 0f, 0.36f, 0f, 1.3f, 0.39f, 0.4f, Paint.Iron);
+            var c = f.Moved(to - 1.7f, table, back + 0.1f);
+            mesh.Box(c, 0f, 0f, 0f, 1.3f, 0.05f, 0.4f, Paint.SheetMetal);
+            mesh.Box(c, 0f, 0.36f, 0f, 1.3f, 0.39f, 0.4f, Paint.SheetMetal);
             foreach (var x in new[] { 0f, 1.28f }) foreach (var z in new[] { 0f, 0.38f }) mesh.Box(c, x, 0.05f, z, x + 0.02f, 0.36f, z + 0.02f, Paint.Iron);
-            for (var i = 0; i < 7; i++) mesh.Turned(c.Moved(0.14f + i * 0.17f, 0.05f, 0.2f), i % 3 == 0 ? 0x8A5A2Bu : 0xC98A3Bu, 7, false, new Ring(0f, 0.06f, 0.09f), new Ring(0.05f, 0.06f, 0.09f), new Ring(0.08f, 0.02f, 0.04f));
         });
+        var bottles = new[] { Models.Whiskey, Models.RedWine, Models.Sparkling, Models.RedWine, Models.Whiskey, Models.Acid, Models.Sparkling };
+        var n = 0;
+        foreach (var y in new[] { 1.3f, 1.8f })
+            for (var x = from + 0.32f; x < to - 0.25f; x += 0.27f, n++)
+                if (n % 9 != 7) mesh.Put(f, x, y, 0.15f, bottles[n * 3 % bottles.Length]);
+        for (var i = 0; i < 4; i++) mesh.Put(f, from + 1.25f + i * 0.21f, table + 0.5f, back + 0.28f, i % 2 == 0 ? Models.Mug : Models.Cup, i * 25f);
+        for (var i = 0; i < 6; i++) mesh.Put(f, to - 1.55f + i * 0.2f, table + 0.05f, back + 0.3f, Models.Donut, i * 30f);
+        mesh.Put(f, from + 0.55f, table, back + 0.28f, Models.Computer.Times(0.65f), 180f);
+        mesh.Put(f, from + 2.45f, table, back + 0.3f, Models.IceBucket);
+        mesh.Put(f, from + 2.85f, table, back + 0.38f, Models.Mug, 70f);
     }
 
-    /// <summary>Two tall brushes on a rail, the tanks of soap between them and the hose.</summary>
+    /// <summary>Two tall brushes on a rail, the drums of soap between them, water and what is needed to finish by hand.</summary>
     private void Brushes(MapMesh mesh)
     {
         var (side, from, to, _) = _kind.Taken[0];
         var f = Wall(side);
-        foreach (var x in new[] { from + 0.5f, to - 0.5f }) mesh.Turned(f.Moved(x, 0.1f, 0.5f), 0x2E5E8C, 14, true, new Ring(0f, 0.42f, 0.42f), new Ring(2.3f, 0.42f, 0.42f));
-        for (var i = 0; i < 3; i++) mesh.Turned(f.Moved(from + 2.2f + i * 1.2f, 0f, 0.5f), Paint.Signs[new[] { 1, 3, 2 }[i]], 12, true, new Ring(0f, 0.36f, 0.36f), new Ring(1.05f, 0.36f, 0.36f), new Ring(1.12f, 0.1f, 0.1f));
-        mesh.At(Detail.Near, () =>
+        foreach (var x in new[] { from + 0.5f, to - 0.5f })
         {
-            mesh.Box(f, from, 2.62f, 0.42f, to, 2.74f, 0.58f, Paint.Iron);
-            foreach (var x in new[] { from + 0.5f, to - 0.5f })
+            mesh.BlockBox(f, x - 0.42f, 0f, 0.08f, x + 0.42f, 2.4f, 0.92f);
+            mesh.At(Detail.Near, () =>
             {
-                mesh.Rod(f.At(x, 2.4f, 0.5f), f.At(x, 2.64f, 0.5f), 0.05f, Paint.Iron, 6);
-                for (var y = 0.35f; y < 2.3f; y += 0.4f) mesh.Turned(f.Moved(x, y, 0.5f), y % 0.8f < 0.4f ? 0xF3F0EAu : 0xA83A32u, 14, false, new Ring(0f, 0.44f, 0.44f), new Ring(0.14f, 0.44f, 0.44f));
-            }
-            for (var i = 0; i < 3; i++) mesh.Rod(f.At(from + 2.2f + i * 1.2f, 1.1f, 0.5f), f.At(from + 2.2f + i * 1.2f, 2.64f, 0.5f), 0.025f, Paint.Iron);
-        });
+                // Rows of bristles around an axle.
+                mesh.Rod(f.At(x, 0f, 0.5f), f.At(x, 2.64f, 0.5f), 0.05f, Paint.Iron, 6);
+                for (var i = 0; i < 18; i++)
+                    mesh.Box(Frame.Standing(f.At(x, 0f, 0.5f), i * 20f), -0.022f, 0.12f, 0.04f, 0.022f, 2.35f, i % 2 == 0 ? 0.43f : 0.37f, i % 3 == 0 ? 0xB8453Au : 0x2E5E8Cu);
+            });
+        }
+        mesh.At(Detail.Near, () => mesh.Box(f, from, 2.62f, 0.42f, to, 2.74f, 0.58f, Paint.SheetMetal));
+        for (var i = 0; i < 3; i++) mesh.Put(f, from + 1.5f + i * 0.68f, 0f, 0.36f, Models.Drum, i * 40f, true);
+        mesh.Put(f, from + 3.45f, 0f, 0.26f, Models.Tap, 0f, true);
+        mesh.Put(f, from + 4.8f, 0f, 0.28f, Models.ShopRack, 0f, true);
+        Fill(mesh, f, from + 4.8f, 0.28f, Models.SprayBottle, Models.Cleaner, Models.SprayBottle, Models.MotorOil, Models.Mouthwash);
+    }
+
+    /// <summary>Goods on the shelves of a rack, one kind after the other, with some already gone.</summary>
+    private static void Fill(MapMesh mesh, Frame f, float x, float z, params Model[] goods)
+    {
+        var n = 0;
+        foreach (var y in Models.RackShelves)
+        for (var i = 0; i < 6; i++, n++)
+            if (n % 7 != 4) mesh.Put(f, x - 0.8f + i * 0.32f, y, z - 0.02f, goods[n * 3 % goods.Length], n * 37 % 11 - 5f);
     }
 
     /// <summary>The other walls of the warehouse: pillars, a plinth and a row of high windows.</summary>
@@ -361,30 +411,38 @@ public sealed class Shed : IEstate
 
     private void Room(MapMesh mesh)
     {
-        var walls = _kind.Hall ? Paint.Shade(Paint.White, 0.9f) : Paint.White;
+        var dado = Deed.Trade switch { Trade.Laundry => Paint.WallSquares, Trade.Bar => Paint.CounterWood, _ => _kind.Hall ? Paint.GreyDado : Paint.GreenDado };
         for (var i = 1; i < _inner.Count; i++)
         {
             Vector2 a = _inner[i], b = _inner[(i + 1) % _inner.Count];
             var into = Ground(-Outline.OutOf(_inner, i));
-            mesh.Face(into, walls, true, Surface.Plain, Ground(a), Ground(b), Ground(b, Height), Ground(a, Height));
+            mesh.Face(into, InnerWall, true, Surface.Plain, Ground(a), Ground(b), Ground(b, Height), Ground(a, Height));
             // The lower part is painted, against dirt.
             Vector2 near = -Outline.OutOf(_inner, i) * 0.006f;
-            mesh.Face(into, Paint.Shade(_kind.Hall ? Paint.DarkStone : Paint.GreenShutter, 1.15f), Ground(a + near, Flat.Floor), Ground(b + near, Flat.Floor), Ground(b + near, 1.2f), Ground(a + near, 1.2f));
+            mesh.Face(into, dado, Ground(a + near, Flat.Floor), Ground(b + near, Flat.Floor), Ground(b + near, 1.2f), Ground(a + near, 1.2f));
+            Flat.Skirt(mesh, a, b, into);
         }
-        TownHouse.Cap(mesh, _inner, Height, Paint.Shade(Paint.White, 0.9f), false, true);
-        // Beams from wall to wall, and the joints of the concrete under them.
+        TownHouse.Cap(mesh, _inner, Height, _kind.Hall ? Paint.SheetMetal : Paint.RoomCeiling, false, true);
+        // Beams from wall to wall.
         for (var x = Left + 2f; x < Right - 0.5f; x += _kind.Hall ? 3.4f : 2.4f)
         {
             if (Reach(x) is not { } depth) continue;
-            mesh.Box(Front, x - 0.1f, Height - (_kind.Hall ? 0.35f : 0.2f), -depth, x + 0.1f, Height, -FrontWall, _kind.Hall ? Paint.Iron : Paint.Beam);
-            mesh.Face(Vector3.UnitY, Paint.Shade(Paint.Platform, 0.85f), At(x - 0.02f, FrontWall, 0.004f), At(x + 0.02f, FrontWall, 0.004f), At(x + 0.02f, depth, 0.004f), At(x - 0.02f, depth, 0.004f));
+            mesh.Box(Front, x - 0.1f, Height - (_kind.Hall ? 0.35f : 0.2f), -depth, x + 0.1f, Height, -FrontWall, _kind.Hall ? Paint.GreenMetal : Paint.RoomBeam);
         }
         foreach (var lamp in Lamps)
         {
-            var f = Frame.Standing(lamp);
-            mesh.Rod(f.At(0f, 0.1f), f.At(0f, 0.7f), 0.012f, Paint.Iron, 4);
-            mesh.Turned(f, Paint.LampGlass, 8, false, Surface.Lamp, new Ring(-0.1f, 0.08f, 0.08f), new Ring(-0.03f, 0.13f, 0.13f), new Ring(0.03f, 0.08f, 0.08f));
-            mesh.Turned(f, Paint.Iron, 10, false, new Ring(0f, 0.32f, 0.32f), new Ring(0.16f, 0.06f, 0.06f));
+            // As wide as the room allows, the way the street wall runs.
+            if (_kind.Hall)
+            {
+                var f = Front with { Origin = lamp with { Y = Height - Models.HangingLight.Space.Y } };
+                mesh.Put(f, 0f, 0f, 0f, Models.HangingLight, hung: true);
+                mesh.Turned(f, Paint.LampGlass, 10, false, Surface.Tube, new Ring(0.02f, 0.12f, 0.12f), new Ring(0.1f, 0.2f, 0.2f));
+                continue;
+            }
+            var bar = Front with { Origin = lamp };
+            foreach (var x in new[] { -0.6f, 0.6f }) mesh.Rod(bar.At(x, 0.05f), bar.At(x, Height - lamp.Y), 0.008f, Paint.Iron, 4);
+            mesh.Box(bar, -0.75f, 0f, -0.07f, 0.75f, 0.05f, 0.07f, Paint.SheetMetal);
+            foreach (var z in new[] { -0.045f, 0.015f }) mesh.Box(bar, -0.72f, -0.03f, z, 0.72f, 0f, z + 0.03f, Paint.LampGlass, surface: Surface.Tube);
         }
     }
 

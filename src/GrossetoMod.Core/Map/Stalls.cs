@@ -121,38 +121,38 @@ public static class Stalls
         switch (front.Shop)
         {
             case TownShops.Grocery:
-                Counter(mesh, f, Paint.Wood);
+                Counter(mesh, f, Paint.CounterWood);
                 Awning(mesh, f, 0x2F6B4F, Paint.White);
                 Sign(mesh, f, front.Shop);
                 Grocery(mesh, f);
                 break;
             case TownShops.Furniture:
-                Counter(mesh, f, Paint.DarkWood);
+                Counter(mesh, f, Paint.DarkCounter);
                 Awning(mesh, f, 0x7A2F28, Paint.White);
                 Sign(mesh, f, front.Shop);
                 Furniture(mesh, f);
                 break;
             // The services have a real sign on the wall: no awning, or nobody would see it.
             case TownShops.Barber:
-                Counter(mesh, f, 0xE4E0D4);
+                Counter(mesh, f, Paint.PaleCounter);
                 Barber(mesh, f);
                 break;
             case TownShops.Clothes:
-                Counter(mesh, f, Paint.Wood);
+                Counter(mesh, f, Paint.CounterWood);
                 Clothes(mesh, f);
                 break;
             case TownShops.Tattoo:
-                Counter(mesh, f, 0x2A2C33);
+                Counter(mesh, f, Paint.Shade(Paint.DarkCounter, 0.6f));
                 Tattoo(mesh, f);
                 break;
             case TownShops.Pawn:
-                Counter(mesh, f, Paint.DarkWood);
+                Counter(mesh, f, Paint.DarkCounter);
                 Awning(mesh, f, 0x22304A, 0xD8B04A);
                 Sign(mesh, f, front.Shop);
                 Pawn(mesh, f);
                 break;
             case TownShops.Paint:
-                Counter(mesh, f, Paint.Shade(0x9DA3A6, 0.9f));
+                Counter(mesh, f, Paint.SheetMetal);
                 PaintDesk(mesh, f);
                 break;
             default:
@@ -171,8 +171,9 @@ public static class Stalls
 
     private static void Counter(MapMesh mesh, Frame f, uint wood)
     {
-        mesh.Box(f, -Half, 0f, Back, Half, 0.94f, Front, wood, true);
-        mesh.Box(f, -Half - 0.05f, 0.94f, Back - 0.05f, Half + 0.05f, 1f, Front + 0.06f, Paint.Beam);
+        // A little into the ground: some streets lie lower.
+        mesh.Box(f, -Half, -0.06f, Back, Half, 0.94f, Front, wood, true);
+        mesh.Box(f, -Half - 0.05f, 0.94f, Back - 0.05f, Half + 0.05f, 1f, Front + 0.06f, Paint.Tray);
         mesh.At(Detail.Near, () =>
         {
             for (var i = 0; i < 4; i++)
@@ -204,58 +205,48 @@ public static class Stalls
         mesh.Turned(f.Moved(0f, 2.42f, 1.3f), Paint.LampGlass, 6, false, Surface.Lamp, new Ring(0f, 0.07f, 0.07f), new Ring(0.14f, 0.04f, 0.04f));
     }
 
+    /// <summary>Goods side by side on the counter, facing the customers.</summary>
+    private static void Row(MapMesh mesh, Frame f, float x, float step, float z, params Model[] goods)
+    {
+        for (var i = 0; i < goods.Length; i++) mesh.Put(f, x + i * step, 1f, z, goods[i]);
+    }
+
     private static void Grocery(MapMesh mesh, Frame f)
     {
-        var random = new Random(7);
-        var fruit = new uint[] { 0xB8322A, 0xD98A2B, 0x7E9E3A, 0xE0C23C };
         mesh.At(Detail.Near, () =>
         {
-            for (var i = 0; i < 4; i++)
-            {
-                var x = -1.2f + i * 0.46f;
-                Box(x, 1f, Back + 0.13f, fruit[i]);
-            }
-            // The scales, and jars for the cats.
-            mesh.Box(f, 0.75f, 1f, Back + 0.17f, 1.05f, 1.14f, Back + 0.43f, 0x9AA0A3);
-            mesh.Turned(f.Moved(0.9f, 1.14f, Back + 0.3f), 0xC9CED0, 8, false, new Ring(0f, 0.05f, 0.05f), new Ring(0.05f, 0.17f, 0.17f), new Ring(0.07f, 0.17f, 0.17f));
-            for (var i = 0; i < 2; i++) mesh.Turned(f.Moved(1.2f, 1f + i * 0.13f, Back + 0.35f), i == 0 ? 0xA83A32u : 0x2E5E8Cu, 8, false, new Ring(0f, 0.055f, 0.055f), new Ring(0.12f, 0.055f, 0.055f));
+            const float shelf = 1.015f;
+            for (var i = 0; i < 4; i++) Tray(-1.2f + i * 0.46f, 1f, Back + 0.1f);
+            for (var i = 0; i < 2; i++) mesh.Put(f, -1.08f + i * 0.17f, shelf, Back + 0.24f + i * 0.09f, Models.Banana, i * 35f - 10f);
+            for (var i = 0; i < 6; i++) mesh.Put(f, -0.66f + i % 3 * 0.12f, shelf, Back + 0.2f + i / 3 * 0.15f, Models.Chili, i * 50f);
+            for (var i = 0; i < 4; i++) mesh.Put(f, -0.17f + i % 2 * 0.18f, shelf, Back + 0.19f + i / 2 * 0.17f, Models.Donut, i * 20f);
+            for (var i = 0; i < 6; i++) mesh.Put(f, 0.27f + i % 3 * 0.12f, shelf, Back + 0.2f + i / 3 * 0.14f, i < 3 ? Models.EnergyDrink : Models.Cuke);
         });
+        // The till looks at whoever is behind the counter.
+        mesh.Put(f, 1.02f, 1f, Back + 0.24f, Models.Computer.Times(0.62f), 180f);
         // Crates close one end: the way in is on the other side.
-        mesh.Place(Prop.Crate, f.At(1.85f, 0f, 0.5f), 0f + Angle(f));
-        mesh.At(Detail.Near, () => Box(1.63f, 0.71f, 0.35f, fruit[1]));
+        mesh.Place(Prop.Crate, f.At(1.85f, 0f, 0.5f), Angle(f));
+        mesh.At(Detail.Near, () => Tray(1.64f, 0.7f, 0.33f));
+        for (var i = 0; i < 2; i++) mesh.Put(f, 1.77f + i * 0.17f, 0.715f, 0.46f + i * 0.09f, Models.Banana, 60f + i * 40f);
 
-        void Box(float x, float y, float z, uint color)
+        void Tray(float x, float y, float z)
         {
-            mesh.Box(f, x, y, z, x + 0.42f, y + 0.14f, z + 0.34f, Paint.Beam);
-            for (var i = 0; i < 6; i++)
-                mesh.Turned(f.Moved(x + 0.09f + i % 3 * 0.12f, y + 0.11f, z + 0.1f + i / 3 * 0.14f), Paint.Shade(color, 0.92f + random.Next(3) * 0.07f), 6, false,
-                    new Ring(0f, 0.035f, 0.035f), new Ring(0.045f, 0.06f, 0.06f), new Ring(0.1f, 0.03f, 0.03f));
+            const float w = 0.42f, d = 0.36f, side = 0.015f;
+            mesh.Box(f, x, y, z, x + w, y + side, z + d, Paint.Tray);
+            foreach (var z0 in new[] { z, z + d - side }) mesh.Box(f, x, y + side, z0, x + w, y + 0.09f, z0 + side, Paint.Tray);
+            foreach (var x0 in new[] { x, x + w - side }) mesh.Box(f, x0, y + side, z + side, x0 + side, y + 0.09f, z + d - side, Paint.Tray);
         }
     }
 
     private static void Furniture(MapMesh mesh, Frame f)
     {
-        // A wardrobe closes one end, a chair stands on the other side.
-        mesh.Box(f, 1.5f, 0f, 0.05f, 2.3f, 1.85f, 0.6f, Paint.Wood, true);
-        mesh.At(Detail.Near, () =>
-        {
-            foreach (var x in new[] { 1.54f, 1.91f }) mesh.Box(f, x, 0.08f, 0.6f, x + 0.35f, 1.78f, 0.625f, Paint.Shade(Paint.Wood, 1.15f), back: false);
-            foreach (var x in new[] { 1.85f, 1.93f }) mesh.Box(f, x, 0.9f, 0.625f, x + 0.02f, 1.02f, 0.65f, Paint.Bronze, back: false);
-            // On the counter: a lamp, a small chest of drawers, a picture.
-            mesh.Turned(f.Moved(-1f, 1f, Back + 0.25f), Paint.DarkWood, 8, false, new Ring(0f, 0.09f, 0.09f), new Ring(0.03f, 0.03f, 0.03f), new Ring(0.28f, 0.02f, 0.02f));
-            mesh.Turned(f.Moved(-1f, 1.26f, Back + 0.25f), 0xE8D6A8, 8, false, Surface.Lamp, new Ring(0f, 0.16f, 0.16f), new Ring(0.2f, 0.09f, 0.09f));
-            mesh.Box(f, 0.55f, 1f, Back + 0.13f, 1.05f, 1.42f, Back + 0.45f, Paint.Wood);
-            for (var i = 0; i < 3; i++) mesh.Box(f, 0.58f, 1.03f + i * 0.13f, Back + 0.45f, 1.02f, 1.14f + i * 0.13f, Back + 0.465f, Paint.Shade(Paint.Wood, 1.2f), back: false);
-        });
-        var chair = f.Moved(-1.95f, 0f, 0.55f);
-        mesh.Box(chair, -0.22f, 0.42f, -0.22f, 0.22f, 0.47f, 0.22f, Paint.Wood, true);
-        mesh.Box(chair, -0.22f, 0.47f, -0.22f, 0.22f, 0.95f, -0.18f, Paint.Shade(Paint.Wood, 1.1f), true);
-        mesh.At(Detail.Near, () =>
-        {
-            foreach (var x in new[] { -0.2f, 0.16f })
-            foreach (var z in new[] { -0.2f, 0.16f })
-                mesh.Box(chair, x, 0f, z, x + 0.04f, 0.42f, z + 0.04f, Paint.DarkWood);
-        });
+        // An armchair closes one end, a tall clock stands on the other side.
+        mesh.Put(f, 1.98f, 0f, 0.6f, Models.Armchair, -12f, true);
+        mesh.Put(f, -1.95f, 0f, 0.27f, Models.GrandfatherClock, 0f, true);
+        mesh.Put(f, -1f, 1f, Back + 0.27f, Models.TableLamp);
+        mesh.Put(f, -0.4f, 1f, Back + 0.28f, Models.Radio);
+        mesh.Put(f, 0.55f, 1f, Back + 0.2f, Models.Millie.Times(0.32f));
+        mesh.Put(f, 1.1f, 1f, Back + 0.24f, Models.WallClock);
     }
 
     /// <summary>The striped pole, the chair, and what is needed for a shave.</summary>
@@ -268,141 +259,120 @@ public static class Stalls
         var stripes = new uint[] { 0xB8322A, 0xF4F2EA, 0x2A4F9A, 0xF4F2EA };
         for (var i = 0; i < 12; i++) mesh.Turned(pole.Moved(0f, 0.88f + i * 0.07f), stripes[i % 4], 10, false, new Ring(0f, 0.08f, 0.08f), new Ring(0.07f, 0.08f, 0.08f));
         mesh.Turned(pole.Moved(0f, 1.72f), 0xC8A24A, 10, false, new Ring(0f, 0.1f, 0.1f), new Ring(0.07f, 0.1f, 0.1f), new Ring(0.16f, 0.03f, 0.03f));
-        var chair = f.Moved(1.95f, 0f, 0.65f);
-        mesh.Turned(chair, 0x9AA0A3, 12, true, new Ring(0f, 0.28f, 0.28f), new Ring(0.05f, 0.28f, 0.28f), new Ring(0.08f, 0.07f, 0.07f), new Ring(0.42f, 0.07f, 0.07f));
-        mesh.Box(chair, -0.27f, 0.42f, -0.25f, 0.27f, 0.55f, 0.27f, 0x7A1F22, true);
-        mesh.Box(chair, -0.25f, 0.55f, -0.27f, 0.25f, 1.15f, -0.17f, 0x7A1F22, true);
+        mesh.Put(f, 1.95f, 0f, 0.7f, Models.BarberChair, 0f, true);
         mesh.At(Detail.Near, () =>
         {
-            mesh.Box(chair, -0.13f, 1.18f, -0.26f, 0.13f, 1.34f, -0.18f, 0x7A1F22);
-            foreach (var x in new[] { -0.33f, 0.27f }) mesh.Box(chair, x, 0.7f, -0.2f, x + 0.06f, 0.75f, 0.2f, 0x9AA0A3);
-            foreach (var x in new[] { -0.31f, 0.29f }) mesh.Box(chair, x, 0.5f, 0.1f, x + 0.03f, 0.7f, 0.14f, 0x9AA0A3);
-            // On the counter: a mirror, bottles, folded towels.
-            mesh.Box(f, -1.1f, 1f, Back + 0.2f, -0.7f, 1.04f, Back + 0.32f, Paint.DarkWood);
-            mesh.Box(f, -1.1f, 1.04f, Back + 0.24f, -0.7f, 1.5f, Back + 0.28f, Paint.DarkWood);
-            mesh.Box(f, -1.06f, 1.08f, Back + 0.28f, -0.74f, 1.46f, Back + 0.285f, 0xC4D4DA, back: false);
-            var tonics = new uint[] { 0x2E7D5B, 0xB06A24, 0x2F6FA8 };
-            for (var i = 0; i < 3; i++) mesh.Turned(f.Moved(0.55f + i * 0.13f, 1f, Back + 0.3f), tonics[i], 8, false, new Ring(0f, 0.045f, 0.045f), new Ring(0.14f, 0.045f, 0.045f), new Ring(0.17f, 0.016f, 0.016f), new Ring(0.22f, 0.016f, 0.016f));
+            // A mirror on its foot, and folded towels.
+            mesh.Box(f, -1.15f, 1f, Back + 0.2f, -0.75f, 1.04f, Back + 0.32f, Paint.DarkCounter);
+            mesh.Box(f, -1.15f, 1.04f, Back + 0.24f, -0.75f, 1.5f, Back + 0.28f, Paint.DarkCounter);
+            mesh.Box(f, -1.11f, 1.08f, Back + 0.28f, -0.79f, 1.46f, Back + 0.285f, 0xC4D4DA, back: false);
             for (var i = 0; i < 3; i++) mesh.Box(f, 0.95f, 1f + i * 0.05f, Back + 0.12f, 1.25f, 1.045f + i * 0.05f, Back + 0.4f, i == 1 ? 0xBFD4E2u : 0xF4F2EAu);
         });
+        Row(mesh, f, -0.55f, 0.16f, Back + 0.26f, Models.Mouthwash, Models.Mouthwash, Models.SprayBottle, Models.FluMedicine, Models.Iodine);
     }
 
-    /// <summary>A rail with clothes on hangers, and shirts folded on the counter.</summary>
+    /// <summary>A rail with shirts on it, and caps and parcels on the counter.</summary>
     private static void Clothes(MapMesh mesh, Frame f)
     {
-        var cloth = new uint[] { 0x7A2F28, 0x2F4A6B, 0xD8C9A2, 0x3F6A4A, 0x4A4A52, 0xB98A3A };
         const float left = 1.55f, right = 2.35f, deep = 0.45f, high = 1.6f;
         foreach (var x in new[] { left, right - 0.04f }) mesh.Box(f, x, 0f, deep - 0.02f, x + 0.04f, high, deep + 0.02f, Paint.Iron, true);
         mesh.Box(f, left, high, deep - 0.02f, right, high + 0.04f, deep + 0.02f, Paint.Iron);
-        for (var i = 0; i < 6; i++)
-        {
-            var x = left + 0.1f + i * 0.105f;
-            mesh.Box(f, x, high - 0.75f - i % 3 * 0.12f, deep - 0.22f, x + 0.06f, high - 0.08f, deep + 0.22f, cloth[i]);
-        }
+        for (var i = 0; i < 8; i++) mesh.Put(f, left + 0.1f + i * 0.085f, high - 0.54f, deep, Models.Shirt, i % 3 * 4f - 4f, hung: true);
         mesh.At(Detail.Near, () =>
         {
             foreach (var x in new[] { left, right - 0.04f }) mesh.Box(f, x, 0f, deep - 0.25f, x + 0.04f, 0.04f, deep + 0.25f, Paint.Iron);
-            for (var pile = 0; pile < 3; pile++)
-                for (var i = 0; i < 4 - pile; i++) mesh.Box(f, -1.2f + pile * 0.42f, 1f + i * 0.055f, Back + 0.1f, -0.88f + pile * 0.42f, 1.05f + i * 0.055f, Back + 0.42f, cloth[(pile + i) % 6]);
-            // Two hats at the end of the counter.
-            foreach (var (x, color) in new[] { (0.75f, 0xB08D57u), (1.12f, 0x3A322Cu) })
-                mesh.Turned(f.Moved(x, 1f, Back + 0.27f), color, 10, false, new Ring(0f, 0.17f, 0.17f), new Ring(0.015f, 0.17f, 0.17f), new Ring(0.02f, 0.1f, 0.1f), new Ring(0.12f, 0.085f, 0.085f));
         });
+        Row(mesh, f, -1.15f, 0.26f, Back + 0.24f, Models.Parcel, Models.Parcel, Models.Parcel);
+        mesh.Put(f, -1.02f, 1f + Models.Parcel.Space.Y, Back + 0.24f, Models.Parcel, 8f);
+        mesh.Put(f, 0f, 1f, Back + 0.27f, Models.Cap, 90f);
+        mesh.Put(f, 0.5f, 1f, Back + 0.27f, Models.Cap, -75f);
+        mesh.Put(f, 1.08f, 1f, Back + 0.24f, Models.Computer.Times(0.55f), 180f);
     }
 
     /// <summary>Drawings on a board, ink, and a stool for whoever is brave.</summary>
     private static void Tattoo(MapMesh mesh, Frame f)
     {
-        var stool = f.Moved(1.95f, 0f, 0.6f);
-        mesh.Turned(stool, Paint.Iron, 10, true, new Ring(0f, 0.2f, 0.2f), new Ring(0.04f, 0.2f, 0.2f), new Ring(0.06f, 0.03f, 0.03f), new Ring(0.5f, 0.03f, 0.03f));
-        mesh.Turned(stool.Moved(0f, 0.5f), 0x1E1F24, 12, true, new Ring(0f, 0.2f, 0.2f), new Ring(0.09f, 0.2f, 0.2f));
+        mesh.Put(f, 1.78f, -0.05f, 0.5f, Models.HazardBin, 0f, true);
+        mesh.Put(f, 2.2f, -0.05f, 0.45f, Models.GasBottle, 20f, true);
         mesh.At(Detail.Near, () =>
         {
-            mesh.Box(f, -1.2f, 1f, Back + 0.18f, -0.5f, 1.45f, Back + 0.22f, Paint.DarkWood);
+            mesh.Box(f, -1.2f, 1f, Back + 0.18f, -0.5f, 1.45f, Back + 0.22f, Paint.DarkCounter);
             for (var i = 0; i < 6; i++)
             {
                 var (x, y) = (-1.16f + i % 3 * 0.22f, 1.04f + i / 3 * 0.2f);
                 mesh.Box(f, x, y, Back + 0.22f, x + 0.18f, y + 0.17f, Back + 0.225f, 0xEFE8D6, back: false);
                 mesh.Box(f, x + 0.05f, y + 0.04f, Back + 0.225f, x + 0.13f, y + 0.13f, Back + 0.229f, i % 2 == 0 ? 0x23252Cu : 0x8A2330u, back: false);
             }
-            var inks = new uint[] { 0x15161A, 0xA3222A, 0x24508F, 0x2F7A4A };
-            for (var i = 0; i < 4; i++) mesh.Turned(f.Moved(0.45f + i * 0.11f, 1f, Back + 0.3f), inks[i], 8, false, new Ring(0f, 0.035f, 0.035f), new Ring(0.1f, 0.035f, 0.035f), new Ring(0.13f, 0.012f, 0.012f));
-            mesh.Box(f, 1f, 1f, Back + 0.17f, 1.25f, 1.09f, Back + 0.37f, 0x8C9094);
-            mesh.Box(f, 1.03f, 1.02f, Back + 0.37f, 1.1f, 1.07f, Back + 0.375f, 0xC0392B, back: false);
         });
+        mesh.Put(f, -0.25f, 1f, Back + 0.27f, Models.Radio);
+        Row(mesh, f, 0.1f, 0.13f, Back + 0.27f, Models.Iodine, Models.FluMedicine, Models.Iodine, Models.Acid, Models.SprayPaint, Models.SprayPaint);
+        mesh.Put(f, 1.1f, 1f, Back + 0.27f, Models.Mug, 30f);
     }
 
     /// <summary>What other people could not keep.</summary>
     private static void Pawn(MapMesh mesh, Frame f)
     {
-        // An old television on a chest closes one end.
-        mesh.Box(f, 1.55f, 0f, 0.15f, 2.25f, 0.6f, 0.65f, Paint.Wood, true);
-        mesh.Box(f, 1.62f, 0.6f, 0.18f, 2.18f, 1.05f, 0.6f, 0x2A2B2E, true);
+        // A television on a chest closes one end.
+        mesh.Box(f, 1.5f, 0f, 0.15f, 2.3f, 0.6f, 0.65f, Paint.CounterWood, true);
+        mesh.At(Detail.Near, () => mesh.Box(f, 1.55f, 0.08f, 0.65f, 2.25f, 0.52f, 0.665f, Paint.DarkCounter, back: false));
+        mesh.Put(f, 1.9f, 0.6f, 0.4f, Models.Television.Times(0.58f), 0f, true);
         mesh.At(Detail.Near, () =>
         {
-            mesh.Box(f, 1.67f, 0.66f, 0.6f, 2.05f, 1f, 0.61f, 0x4E5B57, back: false);
-            foreach (var y in new[] { 0.72f, 0.84f }) mesh.Box(f, 2.09f, y, 0.6f, 2.14f, y + 0.05f, 0.625f, 0xB9BEC1, back: false);
-            mesh.Box(f, 1.58f, 0.08f, 0.65f, 2.22f, 0.52f, 0.665f, Paint.Shade(Paint.Wood, 1.15f), back: false);
             // A tray of rings and watches on dark velvet.
-            mesh.Box(f, -0.35f, 1f, Back + 0.12f, 0.35f, 1.04f, Back + 0.46f, Paint.DarkWood);
+            mesh.Box(f, -0.35f, 1f, Back + 0.12f, 0.35f, 1.04f, Back + 0.46f, Paint.DarkCounter);
             mesh.Face(Vector3.UnitY, 0x3A1420, f.At(-0.32f, 1.042f, Back + 0.15f), f.At(0.32f, 1.042f, Back + 0.15f), f.At(0.32f, 1.042f, Back + 0.43f), f.At(-0.32f, 1.042f, Back + 0.43f));
             for (var i = 0; i < 10; i++)
                 mesh.Turned(f.Moved(-0.26f + i % 5 * 0.13f, 1.042f, Back + 0.22f + i / 5 * 0.14f), i % 3 == 1 ? 0xC9CED0u : 0xD8B04Au, 8, false, new Ring(0f, 0.035f, 0.035f), new Ring(0.018f, 0.035f, 0.035f), new Ring(0.02f, 0.02f, 0.02f));
-            // A mantel clock, a radio and the scales for the gold.
-            mesh.Box(f, -1.2f, 1f, Back + 0.15f, -0.85f, 1.06f, Back + 0.4f, Paint.DarkWood);
-            mesh.Box(f, -1.15f, 1.06f, Back + 0.18f, -0.9f, 1.42f, Back + 0.36f, Paint.Wood);
-            mesh.Box(f, -1.11f, 1.18f, Back + 0.36f, -0.94f, 1.35f, Back + 0.365f, 0xEFE8D6, back: false);
-            mesh.Box(f, -1.03f, 1.26f, Back + 0.365f, -1.02f, 1.33f, Back + 0.368f, 0x1C1D20, back: false);
-            mesh.Box(f, -1.03f, 1.26f, Back + 0.365f, -0.97f, 1.27f, Back + 0.368f, 0x1C1D20, back: false);
-            mesh.Box(f, 0.5f, 1f, Back + 0.15f, 0.85f, 1.2f, Back + 0.35f, 0x7A2F28);
-            mesh.Box(f, 0.53f, 1.04f, Back + 0.35f, 0.68f, 1.16f, Back + 0.355f, 0xD8C9A2, back: false);
-            mesh.Box(f, 0.72f, 1.07f, Back + 0.35f, 0.81f, 1.13f, Back + 0.36f, 0xB9BEC1, back: false);
-            var scales = f.Moved(1.1f, 1f, Back + 0.27f);
-            mesh.Turned(scales, 0xC8A24A, 10, false, new Ring(0f, 0.08f, 0.08f), new Ring(0.02f, 0.08f, 0.08f), new Ring(0.03f, 0.012f, 0.012f), new Ring(0.3f, 0.012f, 0.012f));
-            mesh.Box(scales, -0.15f, 0.27f, -0.008f, 0.15f, 0.285f, 0.008f, 0xC8A24A);
-            foreach (var x in new[] { -0.14f, 0.14f }) mesh.Turned(scales.Moved(x, 0.1f), 0xC8A24A, 8, false, new Ring(0f, 0.03f, 0.03f), new Ring(0.02f, 0.06f, 0.06f));
         });
+        mesh.Put(f, -1f, 1f, Back + 0.28f, Models.Skateboard.Times(0.8f), 45f);
+        mesh.Put(f, -0.56f, 1f, Back + 0.2f, Models.WallClock.Times(0.8f));
+        mesh.Put(f, 0.6f, 1f, Back + 0.27f, Models.Radio);
+        for (var i = 0; i < 3; i++) mesh.Put(f, 0.86f + i * 0.1f, 1f, Back + 0.27f, Models.GoldBar);
+        mesh.Put(f, 1.25f, 1f, Back + 0.27f, Models.Flashlight);
     }
 
-    /// <summary>A colour chart, a spray gun and a mug that was white once.</summary>
-    private static void PaintDesk(MapMesh mesh, Frame f) => mesh.At(Detail.Near, () =>
+    /// <summary>A colour chart, tins and cans, and a mug.</summary>
+    private static void PaintDesk(MapMesh mesh, Frame f)
     {
-        var colors = new uint[] { 0xB8322A, 0xD98A2B, 0xE0C23C, 0x3F7A4A, 0x2F6FA8, 0x6B3F8A };
-        mesh.Box(f, -1.15f, 1f, Back + 0.12f, -0.45f, 1.015f, Back + 0.46f, 0xF4F2EA);
-        for (var i = 0; i < 6; i++) mesh.Box(f, -1.11f + i % 3 * 0.22f, 1.015f, Back + 0.15f + i / 3 * 0.15f, -0.93f + i % 3 * 0.22f, 1.02f, Back + 0.27f + i / 3 * 0.15f, colors[i]);
-        mesh.Turned(f.Moved(0.75f, 1f, Back + 0.27f), 0xB9BEC1, 10, false, new Ring(0f, 0.06f, 0.06f), new Ring(0.14f, 0.06f, 0.06f), new Ring(0.16f, 0.03f, 0.03f), new Ring(0.2f, 0.03f, 0.03f));
-        mesh.Box(f, 0.7f, 1.2f, Back + 0.24f, 0.96f, 1.26f, Back + 0.3f, 0x6E7478);
-        mesh.Box(f, 0.9f, 1.05f, Back + 0.25f, 0.95f, 1.2f, Back + 0.29f, 0x6E7478);
-        mesh.Turned(f.Moved(1.2f, 1f, Back + 0.3f), 0xD9D3C2, 10, false, new Ring(0f, 0.04f, 0.04f), new Ring(0.1f, 0.045f, 0.045f));
-    });
+        mesh.At(Detail.Near, () =>
+        {
+            var colors = new uint[] { 0xB8322A, 0xD98A2B, 0xE0C23C, 0x3F7A4A, 0x2F6FA8, 0x6B3F8A };
+            mesh.Box(f, -1.15f, 1f, Back + 0.12f, -0.45f, 1.015f, Back + 0.46f, 0xF4F2EA);
+            for (var i = 0; i < 6; i++) mesh.Box(f, -1.11f + i % 3 * 0.22f, 1.015f, Back + 0.15f + i / 3 * 0.15f, -0.93f + i % 3 * 0.22f, 1.02f, Back + 0.27f + i / 3 * 0.15f, colors[i]);
+        });
+        Row(mesh, f, -0.2f, 0.15f, Back + 0.27f, Models.SprayPaint, Models.SprayPaint, Models.SprayPaint, Models.MotorOil, Models.MotorOil);
+        mesh.Put(f, 1.15f, 1f, Back + 0.3f, Models.Mug, 30f);
+    }
 
     /// <summary>A folding table under a lamp, that can disappear in a minute.</summary>
     private static void Market(MapMesh mesh, Frame f)
     {
-        const float half = 0.95f, back = 1.35f, front = 1.81f, top = 0.8f;
-        mesh.Box(f, -half, top, back, half, top + 0.04f, front, 0x6E7478);
-        mesh.Block(f.At(-half, 0f, front), f.At(half, 0f, front), f.At(half, top, front));
-        mesh.Block(f.At(-half, 0f, front), f.At(half, top, front), f.At(-half, top, front));
+        const float half = 0.95f, back = 1.35f, front = 1.81f, top = 0.84f;
+        mesh.Box(f, -half, top - 0.04f, back, half, top, front, Paint.SheetMetal);
+        mesh.Block(f.At(-half, 0f, front), f.At(half, 0f, front), f.At(half, top - 0.04f, front));
+        mesh.Block(f.At(-half, 0f, front), f.At(half, top - 0.04f, front), f.At(-half, top - 0.04f, front));
         // For whoever walks: a full box, seen by nobody.
-        var solid = new MapMesh();
-        solid.Box(f, -half, 0f, back, half, top + 0.04f, front, 0, true);
-        for (var i = 0; i < solid.Solid.Count; i += 3) mesh.Block(solid.Solid[i], solid.Solid[i + 1], solid.Solid[i + 2]);
+        mesh.BlockBox(f, -half, 0f, back, half, top, front);
         // A dark cloth down to the ground, with a piece of cardboard for a sign.
-        mesh.Box(f, -half + 0.03f, 0.03f, front - 0.05f, half - 0.03f, top, front - 0.02f, 0x2A2C33);
+        mesh.Box(f, -half + 0.03f, 0.03f, front - 0.05f, half - 0.03f, top - 0.04f, front - 0.02f, 0x2A2C33);
         mesh.Print("shop market", f, 0.5f, 0.38f, -0.5f, 0.38f + 1f / Ads.SignShape, front + 0.005f);
         mesh.At(Detail.Near, () =>
         {
-            foreach (var x in new[] { -half + 0.03f, half - 0.07f }) mesh.Box(f, x, 0f, back + 0.02f, x + 0.04f, top, back + 0.06f, Paint.Iron);
-            // Boxes without a name, a gold bar, a camping lamp.
-            mesh.Box(f, -0.85f, top + 0.04f, back + 0.08f, -0.5f, top + 0.26f, back + 0.36f, 0x8A6A48);
-            mesh.Box(f, -0.8f, top + 0.26f, back + 0.1f, -0.55f, top + 0.4f, back + 0.32f, 0x7A5C3E);
-            mesh.Box(f, -0.35f, top + 0.04f, back + 0.13f, -0.12f, top + 0.12f, back + 0.25f, 0xC09A2B);
-            mesh.Box(f, 0.05f, top + 0.04f, back + 0.08f, 0.4f, top + 0.09f, back + 0.33f, 0x3D4A50);
-            mesh.Turned(f.Moved(0.72f, top + 0.04f, back + 0.2f), Paint.Iron, 8, false, new Ring(0f, 0.08f, 0.08f), new Ring(0.05f, 0.08f, 0.08f));
-            mesh.Turned(f.Moved(0.72f, top + 0.09f, back + 0.2f), Paint.LampGlass, 8, false, Surface.Lamp, new Ring(0f, 0.055f, 0.055f), new Ring(0.15f, 0.055f, 0.055f));
-            mesh.Turned(f.Moved(0.72f, top + 0.24f, back + 0.2f), Paint.Iron, 8, false, new Ring(0f, 0.075f, 0.075f), new Ring(0.05f, 0.02f, 0.02f));
+            foreach (var x in new[] { -half + 0.03f, half - 0.07f }) mesh.Box(f, x, 0f, back + 0.02f, x + 0.04f, top - 0.04f, back + 0.06f, Paint.Iron);
+            // A camping lamp.
+            mesh.Turned(f.Moved(0.75f, top, back + 0.2f), Paint.Iron, 8, false, new Ring(0f, 0.08f, 0.08f), new Ring(0.05f, 0.08f, 0.08f));
+            mesh.Turned(f.Moved(0.75f, top + 0.05f, back + 0.2f), Paint.LampGlass, 8, false, Surface.Lamp, new Ring(0f, 0.055f, 0.055f), new Ring(0.15f, 0.055f, 0.055f));
+            mesh.Turned(f.Moved(0.75f, top + 0.2f, back + 0.2f), Paint.Iron, 8, false, new Ring(0f, 0.075f, 0.075f), new Ring(0.05f, 0.02f, 0.02f));
         });
-        mesh.Light(f.At(0.72f, 1.25f, back + 0.23f));
+        // Parcels without a name, and what nobody asks about.
+        mesh.Put(f, -0.78f, top, back + 0.2f, Models.Parcel, 4f);
+        mesh.Put(f, -0.5f, top, back + 0.2f, Models.Parcel, -6f);
+        mesh.Put(f, -0.65f, top + Models.Parcel.Space.Y, back + 0.2f, Models.Parcel, 15f);
+        for (var i = 0; i < 2; i++) mesh.Put(f, -0.25f + i * 0.1f, top, back + 0.22f, Models.GoldBar);
+        mesh.Put(f, 0.07f, top, back + 0.22f, Models.Trimmers);
+        mesh.Put(f, 0.27f, top, back + 0.22f, Models.Flashlight);
+        mesh.Put(f, 0.45f, top, back + 0.22f, Models.Jar);
+        mesh.Light(f.At(0.75f, 1.25f, back + 0.23f));
         mesh.Place(Prop.Crate, f.At(1.55f, 0f, 0.42f), Angle(f) + 6f);
         mesh.Place(Prop.GarbageBag, f.At(2.25f, 0f, 0.4f), 40f);
     }

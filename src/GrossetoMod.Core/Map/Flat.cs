@@ -52,6 +52,7 @@ public sealed class Flat : IEstate
     public Vector3 Middle => At(3.5f, 4.4f);
     public (int X, int Y, int Degrees)? Counter => null;
     public float LampRange => 7.5f;
+    public bool White => false;
     public IReadOnlyList<Vector3> Idle => Array.Empty<Vector3>();
     public IReadOnlyList<Vector3> Docks => Array.Empty<Vector3>();
 
@@ -84,27 +85,30 @@ public sealed class Flat : IEstate
 
         var door = new Hole(DoorAt - DoorWidth / 2f, 0f, DoorAt + DoorWidth / 2f, Floor + DoorHeight);
         Facade street = Facade.Over(mesh, _outline, 0), yard = Facade.Over(mesh, _outline, 2);
-        Outside(street, style, door, Window(5.4f));
-        Outside(yard, style, null, Window(yard.Width / 2f));
+        Outside(street, style, door, Paint.RoomWall, Window(5.4f));
+        Outside(yard, style, null, Paint.FloralPaper, Window(yard.Width / 2f));
         street.Band(Arch.Flat, DoorAt, 0f, Floor + DoorHeight, DoorWidth, 0.16f, 0.08f, style.Trim);
         street.Slab(door.X0 - 0.1f, 0f, door.X1 + 0.1f, Floor, 0.12f, Paint.Shade(style.Trim, 0.9f));
         mesh.At(Detail.Far, () => street.Rect(door.X0, 0f, door.X1, door.Y1, 0.02f, Paint.Wood));
         mesh.At(Detail.Near, () => TownHouse.Lantern(street, 3.35f, 2.35f));
 
-        TownHouse.Cap(mesh, _outline, Floor, Paint.Cotto, true, true);
+        mesh.Along = Front.Right;
+        TownHouse.Cap(mesh, _outline, Floor, Paint.FloorBoards, true, true);
+        mesh.Along = default;
         mesh.At(Detail.Near, () => Rooms(mesh));
         Partition(mesh);
         Kitchen(mesh);
+        Furnish(mesh, yard.Frame.At(yard.Width / 2f, 0f));
     }
 
     private static Hole Window(float center) => new(center - WindowWidth / 2f, WindowBottom, center + WindowWidth / 2f, WindowTop);
 
     /// <summary>A wall one can see through, drawn on both sides.</summary>
-    internal static void Outside(Facade wall, HouseStyle style, Hole? door, params Hole[] windows)
+    internal static void Outside(Facade wall, HouseStyle style, Hole? door, uint inside, params Hole[] windows)
     {
         var mesh = wall.Mesh;
         var holes = door is { } d ? windows.Append(d).ToArray() : windows;
-        Pierced(mesh, wall.Frame, 0f, wall.Width, style.GroundHeight, WallThickness, style.Wall, Paint.White, holes);
+        Pierced(mesh, wall.Frame, 0f, wall.Width, style.GroundHeight, WallThickness, style.Wall, inside, holes);
         wall.Slab(0f, style.GroundHeight - 0.08f, wall.Width, style.GroundHeight + 0.06f, 0.07f, style.Trim);
         // The plinth stops at the door.
         var x = 0f;
@@ -171,66 +175,91 @@ public sealed class Flat : IEstate
         foreach (var side in new[] { 1, 3 })
         {
             Vector2 a = _inner[side], b = _inner[(side + 1) % 4];
-            mesh.Face(Ground(-Outline.OutOf(_inner, side)), Paint.White, true, Surface.Plain, Ground(a), Ground(b), Ground(b, Ceiling), Ground(a, Ceiling));
+            // The bedroom, behind the partition, has its wallpaper.
+            float Depth(Vector2 p) => Vector2.Dot(p - _corner, _inwards);
+            var split = Vector2.Lerp(a, b, (PartitionAt + PartitionThickness / 2f - Depth(a)) / (Depth(b) - Depth(a)));
+            foreach (var (from, to) in new[] { (a, split), (split, b) })
+            {
+                var into = Ground(-Outline.OutOf(_inner, side));
+                mesh.Face(into, Depth((from + to) / 2f) < PartitionAt ? Paint.RoomWall : Paint.FloralPaper, true, Surface.Plain, Ground(from), Ground(to), Ground(to, Ceiling), Ground(from, Ceiling));
+                Skirt(mesh, from, to, into);
+            }
         }
-        TownHouse.Cap(mesh, _inner, Ceiling, Paint.Shade(Paint.White, 0.95f), false, true);
-        foreach (var (x, y) in Tiles)
-        {
-            // Terracotta in squares of a metre.
-            if ((x / 2 + y / 2) % 2 == 0) continue;
-            float u = TilesFrom + x * TileSize, v = y * TileSize;
-            mesh.Face(Vector3.UnitY, Paint.Shade(Paint.Cotto, 0.93f), At(u, v, 0.004f), At(u + TileSize, v, 0.004f), At(u + TileSize, v + TileSize, 0.004f), At(u, v + TileSize, 0.004f));
-        }
+        TownHouse.Cap(mesh, _inner, Ceiling, Paint.RoomCeiling, false, true);
         for (var v = 1.1f; v < Depth - 0.3f; v += 1.2f)
         {
             if (Math.Abs(v - PartitionAt) < 0.3f) continue;
             var (left, right) = Span(v);
-            mesh.Box(Front, left, Ceiling - 0.16f, -v - 0.09f, right, Ceiling, -v + 0.09f, Paint.Beam);
+            mesh.Box(Front, left, Ceiling - 0.16f, -v - 0.09f, right, Ceiling, -v + 0.09f, Paint.RoomBeam);
         }
         foreach (var lamp in Lamps)
         {
-            var f = Frame.Standing(lamp);
-            mesh.Rod(f.At(0f, 0.12f), f.At(0f, Ceiling - Floor - 2.45f), 0.012f, Paint.Iron, 4);
-            mesh.Turned(f, Paint.LampGlass, 8, false, Surface.Lamp, new Ring(-0.1f, 0.06f, 0.06f), new Ring(-0.03f, 0.1f, 0.1f), new Ring(0.03f, 0.06f, 0.06f));
-            mesh.Turned(f, Paint.GreenShutter, 10, false, new Ring(0f, 0.24f, 0.24f), new Ring(0.13f, 0.05f, 0.05f));
+            // A fan in each room, with the light under it.
+            var f = Frame.Standing(lamp) with { Origin = new Vector3(lamp.X, Ceiling - Models.Fan.Space.Y, lamp.Z) };
+            mesh.Put(f, 0f, 0f, 0f, Models.Fan, 20f, hung: true);
+            mesh.Turned(f, Paint.LampGlass, 10, false, Surface.Tube, new Ring(-0.07f, 0.05f, 0.05f), new Ring(-0.04f, 0.1f, 0.1f), new Ring(0.01f, 0.11f, 0.11f));
         }
+    }
+
+    /// <summary>The board at the foot of a wall.</summary>
+    internal static void Skirt(MapMesh mesh, Vector2 a, Vector2 b, Vector3 into)
+    {
+        var f = new Frame(Ground(a, Floor), Ground(Vector2.Normalize(b - a)), Vector3.UnitY, into);
+        mesh.Box(f, 0f, 0f, 0f, (b - a).Length(), 0.1f, 0.018f, Paint.Skirting, back: false);
     }
 
     private void Partition(MapMesh mesh)
     {
         var (left, right) = Span(PartitionAt);
         var middle = (left + right) / 2f;
-        Pierced(mesh, Front.Moved(0f, 0f, -PartitionAt), left - 0.1f, right + 0.1f, Ceiling, PartitionThickness, Paint.White, Paint.White, new Hole(middle - ArchWidth / 2f, 0f, middle + ArchWidth / 2f, 2.4f));
+        Pierced(mesh, Front.Moved(0f, 0f, -PartitionAt), left - 0.1f, right + 0.1f, Ceiling, PartitionThickness, Paint.RoomWall, Paint.FloralPaper, new Hole(middle - ArchWidth / 2f, 0f, middle + ArchWidth / 2f, 2.4f));
         mesh.At(Detail.Near, () =>
         {
-            foreach (var side in new[] { middle - ArchWidth / 2f - 0.1f, middle + ArchWidth / 2f }) mesh.Box(Front, side, Floor, -PartitionAt - PartitionThickness - 0.03f, side + 0.1f, 2.4f, -PartitionAt + 0.03f, Paint.Wood);
-            mesh.Box(Front, middle - ArchWidth / 2f - 0.1f, 2.4f, -PartitionAt - PartitionThickness - 0.03f, middle + ArchWidth / 2f + 0.1f, 2.52f, -PartitionAt + 0.03f, Paint.Wood);
+            foreach (var side in new[] { middle - ArchWidth / 2f - 0.1f, middle + ArchWidth / 2f }) mesh.Box(Front, side, Floor, -PartitionAt - PartitionThickness - 0.03f, side + 0.1f, 2.4f, -PartitionAt + 0.03f, Paint.RoomBeam);
+            mesh.Box(Front, middle - ArchWidth / 2f - 0.1f, 2.4f, -PartitionAt - PartitionThickness - 0.03f, middle + ArchWidth / 2f + 0.1f, 2.52f, -PartitionAt + 0.03f, Paint.RoomBeam);
         });
     }
 
     /// <summary>Against the wall on the right. For show: the game's own appliances go on the tiles.</summary>
     private void Kitchen(MapMesh mesh)
     {
-        var f = RightWall;
-        const float x0 = CounterFrom, x1 = CounterTo, top = Floor + 0.88f;
-        mesh.Box(f, x0, 0f, 0f, x1, top, CounterDepth - 0.04f, Paint.GreenShutter, true, false);
-        mesh.Box(f, x0 - 0.02f, top, 0f, x1 + 0.02f, top + 0.05f, CounterDepth, Paint.Marble, true, false);
-        mesh.At(Detail.Near, () =>
+        const float middle = (CounterFrom + CounterTo) / 2f, wide = CounterTo - CounterFrom;
+        var f = RightWall.Moved(0f, Floor);
+        var bench = Models.KitchenBench.Times(0.97f);
+        // A finger into the wall, so that it does not reach the squares.
+        mesh.Put(f, middle, 0f, bench.Space.Z / 2f - 0.03f, bench);
+        mesh.BlockBox(f, CounterFrom, 0f, 0f, CounterTo, bench.Space.Y, CounterDepth);
+        var cabinets = Models.KitchenCabinets.Times(0.75f);
+        foreach (var side in new[] { -1f, 1f }) mesh.Put(f, middle + side * cabinets.Space.X / 2f, 1.6f, cabinets.Space.Z / 2f, cabinets, hung: true);
+        mesh.Put(f, CounterFrom + 0.3f, bench.Space.Y, 0.26f, Models.Mug, 40f);
+        mesh.Put(f, CounterTo - 0.3f, bench.Space.Y, 0.24f, Models.Jar);
+        mesh.Put(f, CounterTo - 0.5f, bench.Space.Y, 0.22f, Models.Cleaner);
+        // White tiles between the bench and the cabinets.
+        mesh.At(Detail.Near, () => mesh.Box(f, middle - wide / 2f, 0.86f, 0f, middle + wide / 2f, 1.6f, 0.012f, Paint.WallSquares, back: false));
+    }
+
+    /// <summary>What hangs on the walls: the floor is left to the player.</summary>
+    private void Furnish(MapMesh mesh, Vector3 yardWindow)
+    {
+        // Seen from the room, a wall looks the other way.
+        var street = new Frame(Front.At(0f, Floor, -WallThickness - 0.006f), Front.Right, Vector3.UnitY, -Front.Out);
+        Curtains(street, 5.4f);
+        mesh.Put(street, DoorAt + DoorWidth / 2f + 0.3f, 1.2f, 0.035f, Models.LightSwitch, hung: true);
+        mesh.Put(street, 3.55f, 1.75f, 0.02f, Models.WallClock, hung: true);
+        var depth = Vector2.Dot(new Vector2(yardWindow.X, yardWindow.Z) - _corner, _inwards);
+        var along = Vector2.Dot(new Vector2(yardWindow.X, yardWindow.Z) - _corner, _along);
+        var yard = Front.Moved(0f, Floor, -depth + WallThickness + 0.006f);
+        Curtains(yard, along);
+        // Over the place for the bed.
+        var wall = RightWall.Moved(0f, Floor);
+        mesh.Put(wall, PartitionAt + 1.9f, 1.35f, 0.04f, Models.BeachDay.Times(0.75f), hung: true);
+
+        void Curtains(Frame f, float x)
         {
-            var wall = new Facade(mesh, f, (_inner[2] - _inner[1]).Length());
-            for (var x = x0 + 0.03f; x < x1 - 0.3f; x += 0.6f)
-            {
-                wall.Slab(x + 0.02f, 0.16f, x + 0.55f, top - 0.05f, 0.02f, Paint.Shade(Paint.GreenShutter, 1.1f), from: CounterDepth - 0.04f);
-                wall.Slab(x + 0.44f, top - 0.2f, x + 0.49f, top - 0.12f, 0.03f, Paint.Iron, from: CounterDepth - 0.02f);
-            }
-            // White tiles, the sink and its tap, a shelf with jars.
-            wall.Rect(x0, top + 0.05f, x1, top + 0.65f, 0.01f, Paint.Shade(Paint.Marble, 0.92f));
-            mesh.Box(f, x0 + 0.35f, top + 0.051f, 0.14f, x0 + 0.95f, top + 0.054f, 0.5f, Paint.DarkStone);
-            mesh.Rod(f.At(x0 + 0.65f, top + 0.05f, 0.08f), f.At(x0 + 0.65f, top + 0.33f, 0.08f), 0.018f, Paint.Iron);
-            mesh.Rod(f.At(x0 + 0.65f, top + 0.33f, 0.08f), f.At(x0 + 0.65f, top + 0.3f, 0.27f), 0.018f, Paint.Iron);
-            wall.Slab(x0 + 0.2f, 1.75f, x1 - 0.2f, 1.79f, 0.24f, Paint.Wood);
-            for (var i = 0; i < 6; i++) mesh.Turned(f.Moved(x0 + 0.42f + i * 0.3f, 1.79f, 0.12f), Paint.Signs[i], 7, false, new Ring(0f, 0.06f, 0.06f), new Ring(0.16f, 0.06f, 0.06f), new Ring(0.2f, 0.035f, 0.035f));
-        });
+            const float rail = WindowTop + 0.1f - Floor;
+            foreach (var side in new[] { -1f, 1f }) mesh.Put(f, x + side * (WindowWidth / 2f - 0.05f), rail - Models.Curtain.Space.Y, 0.06f, Models.Curtain, hung: true);
+            mesh.At(Detail.Near, () => mesh.Rod(f.At(x - WindowWidth / 2f - 0.3f, rail, 0.06f), f.At(x + WindowWidth / 2f + 0.3f, rail, 0.06f), 0.015f, Paint.Iron));
+        }
     }
 
     /// <summary>The wall on the right as seen from the street: x inwards from the corner, z into the room.</summary>

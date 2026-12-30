@@ -61,6 +61,8 @@ internal sealed class TownWorld
         public bool? On, Shaded;
         /// <summary>For the cars in front of the station: which one of the real ones takes its place.</summary>
         public int? Car;
+        public float Within { get; init; } = PropsWithin;
+        public float ShadowWithin { get; init; } = PropShadowWithin;
     }
 
     private readonly List<Thing> _props = new();
@@ -136,7 +138,9 @@ internal sealed class TownWorld
             var pieces = AddPieces(map);
             AddPictures(map);
             var looked = clock.ElapsedMilliseconds;
-            AddProps(map);
+            var known = TownProps.Pieces();
+            AddProps(map, known);
+            AddModels(map, known);
             _skin.Report();
             _wild = new TownWild(_log, map, Origin, Own);
             _rain = new TownRain(_log, map, Own);
@@ -144,7 +148,7 @@ internal sealed class TownWorld
             AddLights(map);
             var meshes = clock.ElapsedMilliseconds;
             Places = map.Places;
-            _log.Msg($"Town built: {map.Triangles.Count} triangles in {pieces} pieces, {_lights.Count} lights, {map.Pictures.Count} pictures, {map.Props.Count} things, {map.Plants.Count} plants, {map.Tufts.Count} tufts of grass. Shapes {drawn} ms, meshes {meshes - drawn - looked} ms, things of the game {looked} ms");
+            _log.Msg($"Town built: {map.Triangles.Count} triangles in {pieces} pieces, {_lights.Count} lights, {map.Pictures.Count} pictures, {map.Props.Count} things, {map.Models.Count} models, {map.Plants.Count} plants, {map.Tufts.Count} tufts of grass. Shapes {drawn} ms, meshes {meshes - drawn - looked} ms, things of the game {looked} ms");
         }
         catch
         {
@@ -194,7 +198,7 @@ internal sealed class TownWorld
         foreach (var thing in _props)
         {
             var away = (thing.At - player).sqrMagnitude;
-            bool on = _shown && away < Square(PropsWithin) && (thing.Car is not { } car || TownCars.Find(car) == null), shaded = away < Square(PropShadowWithin + (thing.Shaded == true ? ShadowMargin : 0f));
+            bool on = _shown && away < Square(thing.Within) && (thing.Car is not { } car || TownCars.Find(car) == null), shaded = away < Square(thing.ShadowWithin + (thing.Shaded == true ? ShadowMargin : 0f));
             if (thing.On != on) thing.Holder.SetActive(on);
             if (thing.Shaded != shaded)
                 foreach (var part in thing.Parts) part.shadowCastingMode = shaded ? ShadowCastingMode.On : ShadowCastingMode.Off;
@@ -281,7 +285,7 @@ internal sealed class TownWorld
         {
             var middle = (t.A + t.B + t.C) / 3f;
             var size = t.Detail != Detail.Always ? PieceSize : IsCountry(middle) ? CountryPieceSize : LargePieceSize;
-            return (t.Surface, t.Detail, cover: t.Detail == Detail.Always && t.Surface == Surface.Plain ? covers[t.Color] : 0u, size, x: (int)MathF.Floor(middle.X / size), z: (int)MathF.Floor(middle.Z / size));
+            return (t.Surface, t.Detail, cover: t.Surface == Surface.Plain && (t.Detail == Detail.Always || Paint.Indoors(Paint.StuffOf(map.Colors[t.Color]))) ? covers[t.Color] : 0u, size, x: (int)MathF.Floor(middle.X / size), z: (int)MathF.Floor(middle.Z / size));
         }).ToList();
         foreach (var group in groups)
         {
@@ -294,7 +298,7 @@ internal sealed class TownWorld
             {
                 var normal = System.Numerics.Vector3.Normalize(System.Numerics.Vector3.Cross(t.B - t.A, t.C - t.A));
                 var color = new Vector2((t.Color % side + 0.5f) / side, (t.Color / side + 0.5f) / side);
-                var (across, up) = Cover.Axes(normal);
+                var (across, up) = Cover.Axes(normal, t.Along);
                 // Which way the picture's bumps face: mirrored pictures turn them inside out.
                 var hand = System.Numerics.Vector3.Dot(System.Numerics.Vector3.Cross(normal, across), up) < 0f ? -1f : 1f;
                 foreach (var corner in new[] { t.A, t.B, t.C })
@@ -373,9 +377,9 @@ internal sealed class TownWorld
         }
     }
 
-    private void AddProps(MapMesh map)
+    private void AddProps(MapMesh map, List<(string Name, MeshFilter Filter)> game)
     {
-        var props = new TownProps(_log, Own);
+        var props = new TownProps(_log, game, Own);
         var cars = 0;
         foreach (var (kind, at, degrees) in map.Props)
         {
@@ -389,6 +393,20 @@ internal sealed class TownWorld
             box.center = new Vector3(0f, 0.9f, 0f);
             box.size = new Vector3(2.1f, 1.8f, 4.7f);
         }
+    }
+
+    /// <summary>What furnishes shops and rooms. Inside four walls nobody sees it from afar.</summary>
+    private void AddModels(MapMesh map, List<(string Name, MeshFilter Filter)> game)
+    {
+        var models = new TownModels(map.Models.Select(m => m.Model.Source), game, Own);
+        foreach (var (model, at, degrees, _) in map.Models)
+        {
+            var place = new Vector3(at.X, at.Y, at.Z);
+            if (models.Place(_root!.transform, model, place, degrees) is not { } thing) continue;
+            var large = MathF.Max(model.Space.X, model.Space.Y) > 0.6f;
+            _props.Add(new Thing(thing.Holder, thing.Parts, place) { Within = large ? 40f : 22f, ShadowWithin = large ? 14f : 7f });
+        }
+        if (models.Missing.Count > 0) _log.Warning("Town: the game has no " + string.Join(", ", models.Missing) + ": left out");
     }
 
     private void AddLights(MapMesh map)

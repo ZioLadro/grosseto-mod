@@ -36,7 +36,11 @@ public enum Detail
 /// </summary>
 public sealed class MapMesh
 {
-    public readonly record struct Triangle(Vector3 A, Vector3 B, Vector3 C, int Color, Surface Surface, Detail Detail);
+    public readonly record struct Triangle(Vector3 A, Vector3 B, Vector3 C, int Color, Surface Surface, Detail Detail)
+    {
+        /// <summary>See <see cref="MapMesh.Along"/>.</summary>
+        public Vector3 Along { get; init; }
+    }
 
     private readonly Dictionary<uint, int> _palette = new();
 
@@ -47,6 +51,9 @@ public sealed class MapMesh
 
     /// <summary>Level of the faces added from now on.</summary>
     public Detail Detail { get; set; }
+
+    /// <summary>The way the boards and tiles of the floors run from now on: along the walls of their room. Zero follows the map.</summary>
+    public Vector3 Along { get; set; }
 
     /// <summary>Height added to everything from now on: the ground of what stands on the walls.</summary>
     public float Rise { get; set; }
@@ -129,9 +136,29 @@ public sealed class MapMesh
         // Its place is empty while the car is out on patrol.
         if (kind == Prop.PoliceCar) return;
         var size = SizeOf(kind);
+        BlockBox(Frame.Standing(at, degrees), -size.X / 2f, 0f, -size.Z / 2f, size.X / 2f, size.Y, size.Z / 2f);
+    }
+
+    /// <summary>Things of the game in rooms and on counters. Whatever is not hung stands on something.</summary>
+    public readonly record struct Placed(Model Model, Vector3 At, float Degrees, bool Hung);
+
+    public List<Placed> Models { get; } = new();
+
+    /// <summary>Puts down a thing of the game: the middle of its foot, looking out of the frame.</summary>
+    /// <param name="solid">Stops the player and whoever walks.</param>
+    public void Put(Frame f, float x, float y, float z, Model model, float turn = 0f, bool solid = false, bool hung = false)
+    {
+        var degrees = MathF.Atan2(f.Out.X, f.Out.Z) * 180f / MathF.PI + turn;
+        Models.Add(new Placed(model, f.At(x, y, z) + Vector3.UnitY * Rise, degrees, hung));
+        if (solid) BlockBox(Frame.Standing(f.At(x, y, z), degrees), -model.Space.X / 2f, 0f, -model.Space.Z / 2f, model.Space.X / 2f, model.Space.Y, model.Space.Z / 2f);
+    }
+
+    /// <summary>A box that is felt and not seen.</summary>
+    public void BlockBox(Frame f, float x0, float y0, float z0, float x1, float y1, float z1)
+    {
         // A throwaway mesh, so only the solid part is kept.
         var shape = new MapMesh();
-        shape.Box(Frame.Standing(at, degrees), -size.X / 2f, 0f, -size.Z / 2f, size.X / 2f, size.Y, size.Z / 2f, 0, true);
+        shape.Box(f, x0, y0, z0, x1, y1, z1, 0, true);
         for (var i = 0; i < shape.Solid.Count; i += 3) Block(shape.Solid[i], shape.Solid[i + 1], shape.Solid[i + 2]);
     }
 
@@ -182,7 +209,7 @@ public sealed class MapMesh
         }
         if (solid) Block(a, b, c);
         var up = Vector3.UnitY * Rise;
-        Triangles.Add(new Triangle(a + up, b + up, c + up, index, surface, Detail));
+        Triangles.Add(new Triangle(a + up, b + up, c + up, index, surface, Detail) { Along = Along });
     }
 
     /// <summary>Stops the player without being seen.</summary>

@@ -27,6 +27,15 @@ internal sealed class TownSkin
         [Stuff.Marble] = ("marble", null, 0.756f),
         [Stuff.Grass] = ("Terrain grass", null, 0f),
         [Stuff.Crops] = ("Terrain grass", null, 0f),
+        // Indoors the tints are those of the game, so there is no brightness to make up for.
+        [Stuff.Wall] = ("Plaster_Wall_Painted01_Color", "Plaster_Wall_Painted01_normal", 0f),
+        [Stuff.Wallpaper] = ("floral-motif-wallpaper-128-mm-architextures", null, 0f),
+        [Stuff.Boards] = ("Douglas Fir Staggered 1530 x 1500 mm texture", "Douglas Fir Staggered 1530 x 1500 mm normal", 0f),
+        [Stuff.Squares] = ("Tile Albedo", "Tile Normal", 0f),
+        [Stuff.Sheet] = ("Aluminum sheet albedo", "Aluminum sheet normal", 0f),
+        [Stuff.Screed] = ("Concrete_Floor_02_Color", null, 0f),
+        [Stuff.Panels] = ("Planks_A", "Planks_A_nm", 0f),
+        [Stuff.PaleWood] = ("wood_lighter", null, 0f),
     };
 
     /// <summary>Mean colour (linear) of the picture of the grass: crops are the same picture, tinted.</summary>
@@ -97,6 +106,7 @@ internal sealed class TownSkin
             var wanted = Tone(color).linear;
             material.SetColor("_BaseColor", new Color(wanted.r / LawnMean.r, wanted.g / LawnMean.g, wanted.b / LawnMean.b).gamma);
         }
+        if (Paint.Indoors(stuff)) material.SetColor("_BaseColor", Tone(color));
         // Grass is already of its own colour, the same as in Hyland Point.
         if (mean > 0f)
         {

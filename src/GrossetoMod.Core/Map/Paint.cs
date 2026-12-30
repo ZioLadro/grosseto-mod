@@ -1,7 +1,9 @@
 namespace GrossetoMod.Core.Map;
 
 /// <summary>What something is made of. Decides which of the game's own textures covers it.</summary>
-public enum Stuff { Flat, Plaster, Brick, Stone, Slabs, Pavers, Flags, Asphalt, Gravel, Grass, Wood, Tiles, Marble, Crops }
+public enum Stuff { Flat, Plaster, Brick, Stone, Slabs, Pavers, Flags, Asphalt, Gravel, Grass, Wood, Tiles, Marble, Crops,
+    // Indoors, always drawn with their picture, however small.
+    Wall, Wallpaper, Boards, Squares, Sheet, Screed, Panels, PaleWood }
 
 /// <summary>
 /// The colours of the town, 0xSSRRGGBB: what it is made of (<see cref="Stuff"/>), then the colour.
@@ -13,6 +15,15 @@ public static class Paint
         Plaster = (uint)Stuff.Plaster << 24, Bricks = (uint)Stuff.Brick << 24, Rock = (uint)Stuff.Stone << 24, Slabs = (uint)Stuff.Slabs << 24, Pavers = (uint)Stuff.Pavers << 24,
         Flags = (uint)Stuff.Flags << 24, Tar = (uint)Stuff.Asphalt << 24, Pebbles = (uint)Stuff.Gravel << 24, Lawn = (uint)Stuff.Grass << 24, Boards = (uint)Stuff.Wood << 24,
         Sown = (uint)Stuff.Crops << 24, Coppi = (uint)Stuff.Tiles << 24, Polished = (uint)Stuff.Marble << 24;
+
+    /// <summary>Indoors, with the tints that Hyland Point gives to the same pictures: they are used as they are.</summary>
+    public const uint
+        RoomWall = (uint)Stuff.Wall << 24 | 0xC4BCAB, WorkWall = (uint)Stuff.Wall << 24 | 0xB4B6B0, GreenDado = (uint)Stuff.Wall << 24 | 0x6F7F6C, GreyDado = (uint)Stuff.Wall << 24 | 0x5E6163, RoomCeiling = (uint)Stuff.Wall << 24 | 0xCFCAC0,
+        FloralPaper = (uint)Stuff.Wallpaper << 24 | 0xC2B69A, FloorBoards = (uint)Stuff.Boards << 24 | 0x65584E, FloorSquares = (uint)Stuff.Squares << 24 | 0xD4C9B9, WallSquares = (uint)Stuff.Squares << 24 | 0xDAD8D2,
+        SheetMetal = (uint)Stuff.Sheet << 24 | 0x8E9496, GreenMetal = (uint)Stuff.Sheet << 24 | 0x748C6F, WorkFloor = (uint)Stuff.Screed << 24 | 0xE2DDD4,
+        RoomBeam = (uint)Stuff.Panels << 24 | 0x57493E, CounterWood = (uint)Stuff.Panels << 24 | 0x8A6848, DarkCounter = (uint)Stuff.Panels << 24 | 0x5A4030, Tray = (uint)Stuff.PaleWood << 24 | 0x7F6850, Skirting = (uint)Stuff.PaleWood << 24 | 0x57493E, PaleCounter = (uint)Stuff.PaleWood << 24 | 0xC9C2B2;
+
+    public static bool Indoors(Stuff stuff) => stuff >= Stuff.Wall;
 
     public const uint
         Cream = Plaster | 0xE8C98F, Ochre = Plaster | 0xD79A52, Peach = Plaster | 0xEDB98A, Pink = Plaster | 0xE3A08A, PaleYellow = Plaster | 0xE9D595, Rose = Plaster | 0xE9BFB0,
@@ -39,6 +50,7 @@ public static class Paint
     /// <summary>A colour as it appears in the game, in the tones of Hyland Point: bright ones lose more than dark ones.</summary>
     public static uint Toned(uint color)
     {
+        if (Indoors(StuffOf(color))) return color;
         var light = ((color >> 16) & 255) * 0.3f + ((color >> 8) & 255) * 0.59f + (color & 255) * 0.11f;
         // Concrete and stone are the darkest things of Hyland Point, whatever their tint.
         var factor = (0.92f - 0.28f * light / 255f) * StuffOf(color) switch { Stuff.Stone => 0.74f, Stuff.Marble => 0.88f, _ => 1f };

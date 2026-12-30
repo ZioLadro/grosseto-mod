@@ -23,13 +23,15 @@ internal sealed class TownProps
     private readonly Dictionary<Prop, List<Part>> _shapes = new();
     private readonly Func<Object, Object> _own;
 
-    public TownProps(MelonLogger.Instance log, Func<Object, Object> own)
+    /// <summary>Every piece of the map of the game with its name, without the number of the copy. Slow: read once.</summary>
+    public static List<(string Name, MeshFilter Filter)> Pieces() => Object.FindObjectsOfType<MeshFilter>(true).Select(f => (Plain(f.name), f)).ToList();
+
+    public TownProps(MelonLogger.Instance log, List<(string Name, MeshFilter Filter)> map, Func<Object, Object> own)
     {
         _own = own;
         var pieces = Known.Values.Select(k => k.Piece).ToHashSet();
-        foreach (var filter in Object.FindObjectsOfType<MeshFilter>(true))
+        foreach (var (name, filter) in map)
         {
-            var name = Plain(filter.name);
             if (!pieces.Contains(name)) continue;
             var parent = filter.transform.parent;
             var parentName = parent == null ? "" : Plain(parent.name);
@@ -75,7 +77,7 @@ internal sealed class TownProps
         return (holder, made);
     }
 
-    private static string Plain(string name)
+    internal static string Plain(string name)
     {
         var end = name.IndexOf(" (", StringComparison.Ordinal);
         return end < 0 ? name : name[..end];

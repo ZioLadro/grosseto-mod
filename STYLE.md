@@ -72,6 +72,26 @@ Le texture sono fotografiche ma sbiadite, quasi grigie: il colore viene dalla ti
 4. Nessun file estratto dal gioco nel progetto o nel pacchetto.
 5. Se una texture manca dopo un aggiornamento del gioco, resta la tinta piatta e il log lo dice.
 
+## Banchi e interni
+
+Misure prese nelle stanze di Hyland Point. Le tinte sono quelle del gioco e si usano così come sono (`Paint.Indoors`), senza `Paint.Toned`.
+
+| Cosa | Texture del gioco | Metri | A Grosseto |
+|---|---|---|---|
+| Pareti | `Plaster_Wall_Painted01` | 2 | tutte; zoccolo verde o grigio nei capannoni |
+| Carta da parati | `floral-motif-wallpaper` | 1 | camera dell'appartamento |
+| Assi | `Douglas Fir Staggered` | 1,25 | pavimento dell'appartamento, lungo i muri della stanza |
+| Piastrelle | `Tile Albedo` | 1 | lavanderia, bar, cucina |
+| Cemento | `Concrete_Floor_02` | 1,33 | laboratorio, officina, capannone, autolavaggio |
+| Lamiera | `Aluminum sheet` | 1,33 | soffitto e travi del capannone, banchi di lavoro |
+| Tavole | `Planks_A` | 2,5 | travi, banchi, zoccolo del bar |
+| Legno chiaro | `wood_lighter` | 1 | piani, cassette, battiscopa |
+
+- Gli oggetti sono copie di quelli del gioco (`Core/Map/Model.cs`): prima gli oggetti dell'inventario e dell'arredo, sempre disponibili, poi i pezzi della mappa. Se uno manca non compare, e il log lo dice.
+- Luce bianca al neon nei posti di lavoro, calda nelle case.
+- Niente sulle caselle dei mobili, davanti alle porte o dove aspettano i dipendenti: lo controllano i test.
+- Disegnati a mano solo dove il gioco non ha nulla: palo del barbiere, specchio, tavola dei tatuaggi, vassoio di anelli, macchina del caffè, vetrinetta, spazzole dell'autolavaggio.
+
 ## Cielo e ora
 
 Il gioco calcola cielo e luce dalla posizione della telecamera, e solo dentro la propria mappa (800 × 800 m). Per chi è a Grosseto la mod gli fa leggere la fermata di Hyland Point: stessa ora, stessa luce, stesso cielo.

@@ -269,7 +269,8 @@ public static class StyleTests
             Check.Equal(Paint.StuffOf(Town.Colors[i]), Paint.StuffOf(merged[i]));
             for (var shift = 0; shift < 24; shift += 8) Check.True(Math.Abs((int)((Town.Colors[i] >> shift) & 255) - (int)((merged[i] >> shift) & 255)) <= 9, "a colour moved too far");
         }
-        Check.True(merged.Distinct().Count(c => Paint.StuffOf(c) != Stuff.Flat) < 90, "too many materials");
+        Check.True(merged.Distinct().Count(c => Paint.StuffOf(c) is var s && s != Stuff.Flat && !Paint.Indoors(s)) < 90, "too many materials");
+        Check.True(merged.Distinct().Count(c => Paint.Indoors(Paint.StuffOf(c))) < 30, "too many materials indoors");
     }
 
     public static void PicturesLieUprightOnWalls()

@@ -90,13 +90,12 @@ public sealed class PaintShop
         var colors = new uint[] { 0xB8322A, 0xD98A2B, 0xE0C23C, 0x3F7A4A, 0x2F6FA8, 0x6B3F8A, 0xF0EEE6, 0x1C1D20 };
         for (var i = 0; i < colors.Length; i++) mesh.Box(f, Bay - 1.7f + i * 0.43f, 2.15f, Wall, Bay - 1.32f + i * 0.43f, 2.65f, Wall + 0.02f, colors[i], back: false);
         // A bench with tins, out of the way of the bumper.
-        mesh.Box(f, Bay - 1.6f, 0.75f, Wall, Bay + 1.6f, 0.82f, Wall + 0.45f, Paint.Beam);
+        mesh.Box(f, Bay - 1.6f, 0.75f, Wall, Bay + 1.6f, 0.82f, Wall + 0.45f, Paint.SheetMetal);
         foreach (var x in new[] { Bay - 1.55f, Bay + 1.47f }) mesh.Box(f, x, 0f, Wall, x + 0.08f, 0.75f, Wall + 0.42f, Paint.Iron);
-        for (var i = 0; i < 6; i++)
-            mesh.Turned(f.Moved(Bay - 1.35f + i * 0.5f, 0.82f, Wall + 0.23f), i % 2 == 0 ? 0xB9BEC1 : colors[i], 10, false, new Ring(0f, 0.09f, 0.09f), new Ring(0.2f, 0.09f, 0.09f), new Ring(0.21f, 0.1f, 0.1f), new Ring(0.22f, 0.08f, 0.08f));
-        // Tyres, on the side of the wall.
-        for (var i = 0; i < 3; i++)
-            mesh.Turned(f.Moved(Half - 0.6f, i * 0.21f, 5.4f), 0x222326, 14, i == 0, new Ring(0f, 0.27f, 0.27f), new Ring(0.04f, 0.34f, 0.34f), new Ring(0.16f, 0.34f, 0.34f), new Ring(0.2f, 0.27f, 0.27f));
+        var goods = new[] { Models.SprayPaint, Models.SprayPaint, Models.SprayPaint, Models.MotorOil, Models.Gasoline, Models.SprayPaint, Models.SprayPaint, Models.MotorOil, Models.Cleaner, Models.SprayPaint };
+        for (var i = 0; i < goods.Length; i++) mesh.Put(f, Bay - 1.4f + i * 0.31f, 0.82f, Wall + 0.23f, goods[i]);
+        // Wheels against the side wall.
+        for (var i = 0; i < 2; i++) mesh.Put(f, Half - Wall - 0.13f, 0f, 4.5f + i * 0.8f, Models.Wheel.Times(0.72f), -90f, true);
     }
 
     private static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
