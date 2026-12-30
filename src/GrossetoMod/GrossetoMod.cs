@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.28.0";
+    public const string Version = "0.29.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -36,6 +36,7 @@ public sealed class GrossetoMelon : MelonMod
     private ShopsModule _shops = null!;
     private PoliceModule _police = null!;
     private DealerModule _dealer = null!;
+    private SupplierModule _supplier = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -77,6 +78,8 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(_police, needs: ModuleId.Map);
         _dealer = new DealerModule(LoggerInstance, texts, _config, _clients, _phone);
         _modules.Register(_dealer, needs: ModuleId.Clients);
+        _supplier = new SupplierModule(LoggerInstance, texts, _config);
+        _modules.Register(_supplier, needs: ModuleId.Map);
         _map.StationOpen = () => _police.Open;
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");
@@ -110,6 +113,7 @@ public sealed class GrossetoMelon : MelonMod
         _dealer.KeepHiddenWhileOff();
         _clients.Dress();
         _shops.Dress();
+        _supplier.Dress();
         _phone.Update();
 
         if (!_config.DebugMode) return;
@@ -159,6 +163,7 @@ public sealed class GrossetoMelon : MelonMod
         _map.ForgetWorld();
         _phone.Forget();
         _dealer.Forget();
+        _supplier.Forget();
     }
 
     private static byte[] ReadBytes(string file)

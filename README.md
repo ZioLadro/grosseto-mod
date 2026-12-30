@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.28.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.29.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -25,6 +25,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
   - **Il Rigattiere**, Via Caroli, 9:00-19:00: arredi, contenitori, portatile, setaccio e pressa manuale.
   - **Il Sottobanco**, in un vicolo vicino al Cassero, 22:00-4:00: pressa automatica, scarti di bassa qualità e cinque rarità, scelte secondo il tuo grado, più tutto quello che vendono i mercati neri di Hyland Point (Oscar e Stan): Mixing Station Mk II, attrezzature, ingredienti, armi. Dal grado Hoodlum 5 il Talpa ti trova anche dipendenti, alle condizioni di Manny. Solo contanti, prezzi più alti del 25%, merce nuova ogni 3 notti. Non è sulla mappa: lo trovi da solo o te ne parla Blackmouth a relazione 2. Se passa una pattuglia chiude per un'ora di gioco.
 - **Polizia a Grosseto.** La stazione è a Porta Nuova. Quattro agenti fanno i loro giri a piedi: una coppia di giorno (9:00-13:00 e 15:00-19:00), due dalle 21:00 alle 4:00. Perquisiscono, fanno rispettare il coprifuoco, inseguono e arrestano come quelli di Hyland Point, e una notte su tre passano davanti al Sottobanco. Se ti arrestano a Grosseto, esci davanti a questa stazione. Due volanti girano fuori dalle mura: una di giorno (10:00-12:00 e 16:00-18:00), una dalle 20:30 alle 4:30 e l'altra dalle 22:00 alle 3:30. Se chi guida ti vede e sei ricercato, o in giro durante il coprifuoco, si ferma, scende e ti insegue a piedi. Quando il coprifuoco è attivo, dalle 21:00 alle 5:00 due guardie stanno a due delle tre porte (Porta Vecchia, Porta Corsica, Porta Nuova): la terza è libera, e cambia ogni notte. Il pannello in Piazza Dante dà gli stessi avvisi di quelli di Hyland Point.
+- **Il Fattore, fornitore di Grosseto.** Quando Horseman o Cinghio si fidano abbastanza ti danno il suo numero, come fanno i clienti di Hyland Point con i loro fornitori. Vende a credito semi di weed, terriccio e concimi, secondo il tuo grado. Ordini dai messaggi, lui lascia la merce in uno dei nove nascondigli di Grosseto e ti scrive quale; sulla mappa del telefono c'è il segno "Ritiro". Il conto si paga in contanti nella sua cassetta rossa, sotto l'arco di Porta Corsica. Con più fiducia fa anche incontri di persona, negli stessi quattro posti di Hyland Point degli altri fornitori, e consegne. I fornitori di Hyland Point continuano a usare solo i loro nascondigli.
 - **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Mercato Coperto) con del cibo (Gas-Mart o Mercato Coperto): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
 - **Video poker.** Compra il portatile in ferramenta o dal Rigattiere, posalo e premi E.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. Le insegne portano 192 nomi di negozi veri di Grosseto, presi da OpenStreetMap e da elenchi pubblici, ognuna con un carattere e uno stile suo; quelle luminose di sera si accendono. Qualche attività può essersi trasferita o aver chiuso.
@@ -53,7 +54,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier` | `true` | accende o spegne ogni parte |
 | `ClientsOpenRequests` | 3 | richieste aperte insieme, tra visite e appuntamenti |
 | `ClientsDailyRequests` | 8 | richieste al giorno, al massimo |
 | `ClientsDailyVisits` | 2 | di queste, visite a casa tua |
@@ -85,6 +86,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `MarketTipRelation`, `MarketScrapPrice` | 2, 4 | relazione a cui Blackmouth te ne parla, e prezzo degli scarti prima del rincaro |
 | `TownOfficers` | 4 | agenti a piedi a Grosseto, da 0 a 4 |
 | `CurfewGuards` | 2 | guardie alle porte durante il coprifuoco, da 0 a 2; una porta resta sempre libera |
+| `SupplierLeastCredit`, `SupplierMostCredit` | 150, 1000 | quanto credito fa il Fattore, dalla fiducia minima alla massima |
 | `TownCars` | 2 | volanti a Grosseto, da 0 a 2; con 0 restano ferme e le retate arrivano a piedi |
 | `DealerUnits`, `DealerRelation` | 40, 5 | quanto vendere a Dude, e a che relazione, prima che si offra |
 | `DealerFee`, `DealerCutPercent` | 2000, 20 | quanto costa assumerlo, e quanto trattiene ogni 100 |

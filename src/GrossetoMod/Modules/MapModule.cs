@@ -106,6 +106,14 @@ internal sealed class MapModule : IGameModule
         {
             _log.Error($"The town has no ground, its clients cannot move: {e}");
         }
+        try
+        {
+            TownDrops.Prepare(_log, _texts);
+        }
+        catch (Exception e)
+        {
+            _log.Error($"The town has no dead drops: {e}");
+        }
     }
 
     /// <summary>The world is gone.</summary>
@@ -114,6 +122,7 @@ internal sealed class MapModule : IGameModule
         _town.ForgetGround();
         TownPeople.Forget();
         TownOfficers.Forget();
+        TownDrops.Forget();
     }
 
     /// <summary>There and back, from anywhere.</summary>

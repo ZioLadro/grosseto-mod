@@ -33,7 +33,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<float> _hashPrice, _hashShare, _hashBonus, _sievePrice, _pressPrice, _autoPressPrice;
     private readonly MelonPreferences_Entry<int> _pressSeconds, _sieveSwings, _autoPressMinutes, _autoPressQueue;
     private readonly MelonPreferences_Entry<Key> _marketKey, _policeKey;
-    private readonly MelonPreferences_Entry<int> _townOfficers, _curfewGuards, _townCars, _raidLongestSeconds;
+    private readonly MelonPreferences_Entry<int> _townOfficers, _curfewGuards, _townCars, _raidLongestSeconds, _supplierLeast, _supplierMost;
     private readonly MelonPreferences_Entry<int> _marketSurcharge, _marketNights, _marketShutMinutes, _marketPatrolMeters;
     private readonly MelonPreferences_Entry<float> _marketTip, _marketScrapPrice;
     private readonly MelonPreferences_Entry<int> _dealerUnits, _dealerFee, _dealerCut, _dealerLate;
@@ -133,6 +133,8 @@ internal sealed class ModConfig
         _townCars = category.CreateEntry("TownCars", 2, description: "Police cars around the walls of Grosseto, from 0 to 2. The first also goes to the raids. In co-op the host decides");
         _raidLongestSeconds = category.CreateEntry("RaidLongestSeconds", 120, description: "In Grosseto the police really have to get there: real seconds after which the seizure starts anyway");
         _curfewGuards = category.CreateEntry("CurfewGuards", 2, description: "Officers who guard the gates of Grosseto under curfew, from 0 to 2: one gate stays free, another every night. In co-op the host decides");
+        _supplierLeast = category.CreateEntry("SupplierLeastCredit", 150, description: "Dollars of goods that Fattore gives on credit to who has just met him");
+        _supplierMost = category.CreateEntry("SupplierMostCredit", 1000, description: "The same at the best relationship");
         _townOfficers = category.CreateEntry("TownOfficers", 4, description: "Officers on foot in Grosseto, from 0 to 4. In co-op the host decides");
         _marketScrapPrice = category.CreateEntry("MarketScrapPrice", 4f, description: "Price of low quality weed scraps, before the surcharge");
         _dealerUnits = category.CreateEntry("DealerUnits", 40, description: "Units to sell to Dude before he offers to work for you");
@@ -201,6 +203,7 @@ internal sealed class ModConfig
     public float MarketScrapPrice => Math.Max(1f, _marketScrapPrice.Value);
     public Key DealerKey => _dealerKey.Value;
     public Core.Clients.Partnership Partner => new(Math.Max(0, _dealerUnits.Value), Math.Clamp(_dealerRelation.Value, 0f, 5f), Math.Max(1, _dealerFee.Value), Math.Clamp(_dealerLate.Value, 0, 1440));
+    public (float Least, float Most) SupplierCredit => (Math.Clamp(_supplierLeast.Value, 0, 100000), Math.Clamp(_supplierMost.Value, Math.Max(1, _supplierLeast.Value), 100000));
     public float PartnerCut => Math.Clamp(_dealerCut.Value, 0, 100) / 100f;
     public bool PetsCanDie => _petsCanDie.Value;
     /// <param name="code">See <see cref="Core.Map.Deed"/>.</param>

@@ -39,7 +39,7 @@ internal sealed class PhoneMap
     private RectTransform? _dealer;
     private MapApp? _app;
     private GameObject? _sheet, _button, _shops, _station;
-    private readonly List<GameObject> _homes = new();
+    private readonly List<GameObject> _homes = new(), _drops = new();
     private Text? _buttonText;
     private CanvasGroup? _smallNames;
     private Texture2D? _picture;
@@ -127,6 +127,7 @@ internal sealed class PhoneMap
         if (_picture != null) Object.Destroy(_picture);
         _sheet = _button = _shops = _station = null;
         _homes.Clear();
+        _drops.Clear();
         _dealer = null;
         _sprite = null;
         _picture = null;
@@ -141,7 +142,11 @@ internal sealed class PhoneMap
         _town = town;
         _sheet!.SetActive(town);
         _buttonText!.text = town ? "Hyland Point" : "Grosseto";
-        if (town) ShowHomes();
+        if (town)
+        {
+            ShowDrops();
+            ShowHomes();
+        }
         _shops!.SetActive(_shopsOpen());
         _station!.SetActive(_stationOpen());
         if (!focus) return;
@@ -299,6 +304,26 @@ internal sealed class PhoneMap
         // Players stay on top.
         foreach (var (_, player) in _players)
             if (player != null) player.SetAsLastSibling();
+    }
+
+    /// <summary>Goods to collect, and the box for the money of the supplier. As they are when the map opens.</summary>
+    private void ShowDrops()
+    {
+        foreach (var old in _drops)
+            if (old != null) Object.Destroy(old);
+        _drops.Clear();
+        var spots = TownDrops.Waiting().Select(at => (At: at, Text: "map.drop")).ToList();
+        if (Modules.SupplierModule.Box is { } box) spots.Add((box, "supplier.stash"));
+        foreach (var (at, text) in spots)
+        {
+            var group = new GameObject("Drop").AddComponent<RectTransform>();
+            group.SetParent(_sheet!.transform, false);
+            group.sizeDelta = Vector2.zero;
+            var town = new System.Numerics.Vector2(at.x - TownWorld.Origin.x, at.z - TownWorld.Origin.z);
+            Dot("Box", group, new Color(1f, 0.59f, 0.57f), town);
+            Name(_app!, group, _texts.Get(text), town - new System.Numerics.Vector2(0f, 4f), 15f);
+            _drops.Add(group.gameObject);
+        }
     }
 
     private RectTransform Copy(POI model, string name)

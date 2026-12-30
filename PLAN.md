@@ -864,3 +864,26 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] co-op: `PROVA-COOP.md`, passo 45
 
 Difetto corretto durante le prove: la guardia di Porta Vecchia faceva quasi 300 metri a piedi e arrivava verso l'una. Ora, se nessun giocatore può vederla, compare al suo posto, come fa il gioco con i suoi agenti.
+
+### 16.2 J2: fornitore e nascondigli, in attesa di conferma
+
+- **Il Fattore** (`Game/FattoreNpc.cs`): un fornitore del gioco, creato con S1API. Ordini a credito, debito, promemoria, incontri e consegne sono quelli del gioco. Lo consigliano Horseman e Cinghio. Credito da 150 $ a 1.000 $, secondo la fiducia (`SupplierLeastCredit`, `SupplierMostCredit`). Le sue frasi sono nostre: quelle di riserva del gioco avevano segnaposto vuoti.
+- **Merce** (`Core/Shops/FarmGoods.cs`): quattro semi di weed, tre terricci, tre concimi, ai prezzi e ai gradi del gioco.
+- **Nascondigli** (`Core/Shops/DeadDrops.cs`, `Game/TownDrops.cs`): nove in città, più la cassetta rossa del Fattore sotto Porta Corsica. Sono copie di quelli del gioco, con 10 posti invece di 5, così l'ordine massimo ci sta tutto. Il Fattore usa solo questi, gli altri fornitori solo i loro, con la stessa regola di scelta del gioco.
+- **Modulo spento**: nessuno lo consiglia e lui non prende ordini; quello che è già ordinato o dovuto resta.
+- Gli incontri di persona avvengono a Hyland Point, nei quattro posti che il gioco usa per tutti i fornitori.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] i dieci punti visti uno per uno: all'aperto, su muri liberi, raggiungibili
+- [x] ordine dal telefono, messaggio con il luogo, missione, ritiro a mano, missione completata
+- [x] ordine massimo (100 sacchi, 1.000 $): entra in un nascondiglio
+- [x] pagamento in contanti nella cassetta: debito a zero, il resto rimane nella cassetta, fiducia che sale
+- [x] salvataggio e ricaricamento con merce da ritirare, ordine in corso e debito
+- [x] incontro di persona e acquisto
+- [x] ordine ad Albert Hoover: consegnato a Hyland Point; su 300 scelte a caso nessuna a Grosseto
+- [x] modulo Fornitore spento durante un ordine; avvio con Mappa e Fornitore spenti, nessun errore
+- [x] partita senza mod: si carica, senza Fattore e senza la sua missione
+- [x] fiducia 5: consegna ordinata dall'app, furgone alla banchina del capannone con i 20 sacchi
+- [ ] co-op: `PROVA-COOP.md`, passo 46
+
+Difetti corretti durante le prove: le cassette non si vedevano, perché FishNet le credeva parte della mappa di Hyland Point; tre punti erano finiti dentro le proprietà in vendita (ora un test lo impedisce); nell'app delle consegne il Fattore aveva la faccia di Dan.
