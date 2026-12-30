@@ -31,6 +31,11 @@ internal sealed class ShopCounter
     /// <summary>The clerk is there for the first time in this save.</summary>
     public Action<ClerkNpc>? Met { get; init; }
 
+    /// <summary>What else one can ask, and when.</summary>
+    public IReadOnlyList<(string Question, Action Served, Func<bool> Offered)> Also { get; init; } = Array.Empty<(string, Action, Func<bool>)>();
+
+    private readonly List<DialogueController.DialogueChoice?> _more = new();
+
     /// <summary>About once a second, on every PC.</summary>
     public void Attend(bool open)
     {
@@ -41,18 +46,24 @@ internal sealed class ShopCounter
             {
                 _clerk = clerk.gameObject.Pointer;
                 _choice = clerk.AddChoice(_texts.Get(_question), _texts.Get($"shop.{_shop}.hello"), _served);
+                _more.Clear();
+                foreach (var (question, served, _) in Also) _more.Add(Townsfolk.AddChoice(clerk, _texts.Get(question), served));
                 Met?.Invoke(clerk);
                 _log.Msg($"Shop {_shop}: {clerk.Look.Name} is there, {(_choice == null ? "but cannot talk" : "ready")}");
             }
             if (GameApi.Role != SessionRole.Client) clerk.Send(open);
         }
         if (_choice != null) _choice.Enabled = open;
+        for (var i = 0; i < _more.Count; i++)
+            if (_more[i] is { } more) more.Enabled = open && Also[i].Offered();
         ShowHours(open);
     }
 
     public void Leave()
     {
         if (_choice != null) _choice.Enabled = false;
+        foreach (var more in _more)
+            if (more != null) more.Enabled = false;
         if (_holder != null) UnityEngine.Object.Destroy(_holder);
     }
 

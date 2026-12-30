@@ -1119,3 +1119,26 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] la stessa partita caricata senza la mod
 - [ ] barba e colore dei capelli: visti nel menu, non comprati
 - [ ] co-op: `PROVA-COOP.md`, passo 56
+
+### 20.2 Pegni e carrozzeria (0.39.0), da approvare
+
+- `Core/Map/PaintShop.cs`: la tettoia fuori le mura, con banco, posto auto e neon accesi anche di giorno. `Core/Map/Stalls.cs`: il banco dei pegni in Strada Vinzaglio, alla porta dove le volanti passano ancora e lontano dalle imboscate.
+- `Game/PawnDesk.cs`: la schermata del gioco parla solo con Mick; finché serve Oreste, battute, voce, facce, nome e rabbia vanno a lui. La variabile di Mick non viene toccata.
+- `Game/PaintYard.cs`: la schermata di verniciatura del gioco con auto e inquadratura nel nostro piazzale; alla chiusura torna a Marco. L'auto si sposta come nel recupero di Marco.
+- `Game/ServicesSave.cs`: ricorda il giorno della lite.
+- Nomi e commessi sono inventati. Portare e riportare l'auto non era nella proposta: a Grosseto non arriva nessuna strada.
+- Il gioco congela le auto lontane, e la fisica prende il salto di 3 km per velocità: prima di spostarla l'auto va svegliata, se no schizza via.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] senza auto Nedo lo dice; l'auto arriva ferma nel piazzale, si guida fuori e torna a Hyland Point
+- [x] verniciatura $100 dal conto; anteprima e uscita senza comprare: nessuna spesa
+- [x] salvataggio e ricaricamento: posizione e colore dell'auto restano
+- [x] pegni: offerta, rilancio, accordo in contanti, uscita a metà con la merce restituita
+- [x] rabbia: Oreste caccia, picchia o no a caso come Mick, poi torna al banco; il rifiuto resta dopo il ricaricamento
+- [x] alle 18:00 la schermata aperta si chiude e la merce torna
+- [x] Mick e Marco come prima, dopo aver usato i nostri
+- [x] segni sulla mappa del telefono, anche di barbiere e vestiti; modulo spento e riacceso
+- [x] la stessa partita caricata senza la mod, con l'auto a Grosseto
+- [ ] auto con qualcuno a bordo: Nedo dovrebbe rifiutare
+- [ ] il giorno dopo la lite Oreste dovrebbe servire di nuovo
+- [ ] co-op: `PROVA-COOP.md`, passo 57

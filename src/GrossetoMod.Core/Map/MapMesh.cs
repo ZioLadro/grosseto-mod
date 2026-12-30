@@ -10,6 +10,8 @@ public enum Surface
     Window,
     /// <summary>Lamps: brighter than the windows at night.</summary>
     Lamp,
+    /// <summary>The tubes of a workshop: always on.</summary>
+    Tube,
 }
 
 /// <summary>Things of Hyland Point that the town uses as they are.</summary>
@@ -91,6 +93,9 @@ public sealed class MapMesh
     /// <summary>The shops of the mod.</summary>
     public List<ShopFront> Fronts { get; } = new();
 
+    /// <summary>The place of the body shop for a car.</summary>
+    public PaintBay? Paint { get; set; }
+
     /// <summary>The police station.</summary>
     public StationFront? Station { get; set; }
 
@@ -147,6 +152,9 @@ public sealed class MapMesh
         draw();
         Detail = before;
     }
+
+    /// <summary>White, and on by day as well.</summary>
+    public List<Vector3> WorkLights { get; } = new();
 
     public void Light(Vector3 at) => Lights.Add(at + Vector3.UnitY * Rise);
 

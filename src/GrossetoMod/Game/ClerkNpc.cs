@@ -204,3 +204,29 @@ public sealed class TattooistNpc : ClerkNpc
         Clothes = new[] { ("tshirt", Black), ("jeans", Black), ("combatboots", Black), ("gloves", Black), ("chain", Grey) },
     };
 }
+
+/// <summary>Has heard every sad story, and gives half for each.</summary>
+public sealed class PawnbrokerNpc : ClerkNpc
+{
+    internal override string Shop => TownShops.Pawn;
+    internal override ClientLook Look => new("clerk_pawn", "Oreste")
+    {
+        Height = 0.95f, Weight = 0.7f, EyesOpen = 0.4f, Eyebrows = 1.4f,
+        Skin = new Color32(218, 170, 142, 255), Hair = Grey, HairPath = HairStyle.Balding,
+        Face = new[] { (Face.Neutral, Color.black), (Eyes.OldPersonWrinkles, new Color(0.45f, 0.28f, 0.22f)), (FacialHair.Goatee, Grey) },
+        Clothes = new[] { ("buttonupshirtrolled", new Color(0.86f, 0.82f, 0.7f)), ("openvest", new Color(0.18f, 0.2f, 0.28f)), ("jeans", DarkBrown), ("dressshoes", Black), ("smallroundglasses", Black) },
+    };
+}
+
+/// <summary>Can tell the year of a car from its rust.</summary>
+public sealed class PainterNpc : ClerkNpc
+{
+    internal override string Shop => TownShops.Paint;
+    internal override ClientLook Look => new("clerk_paint", "Nedo")
+    {
+        Height = 1.05f, Weight = 0.65f, Eyebrows = 1.2f,
+        Skin = new Color32(202, 150, 118, 255), Hair = Black, HairPath = HairStyle.CloseBuzzCut,
+        Face = new[] { (Face.SlightSmile, Color.black), (FacialHair.Stubble, Black) },
+        Clothes = new[] { ("tshirt", White), ("overalls", new Color(0.2f, 0.32f, 0.5f)), ("combatboots", Black), ("gloves", Grey), ("cap", new Color(0.62f, 0.22f, 0.16f)) },
+    };
+}

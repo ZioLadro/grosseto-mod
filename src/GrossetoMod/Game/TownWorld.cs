@@ -27,7 +27,7 @@ internal sealed class TownWorld
     /// <summary>Shadows go a little later than they come: on the border they would flicker.</summary>
     private const float ShadowMargin = 4f;
     /// <summary>Lamps fade in over the last metres.</summary>
-    private const float LightFade = 12f, LightPower = 1.7f;
+    private const float LightFade = 12f, LightPower = 1.7f, WorkPower = 3f;
     /// <summary>Walking back and forth on the line must not switch things all the time.</summary>
     private const float DetailMargin = 5f;
     private const int MostLights = 14;
@@ -54,7 +54,7 @@ internal sealed class TownWorld
     }
 
     private readonly Dictionary<(int, int), Cell> _cells = new();
-    private readonly List<(Light light, Vector3 at)> _lights = new();
+    private readonly List<(Light light, Vector3 at, float power, bool always)> _lights = new();
     private readonly List<Object> _owned = new();
     private sealed record Thing(GameObject Holder, List<MeshRenderer> Parts, Vector3 At)
     {
@@ -69,7 +69,7 @@ internal sealed class TownWorld
     private TownWild? _wild;
     private TownRain? _rain;
     private GameObject? _root;
-    private Material? _windows, _lamps;
+    private Material? _windows, _lamps, _tubes;
     private readonly List<NavMeshDataInstance> _navigation = new();
     private readonly List<NavMeshData> _baking = new();
     private bool? _night;
@@ -201,16 +201,19 @@ internal sealed class TownWorld
             (thing.On, thing.Shaded) = (on, shaded);
         }
         var lit = 0;
-        var near = _lights.Select(l => (l.light, Away: (l.at - player).magnitude)).OrderBy(l => l.Away).ToList();
+        var near = _lights.Where(l => l.always || _night == true).Select(l => (l.light, l.power, Away: (l.at - player).magnitude)).OrderBy(l => l.Away).ToList();
         // Where there are too many, the first one left out marks the edge: whoever crosses it is already dark.
         var edge = near.Count > MostLights ? MathF.Min(LightWithin, near[MostLights].Away) : LightWithin;
-        foreach (var (light, away) in near)
+        if (_night != true)
+            foreach (var lamp in _lights)
+                if (!lamp.always && lamp.light.enabled) lamp.light.enabled = false;
+        foreach (var (light, power, away) in near)
         {
-            var on = _shown && _night == true && lit < MostLights && away < edge;
+            var on = _shown && lit < MostLights && away < edge;
             if (on)
             {
                 lit++;
-                light.intensity = LightPower * MathF.Min(1f, (edge - away) / LightFade);
+                light.intensity = power * MathF.Min(1f, (edge - away) / LightFade);
             }
             if (light.enabled != on) light.enabled = on;
         }
@@ -244,7 +247,7 @@ internal sealed class TownWorld
         _rain = null;
         _cells.Clear();
         _shown = true;
-        _windows = _lamps = null;
+        _windows = _lamps = _tubes = null;
         _night = null;
     }
 
@@ -269,6 +272,8 @@ internal sealed class TownWorld
         _windows = Flat("GrossetoWindows");
         _windows.SetFloat("_Smoothness", 0.35f);
         _lamps = Flat("GrossetoLamps");
+        _tubes = Flat("GrossetoTubes");
+        Glow(_tubes, new Color(0.95f, 0.98f, 1f) * 1.4f);
 
         // Large surfaces take the pictures of the game: zero means the flat palette.
         var covers = Cover.Merge(map.Colors.Select(c => skin.Covers(c) ? c : 0u).ToList());
@@ -305,7 +310,7 @@ internal sealed class TownWorld
             mesh.normals = new Il2CppStructArray<Vector3>(normals.ToArray());
             mesh.uv = new Il2CppStructArray<Vector2>(places.ToArray());
             if (cover != 0u) mesh.tangents = new Il2CppStructArray<Vector4>(tangents.ToArray());
-            var material = group.Key.Surface switch { Surface.Window => _windows, Surface.Lamp => _lamps, _ => cover == 0u ? plain : skin.Of(cover) };
+            var material = group.Key.Surface switch { Surface.Window => _windows, Surface.Lamp => _lamps, Surface.Tube => _tubes, _ => cover == 0u ? plain : skin.Of(cover) };
             var renderer = AddPiece($"{group.Key.Detail} {group.Key.Surface} {Paint.StuffOf(cover)} {group.Key.x} {group.Key.z}", mesh, material);
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             if (group.Key.Detail != Detail.Always) (group.Key.Detail == Detail.Near ? CellAt(group.Key.x, group.Key.z).Near : CellAt(group.Key.x, group.Key.z).Far).Add(renderer);
@@ -388,19 +393,19 @@ internal sealed class TownWorld
 
     private void AddLights(MapMesh map)
     {
-        foreach (var at in map.Lights)
+        foreach (var (at, always) in map.Lights.Select(at => (at, false)).Concat(map.WorkLights.Select(at => (at, true))))
         {
             var holder = new GameObject("Light");
             holder.transform.SetParent(_root!.transform, false);
             holder.transform.localPosition = new Vector3(at.X, at.Y, at.Z);
             var light = holder.AddComponent<Light>();
             light.type = LightType.Point;
-            light.color = new Color(1f, 0.78f, 0.5f);
+            light.color = always ? new Color(0.95f, 0.98f, 1f) : new Color(1f, 0.78f, 0.5f);
             light.range = LightRange;
-            light.intensity = LightPower;
+            light.intensity = always ? WorkPower : LightPower;
             light.shadows = LightShadows.None;
             light.enabled = false;
-            _lights.Add((light, holder.transform.localPosition));
+            _lights.Add((light, holder.transform.localPosition, always ? WorkPower : LightPower, always));
         }
     }
 

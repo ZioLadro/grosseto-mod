@@ -35,6 +35,7 @@ public static class OldTown
         var monuments = new Monuments(layout, rampart);
         var mesh = new MapMesh();
         var police = new PoliceHouse(layout);
+        var paint = new PaintShop();
         var lots = new Lots(layout.Buildings.Concat(layout.Backdrop));
 
         mesh.Outer = layout.OuterWall;
@@ -62,7 +63,7 @@ public static class OldTown
         var sheds = Shed.All(layout).Cast<Shed>().ToList();
         foreach (var shed in sheds) shed.Build(mesh, lots.LooksOnto);
         police.Build(mesh, lots.LooksOnto);
-        bool InAYard(Vector2 p, float room) => police.Claims(p, room) || sheds.Any(s => s.Claims(p, room));
+        bool InAYard(Vector2 p, float room) => police.Claims(p, room) || paint.Claims(p, room) || sheds.Any(s => s.Claims(p, room));
         // The cars of the police must get to every home for sale.
         var cars = new PoliceRoads(mesh.Roads, police.Station!);
         var homes = sheds.Select(s => s.Doorstep).Append(flat.Doorstep).Select(d => new Vector2(d.X, d.Z));
@@ -91,6 +92,7 @@ public static class OldTown
         Stalls.Build(mesh, layout, rampart, lots);
         RealShops.Open(mesh, layout, rampart.Covers);
         Stalls.AddServices(mesh, layout, rampart, lots);
+        paint.Build(mesh);
         Covered.Remove(mesh);
         mesh.Tufts.AddRange(Meadow.Sow(mesh, Edge(layout.OuterWall, Outside + 32f)));
         Bushes(mesh, rampart);

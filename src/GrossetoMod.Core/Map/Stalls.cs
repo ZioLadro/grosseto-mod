@@ -51,6 +51,9 @@ public static class Stalls
         Under(TownShops.Barber, "Antica Barberia");
         Under(TownShops.Clothes, "Centro Confezioni Poli");
         Under(TownShops.Tattoo, "Asphalt Ink");
+        // The street is narrow: here the police cars still get past, and it is far from the ambushes.
+        var wide = new Vector3(6.85f, 0f, 120.65f);
+        Open(mesh, lots, rampart, TownShops.Pawn, mesh.Doors.OrderBy(d => Vector3.DistanceSquared(d.At, wide)).ToList(), (d, _) => StreetOf(layout, d) == "Strada Vinzaglio" && Quiet(d), 4.5f);
     }
 
     /// <summary>In the middle of the shop, or a step to the side when the house ends there.</summary>
@@ -68,11 +71,9 @@ public static class Stalls
         var front = doors.Select(d => new ShopFront(shop, d))
             .FirstOrDefault(f => Room(f) is var room && room >= least && wanted(f.Door, room) && Free(mesh, f, Math.Min(room, 4f)))
             ?? throw new InvalidOperationException($"no room for the shop '{shop}'");
-        mesh.Fronts.Add(front);
         // Nobody lives behind the counter, nor so close that it would be in the way.
         mesh.Doors.RemoveAll(d => Vector3.Distance(d.At, front.Door.At) < (TownShops.Services.Contains(shop) ? 2.4f : 3f));
-        mesh.Places.Add(("shop " + shop, front.Customer + Vector3.UnitY * 0.1f, front.Degrees + 180f));
-        Draw(mesh, front);
+        Add(mesh, front);
 
         // How far one can go from the wall before the next obstacle. Zero without a straight wall behind.
         float Room(ShopFront f)
@@ -85,6 +86,16 @@ public static class Stalls
             return 9f;
         }
     }
+
+    /// <summary>The counter with what lies on it, where there is room for certain.</summary>
+    public static void Add(MapMesh mesh, ShopFront front)
+    {
+        mesh.Fronts.Add(front);
+        mesh.Places.Add(("shop " + front.Shop, front.Customer + Vector3.UnitY * 0.1f, front.Degrees + 180f));
+        Draw(mesh, front);
+    }
+
+    public static string SignOf(string shop) => "shop " + shop;
 
     /// <summary>No car, bin, notice board or known place where the stall goes.</summary>
     private static bool Free(MapMesh mesh, ShopFront front, float depth)
@@ -134,6 +145,16 @@ public static class Stalls
                 Counter(mesh, f, 0x2A2C33);
                 Tattoo(mesh, f);
                 break;
+            case TownShops.Pawn:
+                Counter(mesh, f, Paint.DarkWood);
+                Awning(mesh, f, 0x22304A, 0xD8B04A);
+                Sign(mesh, f, front.Shop);
+                Pawn(mesh, f);
+                break;
+            case TownShops.Paint:
+                Counter(mesh, f, Paint.Shade(0x9DA3A6, 0.9f));
+                PaintDesk(mesh, f);
+                break;
             default:
                 Market(mesh, f);
                 break;
@@ -145,7 +166,7 @@ public static class Stalls
         // On the edge of the awning: on the wall behind it nobody would see it from the street.
         const float half = 1.05f, bottom = 2.54f, at = 2.48f;
         mesh.Box(f, -half - 0.04f, bottom - 0.04f, at - 0.05f, half + 0.04f, bottom + 2f * half / Ads.SignShape + 0.04f, at, Paint.DarkWood);
-        mesh.Print("shop " + shop, f, half, bottom, -half, bottom + 2f * half / Ads.SignShape, at + 0.006f);
+        mesh.Print(SignOf(shop), f, half, bottom, -half, bottom + 2f * half / Ads.SignShape, at + 0.006f);
     }
 
     private static void Counter(MapMesh mesh, Frame f, uint wood)
@@ -310,6 +331,50 @@ public static class Stalls
             mesh.Box(f, 1.03f, 1.02f, Back + 0.37f, 1.1f, 1.07f, Back + 0.375f, 0xC0392B, back: false);
         });
     }
+
+    /// <summary>What other people could not keep.</summary>
+    private static void Pawn(MapMesh mesh, Frame f)
+    {
+        // An old television on a chest closes one end.
+        mesh.Box(f, 1.55f, 0f, 0.15f, 2.25f, 0.6f, 0.65f, Paint.Wood, true);
+        mesh.Box(f, 1.62f, 0.6f, 0.18f, 2.18f, 1.05f, 0.6f, 0x2A2B2E, true);
+        mesh.At(Detail.Near, () =>
+        {
+            mesh.Box(f, 1.67f, 0.66f, 0.6f, 2.05f, 1f, 0.61f, 0x4E5B57, back: false);
+            foreach (var y in new[] { 0.72f, 0.84f }) mesh.Box(f, 2.09f, y, 0.6f, 2.14f, y + 0.05f, 0.625f, 0xB9BEC1, back: false);
+            mesh.Box(f, 1.58f, 0.08f, 0.65f, 2.22f, 0.52f, 0.665f, Paint.Shade(Paint.Wood, 1.15f), back: false);
+            // A tray of rings and watches on dark velvet.
+            mesh.Box(f, -0.35f, 1f, Back + 0.12f, 0.35f, 1.04f, Back + 0.46f, Paint.DarkWood);
+            mesh.Face(Vector3.UnitY, 0x3A1420, f.At(-0.32f, 1.042f, Back + 0.15f), f.At(0.32f, 1.042f, Back + 0.15f), f.At(0.32f, 1.042f, Back + 0.43f), f.At(-0.32f, 1.042f, Back + 0.43f));
+            for (var i = 0; i < 10; i++)
+                mesh.Turned(f.Moved(-0.26f + i % 5 * 0.13f, 1.042f, Back + 0.22f + i / 5 * 0.14f), i % 3 == 1 ? 0xC9CED0u : 0xD8B04Au, 8, false, new Ring(0f, 0.035f, 0.035f), new Ring(0.018f, 0.035f, 0.035f), new Ring(0.02f, 0.02f, 0.02f));
+            // A mantel clock, a radio and the scales for the gold.
+            mesh.Box(f, -1.2f, 1f, Back + 0.15f, -0.85f, 1.06f, Back + 0.4f, Paint.DarkWood);
+            mesh.Box(f, -1.15f, 1.06f, Back + 0.18f, -0.9f, 1.42f, Back + 0.36f, Paint.Wood);
+            mesh.Box(f, -1.11f, 1.18f, Back + 0.36f, -0.94f, 1.35f, Back + 0.365f, 0xEFE8D6, back: false);
+            mesh.Box(f, -1.03f, 1.26f, Back + 0.365f, -1.02f, 1.33f, Back + 0.368f, 0x1C1D20, back: false);
+            mesh.Box(f, -1.03f, 1.26f, Back + 0.365f, -0.97f, 1.27f, Back + 0.368f, 0x1C1D20, back: false);
+            mesh.Box(f, 0.5f, 1f, Back + 0.15f, 0.85f, 1.2f, Back + 0.35f, 0x7A2F28);
+            mesh.Box(f, 0.53f, 1.04f, Back + 0.35f, 0.68f, 1.16f, Back + 0.355f, 0xD8C9A2, back: false);
+            mesh.Box(f, 0.72f, 1.07f, Back + 0.35f, 0.81f, 1.13f, Back + 0.36f, 0xB9BEC1, back: false);
+            var scales = f.Moved(1.1f, 1f, Back + 0.27f);
+            mesh.Turned(scales, 0xC8A24A, 10, false, new Ring(0f, 0.08f, 0.08f), new Ring(0.02f, 0.08f, 0.08f), new Ring(0.03f, 0.012f, 0.012f), new Ring(0.3f, 0.012f, 0.012f));
+            mesh.Box(scales, -0.15f, 0.27f, -0.008f, 0.15f, 0.285f, 0.008f, 0xC8A24A);
+            foreach (var x in new[] { -0.14f, 0.14f }) mesh.Turned(scales.Moved(x, 0.1f), 0xC8A24A, 8, false, new Ring(0f, 0.03f, 0.03f), new Ring(0.02f, 0.06f, 0.06f));
+        });
+    }
+
+    /// <summary>A colour chart, a spray gun and a mug that was white once.</summary>
+    private static void PaintDesk(MapMesh mesh, Frame f) => mesh.At(Detail.Near, () =>
+    {
+        var colors = new uint[] { 0xB8322A, 0xD98A2B, 0xE0C23C, 0x3F7A4A, 0x2F6FA8, 0x6B3F8A };
+        mesh.Box(f, -1.15f, 1f, Back + 0.12f, -0.45f, 1.015f, Back + 0.46f, 0xF4F2EA);
+        for (var i = 0; i < 6; i++) mesh.Box(f, -1.11f + i % 3 * 0.22f, 1.015f, Back + 0.15f + i / 3 * 0.15f, -0.93f + i % 3 * 0.22f, 1.02f, Back + 0.27f + i / 3 * 0.15f, colors[i]);
+        mesh.Turned(f.Moved(0.75f, 1f, Back + 0.27f), 0xB9BEC1, 10, false, new Ring(0f, 0.06f, 0.06f), new Ring(0.14f, 0.06f, 0.06f), new Ring(0.16f, 0.03f, 0.03f), new Ring(0.2f, 0.03f, 0.03f));
+        mesh.Box(f, 0.7f, 1.2f, Back + 0.24f, 0.96f, 1.26f, Back + 0.3f, 0x6E7478);
+        mesh.Box(f, 0.9f, 1.05f, Back + 0.25f, 0.95f, 1.2f, Back + 0.29f, 0x6E7478);
+        mesh.Turned(f.Moved(1.2f, 1f, Back + 0.3f), 0xD9D3C2, 10, false, new Ring(0f, 0.04f, 0.04f), new Ring(0.1f, 0.045f, 0.045f));
+    });
 
     /// <summary>A folding table under a lamp, that can disappear in a minute.</summary>
     private static void Market(MapMesh mesh, Frame f)

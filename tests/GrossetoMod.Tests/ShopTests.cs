@@ -127,6 +127,8 @@ public static class ShopTests
         Check.True(From(Of(TownShops.Clothes), "Corso Carducci") < 5f, "the clothes are not on the Corso");
         foreach (var (shop, sign) in new[] { (TownShops.Barber, "Antica Barberia"), (TownShops.Clothes, "Centro Confezioni Poli"), (TownShops.Tattoo, "Asphalt Ink") })
             Check.True(Vector3.Distance(Of(shop).Door.At, Town.Value.ShopDoors[sign].At) < 1.1f, $"{shop} is not under its sign");
+        Check.True(From(Of(TownShops.Pawn), "Strada Vinzaglio") < 5f, "the pawn shop is not in Strada Vinzaglio");
+        Check.True(!Outline.Contains(layout.OuterWall, new(Of(TownShops.Paint).Customer.X, Of(TownShops.Paint).Customer.Z)), "the body shop is inside the walls");
         foreach (var f in Town.Value.Fronts)
             Check.True(Town.Value.Fronts.All(o => o == f || Vector3.Distance(o.Customer, f.Customer) > 8f), $"{f.Shop} is on top of another shop");
         foreach (var shop in TownShops.Services) Check.True(TownShops.OnTheMap(shop), $"{shop} is not on the map");
@@ -151,6 +153,28 @@ public static class ShopTests
         }
     }
 
+    public static void ACarFitsInTheBodyShopAndCanLeave()
+    {
+        var bay = Town.Value.Paint!;
+        var f = Frame.Standing(bay.Rear, bay.Degrees);
+        // The largest van of the game, from the wheels to the roof.
+        foreach (var height in new[] { 0.4f, 1.2f, 2.4f })
+            foreach (var x in new[] { -1.15f, 0f, 1.15f }) Check.True(Hit(f.At(x, height, 0.05f), f.Out) > 11f, $"something in front of the car at {x}, {height}");
+        for (var z = 0.2f; z < 6f; z += 0.4f)
+            foreach (var side in new[] { -1f, 1f }) Check.True(Hit(f.At(0f, 1f, z), f.Right * side) > 1.3f, $"the car touches something at {z}");
+        Check.True(PaintShop.Holds(bay, bay.Middle) && !PaintShop.Holds(bay, bay.Middle + new Vector2(7f, 0f)), "wrong size of the yard");
+        var ring = Town.Value.Roads!.Ring;
+        Check.True(ring.Min(p => Vector2.Distance(p, bay.Middle)) < 25f, "the road is far away");
+    }
+
+    public static void TheCarIsSeenWhileItIsPainted()
+    {
+        var bay = Town.Value.Paint!;
+        var f = Frame.Standing(bay.Rear, bay.Degrees);
+        foreach (var part in new[] { bay.Target, f.At(-0.9f, 0.6f, 0.2f), f.At(-0.9f, 1.4f, 2.5f), f.At(-0.9f, 0.6f, 4.8f), f.At(0.9f, 0.6f, 4.8f), f.At(0.9f, 1.4f, 2.5f) })
+            Check.True(Hit(bay.Eye, Vector3.Normalize(part - bay.Eye)) > Vector3.Distance(bay.Eye, part) - 0.01f, $"something stands in front of the car at {part}");
+    }
+
     public static void RealShopsHaveOneSignEach()
     {
         var layout = OldTown.Plan(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json")));
@@ -166,7 +190,7 @@ public static class ShopTests
 
     public static void NoShopHasTheNameOfItsTrade()
     {
-        var known = Ads.OwnShops.Append(PoliceHouse.Sign).Concat(Signs.All.Select(s => RealShops.SignOf(s.Name))).ToHashSet();
+        var known = Ads.OwnShops.Concat(Ads.OwnServices).Append(PoliceHouse.Sign).Concat(Signs.All.Select(s => RealShops.SignOf(s.Name))).ToHashSet();
         foreach (var p in Town.Value.Pictures.Where(p => p.Name.StartsWith("shop ") || p.Name.StartsWith("sign "))) Check.True(known.Contains(p.Name), $"{p.Name} is nobody's sign");
     }
 
@@ -184,7 +208,7 @@ public static class ShopTests
 
     public static void OurSignsAreOnOurShopsOnly()
     {
-        foreach (var name in Ads.OwnShops)
+        foreach (var name in Ads.OwnShops.Concat(Ads.OwnServices))
         {
             Check.Equal(1, Town.Value.Pictures.Count(p => p.Name == name));
             Check.True(Ads.Names.Contains(name), $"{name} is not drawn");
