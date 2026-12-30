@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.37.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.38.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -75,6 +75,8 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 54. In guerra con i Maremmani, di notte: l'uomo che scrive si vede su tutti e due i PC, con lo spruzzo. **Chi non è host** lo colpisce: smette, e l'influenza scende. Lasciatene finire uno: la scritta compare a entrambi. L'ospite ne pulisce una e dipinge sopra un'altra: i segni sulle mappe cambiano per tutti e due.
 
 55. Quando Norma, Ivo o un cliente chiede un murale: il messaggio arriva a tutti e due e **chi non è host** lo accetta. Il muro compare sulle mappe di entrambi, con il colore. Lo dipinge chi non è host con un agente vicino: nessun reato, il cliente ringrazia e i soldi arrivano sul conto comune.
+
+56. **Chi non è host** va dal barbiere e dal tatuatore e compra un taglio e un tatuaggio: l'altro lo vede cambiato, e i soldi escono dal conto comune. Compra un vestito da Loredana e lo indossa: l'altro lo vede nel colore scelto. Provate ad andare dal barbiere tutti e due insieme. Uscendo e rientrando, l'aspetto resta.
 
 ## Dopo
 

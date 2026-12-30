@@ -90,6 +90,7 @@ public static class OldTown
         mesh.Doors.AddRange(doors);
         Stalls.Build(mesh, layout, rampart, lots);
         RealShops.Open(mesh, layout, rampart.Covers);
+        Stalls.AddServices(mesh, layout, rampart, lots);
         Covered.Remove(mesh);
         mesh.Tufts.AddRange(Meadow.Sow(mesh, Edge(layout.OuterWall, Outside + 32f)));
         Bushes(mesh, rampart);

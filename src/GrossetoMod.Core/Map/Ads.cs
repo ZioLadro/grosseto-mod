@@ -16,7 +16,7 @@ public static class Ads
     public static readonly IReadOnlyList<string> Writings = new[] { "maremma", "kety", "paga", "dorme" };
 
     /// <summary>The shops of the mod, see <see cref="Stalls"/>: no other wall may have these signs.</summary>
-    public static readonly IReadOnlyList<string> OwnShops = Core.Shops.TownShops.All.Select(s => "shop " + s).ToArray();
+    public static readonly IReadOnlyList<string> OwnShops = Core.Shops.TownShops.Goods.Select(s => "shop " + s).ToArray();
 
     /// <summary>The businesses for sale, with invented names. The last of the sheet.</summary>
     public static readonly IReadOnlyList<string> OwnTrades = new[] { Trade.Laundry, Trade.Bar, Trade.CarWash }.Select(SignOf).ToArray();

@@ -33,12 +33,14 @@ internal sealed class PhoneMap
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
     private readonly Func<IEnumerable<(POI? Marker, Vector3 At)>> _estates;
-    private readonly Func<bool> _shopsOpen, _stationOpen;
+    private readonly Func<string, bool> _shopOpen;
+    private readonly Func<bool> _stationOpen;
     private readonly List<(Player player, RectTransform marker)> _players = new();
     private Task<TownChart>? _drawing;
     private RectTransform? _dealer;
     private MapApp? _app;
-    private GameObject? _sheet, _button, _gang, _shops, _station;
+    private GameObject? _sheet, _button, _gang, _station;
+    private readonly Dictionary<string, GameObject> _shops = new();
     private readonly List<GameObject> _homes = new(), _drops = new();
     private Text? _buttonText;
     private CanvasGroup? _smallNames;
@@ -47,12 +49,12 @@ internal sealed class PhoneMap
     private bool _town, _held, _failed;
 
     /// <param name="estates">The places for sale: the game's marker, to copy the icon from, and where they are.</param>
-    public PhoneMap(MelonLogger.Instance log, Localizer texts, Func<IEnumerable<(POI?, Vector3)>> estates, Func<bool> shopsOpen, Func<bool> stationOpen)
+    public PhoneMap(MelonLogger.Instance log, Localizer texts, Func<IEnumerable<(POI?, Vector3)>> estates, Func<string, bool> shopOpen, Func<bool> stationOpen)
     {
         _log = log;
         _texts = texts;
         _estates = estates;
-        _shopsOpen = shopsOpen;
+        _shopOpen = shopOpen;
         _stationOpen = stationOpen;
     }
 
@@ -126,7 +128,8 @@ internal sealed class PhoneMap
         if (_gang != null) Object.Destroy(_gang);
         if (_sprite != null) Object.Destroy(_sprite);
         if (_picture != null) Object.Destroy(_picture);
-        _sheet = _button = _gang = _shops = _station = null;
+        _sheet = _button = _gang = _station = null;
+        _shops.Clear();
         _homes.Clear();
         _drops.Clear();
         _dealer = null;
@@ -151,7 +154,7 @@ internal sealed class PhoneMap
         var gang = town ? Modules.GangModule.Influence : null;
         _gang!.SetActive(gang != null);
         if (gang != null) _gang.GetComponent<TextMeshProUGUI>().text = _texts.Get("gang.influence", gang);
-        _shops!.SetActive(_shopsOpen());
+        foreach (var (shop, mark) in _shops) mark.SetActive(_shopOpen(shop));
         _station!.SetActive(_stationOpen());
         if (!focus) return;
         var player = GameApi.PlayerPosition;
@@ -188,10 +191,10 @@ internal sealed class PhoneMap
         Name(app, small, "© OpenStreetMap contributors", TownChart.Middle - new System.Numerics.Vector2(0f, TownChart.Half - 5f), 14f);
         var stop = new System.Numerics.Vector2(PiazzaDante.BusStop.X, PiazzaDante.BusStop.Z);
         Dot("Bus stop", large, new Color(1f, 0.8f, 0.3f), stop);
-        var shops = Group("Shops");
-        _shops = shops.gameObject;
         foreach (var front in TownPlan.Map.Fronts.Where(f => TownShops.OnTheMap(f.Shop)))
         {
+            var shops = Group("Shop " + front.Shop);
+            _shops[front.Shop] = shops.gameObject;
             var at = new System.Numerics.Vector2(front.Counter.X, front.Counter.Z);
             Dot(front.Shop, shops, new Color(0.45f, 0.85f, 0.5f), at);
             Name(app, shops, _texts.Get($"shop.{front.Shop}.name"), at - new System.Numerics.Vector2(0f, 4f), 15f);

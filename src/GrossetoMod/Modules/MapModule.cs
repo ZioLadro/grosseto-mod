@@ -31,15 +31,15 @@ internal sealed class MapModule : IGameModule
         _texts = texts;
         _town = new TownWorld(log, adverts);
         _estates = TownPlan.ForSale.Select(plan => new EstateDesk(log, texts, plan, config.PriceOf(plan.Deed.Code), config.CapacityOf(plan.Deed.Trade), () => plan.Deed.Trade == Trade.None || BusinessesOpen(), session)).ToList();
-        _phone = new PhoneMap(log, texts, () => _estates.Select(e => (e.Marker, e.Place)), () => ShopsOpen(), () => StationOpen());
-        _corner = new CornerMap(log, texts, config, () => _estates.Select(e => (e.Marker, e.Place)), () => ShopsOpen(), () => StationOpen(), () => BusinessesOpen());
+        _phone = new PhoneMap(log, texts, () => _estates.Select(e => (e.Marker, e.Place)), shop => ShopOpen(shop), () => StationOpen());
+        _corner = new CornerMap(log, texts, config, () => _estates.Select(e => (e.Marker, e.Place)), shop => ShopOpen(shop), () => StationOpen(), () => BusinessesOpen());
         _meter = new FrameMeter(log, _town.Show);
     }
 
     public ModuleId Id => ModuleId.Map;
 
-    /// <summary>Whether the shops have a place on the phone's map.</summary>
-    public Func<bool> ShopsOpen { get; set; } = () => false;
+    /// <summary>Whether a shop has a place on the maps.</summary>
+    public Func<string, bool> ShopOpen { get; set; } = _ => false;
 
     /// <summary>Whether the businesses are for sale.</summary>
     public Func<bool> BusinessesOpen { get; set; } = () => false;

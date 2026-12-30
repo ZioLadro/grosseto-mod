@@ -58,7 +58,8 @@ internal sealed class CornerMap
     private readonly Localizer _texts;
     private readonly ModConfig _config;
     private readonly Func<IEnumerable<(POI? Marker, Vector3 At)>> _estates;
-    private readonly Func<bool> _shopsOpen, _stationOpen, _atmOpen;
+    private readonly Func<string, bool> _shopOpen;
+    private readonly Func<bool> _stationOpen, _atmOpen;
     private readonly List<Pin> _people = new(), _places = new();
     private readonly List<Word> _words = new();
     private readonly HashSet<int> _shown = new();
@@ -75,8 +76,8 @@ internal sealed class CornerMap
     private string _placesKey = "";
     private bool _failed;
 
-    public CornerMap(MelonLogger.Instance log, Localizer texts, ModConfig config, Func<IEnumerable<(POI?, Vector3)>> estates, Func<bool> shopsOpen, Func<bool> stationOpen, Func<bool> atmOpen) =>
-        (_log, _texts, _config, _estates, _shopsOpen, _stationOpen, _atmOpen) = (log, texts, config, estates, shopsOpen, stationOpen, atmOpen);
+    public CornerMap(MelonLogger.Instance log, Localizer texts, ModConfig config, Func<IEnumerable<(POI?, Vector3)>> estates, Func<string, bool> shopOpen, Func<bool> stationOpen, Func<bool> atmOpen) =>
+        (_log, _texts, _config, _estates, _shopOpen, _stationOpen, _atmOpen) = (log, texts, config, estates, shopOpen, stationOpen, atmOpen);
 
     /// <summary>Collects the names in the background. Touches nothing of the game.</summary>
     public void Prepare()
@@ -336,8 +337,7 @@ internal sealed class CornerMap
         var spots = new List<(Vector3 At, Color Color, float Size, bool Kept, POI? Model)>();
         void Spot(System.Numerics.Vector3 at, Color color, float size) => spots.Add((TownWorld.ToWorld(at), color, size, false, null));
         Spot(PiazzaDante.BusStop, ShopColor, 10f);
-        if (_shopsOpen())
-            foreach (var front in TownPlan.Map.Fronts.Where(f => Core.Shops.TownShops.OnTheMap(f.Shop))) Spot(front.Counter, Friend, 10f);
+        foreach (var front in TownPlan.Map.Fronts.Where(f => Core.Shops.TownShops.OnTheMap(f.Shop) && _shopOpen(f.Shop))) Spot(front.Counter, Friend, 10f);
         if (_stationOpen() && TownPlan.Map.Station is { } station) Spot(station.Door.At, Law, 11f);
         if (_atmOpen()) Spot(PiazzaDante.Atm, new Color(0.4f, 0.8f, 0.9f), 9f);
         foreach (var (model, at) in _estates())

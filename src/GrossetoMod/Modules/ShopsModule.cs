@@ -5,19 +5,18 @@ using GrossetoMod.Core.Net;
 using GrossetoMod.Core.Shops;
 using GrossetoMod.Game;
 using Il2CppScheduleOne.Core.Items.Framework;
-using Il2CppScheduleOne.Dialogue;
 using MelonLoader;
 using UnityEngine;
 
 namespace GrossetoMod.Modules;
 
 /// <summary>
-/// The three shops of the town. The screens and the payments are the game's, on every PC; the host moves the clerks and
+/// The shops of the town that sell goods. The screens and the payments are the game's, on every PC; the host moves the clerks and
 /// decides what the black market has and when a patrol shuts it.
 /// </summary>
 internal sealed class ShopsModule : IGameModule
 {
-    private const float TickSeconds = 1f, AskEvery = 5f, FoundWithin = 7f, UseWithin = 3.5f;
+    private const float TickSeconds = 1f, AskEvery = 5f, FoundWithin = 7f;
     private const int ForcedMinutes = 6 * 60;
 
     /// <summary>The Gas-Marts sell one more for each rank and no more: here there are always some, but never many.</summary>
@@ -30,23 +29,20 @@ internal sealed class ShopsModule : IGameModule
     private readonly ClientsModule _clients;
     private readonly Func<ModuleId> _running;
     private readonly Dictionary<string, Counter> _counters = new();
-    private readonly HashSet<string> _notDressable = new();
+    private readonly ClerkWardrobe _wardrobe;
     private MarketDesk? _desk;
     /// <summary>What the host said last. The host has the save's.</summary>
     private MarketState? _told;
-    private float _nextTick, _nextAsk, _nextDressing;
+    private float _nextTick, _nextAsk;
     private bool _started;
     private string _shown = "";
 
     private sealed class Counter
     {
+        public ShopCounter Desk = null!;
         public TownShop? Shop;
-        public DialogueController.DialogueChoice? Choice;
         /// <summary>The black market only.</summary>
         public Recruiter? Recruiter;
-        public UsePrompt? Closed;
-        public GameObject? Holder;
-        public IntPtr Clerk;
     }
 
     /// <param name="running">The modules at work: what they sell is no use without them.</param>
@@ -58,6 +54,7 @@ internal sealed class ShopsModule : IGameModule
         _session = session;
         _clients = clients;
         _running = running;
+        _wardrobe = new ClerkWardrobe(log, TownShops.Goods);
         session.Received += Receive;
     }
 
@@ -81,7 +78,7 @@ internal sealed class ShopsModule : IGameModule
             PetItems.FoodId or PetItems.BowlId => on.HasFlag(ModuleId.Pets),
             _ => true,
         };
-        foreach (var shop in TownShops.All) _counters[shop] = new Counter();
+        foreach (var shop in TownShops.Goods) _counters[shop] = NewCounter(shop);
         // Same goods and same prices as in Hyland Point: the lists are read from its shops.
         var food = TownShop.SoldBy("gas_mart_west", i => i.Category == EItemCategory.Ingredient).Concat(TownShop.SoldBy("gas_mart_central", i => i.Category == EItemCategory.Ingredient))
             .Concat(new[] { PetItems.FoodId, PetItems.BowlId }).Distinct().Where(Sellable);
@@ -120,9 +117,8 @@ internal sealed class ShopsModule : IGameModule
         foreach (var counter in _counters.Values)
         {
             counter.Shop?.Discard();
-            if (counter.Choice != null) counter.Choice.Enabled = false;
+            counter.Desk.Leave();
             counter.Recruiter?.Update(false);
-            if (counter.Holder != null) UnityEngine.Object.Destroy(counter.Holder);
         }
         _counters.Clear();
         _desk = null;
@@ -130,28 +126,7 @@ internal sealed class ShopsModule : IGameModule
         _log.Msg("Module Shops: stopped");
     }
 
-    /// <summary>Clothes are not sent over the network, see <see cref="ClientLook.Dress"/>. Also with the module off.</summary>
-    public void Dress()
-    {
-        if (Time.unscaledTime < _nextDressing) return;
-        _nextDressing = Time.unscaledTime + 1f;
-        foreach (var shop in TownShops.All)
-        {
-            if (_notDressable.Contains(shop)) continue;
-            try
-            {
-                if (ClerkNpc.Find(shop) is not { IsReady: true } clerk) continue;
-                clerk.EnsureDressed();
-                // S1API creates the clerks in any case: without the shops they stay inside.
-                if (!_started && !Guest) clerk.Send(false);
-            }
-            catch (Exception e)
-            {
-                _notDressable.Add(shop);
-                _log.Error($"The clerk of '{shop}' has a problem: {e}");
-            }
-        }
-    }
+    public void Dress() => _wardrobe.Dress(_started);
 
     private void OpenShop(string shop, string like, bool cash, IEnumerable<ShopOffer> offers) =>
         _counters[shop].Shop = TownShop.Open(shop, _texts.Get($"shop.{shop}.name"), like, cash, offers);
@@ -199,50 +174,22 @@ internal sealed class ShopsModule : IGameModule
     private void Attend(string shop, Counter counter, int now)
     {
         var open = IsOpen(shop, now);
-        var clerk = ClerkNpc.Find(shop);
-        if (clerk is { IsReady: true })
-        {
-            if (counter.Clerk != clerk.gameObject.Pointer)
-            {
-                counter.Clerk = clerk.gameObject.Pointer;
-                counter.Choice = clerk.AddChoice(_texts.Get("shop.buy"), _texts.Get($"shop.{shop}.hello"), () => _counters.GetValueOrDefault(shop)?.Shop?.Show());
-                if (shop == TownShops.Market) counter.Recruiter = Recruiter.Hire(clerk, _texts.Get("shop.market.hire"));
-                _log.Msg($"Shop {shop}: {clerk.Look.Name} is there, {(counter.Choice == null ? "but cannot talk" : "ready")}");
-            }
-            if (!Guest) clerk.Send(open);
-        }
-        if (counter.Choice != null) counter.Choice.Enabled = open;
+        counter.Desk.Attend(open);
         counter.Recruiter?.Update(open);
         if (!open) counter.Shop?.Hide();
-        // At the counter of a closed shop: when it opens.
-        var front = ClerkNpc.FrontOf(shop);
-        var at = TownWorld.ToWorld(front.Counter);
-        var near = Vector3.Distance(GameApi.PlayerPosition, at) < 12f;
-        if (!near)
-        {
-            if (counter.Holder != null) UnityEngine.Object.Destroy(counter.Holder);
-            counter.Holder = null;
-            counter.Closed = null;
-            return;
-        }
-        if (counter.Holder == null)
-        {
-            counter.Holder = new GameObject("GrossetoMod_Closed_" + shop);
-            counter.Holder.SetActive(false);
-            counter.Holder.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, front.Degrees, 0f));
-            var box = counter.Holder.AddComponent<BoxCollider>();
-            box.isTrigger = true;
-            box.size = new Vector3(2.4f, 1.6f, 0.3f);
-            counter.Closed = new UsePrompt(counter.Holder, "", UseWithin, null, () => GameApi.Notify(Hours(shop)));
-        }
-        counter.Closed!.SetText(Hours(shop));
-        if (counter.Holder.activeSelf == open) counter.Holder.SetActive(!open);
     }
 
-    private string Hours(string shop)
+    private Counter NewCounter(string shop)
     {
-        var hours = TownShops.HoursOf(shop);
-        return _texts.Get(shop == TownShops.Market ? "shop.market.closed" : "shop.closed", GameClock.Format(hours.Open), GameClock.Format(hours.Close));
+        var counter = new Counter();
+        counter.Desk = new ShopCounter(_log, _texts, shop, "shop.buy", shop == TownShops.Market ? "shop.market.closed" : "shop.closed", () => counter.Shop?.Show())
+        {
+            Met = clerk =>
+            {
+                if (shop == TownShops.Market) counter.Recruiter = Recruiter.Hire(clerk, _texts.Get("shop.market.hire"));
+            },
+        };
+        return counter;
     }
 
     /// <summary>Whoever stands in front of the open table has found it.</summary>

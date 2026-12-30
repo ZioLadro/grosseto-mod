@@ -48,8 +48,8 @@ internal sealed class TownShop
     public static StorableItemDefinition? Item(string id) => Il2CppScheduleOne.Registry.GetItem(id)?.TryCast<StorableItemDefinition>();
 
     /// <param name="like">Code of the shop of the game to copy.</param>
-    /// <param name="cash">Cash only, or the bank account.</param>
-    public static TownShop Open(string shop, string name, string like, bool cash, IEnumerable<ShopOffer> offers)
+    /// <param name="cash">Cash only, or the bank account. Null for what the original takes.</param>
+    public static TownShop Open(string shop, string name, string like, bool? cash, IEnumerable<ShopOffer> offers)
     {
         var original = Original(like);
         // Copied into a switched off parent, so that it starts only once it is ours.
@@ -62,7 +62,7 @@ internal sealed class TownShop
             copy._code = Prefix + shop;
             copy._name = Plain(name);
             copy._description = Plain(name);
-            copy.PaymentType = cash ? ShopInterface.EPaymentType.Cash : ShopInterface.EPaymentType.Online;
+            if (cash is { } only) copy.PaymentType = only ? ShopInterface.EPaymentType.Cash : ShopInterface.EPaymentType.Online;
             // Their vans and their pallets stay theirs.
             copy.DeliveryBays = new Il2CppReferenceArray<Il2CppScheduleOne.Storage.StorageEntity>(0);
             copy.LoadingBayDetector = null;

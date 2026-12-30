@@ -19,6 +19,7 @@ public static class ShopTests
             (TownShops.Grocery, 6, 59, false), (TownShops.Grocery, 7, 0, true), (TownShops.Grocery, 19, 59, true), (TownShops.Grocery, 20, 0, false),
             (TownShops.Furniture, 8, 59, false), (TownShops.Furniture, 9, 0, true), (TownShops.Furniture, 18, 59, true), (TownShops.Furniture, 19, 0, false),
             (TownShops.Market, 21, 59, false), (TownShops.Market, 22, 0, true), (TownShops.Market, 23, 59, true), (TownShops.Market, 0, 0, true), (TownShops.Market, 3, 59, true), (TownShops.Market, 4, 0, false), (TownShops.Market, 12, 0, false),
+            (TownShops.Barber, 8, 59, false), (TownShops.Barber, 9, 0, true), (TownShops.Barber, 19, 0, false), (TownShops.Clothes, 19, 29, true), (TownShops.Clothes, 19, 30, false), (TownShops.Tattoo, 13, 59, false), (TownShops.Tattoo, 14, 0, true), (TownShops.Tattoo, 22, 0, false),
         })
             Check.Equal(open, TownShops.HoursOf(shop).IsOpen(At(3, hour, minute)));
     }
@@ -122,6 +123,13 @@ public static class ShopTests
         Check.True(From(Of(TownShops.Furniture), "Corso Carducci") is > 3f and < 45f, "the furniture is not beside the Corso");
         var keep = Outline.Center(layout.Buildings.First(b => b.Name == "Cassero Senese").Outline);
         Check.True(Vector2.Distance(keep, new(Of(TownShops.Market).Customer.X, Of(TownShops.Market).Customer.Z)) < 75f, "the black market is far from the Cassero");
+        Check.True(From(Of(TownShops.Barber), "Via Aurelio Saffi") < 5f, "the barber is not in Via Saffi");
+        Check.True(From(Of(TownShops.Clothes), "Corso Carducci") < 5f, "the clothes are not on the Corso");
+        foreach (var (shop, sign) in new[] { (TownShops.Barber, "Antica Barberia"), (TownShops.Clothes, "Centro Confezioni Poli"), (TownShops.Tattoo, "Asphalt Ink") })
+            Check.True(Vector3.Distance(Of(shop).Door.At, Town.Value.ShopDoors[sign].At) < 1.1f, $"{shop} is not under its sign");
+        foreach (var f in Town.Value.Fronts)
+            Check.True(Town.Value.Fronts.All(o => o == f || Vector3.Distance(o.Customer, f.Customer) > 8f), $"{f.Shop} is on top of another shop");
+        foreach (var shop in TownShops.Services) Check.True(TownShops.OnTheMap(shop), $"{shop} is not on the map");
         Check.True(TownShops.OnTheMap(TownShops.Grocery) && TownShops.OnTheMap(TownShops.Furniture) && !TownShops.OnTheMap(TownShops.Market), "wrong places on the map");
     }
 

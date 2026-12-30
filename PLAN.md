@@ -1094,3 +1094,28 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] la stessa partita caricata senza la mod
 - [ ] un cliente che si è già presentato chiede un murale: visto solo con il filtro sui clienti non ancora attivo
 - [ ] co-op: `PROVA-COOP.md`, passo 55
+
+## 20. Negozi di servizi, richiesta del 30 dicembre 2026
+
+Cinque negozi in due versioni: barbiere, vestiti e tatuatore (0.38.0), poi pegni e carrozzeria (0.39.0).
+
+### 20.1 Barbiere, vestiti, tatuatore (0.38.0), da approvare
+
+- `Core/Map/Stalls.cs`: tre banchi sotto insegne vere già in città; senza tenda, così l'insegna si legge.
+- `Modules/ServicesModule.cs`: orari, dialoghi e segni; si spegne con `EnableServices`.
+- `Modules/ShopCounter.cs`: la parte in comune con i negozi di Norma, Ivo e Il Talpa.
+- `Game/LooksScreen.cs`: apre le schermate del gioco per capelli e tatuaggi. I vestiti usano una copia del negozio `thrifty_threads`.
+- Differenze dalla proposta: il tatuatore è Asphalt Ink, negozio vero vicino a Porta Nuova, e non uno inventato in via Garibaldi; i vestiti sono al Centro Confezioni Poli, perché Negozi Poli è a 2,5 metri dal banco di Norma; il banco del barbiere è spostato di poco lungo il muro.
+- Lo sfondo delle schermate di barbiere e tatuatore resta la stanza di Hyland Point: è quella del gioco.
+- L'erba davanti ai banchi è calpestata.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] i tre commessi arrivano e se ne vanno agli orari giusti; cartello con l'orario quando è chiuso
+- [x] taglio $30, tatuaggio $50, berretto $25 nel colore scelto: pagati dal conto; si torna al banco
+- [x] anteprima e uscita senza comprare: nessuna spesa
+- [x] salvataggio e ricaricamento: restano taglio, tatuaggio e berretto
+- [x] modulo spento e riacceso
+- [x] Norma, Ivo e Il Talpa come prima, compresa la richiesta di un dipendente (senza assumere)
+- [x] la stessa partita caricata senza la mod
+- [ ] barba e colore dei capelli: visti nel menu, non comprati
+- [ ] co-op: `PROVA-COOP.md`, passo 56

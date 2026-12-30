@@ -166,3 +166,41 @@ public sealed class MarketSellerNpc : ClerkNpc
         Clothes = new[] { ("collarjacket", new Color(0.16f, 0.17f, 0.2f)), ("tshirt", Grey), ("jeans", Black), ("combatboots", Black), ("fingerlessgloves", Black), ("beanie", new Color(0.2f, 0.2f, 0.22f)) },
     };
 }
+/// <summary>Has cut the hair of three mayors, and speaks of none of them.</summary>
+public sealed class BarberNpc : ClerkNpc
+{
+    internal override string Shop => TownShops.Barber;
+    internal override ClientLook Look => new("clerk_barber", "Otello")
+    {
+        Height = 0.98f, Weight = 0.5f, Eyebrows = 1.2f,
+        Skin = new Color32(222, 176, 148, 255), Hair = Grey, HairPath = HairStyle.LongSlicked,
+        Face = new[] { (Face.SlightSmile, Color.black), (FacialHair.Swirl, Grey), (Eyes.OldPersonWrinkles, new Color(0.45f, 0.28f, 0.22f)) },
+        Clothes = new[] { ("buttonupshirtrolled", White), ("openvest", new Color(0.45f, 0.12f, 0.14f)), ("jeans", Black), ("dressshoes", Black) },
+    };
+}
+
+/// <summary>Never wrong about a size.</summary>
+public sealed class TailorNpc : ClerkNpc
+{
+    internal override string Shop => TownShops.Clothes;
+    internal override ClientLook Look => new("clerk_clothes", "Loredana")
+    {
+        Gender = 1f, Height = 1.01f, Weight = 0.35f, Eyebrows = 0.7f,
+        Skin = new Color32(234, 192, 166, 255), Hair = new Color(0.42f, 0.2f, 0.1f), HairPath = HairStyle.LowBun,
+        Face = new[] { (Face.Smile, Color.black), (Eyes.EyeShadow, new Color(0.35f, 0.42f, 0.6f)) },
+        Clothes = new[] { ("blazer", new Color(0.16f, 0.22f, 0.38f)), ("tshirt", White), ("longskirt", Grey), ("flats", Black), ("smallroundglasses", DarkBrown) },
+    };
+}
+
+/// <summary>Has run out of room on both arms.</summary>
+public sealed class TattooistNpc : ClerkNpc
+{
+    internal override string Shop => TownShops.Tattoo;
+    internal override ClientLook Look => new("clerk_tattoo", "Ruggine")
+    {
+        Height = 1.03f, Weight = 0.4f, EyesOpen = 0.42f, Eyebrows = 1f,
+        Skin = new Color32(206, 158, 130, 255), Hair = new Color(0.55f, 0.2f, 0.08f), HairPath = HairStyle.BuzzCut,
+        Face = new[] { (Face.Neutral, Color.black), (FacialHair.Stubble, DarkBrown) },
+        Clothes = new[] { ("tshirt", Black), ("jeans", Black), ("combatboots", Black), ("gloves", Black), ("chain", Grey) },
+    };
+}

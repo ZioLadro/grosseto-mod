@@ -85,6 +85,9 @@ public sealed class MapMesh
     /// <summary>The real shops, in front of their windows.</summary>
     public List<(string Name, Vector2 At)> Shops { get; } = new();
 
+    /// <summary>The way into each real shop, under its sign.</summary>
+    public Dictionary<string, Door> ShopDoors { get; } = new();
+
     /// <summary>The shops of the mod.</summary>
     public List<ShopFront> Fronts { get; } = new();
 

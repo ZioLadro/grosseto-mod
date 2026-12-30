@@ -36,19 +36,43 @@ public static class Stalls
         // A side street, not one of the wide ones.
         Open(TownShops.Market, (_, room) => room < 6.6f, 3.1f, 6.6f, keep);
 
-        string Street(MapMesh.Door door) => layout.Streets.MinBy(s => Streets.Distance(new(door.At.X + door.Out.X, door.At.Z + door.Out.Z), s.Line) - s.Width / 2f)!.Name;
+        string Street(MapMesh.Door door) => StreetOf(layout, door);
 
-        void Open(string shop, Func<MapMesh.Door, float, bool> wanted, float least, float most, Vector3 near)
-        {
-            var front = mesh.Doors.OrderBy(d => Vector3.DistanceSquared(d.At, near)).Select(d => new ShopFront(shop, d))
-                .FirstOrDefault(f => Room(f) is var room && room >= least && wanted(f.Door, room) && Free(mesh, f, Math.Min(room, 4f)))
-                ?? throw new InvalidOperationException($"no room for the shop '{shop}'");
-            mesh.Fronts.Add(front);
-            // Nobody lives behind the counter, nor so close that it would be in the way.
-            mesh.Doors.RemoveAll(d => Vector3.Distance(d.At, front.Door.At) < 3f);
-            mesh.Places.Add(("shop " + shop, front.Customer + Vector3.UnitY * 0.1f, front.Degrees + 180f));
-            Draw(mesh, front);
-        }
+        void Open(string shop, Func<MapMesh.Door, float, bool> wanted, float least, float most, Vector3 near) =>
+            Stalls.Open(mesh, lots, rampart, shop, mesh.Doors.OrderBy(d => Vector3.DistanceSquared(d.At, near)), wanted, least);
+    }
+
+    /// <summary>After the real shops, because these are three of them: the counter stands under their sign.</summary>
+    public static void AddServices(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots)
+    {
+        // A mural needs room in front of it.
+        bool Quiet(MapMesh.Door door) => Graffiti.PaintWalls.All.All(w => Vector3.Distance(w.Stand, door.At) > 6f);
+        void Under(string shop, params string[] signs) => Open(mesh, lots, rampart, shop, signs.Where(mesh.ShopDoors.ContainsKey).SelectMany(s => Along(mesh.ShopDoors[s])), (d, _) => Quiet(d), 4.5f);
+        Under(TownShops.Barber, "Antica Barberia");
+        Under(TownShops.Clothes, "Centro Confezioni Poli");
+        Under(TownShops.Tattoo, "Asphalt Ink");
+    }
+
+    /// <summary>In the middle of the shop, or a step to the side when the house ends there.</summary>
+    private static IEnumerable<MapMesh.Door> Along(MapMesh.Door door)
+    {
+        var side = new Vector3(door.Out.Z, 0f, -door.Out.X);
+        return new[] { 0f, 0.5f, -0.5f, 1f, -1f }.Select(x => door with { At = door.At + side * x });
+    }
+
+    private static string StreetOf(MapLayout layout, MapMesh.Door door) => layout.Streets.MinBy(s => Streets.Distance(new(door.At.X + door.Out.X, door.At.Z + door.Out.Z), s.Line) - s.Width / 2f)!.Name;
+
+    /// <param name="doors">The best first.</param>
+    private static void Open(MapMesh mesh, Lots lots, Rampart rampart, string shop, IEnumerable<MapMesh.Door> doors, Func<MapMesh.Door, float, bool> wanted, float least)
+    {
+        var front = doors.Select(d => new ShopFront(shop, d))
+            .FirstOrDefault(f => Room(f) is var room && room >= least && wanted(f.Door, room) && Free(mesh, f, Math.Min(room, 4f)))
+            ?? throw new InvalidOperationException($"no room for the shop '{shop}'");
+        mesh.Fronts.Add(front);
+        // Nobody lives behind the counter, nor so close that it would be in the way.
+        mesh.Doors.RemoveAll(d => Vector3.Distance(d.At, front.Door.At) < (TownShops.Services.Contains(shop) ? 2.4f : 3f));
+        mesh.Places.Add(("shop " + shop, front.Customer + Vector3.UnitY * 0.1f, front.Degrees + 180f));
+        Draw(mesh, front);
 
         // How far one can go from the wall before the next obstacle. Zero without a straight wall behind.
         float Room(ShopFront f)
@@ -96,6 +120,19 @@ public static class Stalls
                 Awning(mesh, f, 0x7A2F28, Paint.White);
                 Sign(mesh, f, front.Shop);
                 Furniture(mesh, f);
+                break;
+            // The services have a real sign on the wall: no awning, or nobody would see it.
+            case TownShops.Barber:
+                Counter(mesh, f, 0xE4E0D4);
+                Barber(mesh, f);
+                break;
+            case TownShops.Clothes:
+                Counter(mesh, f, Paint.Wood);
+                Clothes(mesh, f);
+                break;
+            case TownShops.Tattoo:
+                Counter(mesh, f, 0x2A2C33);
+                Tattoo(mesh, f);
                 break;
             default:
                 Market(mesh, f);
@@ -197,6 +234,80 @@ public static class Stalls
             foreach (var x in new[] { -0.2f, 0.16f })
             foreach (var z in new[] { -0.2f, 0.16f })
                 mesh.Box(chair, x, 0f, z, x + 0.04f, 0.42f, z + 0.04f, Paint.DarkWood);
+        });
+    }
+
+    /// <summary>The striped pole, the chair, and what is needed for a shave.</summary>
+    private static void Barber(MapMesh mesh, Frame f)
+    {
+        // Beside the counter, on a foot of its own: on the wall it would hide the window.
+        var pole = f.Moved(-1.75f, 0f, 1.85f);
+        mesh.Turned(pole, Paint.Iron, 10, true, new Ring(0f, 0.16f, 0.16f), new Ring(0.06f, 0.16f, 0.16f), new Ring(0.1f, 0.05f, 0.05f), new Ring(0.8f, 0.05f, 0.05f));
+        mesh.Turned(pole.Moved(0f, 0.8f), 0xC8A24A, 10, false, new Ring(0f, 0.1f, 0.1f), new Ring(0.08f, 0.1f, 0.1f));
+        var stripes = new uint[] { 0xB8322A, 0xF4F2EA, 0x2A4F9A, 0xF4F2EA };
+        for (var i = 0; i < 12; i++) mesh.Turned(pole.Moved(0f, 0.88f + i * 0.07f), stripes[i % 4], 10, false, new Ring(0f, 0.08f, 0.08f), new Ring(0.07f, 0.08f, 0.08f));
+        mesh.Turned(pole.Moved(0f, 1.72f), 0xC8A24A, 10, false, new Ring(0f, 0.1f, 0.1f), new Ring(0.07f, 0.1f, 0.1f), new Ring(0.16f, 0.03f, 0.03f));
+        var chair = f.Moved(1.95f, 0f, 0.65f);
+        mesh.Turned(chair, 0x9AA0A3, 12, true, new Ring(0f, 0.28f, 0.28f), new Ring(0.05f, 0.28f, 0.28f), new Ring(0.08f, 0.07f, 0.07f), new Ring(0.42f, 0.07f, 0.07f));
+        mesh.Box(chair, -0.27f, 0.42f, -0.25f, 0.27f, 0.55f, 0.27f, 0x7A1F22, true);
+        mesh.Box(chair, -0.25f, 0.55f, -0.27f, 0.25f, 1.15f, -0.17f, 0x7A1F22, true);
+        mesh.At(Detail.Near, () =>
+        {
+            mesh.Box(chair, -0.13f, 1.18f, -0.26f, 0.13f, 1.34f, -0.18f, 0x7A1F22);
+            foreach (var x in new[] { -0.33f, 0.27f }) mesh.Box(chair, x, 0.7f, -0.2f, x + 0.06f, 0.75f, 0.2f, 0x9AA0A3);
+            foreach (var x in new[] { -0.31f, 0.29f }) mesh.Box(chair, x, 0.5f, 0.1f, x + 0.03f, 0.7f, 0.14f, 0x9AA0A3);
+            // On the counter: a mirror, bottles, folded towels.
+            mesh.Box(f, -1.1f, 1f, Back + 0.2f, -0.7f, 1.04f, Back + 0.32f, Paint.DarkWood);
+            mesh.Box(f, -1.1f, 1.04f, Back + 0.24f, -0.7f, 1.5f, Back + 0.28f, Paint.DarkWood);
+            mesh.Box(f, -1.06f, 1.08f, Back + 0.28f, -0.74f, 1.46f, Back + 0.285f, 0xC4D4DA, back: false);
+            var tonics = new uint[] { 0x2E7D5B, 0xB06A24, 0x2F6FA8 };
+            for (var i = 0; i < 3; i++) mesh.Turned(f.Moved(0.55f + i * 0.13f, 1f, Back + 0.3f), tonics[i], 8, false, new Ring(0f, 0.045f, 0.045f), new Ring(0.14f, 0.045f, 0.045f), new Ring(0.17f, 0.016f, 0.016f), new Ring(0.22f, 0.016f, 0.016f));
+            for (var i = 0; i < 3; i++) mesh.Box(f, 0.95f, 1f + i * 0.05f, Back + 0.12f, 1.25f, 1.045f + i * 0.05f, Back + 0.4f, i == 1 ? 0xBFD4E2u : 0xF4F2EAu);
+        });
+    }
+
+    /// <summary>A rail with clothes on hangers, and shirts folded on the counter.</summary>
+    private static void Clothes(MapMesh mesh, Frame f)
+    {
+        var cloth = new uint[] { 0x7A2F28, 0x2F4A6B, 0xD8C9A2, 0x3F6A4A, 0x4A4A52, 0xB98A3A };
+        const float left = 1.55f, right = 2.35f, deep = 0.45f, high = 1.6f;
+        foreach (var x in new[] { left, right - 0.04f }) mesh.Box(f, x, 0f, deep - 0.02f, x + 0.04f, high, deep + 0.02f, Paint.Iron, true);
+        mesh.Box(f, left, high, deep - 0.02f, right, high + 0.04f, deep + 0.02f, Paint.Iron);
+        for (var i = 0; i < 6; i++)
+        {
+            var x = left + 0.1f + i * 0.105f;
+            mesh.Box(f, x, high - 0.75f - i % 3 * 0.12f, deep - 0.22f, x + 0.06f, high - 0.08f, deep + 0.22f, cloth[i]);
+        }
+        mesh.At(Detail.Near, () =>
+        {
+            foreach (var x in new[] { left, right - 0.04f }) mesh.Box(f, x, 0f, deep - 0.25f, x + 0.04f, 0.04f, deep + 0.25f, Paint.Iron);
+            for (var pile = 0; pile < 3; pile++)
+                for (var i = 0; i < 4 - pile; i++) mesh.Box(f, -1.2f + pile * 0.42f, 1f + i * 0.055f, Back + 0.1f, -0.88f + pile * 0.42f, 1.05f + i * 0.055f, Back + 0.42f, cloth[(pile + i) % 6]);
+            // Two hats at the end of the counter.
+            foreach (var (x, color) in new[] { (0.75f, 0xB08D57u), (1.12f, 0x3A322Cu) })
+                mesh.Turned(f.Moved(x, 1f, Back + 0.27f), color, 10, false, new Ring(0f, 0.17f, 0.17f), new Ring(0.015f, 0.17f, 0.17f), new Ring(0.02f, 0.1f, 0.1f), new Ring(0.12f, 0.085f, 0.085f));
+        });
+    }
+
+    /// <summary>Drawings on a board, ink, and a stool for whoever is brave.</summary>
+    private static void Tattoo(MapMesh mesh, Frame f)
+    {
+        var stool = f.Moved(1.95f, 0f, 0.6f);
+        mesh.Turned(stool, Paint.Iron, 10, true, new Ring(0f, 0.2f, 0.2f), new Ring(0.04f, 0.2f, 0.2f), new Ring(0.06f, 0.03f, 0.03f), new Ring(0.5f, 0.03f, 0.03f));
+        mesh.Turned(stool.Moved(0f, 0.5f), 0x1E1F24, 12, true, new Ring(0f, 0.2f, 0.2f), new Ring(0.09f, 0.2f, 0.2f));
+        mesh.At(Detail.Near, () =>
+        {
+            mesh.Box(f, -1.2f, 1f, Back + 0.18f, -0.5f, 1.45f, Back + 0.22f, Paint.DarkWood);
+            for (var i = 0; i < 6; i++)
+            {
+                var (x, y) = (-1.16f + i % 3 * 0.22f, 1.04f + i / 3 * 0.2f);
+                mesh.Box(f, x, y, Back + 0.22f, x + 0.18f, y + 0.17f, Back + 0.225f, 0xEFE8D6, back: false);
+                mesh.Box(f, x + 0.05f, y + 0.04f, Back + 0.225f, x + 0.13f, y + 0.13f, Back + 0.229f, i % 2 == 0 ? 0x23252Cu : 0x8A2330u, back: false);
+            }
+            var inks = new uint[] { 0x15161A, 0xA3222A, 0x24508F, 0x2F7A4A };
+            for (var i = 0; i < 4; i++) mesh.Turned(f.Moved(0.45f + i * 0.11f, 1f, Back + 0.3f), inks[i], 8, false, new Ring(0f, 0.035f, 0.035f), new Ring(0.1f, 0.035f, 0.035f), new Ring(0.13f, 0.012f, 0.012f));
+            mesh.Box(f, 1f, 1f, Back + 0.17f, 1.25f, 1.09f, Back + 0.37f, 0x8C9094);
+            mesh.Box(f, 1.03f, 1.02f, Back + 0.37f, 1.1f, 1.07f, Back + 0.375f, 0xC0392B, back: false);
         });
     }
 

@@ -46,6 +46,11 @@ public static class RealShops
             if (free.MaxBy(Room) is { } anywhere) Give(anywhere, shop);
 
         mesh.Shops.AddRange(shops.Select(s => (s.Value.Name, s.Key.At)));
+        foreach (var (p, shop) in shops)
+        {
+            var middle = p.Windows[p.Windows.Count / 2];
+            mesh.ShopDoors[shop.Name] = new MapMesh.Door(middle.Wall.Frame.At(middle.Center, 0f, 0f), middle.Wall.Frame.Out);
+        }
         var drawn = new HashSet<ShopWindow>();
         mesh.At(Detail.Near, () =>
         {

@@ -16,9 +16,15 @@ public sealed record ShopHours(int Open, int Close)
 public static class TownShops
 {
     /// <summary>Part of the names in save files and network messages: never change them.</summary>
-    public const string Grocery = "grocery", Furniture = "furniture", Market = "market";
+    public const string Grocery = "grocery", Furniture = "furniture", Market = "market", Barber = "barber", Clothes = "clothes", Tattoo = "tattoo";
 
-    public static readonly IReadOnlyList<string> All = new[] { Grocery, Furniture, Market };
+    public static readonly IReadOnlyList<string> Goods = new[] { Grocery, Furniture, Market };
+
+    /// <summary>They have the screens of Hyland Point, and a module of their own.</summary>
+    public static readonly IReadOnlyList<string> Services = new[] { Barber, Clothes, Tattoo };
+
+    /// <summary>In the order in which they were added: the numbers of their houses depend on it.</summary>
+    public static readonly IReadOnlyList<string> All = Goods.Concat(Services).ToArray();
 
     /// <summary>The black market is on no map.</summary>
     public static bool OnTheMap(string shop) => shop != Market;
@@ -28,6 +34,9 @@ public static class TownShops
         Grocery => new(7 * 60, 20 * 60),
         Furniture => new(9 * 60, 19 * 60),
         Market => new(22 * 60, 4 * 60),
+        Barber => new(9 * 60, 19 * 60),
+        Clothes => new(9 * 60, 19 * 60 + 30),
+        Tattoo => new(14 * 60, 22 * 60),
         _ => throw new ArgumentOutOfRangeException(nameof(shop), shop, "no such shop"),
     };
 }

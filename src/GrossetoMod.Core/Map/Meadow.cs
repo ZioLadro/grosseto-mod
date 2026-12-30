@@ -32,9 +32,11 @@ public static class Meadow
             for (var z = Math.Max(0, (int)((at.Z - reach - z0) / Step)); z <= Math.Min(deep - 1, (int)((at.Z + reach - z0) / Step)); z++)
             for (var x = Math.Max(0, (int)((at.X - reach - x0) / Step)); x <= Math.Min(wide - 1, (int)((at.X + reach - x0) / Step)); x++) green[z * wide + x] = false;
         }
+        // Whoever comes to a counter has trodden it down.
+        bool Trodden(Vector2 p) => mesh.Fronts.Any(f => Vector2.Distance(p, new(f.Counter.X, f.Counter.Z)) < 3.2f);
         var tufts = new List<Vector3>();
         for (var i = 0; i < spots.Length; i++)
-            if (green[i] && Outline.Contains(within, spots[i])) tufts.Add(new Vector3(spots[i].X, top[i], spots[i].Y));
+            if (green[i] && Outline.Contains(within, spots[i]) && !Trodden(spots[i])) tufts.Add(new Vector3(spots[i].X, top[i], spots[i].Y));
         return tufts;
     }
 

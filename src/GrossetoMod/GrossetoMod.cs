@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.37.0";
+    public const string Version = "0.38.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -34,6 +34,7 @@ public sealed class GrossetoMelon : MelonMod
     private HashModule _hash = null!;
     private PhoneBook _phone = null!;
     private ShopsModule _shops = null!;
+    private ServicesModule _services = null!;
     private PoliceModule _police = null!;
     private DealerModule _dealer = null!;
     private SupplierModule _supplier = null!;
@@ -77,7 +78,9 @@ public sealed class GrossetoMelon : MelonMod
         // The last: its shelves show what the modules above bring.
         _shops = new ShopsModule(LoggerInstance, texts, _config, _session, _clients, () => _modules.Running);
         _modules.Register(_shops, needs: ModuleId.Map);
-        _map.ShopsOpen = () => _shops.Open;
+        _services = new ServicesModule(LoggerInstance, texts);
+        _modules.Register(_services, needs: ModuleId.Map);
+        _map.ShopOpen = shop => Core.Shops.TownShops.Services.Contains(shop) ? _services.Open : _shops.Open;
         _police = new PoliceModule(LoggerInstance, _config);
         _modules.Register(_police, needs: ModuleId.Map);
         _dealer = new DealerModule(LoggerInstance, texts, _config, _clients, _phone);
@@ -123,6 +126,7 @@ public sealed class GrossetoMelon : MelonMod
         _dealer.KeepHiddenWhileOff();
         _clients.Dress();
         _shops.Dress();
+        _services.Dress();
         _supplier.Dress();
         _gang.Dress();
         _phone.Update();
