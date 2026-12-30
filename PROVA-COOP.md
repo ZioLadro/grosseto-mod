@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.32.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.33.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -67,6 +67,7 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 48. Entrambi vedete il bancomat in Piazza Dante. **Chi non è host** ci versa dei contanti: saldo e limite settimanale cambiano per tutti e due.
 49. L'host preme 2 del tastierino: Show Bib scrive a entrambi. Tra le 21:00 e le 3:00 andate al Cassero Senese: vedete lui, con i rasta, e i suoi due uomini negli stessi punti. **Chi non è host** rifiuta: la guerra vale per tutti e due, e l'influenza compare sulla mappa di entrambi. In un vicolo gli uomini aggrediscono **chi non è host**: entrambi li vedete, e quando li battete l'influenza scende per tutti e due.
 50. In guerra, dopo le 17:00: entrambi vedete Il Buttero nello stesso angolo, con il segnaposto sulla mappa quando uno dei due lo trova. **Chi non è host** lo batte: l'influenza scende per tutti e due, e lui può frugarlo. Dopo le 21:00 la ronda aggredisce **chi non è host**, ed entrambi la vedete negli stessi punti. Lasciate della merce in una cassetta di Grosseto e allontanatevi: quando la rubano, il messaggio arriva a entrambi e la cassetta è vuota per tutti e due.
+51. Tutti e due a Grosseto: ognuno vede l'altro sulla propria minimappa, nel punto giusto e mentre cammina. **Chi non è host** ci vede anche agenti, clienti e uomini della banda vicini. Il tasto N cambia solo la minimappa di chi lo preme.
 
 ## Dopo
 

@@ -919,6 +919,10 @@ Scelte tue: nome, tregua con tributo o guerra, imboscate, furti, sconfitta final
 | **K2** (0.32.0) | Uomini in giro di notte, loro spacciatore, furti dai nascondigli e a Dude | Furti e difesa, influenza, Hyland Point invariata |
 | **K3** (0.34.0) | Missione finale a influenza zero, scontro con il capo, ricompensa, fine della banda | Missione completa e ripetibile dopo un fallimento, banda sparita dopo il ricaricamento |
 
+Aggiunte alla K3, richiesta del 30 dicembre 2026: finita la missione si sbloccano i due gatti; i gatti non possono più morire, solo scappare; con i gatti in una proprietà ogni vendita, di qualunque tipo, vale il 15% in più.
+
+Prima della K3, stessa data: minimappa, la più dettagliata possibile (0.33.0, sezione 18).
+
 Dal codice del gioco: gli uomini del cartello stanno in una riserva comune di cinque, in rete e mai salvati. Li prendiamo in prestito e li restituiamo.
 
 ### 17.1 K1: capo, tributo, imboscate, approvata il 30 dicembre 2026
@@ -966,3 +970,21 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Orari, scadenze e K
 - [ ] co-op: `PROVA-COOP.md`, passo 50
 
 Difetti corretti durante le prove: Il Buttero non reagiva ai pugni; Dude dava la colpa ai Benzies; i biglietti lasciati nelle cassette erano firmati dai Benzies, tolti; contanti rubati a Dude non contati.
+
+## 18. Minimappa, richiesta del 30 dicembre 2026 (0.33.0)
+
+- **Foto della città** (`Core/Map/AerialView.cs`): disegnata dalla mod a partire dalla stessa forma con cui costruisce Grosseto, 4096 x 4096, 11 cm per punto, con ombre. Si prepara in sottofondo all'avvio: nessuna immagine in più nel pacchetto.
+- **Nomi** (`Core/Map/TownNames.cs`, `Core/Map/SmallMap.cs`): 368 scritte, scelte per importanza e senza sovrapporsi.
+- **Riquadro** (`UI/CornerMap.cs`): dentro l'interfaccia del gioco. Un suo errore spegne solo la minimappa.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] tre ingrandimenti e spenta con il tasto N; gira con il giocatore, o nord in alto
+- [x] nascosta con il telefono aperto e a Hyland Point
+- [x] fermata, bancomat, stazione, volanti, proprietà, clienti, ronda e tributo nel punto giusto
+- [x] di notte; modulo spento e riacceso; salvataggio e ricaricamento
+- [x] tempo per fotogramma: 16-19 ms con e senza, nessuna differenza misurabile
+- [ ] nome del bastione camminando sulle mura: provato solo dai test automatici
+- [ ] schermi con proporzioni diverse da 16:9
+- [ ] co-op: `PROVA-COOP.md`, passo 51
+
+Difetto corretto prima delle prove: ombre lunghe e dritte attraverso i prati.

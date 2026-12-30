@@ -9,6 +9,7 @@ internal static class TownPlan
     private static Task<MapMesh>? _map;
     private static Task<PoliceRoads>? _roads;
     private static Task<IReadOnlyList<IEstate>>? _estates;
+    private static Task<byte[]>? _picture;
 
     public static string Layout { get; private set; } = "";
 
@@ -21,6 +22,9 @@ internal static class TownPlan
     /// <summary>What is for sale, from the smallest. Waits too, but not for the whole town.</summary>
     public static IReadOnlyList<IEstate> ForSale => (_estates ?? throw new InvalidOperationException("the town has no plan")).GetAwaiter().GetResult();
 
+    /// <summary>The town from above, ready for the picture card. Comes last.</summary>
+    public static Task<byte[]> Picture => _picture ?? throw new InvalidOperationException("the town has no plan");
+
     public static void Start(string layout)
     {
         Layout = layout;
@@ -30,6 +34,12 @@ internal static class TownPlan
         {
             var town = await map;
             return new PoliceRoads(town.Roads!, town.Station!, new Obstacles(town.Solid));
+        });
+        _picture = Task.Run(async () =>
+        {
+            // A few processors: the game is starting meanwhile.
+            var workers = Math.Clamp(Environment.ProcessorCount / 4, 1, 4);
+            return AerialView.Pack(AerialView.Take(await map, workers), AerialView.Size, workers);
         });
     }
 }

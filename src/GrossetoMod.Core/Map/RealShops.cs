@@ -45,6 +45,7 @@ public static class RealShops
         foreach (var shop in Signs.All.Where(s => left.ContainsKey(s.Name)))
             if (free.MaxBy(Room) is { } anywhere) Give(anywhere, shop);
 
+        mesh.Shops.AddRange(shops.Select(s => (s.Value.Name, s.Key.At)));
         var drawn = new HashSet<ShopWindow>();
         mesh.At(Detail.Near, () =>
         {
@@ -96,7 +97,7 @@ public static class RealShops
     }
 
     /// <summary>Null in a courtyard.</summary>
-    private static string? StreetOf(MapLayout layout, Vector2 at)
+    public static string? StreetOf(MapLayout layout, Vector2 at)
     {
         if (layout.Squares.FirstOrDefault(s => s.Name != "" && Outline.Contains(s.Outline, at)) is { } square) return square.Name;
         var (far, name) = layout.Streets.Select(s => (Vector2.Distance(Streets.Nearest(at, s.Line), at) - s.Width / 2f, s.Name)).MinBy(s => s.Item1);

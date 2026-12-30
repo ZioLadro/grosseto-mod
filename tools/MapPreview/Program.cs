@@ -23,6 +23,27 @@ if (args.Contains("chart"))
     return;
 }
 var mesh = OldTown.Build(File.ReadAllText(Path.Combine(FindRoot(), "src/GrossetoMod/Data/map.json")));
+// The picture of the small map, whole and a few pieces as the screen shows them.
+if (args.Contains("aerial"))
+{
+    var built = clock.ElapsedMilliseconds;
+    var view = AerialView.Take(mesh, 4);
+    var taken = clock.ElapsedMilliseconds;
+    AerialView.Pack(view, AerialView.Size, 4);
+    Console.WriteLine($"aerial: built {built} ms, taken {taken - built} ms, packed {clock.ElapsedMilliseconds - taken} ms");
+    void Piece(string name, int x0, int y0, int side, int step) => File.WriteAllBytes(Path.Combine(folder, name + ".png"), Renderer.Png(side / step, side / step, (x, y) =>
+    {
+        var c = view[(y0 + side - 1 - y * step) * AerialView.Size + x0 + x * step];
+        return new Vector3((c >> 16) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f);
+    }));
+    Piece("aerial", 0, 0, AerialView.Size, 4);
+    foreach (var (name, at) in new[] { ("dante", new Vector2(0f, 5f)), ("duomo", new Vector2(20f, 40f)), ("fortezza", new Vector2(140f, 120f)), ("mura", new Vector2(-80f, 0f)), ("meadow", new Vector2(-160f, 130f)) })
+    {
+        var p = (TownChart.Place(at) + new Vector2(0.5f)) * AerialView.Size;
+        Piece("aerial-" + name, Math.Clamp((int)p.X - 400, 0, AerialView.Size - 800), Math.Clamp((int)p.Y - 400, 0, AerialView.Size - 800), 800, 1);
+    }
+    return;
+}
 foreach (var g in mesh.Triangles.GroupBy(t => t.Detail)) Console.WriteLine($"  {g.Key}: {g.Count()}");
 Console.WriteLine($"{mesh.Triangles.Count} triangles, {mesh.Colors.Count} colours, {mesh.Solid.Count / 3} solid, {mesh.Lights.Count} lights, {clock.ElapsedMilliseconds} ms");
 

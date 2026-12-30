@@ -82,6 +82,9 @@ public sealed class MapMesh
     /// <summary>Places for shops, with the height of their ground.</summary>
     public List<(ShopWindow Window, float Rise)> Windows { get; } = new();
 
+    /// <summary>The real shops, in front of their windows.</summary>
+    public List<(string Name, Vector2 At)> Shops { get; } = new();
+
     /// <summary>The shops of the mod.</summary>
     public List<ShopFront> Fronts { get; } = new();
 

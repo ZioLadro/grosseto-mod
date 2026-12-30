@@ -32,6 +32,9 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _hashKey;
     private readonly MelonPreferences_Entry<float> _hashPrice, _hashShare, _hashBonus, _sievePrice, _pressPrice, _autoPressPrice;
     private readonly MelonPreferences_Entry<int> _pressSeconds, _sieveSwings, _autoPressMinutes, _autoPressQueue;
+    private readonly MelonPreferences_Entry<Key> _minimapKey;
+    private readonly MelonPreferences_Entry<int> _minimapZoom, _minimapSize;
+    private readonly MelonPreferences_Entry<bool> _minimapTurns, _minimapPeople;
     private readonly MelonPreferences_Entry<Key> _marketKey, _policeKey;
     private readonly MelonPreferences_Entry<int> _townOfficers, _curfewGuards, _townCars, _raidLongestSeconds, _supplierLeast, _supplierMost;
     private readonly MelonPreferences_Entry<int> _marketSurcharge, _marketNights, _marketShutMinutes, _marketPatrolMeters;
@@ -62,6 +65,11 @@ internal sealed class ModConfig
         _language = category.CreateEntry("Language", "it", description: "it / en");
         foreach (var id in Enum.GetValues<ModuleId>())
             if (id != ModuleId.None) _modules[id] = category.CreateEntry("Enable" + id, true);
+        _minimapKey = category.CreateEntry("MinimapKey", Key.N, description: "In Grosseto: the small map from close, wider, whole, off");
+        _minimapZoom = category.CreateEntry("MinimapZoom", 1, description: "1 close, 2 wider, 3 widest, 0 no map. The key above changes it");
+        _minimapSize = category.CreateEntry("MinimapSize", 280, description: "Side of the small map, from 160 to 480. The screen is 1080 high");
+        _minimapTurns = category.CreateEntry("MinimapTurns", true, description: "The small map turns with you. If false, north is always up");
+        _minimapPeople = category.CreateEntry("MinimapPeople", true, description: "The small map shows clients, and officers and thugs near you");
         _debugMode = category.CreateEntry("DebugMode", false, description: "Test commands. Use them on a copy of your save.");
         _navMeshKey = category.CreateEntry("DebugNavMeshKey", Key.F9);
         _laptopKey = category.CreateEntry("DebugLaptopKey", Key.F10, description: "Opens the laptop anywhere");
@@ -162,6 +170,11 @@ internal sealed class ModConfig
 
     public string Language => _language.Value;
     public bool DebugMode => _debugMode.Value;
+    public Key MinimapKey => _minimapKey.Value;
+    public int MinimapZoom { get => _minimapZoom.Value; set => _minimapZoom.Value = value; }
+    public float MinimapSize => Math.Clamp(_minimapSize.Value, 160, 480);
+    public bool MinimapTurns => _minimapTurns.Value;
+    public bool MinimapPeople => _minimapPeople.Value;
     public Key NavMeshKey => _navMeshKey.Value;
     public Key LaptopKey => _laptopKey.Value;
     public Key GiveKey => _giveKey.Value;

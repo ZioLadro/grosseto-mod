@@ -70,7 +70,7 @@ public sealed class TownChart
         }
     }
 
-    private static List<Spot> Names(MapLayout layout)
+    public static List<Spot> Names(MapLayout layout)
     {
         var spots = new List<Spot>();
         void Add(string name, Vector2 at, bool main) => spots.Add(new Spot(name, at, main));

@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.32.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.33.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -55,6 +55,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 
 - **Bancomat.** In Piazza Dante, accanto alla porta del palazzo Aldobrandeschi. Il limite settimanale dei versamenti è quello del gioco, uno solo per tutti i bancomat.
 - **Mappa.** La città è anche sulla mappa del telefono.
+- **Minimappa.** A Grosseto, in alto a destra: la città vista dall'alto com'è costruita davvero, con tetti, alberi, auto parcheggiate e tavolini. Scrive piazze, monumenti, vie e, da vicino, i nomi dei negozi; sotto c'è il nome del posto in cui sei. Segna fermata, bancomat, negozi, stazione, le tue proprietà, appuntamenti, ritiri, tributo e spacciatore dei Maremmani. In verde i clienti che ti conoscono; entro 35 m anche agenti e volanti (blu) e uomini della banda (rosso). Con **N** passi da vicina a più larga, intera e spenta. Si nasconde con telefono e menu, e a Hyland Point non c'è.
 - **Hashish.** Ogni cima di weed raccolta lascia anche uno scarto, della stessa qualità. Quelli dei botanici finiscono nel contenitore di destinazione del vaso, o in quello delle provviste, se c'è posto. Setaccio e pressa manuale sono in ferramenta e dal Rigattiere, la pressa automatica solo al Sottobanco:
   1. **Setaccio**: prepara fino a 20 scarti alla volta. Trascinalo a destra e a sinistra.
   2. **Pressa manuale**: con 5 weed e 10 scarti setacciati fa da 2 a 6 pezzi di hash, secondo la qualità. Metti il pacchetto sotto la piastra, poi tieni nel verde il calore (manopola) e la pressione (leva). Una pressata perfetta dà un pezzo in più, una scarsa uno in meno.
@@ -111,6 +112,10 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `GangUnits` | 60 | unità vendute a Grosseto prima che i Maremmani ti scrivano |
 | `GangTributeLeast`, `GangTributeMost`, `GangTributeDays` | 10, 40, 7 | dosi del tributo al grado più basso e al più alto, e giorni tra due tributi |
 | `GangAmbushLeastHours`, `GangAmbushMostHours` | 12, 48 | ore di gioco tra due imboscate, e tra due furti |
+| `MinimapKey` | `N` | tasto della minimappa |
+| `MinimapZoom`, `MinimapSize` | 1, 280 | ingrandimento (1 vicino, 2 medio, 3 largo, 0 spenta) e lato, da 160 a 480 su uno schermo alto 1080 |
+| `MinimapTurns` | `true` | la minimappa gira con te; con `false` il nord resta in alto |
+| `MinimapPeople` | `true` | mostra clienti, agenti e uomini della banda |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
 Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, e dopo un arresto esci a Hyland Point. Con `EnableDealer` spento Dude, se già assunto, sparisce con merce e contanti e i suoi clienti aspettano: riaccendendolo ritrovi tutto. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.

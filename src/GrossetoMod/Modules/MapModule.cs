@@ -20,6 +20,7 @@ internal sealed class MapModule : IGameModule
     private readonly FrameMeter _meter;
     private readonly List<EstateDesk> _estates;
     private readonly PhoneMap _phone;
+    private readonly CornerMap _corner;
     private int _tour;
     private bool _running;
     private float _nextLook;
@@ -31,6 +32,7 @@ internal sealed class MapModule : IGameModule
         _town = new TownWorld(log, adverts);
         _estates = TownPlan.ForSale.Select(plan => new EstateDesk(log, texts, plan, config.PriceOf(plan.Deed.Code), config.CapacityOf(plan.Deed.Trade), () => plan.Deed.Trade == Trade.None || BusinessesOpen(), session)).ToList();
         _phone = new PhoneMap(log, texts, () => _estates.Select(e => (e.Marker, e.Place)), () => ShopsOpen(), () => StationOpen());
+        _corner = new CornerMap(log, texts, config, () => _estates.Select(e => (e.Marker, e.Place)), () => ShopsOpen(), () => StationOpen(), () => BusinessesOpen());
         _meter = new FrameMeter(log, _town.Show);
     }
 
@@ -62,6 +64,7 @@ internal sealed class MapModule : IGameModule
         _travel.AddStop(TownTravel.HylandStop, new Vector3(1.3f, 2.8f, 0.3f), _texts.Get("map.go"), GoToTown);
         foreach (var estate in _estates) estate.Start();
         _phone.Prepare(TownPlan.Layout);
+        _corner.Prepare();
         _running = true;
         _log.Msg("Module Map: started");
     }
@@ -70,6 +73,7 @@ internal sealed class MapModule : IGameModule
     {
         _travel.Update();
         _phone.Update();
+        _corner.Update();
         _meter.Update();
         foreach (var estate in _estates) estate.Update();
         TownAtm.Show(BusinessesOpen());
@@ -87,6 +91,7 @@ internal sealed class MapModule : IGameModule
         if (GameApi.InGame && TownWorld.IsInside(GameApi.PlayerPosition)) GameApi.TeleportPlayer(TownTravel.HylandArrival);
         foreach (var estate in _estates) estate.Stop();
         _phone.Discard();
+        _corner.Discard();
         _travel.Discard();
         CurfewBoards.Remove();
         _town.Discard();
