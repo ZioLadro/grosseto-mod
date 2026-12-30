@@ -1051,7 +1051,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 
 Difetto corretto durante le prove: dopo un ricaricamento ogni muro pagava di nuovo i 50 XP.
 
-### 19.2 Le scritte dei Maremmani (0.36.0), da approvare
+### 19.2 Le scritte dei Maremmani (0.36.0), approvata il 30 dicembre 2026
 
 - `Core/Graffiti/Writings.cs`: i tre disegni, adattati a ogni muro; quanta vernice basta a coprire (due metri); quali clienti restano a casa (60 metri, 15% per scritta, al massimo 45%, stessa risposta per tutto il giorno).
 - `Core/Gang/GangDesk.cs`: quando scrivono e quanta influenza perdono.
