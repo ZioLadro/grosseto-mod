@@ -943,3 +943,26 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Scadenze e avanzame
 - [ ] co-op: `PROVA-COOP.md`, passo 49
 
 Difetti corretti durante le prove: rasta minuscoli e girati; il riquadro dell'influenza diceva "Benzies"; bollino da cliente e barra della relazione nella chat del capo; scritta della cassetta illeggibile; influenza fuori vista sulla mappa.
+
+### 17.2 K2: ronde, spacciatore rivale, furti, da approvare
+
+- **Ronde** (`Game/GangCrew.cs`): due uomini della riserva del cartello, tra le 21:00 e le 4:00. Vista 18 m, 8 m se sei accovacciato. Vinta: -50 e niente ronda fino alla notte dopo.
+- **Il Buttero** (`Game/RivalNpc.cs`): sei angoli, uno per sera, dalle 17:00 all'1:00, merce scelta come fa il gioco per gli spacciatori del cartello. Battuto: -100 e via due giorni.
+- **Furti** (`Game/GangThefts.cs`): solo cassette di Grosseto con almeno 2 oggetti e $200, ferme da sei ore; per Dude valgono le condizioni e l'esito del gioco.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Orari, scadenze e KO sono stati forzati con comandi di prova:
+- [x] spacciatore all'angolo, vendite a clienti sbloccati e non, messaggio del capo, segnaposto
+- [x] reagisce a un pugno vero; battuto: influenza, tasche apribili, via due giorni, vendita in corso interrotta
+- [x] ronda: cammina, vede il giocatore, aggredisce; battuta -50; giocatore sconfitto, torna dopo tre ore
+- [x] imboscata mentre la ronda è in giro
+- [x] furto da una cassetta, cassetta del tributo e nascondigli di Hyland Point intatti
+- [x] furto a Dude, con merce e contanti mancanti detti da lui
+- [x] tregua: con tutto in scadenza non parte niente
+- [x] salvataggio e ricaricamento in guerra, anche dopo aver battuto lo spacciatore; modulo spento e riacceso
+- [x] partita senza mod
+- [ ] vittorie combattendo davvero fino in fondo
+- [ ] un furto che lascia Dude senza niente, e uno che respinge: visto solo il messaggio di furto parziale
+- [ ] scadenze naturali, senza comandi, per più giorni di gioco
+- [ ] co-op: `PROVA-COOP.md`, passo 50
+
+Difetti corretti durante le prove: Il Buttero non reagiva ai pugni; Dude dava la colpa ai Benzies; i biglietti lasciati nelle cassette erano firmati dai Benzies, tolti; contanti rubati a Dude non contati.

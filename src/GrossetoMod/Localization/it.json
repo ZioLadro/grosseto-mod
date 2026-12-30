@@ -896,6 +896,15 @@
   "gang.popup": "Influenza dei Maremmani a Grosseto",
   "gang.influence": "Maremmani: {0} / 1000",
   "gang.sign": "SHOW BIB",
+  "dude.robbed.none": "ehi capo... i Maremmani volevano ripulirmi... ma oggi non ero dell'umore... tutto a posto...",
+  "dude.robbed.some": "capo... mi hanno preso in mezzo i Maremmani... qualcosa l'ho salvato, il resto no... scusa...\n{0}",
+  "dude.robbed.all": "capo... brutta storia... i Maremmani mi hanno ripulito... tutto... anche l'accendino...\n{0}",
+  "gang.patrol": "Eccolo! Prendetelo!",
+  "gang.theft": "Bel nascondiglio, quello a {0}. Il problema è che lo conosco anch'io.",
+  "gang.sold": "{0} ora compra da noi. Trattali meglio, i tuoi clienti.",
+  "gang.dealer": "Spacciatore dei Maremmani",
+  "gang.dealer.hello": "Smamma. Qui si vende solo roba dei Maremmani.",
+  "gang.dealer.sale": "La prossima volta torna da me.",
   "drop.maremmani.name": "Cassetta dei Maremmani",
   "drop.maremmani.where": "in Piazza Innocenzo II, dietro il Duomo"
 }

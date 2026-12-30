@@ -14,6 +14,8 @@ public sealed class GangNews
     public bool Waiting { get; set; }
     /// <summary>There is something to put in the box.</summary>
     public bool Tribute { get; set; }
+    /// <summary>The corner of their dealer, once a player has seen him: one of <see cref="GangPlan.Corners"/>.</summary>
+    public int? Dealer { get; set; }
 
     public byte[] Encode() => JsonSerializer.SerializeToUtf8Bytes(this);
 
@@ -21,7 +23,8 @@ public sealed class GangNews
     {
         var read = Json.Read<GangNews>(data);
         news = read ?? new GangNews();
-        return read != null && Enum.IsDefined(read.Standing) && read.Influence is >= 0 and <= GangState.Most && read.Before is null or (>= 0 and <= GangState.Most);
+        return read != null && Enum.IsDefined(read.Standing) && read.Influence is >= 0 and <= GangState.Most && read.Before is null or (>= 0 and <= GangState.Most)
+            && (read.Dealer is not { } corner || corner >= 0 && corner < GangPlan.Corners.Count);
     }
 }
 

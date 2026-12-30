@@ -156,6 +156,15 @@ internal static class GameApi
         return false;
     }
 
+    /// <summary>The nearest one who is on his feet.</summary>
+    public static Player? PlayerNear(Vector3 at, float within)
+    {
+        Player? nearest = null;
+        for (var i = 0; i < Player.PlayerList.Count; i++)
+            if (Player.PlayerList[i] is { } player && player != null && player.Health.IsAlive && Vector3.Distance(player.PlayerBasePosition, at) is var away && away < within) (nearest, within) = (player, away);
+        return nearest;
+    }
+
     public static Player? PlayerWithId(string id)
     {
         if (Player.Local != null && Player.Local.PlayerCode == id) return Player.Local;

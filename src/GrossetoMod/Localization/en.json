@@ -896,6 +896,15 @@
   "gang.popup": "Maremmani' influence in Grosseto",
   "gang.influence": "Maremmani: {0} / 1000",
   "gang.sign": "SHOW BIB",
+  "dude.robbed.none": "hey boss... the Maremmani tried to clean me out... but I wasn't in the mood... all good...",
+  "dude.robbed.some": "boss... the Maremmani jumped me... saved some of it, not the rest... sorry...\n{0}",
+  "dude.robbed.all": "boss... bad story... the Maremmani cleaned me out... everything... even my lighter...\n{0}",
+  "gang.patrol": "There! Get them!",
+  "gang.theft": "Nice hiding place, the one at {0}. Trouble is, I know it too.",
+  "gang.sold": "{0} buys from us now. You should treat your clients better.",
+  "gang.dealer": "Maremmani's dealer",
+  "gang.dealer.hello": "Beat it. Only Maremmani stuff is sold here.",
+  "gang.dealer.sale": "Come back to me next time.",
   "drop.maremmani.name": "Maremmani's box",
   "drop.maremmani.where": "in Piazza Innocenzo II, behind the cathedral"
 }

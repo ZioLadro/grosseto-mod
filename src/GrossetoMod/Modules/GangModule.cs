@@ -17,6 +17,11 @@ namespace GrossetoMod.Modules;
 internal sealed class GangModule : IGameModule, IGangOutput
 {
     private const float TickSeconds = 1f, AskEvery = 5f, StaySeconds = 25f;
+    /// <summary>Metres.</summary>
+    private const float FarAway = 40f, Noticed = 25f, ArmsLength = 2.2f;
+    /// <summary>For a client to cross the town on foot.</summary>
+    private const float BuyerSeconds = 180f;
+    private const int Sated = 600;
 
     private static GangModule? _current;
 
@@ -24,12 +29,13 @@ internal sealed class GangModule : IGameModule, IGangOutput
     private readonly Localizer _texts;
     private readonly ModConfig _config;
     private readonly Session _session;
+    private readonly ClientsModule _patrons;
     private readonly GangCrew _crew = new();
     private GangDesk? _desk;
     /// <summary>What the host said last.</summary>
     private GangNews? _told;
     private DialogueController.DialogueChoice? _yes, _no;
-    private IntPtr _met;
+    private IntPtr _met, _metRival;
     private string _announced = "";
     private int? _clients;
     private bool _running, _failed;
@@ -37,7 +43,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
 
     public GangModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, ClientsModule clients)
     {
-        (_log, _texts, _config, _session) = (log, texts, config, session);
+        (_log, _texts, _config, _session, _patrons) = (log, texts, config, session, clients);
         clients.UnitsSold += Count;
         session.Received += Receive;
         BossNpc.Refused += () => _desk?.Break(GameApi.Minute);
@@ -55,6 +61,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
             if (_current?.Now is not { } news) yield break;
             if (news.Waiting) yield return (BossNpc.Meeting, "gang.meet");
             if (news.Tribute) yield return (TributeBox.At, "gang.box");
+            if (news.Dealer is { } corner) yield return (RivalNpc.PlaceOf(corner), "gang.dealer");
         }
     }
 
@@ -64,6 +71,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
     private GangNews? Now => Guest ? _told : _desk is not { } desk ? null : new GangNews
     {
         Standing = desk.State.Standing, Influence = desk.State.Influence, Waiting = desk.IsWaiting(GameApi.Minute), Tribute = desk.State.Tribute != null,
+        Dealer = _spotted,
     };
 
     public void OnStart()
@@ -107,7 +115,12 @@ internal sealed class GangModule : IGameModule, IGangOutput
         {
             Listen(false);
             if (!Guest && BossNpc.Find() is { IsReady: true } boss) boss.Show(false);
+            if (!Guest && RivalNpc.Find() is { IsReady: true } rival) rival.Leave(true);
         }
+        EndSale(null, false);
+        _robbed = null;
+        _spotted = null;
+        _down = _placed = false;
         _desk = null;
         _told = null;
         _yes = _no = null;
@@ -125,6 +138,9 @@ internal sealed class GangModule : IGameModule, IGangOutput
             if (BossNpc.Find() is not { IsReady: true } boss) return;
             boss.EnsureDressed();
             if (!_running && !Guest) boss.Show(false);
+            if (RivalNpc.Find() is not { IsReady: true } rival) return;
+            rival.EnsureDressed();
+            if (!_running && !Guest) rival.Leave(true);
         }
         catch (Exception e)
         {
@@ -154,12 +170,16 @@ internal sealed class GangModule : IGameModule, IGangOutput
             _log.Msg($"Gang: {units} units of {tribute.ProductId} taken from the box");
         }
 
-        var (over, won) = _crew.Update();
+        var (over, won, walking) = _crew.Update();
         if (over)
         {
-            _log.Msg($"Gang: the ambush is over, {(won ? "beaten" : "not beaten")}");
-            if (won) desk.AmbushWon();
+            _log.Msg($"Gang: the {(walking ? "patrol" : "ambush")} is over, {(won ? "beaten" : "not beaten")}");
+            if (walking) desk.PatrolOver(now, won);
+            else if (won) desk.AmbushWon();
         }
+        if (_crew.Patrol(desk.PatrolOut(now), _texts.Get("gang.patrol"), GameApi.Rank)) _log.Msg("Gang: the patrol attacks");
+        Deal(desk, now);
+        Steal(desk, now);
         if (desk.AmbushReady(now) && _crew.TryAmbush(_texts.Get("gang.ambush"), GameApi.Rank) is { } place)
         {
             desk.AmbushSprung(now);
@@ -176,6 +196,149 @@ internal sealed class GangModule : IGameModule, IGangOutput
     }
 
     private float _settled;
+    /// <summary>Where the players have seen the dealer tonight.</summary>
+    private int? _spotted;
+    private bool _down, _placed;
+    private ClientNpc? _buyer;
+    private float _patience;
+
+    private void Steal(GangDesk desk, int now)
+    {
+        Tell();
+        if (!desk.TheftReady(now) || GangThefts.Choose(Rob) is not { } theft) return;
+        desk.Stolen(now);
+        theft.Take();
+        _log.Msg($"Gang: {(theft.Box is { } box ? "stole from the box " + box : "robbed Dude")}, again from {Core.Clients.GameClock.Format(desk.State.NextTheft)} on day {Core.Clients.GameClock.DayOf(desk.State.NextTheft)}");
+        if (theft.Box is { } key) ((IGangOutput)this).Say("theft", new object[] { _texts.Get($"drop.{key}.name") }, false);
+    }
+
+    private (PartnerNpc Dude, (Dictionary<string, int>, float) Before)? _robbed;
+
+    private void Rob(PartnerNpc dude) => _robbed = (dude, GangThefts.Rob(dude));
+
+    /// <summary>He tells about it a moment later.</summary>
+    private void Tell()
+    {
+        if (_robbed is not { } robbed) return;
+        _robbed = null;
+        var dude = robbed.Dude;
+        if (dude.gameObject == null || !dude.IsReady) return;
+        var (goods, cash, left) = GangThefts.Missing(dude, robbed.Before);
+        var lost = goods.Select(g => $"{g.Count}x {g.Name}").ToList();
+        if (cash > 0) lost.Add("$" + cash.ToString("N0"));
+        dude.SendTextMessage(_texts.Get(lost.Count == 0 ? "dude.robbed.none" : left ? "dude.robbed.some" : "dude.robbed.all", string.Join("\n", lost)), null);
+        _log.Msg($"Gang: Dude lost {(lost.Count == 0 ? "nothing" : string.Join(", ", lost))}");
+    }
+
+    /// <summary>Their dealer, his corner and his customers.</summary>
+    private void Deal(GangDesk desk, int now)
+    {
+        if (RivalNpc.Find() is not { IsReady: true } rival) return;
+        if (!_placed)
+        {
+            // The world opens with everybody in sight.
+            _placed = true;
+            rival.Leave(true);
+            return;
+        }
+        var corner = desk.DealerAt(now);
+        if (!rival.IsConscious)
+        {
+            if (!_down && corner != null)
+            {
+                _log.Msg("Gang: their dealer is beaten");
+                desk.DealerBeaten(now);
+            }
+            _down = true;
+            _spotted = null;
+            EndSale(desk, false);
+            // Long enough to go through his pockets.
+            if (!GameApi.AnyPlayer(p => Vector3.Distance(p, rival.Feet) < FarAway)) rival.Leave();
+            return;
+        }
+        _down = false;
+        if (rival.CurrentHealth < _health && GameApi.PlayerNear(rival.Feet, FarAway) is { } attacker)
+        {
+            _log.Msg("Gang: their dealer hits back");
+            rival.HitBack(attacker);
+        }
+        _health = rival.CurrentHealth;
+        if (corner is not { } here || rival.IsVisible && rival.IsCalm && _corner != here)
+        {
+            _spotted = null;
+            EndSale(desk, false);
+            if (rival.IsCalm) rival.Leave();
+            if (!rival.IsVisible) _corner = corner;
+            return;
+        }
+        _corner = here;
+        var there = rival.Stand(here);
+        if (_spotted == null && rival.IsVisible && GameApi.AnyPlayer(p => Vector3.Distance(p, rival.Feet) < Noticed)) _spotted = here;
+        if (_buyer != null) Sell(desk, now, rival, there);
+        else if (there && desk.SaleReady(now)) Tempt(desk, now, rival, here);
+    }
+
+    private int? _corner;
+    private float _health;
+
+    private void Tempt(GangDesk desk, int now, RivalNpc rival, int corner)
+    {
+        // Who has just bought, from anybody, is fine for today: the game's own wait.
+        var idle = _patrons.Idle().Where(c => c.AsCustomer is { } customer && customer.TimeSinceLastDealCompleted > Sated)
+            .OrderBy(c => Vector3.Distance(c.Position, rival.Feet)).ToList();
+        var id = desk.Tempt(idle.Select(c => (c.Look.ClientId, c.Relationship.IsUnlocked ? (double?)c.Relationship.Normalized : null)));
+        if (id == null)
+        {
+            desk.SaleOver(now, false);
+            return;
+        }
+        _buyer = idle.First(c => c.Look.ClientId == id);
+        _patrons.Elsewhere = id;
+        _patience = Time.time + BuyerSeconds;
+        _buyer.LeaveTown();
+        _buyer.ToS1().Movement.SetDestination(RivalNpc.InFrontOf(corner));
+        _log.Msg($"Gang: {id} goes to their dealer at {GangPlan.Corners[corner].Name}");
+    }
+
+    /// <summary>The client is on the way: whoever stops the dealer, or the client, also stops the sale.</summary>
+    private void Sell(GangDesk desk, int now, RivalNpc rival, bool there)
+    {
+        var buyer = _buyer!;
+        if (buyer.gameObject == null || !buyer.IsConscious || buyer.Dialogue.IsDialogueInProgress || !rival.IsCalm || Time.time > _patience)
+        {
+            EndSale(desk, false);
+            return;
+        }
+        var client = buyer.ToS1();
+        if (!there) return;
+        if (Vector3.Distance(client.Movement.FootPosition, rival.Feet) > ArmsLength)
+        {
+            if (!client.Movement.IsMoving) client.Movement.SetDestination(RivalNpc.InFrontOf(_corner!.Value));
+            return;
+        }
+        client.Movement.FaceDirection(rival.Feet - client.Movement.FootPosition, 0.3f);
+        client.SetAnimationTrigger_Networked(null, "GrabItem");
+        rival.ToS1().SetAnimationTrigger_Networked(null, "GrabItem");
+        rival.Dialogue.ShowWorldText(_texts.Get("gang.dealer.sale"), 4f);
+        var customer = buyer.AsCustomer;
+        customer.TimeSinceLastDealCompleted = customer.TimeSinceLastDealOffered = 0;
+        _log.Msg($"Gang: {buyer.Look.ClientId} bought from their dealer");
+        if (buyer.Relationship.IsUnlocked)
+        {
+            ((IGangOutput)this).Say("sold", new object[] { buyer.Look.Name }, false);
+            _spotted = _corner;
+        }
+        EndSale(desk, true);
+    }
+
+    private void EndSale(GangDesk? desk, bool sold)
+    {
+        if (_buyer == null) return;
+        if (_buyer.gameObject != null && _buyer.IsReady) _buyer.Schedule.Enable();
+        _buyer = null;
+        _patrons.Elsewhere = null;
+        desk?.SaleOver(GameApi.Minute, sold);
+    }
 
     /// <summary>What can be said to the boss. On every PC.</summary>
     private void Meet()
@@ -190,6 +353,9 @@ internal sealed class GangModule : IGameModule, IGangOutput
             if (_yes == null || _no == null) _log.Warning("Gang: the boss cannot talk");
         }
         Listen(Now is { Waiting: true });
+        if (RivalNpc.Find() is not { IsReady: true } rival || _metRival == rival.gameObject.Pointer) return;
+        _metRival = rival.gameObject.Pointer;
+        rival.Greet(_texts.Get("gang.dealer.hello"));
     }
 
     private void Listen(bool on)
@@ -219,7 +385,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
     {
         if (Now is not { } news) return;
         news.Before = before;
-        var text = $"{news.Standing} {news.Influence} {news.Waiting} {news.Tribute}";
+        var text = $"{news.Standing} {news.Influence} {news.Waiting} {news.Tribute} {news.Dealer}";
         if (text == _announced && before == null) return;
         _announced = text;
         if (_session.HasReadyPeers) _session.SendToAll(MessageType.Gang, news.Encode());
@@ -259,7 +425,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
     public string Describe()
     {
         var s = GangSave.State;
-        return $"{s.Standing}, influence {s.Influence}, {s.Sold} units sold, meet by {s.MeetBy}, tribute {(s.Tribute is { } t ? $"{t.Units} {t.ProductId} by {t.Due}{(t.Late ? " late" : "")}" : $"from {s.NextTribute}")}, ambush from {s.NextAmbush}, now {GameApi.Minute}; {_crew.Describe()}";
+        return $"{s.Standing}, influence {s.Influence}, {s.Sold} units sold, meet by {s.MeetBy}, tribute {(s.Tribute is { } t ? $"{t.Units} {t.ProductId} by {t.Due}{(t.Late ? " late" : "")}" : $"from {s.NextTribute}")}, ambush from {s.NextAmbush}, theft from {s.NextTheft}, patrol from {s.NextPatrol}, dealer back {s.DealerBack} sells from {s.NextSale} buyer {_buyer?.Look.ClientId}, now {GameApi.Minute}; {_crew.Describe()}";
     }
 
     /// <summary>One step on: enough sales, then an ambush at once. Host only.</summary>

@@ -140,11 +140,13 @@ public static class GangTests
     {
         var (desk, _) = Truce();
         desk.Update(At(6, 10), 0);
+        desk.State.NextTheft = desk.State.NextPatrol = desk.State.DealerBack = desk.State.NextSale = At(7, 10);
         var left = desk.State.Tribute!.Due - At(6, 10);
         var saved = JsonSerializer.Deserialize<GangState>(JsonSerializer.Serialize(desk.State))!;
         var (again, _) = Open(saved);
         again.Resume(At(20, 10));
         Check.Equal(left, saved.Tribute!.Due - At(20, 10));
+        foreach (var later in new[] { saved.NextTheft, saved.NextPatrol, saved.DealerBack, saved.NextSale }) Check.Equal(At(21, 10), later);
         again.Update(At(20, 10), 0);
         Check.Equal(Standing.Truce, saved.Standing);
     }
@@ -164,13 +166,84 @@ public static class GangTests
         }
     }
 
+    public static void TheWarHasThievesPatrolsAndADealer()
+    {
+        var (desk, phone) = Truce();
+        Check.True(!desk.TheftReady(At(50, 22)) && !desk.PatrolOut(At(50, 22)) && desk.DealerAt(At(50, 22)) == null, "no peace in the truce");
+        desk.Break(At(6, 12));
+        Check.True(!desk.TheftReady(At(6, 23)) && desk.TheftReady(At(7, 12)), "thefts do not begin between 12 and 24 hours later");
+        desk.Stolen(At(7, 12));
+        Check.True(!desk.TheftReady(At(7, 23)) && desk.TheftReady(At(8, 12)), "the next theft");
+        Check.True(!desk.PatrolOut(At(6, 20)) && desk.PatrolOut(At(6, 21)) && desk.PatrolOut(At(7, 3)) && !desk.PatrolOut(At(7, 4)), "wrong hours of the patrol");
+        desk.PatrolOver(At(6, 22), false);
+        Check.True(!desk.PatrolOut(At(7, 0)) && desk.PatrolOut(At(7, 1)), "the same men are not back later");
+        desk.PatrolOver(At(7, 1), true);
+        Check.True(!desk.PatrolOut(At(7, 3)) && desk.PatrolOut(At(7, 21)), "beaten men are not back the next night");
+        Check.Equal(950, desk.State.Influence);
+        Check.True(desk.DealerAt(At(6, 16)) == null && desk.DealerAt(At(6, 17)) != null && desk.DealerAt(At(7, 1)) == null, "wrong hours of the dealer");
+        desk.DealerBeaten(At(7, 18));
+        Check.Equal(850, desk.State.Influence);
+        Check.True(desk.DealerAt(At(7, 19)) == null && desk.DealerAt(At(8, 19)) == null && desk.DealerAt(At(9, 18)) != null, "not away for two days");
+        Check.Equal("(1000, 950),(950, 850)", string.Join(",", phone.Lost));
+        desk.State.Influence = 0;
+        Check.True(!desk.TheftReady(At(500, 22)) && !desk.PatrolOut(At(500, 22)) && desk.DealerAt(At(500, 22)) == null, "a beaten gang goes on");
+    }
+
+    public static void AnOldWarGetsItsThievesLater()
+    {
+        var (desk, _) = Open(new GangState { Standing = Standing.War });
+        Check.True(!desk.TheftReady(At(5, 12)), "at once");
+        desk.Update(At(5, 12), 0);
+        Check.True(!desk.TheftReady(At(5, 23)) && desk.TheftReady(At(6, 12)), "never");
+    }
+
+    public static void TheDealerStaysOnTheSameCornerForTheEvening()
+    {
+        for (var day = 5; day < 5 + GangPlan.Corners.Count * 2; day++)
+        {
+            Check.Equal(GangPlan.CornerOf(At(day, 17)), GangPlan.CornerOf(At(day + 1, 0)));
+            Check.True(GangPlan.CornerOf(At(day, 17)) != GangPlan.CornerOf(At(day + 1, 17)), "the same corner two days running");
+        }
+    }
+
+    public static void GoodFriendsAreNotTempted()
+    {
+        Check.Equal(1.0, GangRules.Tempted(null, 1));
+        Check.Equal(1.0, GangRules.Tempted(0, 1000));
+        Check.Equal(0.0, GangRules.Tempted(0.6, 1000));
+        Check.True(GangRules.Tempted(0.4, 1000) is > 0.3 and < 0.35, "lukewarm");
+        // The game's own quarter, when the gang is almost finished.
+        Check.Equal(0.0, GangRules.Tempted(0.25, 0));
+        var (desk, _) = Open(new GangState { Standing = Standing.War });
+        Check.Equal<string?>("b", desk.Tempt(new (string, double?)[] { ("a", 0.9), ("b", null), ("c", null) }));
+        Check.Equal<string?>(null, desk.Tempt(new (string, double?)[] { ("a", 0.9) }));
+        desk.SaleOver(At(5, 18), true);
+        Check.True(!desk.SaleReady(At(5, 19)) && desk.SaleReady(At(5, 23)), "sales");
+        Check.True(!GangRules.WorthStealing(1, 500, 999) && !GangRules.WorthStealing(2, 199, 999) && !GangRules.WorthStealing(2, 200, 359) && GangRules.WorthStealing(2, 200, 360), "worth stealing");
+    }
+
+    public static void TheCornersHaveRoomInFrontAndNoDoorNearby()
+    {
+        var town = PoliceTests.Town.Value;
+        var free = new Obstacles(town.Solid);
+        foreach (var name in GangPlan.Rounds) Check.True(town.Places.Any(p => p.Name == name), $"no {name}");
+        foreach (var (name, at, degrees) in GangPlan.Corners)
+        {
+            var way = new Vector2(MathF.Sin(degrees * MathF.PI / 180f), MathF.Cos(degrees * MathF.PI / 180f));
+            for (var step = -0.4f; step < 3f; step += 0.2f) Check.True(free.Free(at + way * step), $"{name}: something in the way");
+            foreach (var place in town.Places.Where(p => p.Name.EndsWith(", door") || p.Name.StartsWith("shop") || p.Name == PoliceHouse.PlaceName))
+                Check.True(Vector2.Distance(new(place.At.X, place.At.Z), at) > 12f, $"{name}: at {place.Name}");
+        }
+    }
+
     public static void EveryMessageHasItsText()
     {
         foreach (var language in new[] { "it", "en" })
         {
             var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Localization", language + ".json")))!;
-            foreach (var key in new[] { "invite", "ignored", "unpaid", "broken", "tribute", "late", "paid", "hello", "yes", "no", "yes.reply", "no.reply", "stop", "stop.reply", "ambush", "meet", "influence", "sign" })
+            foreach (var key in new[] { "invite", "ignored", "unpaid", "broken", "tribute", "late", "paid", "hello", "yes", "no", "yes.reply", "no.reply", "stop", "stop.reply", "ambush", "meet", "influence", "sign", "patrol", "theft", "sold", "dealer", "dealer.hello", "dealer.sale" })
                 Check.True(texts.ContainsKey("gang." + key), $"{language}: gang.{key}");
+            foreach (var key in new[] { "none", "some", "all" }) Check.True(texts.ContainsKey("dude.robbed." + key), $"{language}: dude.robbed.{key}");
         }
     }
 
@@ -179,6 +252,7 @@ public static class GangTests
         Check.True(GangNews.TryDecode(new GangNews { Standing = Standing.War, Influence = 900, Before = 1000 }.Encode(), out var news) && news.Before == 1000, "lost");
         Check.True(!GangNews.TryDecode(new GangNews { Influence = 2000 }.Encode(), out _), "too strong");
         Check.True(!GangNews.TryDecode(new GangNews { Standing = (Standing)9 }.Encode(), out _), "unknown standing");
+        Check.True(GangNews.TryDecode(new GangNews { Dealer = 0 }.Encode(), out _) && !GangNews.TryDecode(new GangNews { Dealer = 99 }.Encode(), out _), "corner");
         Check.True(!GangNews.TryDecode(new GangNews { Before = -1 }.Encode(), out _), "before");
         Check.True(GangAsk.TryDecode(new GangAsk { Pays = false }.Encode(), out var ask) && ask.Pays == false, "answer");
         Check.True(!GangAsk.TryDecode(new byte[] { 1, 2 }, out _), "noise");

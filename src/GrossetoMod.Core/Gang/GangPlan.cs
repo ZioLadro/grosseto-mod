@@ -30,5 +30,35 @@ public static class GangPlan
         ("the west walls", new(-80f, 60f)),
     };
 
+    /// <summary>The men walk the town from nine in the evening to four.</summary>
+    public const int PatrolFrom = 21 * 60, PatrolUntil = 4 * 60;
+
+    /// <summary>Where they walk, in any order: known places of the town.</summary>
+    public static readonly IReadOnlyList<string> Rounds = new[]
+    {
+        "Via Garibaldi", "Misericordia", "Pozzo dello Spedale", "San Francesco", "Corso Carducci", "San Pietro", "Via Mazzini", "Chiesa dei Bigi", "Pozzo della Bufala",
+    };
+
+    /// <summary>Their dealer sells from five in the afternoon to one.</summary>
+    public const int DealerFrom = 17 * 60, DealerUntil = 1 * 60;
+
+    /// <summary>Where the dealer stands, one corner a day, with a wall behind him.</summary>
+    public static readonly IReadOnlyList<(string Name, Vector2 At, float Degrees)> Corners = new (string, Vector2, float)[]
+    {
+        ("Via Mazzini", new(-82.3f, 110.6f), 90f),
+        ("Misericordia", new(64.3f, 70.6f), 0f),
+        ("San Pietro", new(-35.6f, 149.8f), 270f),
+        ("Pozzo dello Spedale", new(43.8f, 149.7f), 180f),
+        ("Chiesa dei Bigi", new(-7.1f, 132.1f), 270f),
+        ("San Francesco", new(9.3f, 163.4f), 270f),
+    };
+
+    public static bool IsPatrolTime(int minute) => minute % GameClock.Day is >= PatrolFrom or < PatrolUntil;
+
+    public static bool IsDealerTime(int minute) => minute % GameClock.Day is >= DealerFrom or < DealerUntil;
+
+    /// <summary>Never the same corner two days running. What starts in the evening belongs to that evening.</summary>
+    public static int CornerOf(int minute) => (GameClock.DayOf(minute) - (minute % GameClock.Day < 12 * 60 ? 1 : 0) + Corners.Count) % Corners.Count;
+
     public static bool IsMeetingTime(int minute) => minute % GameClock.Day is >= From or < Until;
 }

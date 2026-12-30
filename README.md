@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.31.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.32.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -28,7 +28,10 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Il Fattore, fornitore di Grosseto.** Quando Horseman o Cinghio si fidano abbastanza ti danno il suo numero, come fanno i clienti di Hyland Point con i loro fornitori. Vende a credito semi di weed, terriccio e concimi, secondo il tuo grado. Ordini dai messaggi, lui lascia la merce in uno dei nove nascondigli di Grosseto e ti scrive quale; sulla mappa del telefono c'è il segno "Ritiro". Il conto si paga in contanti nella sua cassetta rossa, sotto l'arco di Porta Corsica. Con più fiducia fa anche incontri di persona, negli stessi quattro posti di Hyland Point degli altri fornitori, e consegne. I fornitori di Hyland Point continuano a usare solo i loro nascondigli.
 - **I Maremmani, banda rivale.** Dopo 60 unità vendute a Grosseto ti scrive Show Bib, il loro capo: ti aspetta tra le 21:00 e le 3:00 al Cassero Senese, entro tre notti. Puoi accettare o rifiutare; se non ti presenti, è guerra.
   - **Tregua**: ogni 7 giorni chiede una quantità di un prodotto che hai in vendita, da 10 a 40 dosi secondo il tuo grado. La metti nella cassetta SHOW BIB in Piazza Innocenzo II entro tre giorni, con un giorno di tolleranza. Se non paghi, o gli rispondi "Non pago più", è guerra.
-  - **Guerra**: ogni 12-48 ore di gioco da due a quattro uomini possono aggredirti in un vicolo. L'influenza della banda parte da 1000: scende di 100 quando li batti e di 75 per ogni nuovo cliente di Grosseto. La vedi in alto sulla mappa del telefono. Per ora a zero le imboscate finiscono: furti, spacciatore rivale e scontro finale con il capo arrivano nelle prossime versioni.
+  - **Guerra**: ogni 12-48 ore di gioco da due a quattro uomini possono aggredirti in un vicolo. L'influenza della banda parte da 1000: scende di 100 quando li batti e di 75 per ogni nuovo cliente di Grosseto. La vedi in alto sulla mappa del telefono. Per ora a zero la guerra si ferma: lo scontro finale con il capo arriva nella prossima versione.
+    - **Ronde**: tra le 21:00 e le 4:00 due uomini girano per il centro e ti aggrediscono se ti vedono. Da accovacciato ti notano solo da vicino. Batterli toglie 50 di influenza.
+    - **Il Buttero**, il loro spacciatore: dalle 17:00 all'1:00 vende in un angolo del centro, diverso ogni sera. Attira i tuoi clienti, prima quelli con cui hai meno confidenza. Quando lo vedi compare sulla mappa. Se lo batti perdono 100 di influenza, puoi frugargli le tasche e per due giorni non torna.
+    - **Furti**: ogni 12-48 ore di gioco possono svuotare una cassetta di Grosseto in cui la merce è ferma da almeno sei ore, se non c'è nessuno vicino, oppure derubare Dude. Non toccano la cassetta del tributo né i nascondigli di Hyland Point.
 - **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Mercato Coperto) con del cibo (Gas-Mart o Mercato Coperto): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
 - **Video poker.** Compra il portatile in ferramenta o dal Rigattiere, posalo e premi E.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. Le insegne portano 192 nomi di negozi veri di Grosseto, presi da OpenStreetMap e da elenchi pubblici, ognuna con un carattere e uno stile suo; quelle luminose di sera si accendono. Qualche attività può essersi trasferita o aver chiuso.
@@ -107,7 +110,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `DealerLateMinutes` | 45 | minuti di gioco di ritardo con cui parte per una consegna |
 | `GangUnits` | 60 | unità vendute a Grosseto prima che i Maremmani ti scrivano |
 | `GangTributeLeast`, `GangTributeMost`, `GangTributeDays` | 10, 40, 7 | dosi del tributo al grado più basso e al più alto, e giorni tra due tributi |
-| `GangAmbushLeastHours`, `GangAmbushMostHours` | 12, 48 | ore di gioco tra due imboscate |
+| `GangAmbushLeastHours`, `GangAmbushMostHours` | 12, 48 | ore di gioco tra due imboscate, e tra due furti |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
 Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, e dopo un arresto esci a Hyland Point. Con `EnableDealer` spento Dude, se già assunto, sparisce con merce e contanti e i suoi clienti aspettano: riaccendendolo ritrovi tutto. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.

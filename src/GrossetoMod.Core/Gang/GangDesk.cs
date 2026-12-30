@@ -11,7 +11,23 @@ namespace GrossetoMod.Core.Gang;
 public sealed record GangRules(int Units = 60, int TributeLeast = 10, int TributeMost = 40, int TributeDays = 7, int AmbushLeastHours = 12, int AmbushMostHours = 48)
 {
     /// <summary>The game's own numbers, out of <see cref="GangState.Most"/>.</summary>
-    public const int AmbushWon = 100, ClientWon = 75;
+    public const int AmbushWon = 100, ClientWon = 75, DealerBeaten = 100;
+
+    /// <summary>Two men who were only walking are half an ambush.</summary>
+    public const int PatrolWon = 50;
+
+    /// <summary>Hours before the men go round again: the next night if beaten, the same one if whoever they were after got away.</summary>
+    public const int PatrolBeatenHours = 12, PatrolLostHours = 3;
+    public const int DealerAwayDays = 2;
+
+    /// <summary>Game minutes between two sales, and after one that came to nothing.</summary>
+    public const int SaleLeast = 120, SaleMost = 300, SaleAgain = 45;
+
+    /// <summary>What the game's own cartel finds worth stealing from a box: things, their value, and game minutes without being touched.</summary>
+    public const int TheftItems = 2, TheftValue = 200, TheftStill = 360;
+
+    /// <summary>And from a dealer.</summary>
+    public const int RobbedItems = 4, RobbedCash = 100;
 
     /// <summary>Nights to go and meet the boss, and days to find the tribute.</summary>
     public const int MeetNights = 3, DaysToPay = 3;
@@ -22,6 +38,20 @@ public sealed record GangRules(int Units = 60, int TributeLeast = 10, int Tribut
     {
         var units = TributeLeast + (TributeMost - TributeLeast) * Math.Clamp(rank, 0, TopRank) / (double)TopRank;
         return Math.Max(5, (int)Math.Round(units / 5.0) * 5);
+    }
+
+    public static bool WorthStealing(int items, float value, int still) => items >= TheftItems && value >= TheftValue && still >= TheftStill;
+
+    /// <summary>
+    /// How likely it is that a client buys from the gang's dealer. The game's own rule loses those below a quarter of the
+    /// friendship: here a strong gang also tempts those who are only lukewarm.
+    /// </summary>
+    /// <param name="friendship">0 to 1, or null for who does not buy from the players yet.</param>
+    public static double Tempted(double? friendship, int influence)
+    {
+        if (friendship is not { } known) return 1;
+        var limit = 0.25 + 0.35 * Math.Clamp(influence, 0, GangState.Most) / GangState.Most;
+        return Math.Clamp(1 - known / limit, 0, 1);
     }
 
     /// <summary>Game minutes to the next ambush: the stronger the gang, the sooner.</summary>
@@ -84,6 +114,10 @@ public sealed class GangDesk
             State.MeetBy += off;
             State.NextTribute += off;
             State.NextAmbush += off;
+            if (State.NextTheft != 0) State.NextTheft += off;
+            State.NextPatrol += off;
+            State.DealerBack += off;
+            State.NextSale += off;
             if (State.Tribute != null) State.Tribute.Due += off;
         }
         State.Seen = now;
@@ -109,6 +143,9 @@ public sealed class GangDesk
                     tribute.Late = true;
                     _output.Say("late", new object[] { tribute.Units, tribute.ProductName }, false);
                 }
+                break;
+            case Standing.War when State.NextTheft == 0:
+                Stolen(now);
                 break;
             case Standing.Truce when now >= State.NextTribute && Writes(now):
                 Ask(now, rank);
@@ -148,9 +185,46 @@ public sealed class GangDesk
         return tribute.Units;
     }
 
-    public bool AmbushReady(int now) => State.Standing == Standing.War && State.Influence > 0 && now >= State.NextAmbush;
+    public bool AmbushReady(int now) => AtWar && now >= State.NextAmbush;
 
     public void AmbushSprung(int now) => State.NextAmbush = now + _rules.AmbushDelay(State.Influence, _random.NextDouble());
+
+    /// <summary>Something of the players' can disappear.</summary>
+    public bool TheftReady(int now) => AtWar && State.NextTheft != 0 && now >= State.NextTheft;
+
+    public void Stolen(int now) => State.NextTheft = now + _rules.AmbushDelay(State.Influence, _random.NextDouble());
+
+    /// <summary>Two men walk the town.</summary>
+    public bool PatrolOut(int now) => AtWar && now >= State.NextPatrol && GangPlan.IsPatrolTime(now);
+
+    public void PatrolOver(int now, bool won)
+    {
+        State.NextPatrol = now + (won ? GangRules.PatrolBeatenHours : GangRules.PatrolLostHours) * 60;
+        if (won) Lose(GangRules.PatrolWon);
+    }
+
+    /// <summary>One of <see cref="GangPlan.Corners"/>, or null when their dealer is not at work.</summary>
+    public int? DealerAt(int now) => AtWar && now >= State.DealerBack && GangPlan.IsDealerTime(now) ? GangPlan.CornerOf(now) : null;
+
+    public void DealerBeaten(int now)
+    {
+        State.DealerBack = now + GangRules.DealerAwayDays * GameClock.Day;
+        Lose(GangRules.DealerBeaten);
+    }
+
+    public bool SaleReady(int now) => DealerAt(now) != null && now >= State.NextSale;
+
+    public void SaleOver(int now, bool sold) => State.NextSale = now + (sold ? _random.Next(GangRules.SaleLeast, GangRules.SaleMost + 1) : GangRules.SaleAgain);
+
+    /// <summary>Which client goes to their dealer, if any. The nearest ones first.</summary>
+    public string? Tempt(IEnumerable<(string Id, double? Friendship)> clients)
+    {
+        foreach (var (id, friendship) in clients)
+            if (_random.NextDouble() < GangRules.Tempted(friendship, State.Influence)) return id;
+        return null;
+    }
+
+    private bool AtWar => State.Standing == Standing.War && State.Influence > 0;
 
     public void AmbushWon() => Lose(GangRules.AmbushWon);
 
@@ -183,6 +257,8 @@ public sealed class GangDesk
         State.Standing = Standing.War;
         State.Tribute = null;
         State.NextAmbush = now + _rules.AmbushLeastHours * 60;
+        State.NextPatrol = State.DealerBack = State.NextSale = now;
+        Stolen(now);
         _output.ClearReplies();
         if (message != null) _output.Say(message, Array.Empty<object>(), false);
     }

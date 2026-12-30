@@ -128,6 +128,13 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
 
     public bool IsVisiting(string id) => (_desk?.VisitOf(id)) != null || Told?.At(id) != null;
 
+    /// <summary>A client who has something else to do: no orders and no visits meanwhile. Host only.</summary>
+    public string? Elsewhere { get; set; }
+
+    /// <summary>Clients in the streets with nothing agreed with the players. Host only.</summary>
+    public IEnumerable<ClientNpc> Idle() => _desk == null ? Enumerable.Empty<ClientNpc>() : _guests.Where(g => _desk.VisitOf(g.Key) == null).Select(g => g.Value.Npc)
+        .Where(n => n.IsReady && n.IsConscious && n.IsVisible && !n.ToS1().isInBuilding && !n.HasAppointment && !n.Dialogue.IsDialogueInProgress);
+
     /// <summary>A client knocks, at this position.</summary>
     public event Action<Vector3>? SomeoneArrived;
 
@@ -315,14 +322,14 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     /// <summary>For the game's own requests. A dealer's customers do not write to the player, so they do not count.</summary>
     private bool MayAsk(string id)
     {
-        if (_desk == null || !_settled || !_guests.TryGetValue(id, out var guest) || _desk.VisitOf(id) != null) return false;
+        if (_desk == null || !_settled || id == Elsewhere || !_guests.TryGetValue(id, out var guest) || _desk.VisitOf(id) != null) return false;
         return guest.Npc.AsCustomer is { } customer && (customer.AssignedDealer != null || !_desk.Full);
     }
 
     /// <summary>The relation of a client who would come to the player's door, from 0 to 1. Null for the others.</summary>
     private double? Willing(string id)
     {
-        if (!_guests.TryGetValue(id, out var guest) || !guest.Npc.Relationship.IsUnlocked) return null;
+        if (id == Elsewhere || !_guests.TryGetValue(id, out var guest) || !guest.Npc.Relationship.IsUnlocked) return null;
         return HomeVisits.Comes(ClientsSave.State, id) && !guest.Npc.HasAppointment && guest.Npc.AsCustomer?.AssignedDealer == null ? guest.Npc.Relationship.Normalized : null;
     }
 
