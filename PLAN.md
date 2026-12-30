@@ -1025,7 +1025,7 @@ Difetto corretto prima delle prove: ombre lunghe e dritte attraverso i prati.
 
 Fermo: muri di Hyland Point identici, Benzies fuori da Grosseto, nessun conto per l'obiettivo di Steam, partita caricabile senza la mod.
 
-### 19.1 I muri (0.35.0)
+### 19.1 I muri (0.35.0), approvata il 30 dicembre 2026
 
 - `Core/Graffiti/PaintWalls.cs`: elenco dei muri (chiave e numero non cambiano mai) e regola della pattuglia (`PaintWatch`, 20:00-4:00).
 - `Game/TownWalls.cs`: copie dei muri del gioco, nella sua lista e nel suo salvataggio. Ci sono sempre, anche a modulo spento, così i disegni non si perdono.
