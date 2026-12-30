@@ -7,7 +7,7 @@ namespace GrossetoMod.Tests;
 
 public static class SupplierTests
 {
-    private static IEnumerable<DropSpot> Boxes => DeadDrops.All.Append(DeadDrops.Stash);
+    private static IEnumerable<DropSpot> Boxes => DeadDrops.All.Append(DeadDrops.Stash).Append(DeadDrops.Tribute);
 
     public static void EveryBoxHangsOnAnEmptyWallAndCanBeReached()
     {

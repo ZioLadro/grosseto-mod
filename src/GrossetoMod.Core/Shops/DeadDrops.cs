@@ -44,6 +44,9 @@ public static class DeadDrops
     /// <summary>For the money only: the goods never end up here.</summary>
     public static readonly DropSpot Stash = new("cassa", 20, new(-76.2f, 1.1f, -5.94f), 122.8f);
 
+    /// <summary>Where the gang wants its tribute: nobody else uses it.</summary>
+    public static readonly DropSpot Tribute = new("maremmani", 21, new(-12.81f, 1.1f, 58.96f), 156.9f);
+
     public static bool IsOurs(string? id) => id?.StartsWith(Prefix, StringComparison.Ordinal) == true;
 
     /// <summary>

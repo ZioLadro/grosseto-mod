@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.30.0";
+    public const string Version = "0.31.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -38,6 +38,7 @@ public sealed class GrossetoMelon : MelonMod
     private DealerModule _dealer = null!;
     private SupplierModule _supplier = null!;
     private BusinessModule _business = null!;
+    private GangModule _gang = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -60,6 +61,7 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += MarketSave.Reset;
         GameLifecycle.OnPreLoad += AutoPressSave.Reset;
         GameLifecycle.OnPreLoad += PartnerSave.Reset;
+        GameLifecycle.OnPreLoad += GangSave.Reset;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
         _phone = new PhoneBook(LoggerInstance, texts);
         _clients = new ClientsModule(LoggerInstance, texts, _config, _session, _phone);
@@ -83,6 +85,8 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(_supplier, needs: ModuleId.Map);
         _business = new BusinessModule(LoggerInstance);
         _modules.Register(_business, needs: ModuleId.Map);
+        _gang = new GangModule(LoggerInstance, texts, _config, _session, _clients);
+        _modules.Register(_gang, needs: ModuleId.Map);
         _map.BusinessesOpen = () => _business.Open;
         _map.StationOpen = () => _police.Open;
         _probe = new NavMeshProbe(LoggerInstance, texts);
@@ -118,6 +122,7 @@ public sealed class GrossetoMelon : MelonMod
         _clients.Dress();
         _shops.Dress();
         _supplier.Dress();
+        _gang.Dress();
         _phone.Update();
 
         if (!_config.DebugMode) return;
@@ -135,6 +140,7 @@ public sealed class GrossetoMelon : MelonMod
         if (GameApi.KeyPressed(_config.HomeKey)) _pets.DebugGoHome();
         if (GameApi.KeyPressed(_config.NoonKey)) S1API.GameTime.TimeManager.SetTime(1200);
         if (GameApi.KeyPressed(_config.DealerKey)) _dealer.DebugReady();
+        if (GameApi.KeyPressed(_config.GangKey)) _gang.DebugPush();
         if (GameApi.KeyPressed(_config.TownKey)) _map.DebugTravel();
         if (GameApi.KeyPressed(_config.TourKey)) _map.DebugTour();
         if (GameApi.KeyPressed(_config.MeasureKey)) _map.DebugMeasure();

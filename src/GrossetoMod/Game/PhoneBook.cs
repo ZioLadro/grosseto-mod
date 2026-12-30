@@ -139,7 +139,7 @@ internal static class HidingPatch
 
     private static void Prefix(MSGConversation __instance, bool v, out bool __state)
     {
-        __state = !v && __instance._sender._name?.StartsWith(Small) == true;
+        __state = !v && !__instance._sender._displayRelationshipInfo && (__instance._sender._name?.StartsWith(Small) == true || __instance._sender._name == BossNpc.Look.Name);
         if (__state) ShowRelation(__instance, true);
     }
 

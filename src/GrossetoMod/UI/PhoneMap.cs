@@ -38,7 +38,7 @@ internal sealed class PhoneMap
     private Task<TownChart>? _drawing;
     private RectTransform? _dealer;
     private MapApp? _app;
-    private GameObject? _sheet, _button, _shops, _station;
+    private GameObject? _sheet, _button, _gang, _shops, _station;
     private readonly List<GameObject> _homes = new(), _drops = new();
     private Text? _buttonText;
     private CanvasGroup? _smallNames;
@@ -123,9 +123,10 @@ internal sealed class PhoneMap
     {
         if (_sheet != null) Object.Destroy(_sheet);
         if (_button != null) Object.Destroy(_button);
+        if (_gang != null) Object.Destroy(_gang);
         if (_sprite != null) Object.Destroy(_sprite);
         if (_picture != null) Object.Destroy(_picture);
-        _sheet = _button = _shops = _station = null;
+        _sheet = _button = _gang = _shops = _station = null;
         _homes.Clear();
         _drops.Clear();
         _dealer = null;
@@ -147,6 +148,9 @@ internal sealed class PhoneMap
             ShowDrops();
             ShowHomes();
         }
+        var gang = town ? Modules.GangModule.Influence : null;
+        _gang!.SetActive(gang != null);
+        if (gang != null) _gang.GetComponent<TextMeshProUGUI>().text = _texts.Get("gang.influence", gang);
         _shops!.SetActive(_shopsOpen());
         _station!.SetActive(_stationOpen());
         if (!focus) return;
@@ -207,6 +211,10 @@ internal sealed class PhoneMap
         box.rectTransform.anchorMin = box.rectTransform.anchorMax = box.rectTransform.pivot = new Vector2(1f, 0.5f);
         box.rectTransform.anchoredPosition = new Vector2(-6f, 0f);
         _button = box.gameObject;
+        _gang = Name(app, bar, "", TownChart.Middle, 20f);
+        var middle = _gang.GetComponent<RectTransform>();
+        middle.anchorMin = middle.anchorMax = middle.pivot = new Vector2(0.5f, 0.5f);
+        middle.anchoredPosition = Vector2.zero;
         _buttonText = text;
         _log.Msg($"Phone map: ready, {chart.Spots.Count} names");
 
@@ -227,7 +235,7 @@ internal sealed class PhoneMap
         dot.raycastTarget = false;
     }
 
-    private static void Name(MapApp app, Transform parent, string name, System.Numerics.Vector2 at, float size)
+    private static GameObject Name(MapApp app, Transform parent, string name, System.Numerics.Vector2 at, float size)
     {
         // The game's own label, for the same letters.
         var label = Object.Instantiate(app._labelPrefab, parent);
@@ -242,6 +250,7 @@ internal sealed class PhoneMap
         text.fontSize = size;
         text.color = Color.white;
         text.raycastTarget = false;
+        return label;
     }
 
     /// <summary>Everybody who is in town, seen from above.</summary>
@@ -314,6 +323,7 @@ internal sealed class PhoneMap
         _drops.Clear();
         var spots = TownDrops.Waiting().Select(at => (At: at, Text: "map.drop")).ToList();
         if (Modules.SupplierModule.Box is { } box) spots.Add((box, "supplier.stash"));
+        spots.AddRange(Modules.GangModule.Marks);
         foreach (var (at, text) in spots)
         {
             var group = new GameObject("Drop").AddComponent<RectTransform>();

@@ -16,6 +16,7 @@ public enum ModuleId : ushort
     Dealer = 256,
     Supplier = 512,
     Business = 1024,
+    Gang = 2048,
 }
 
 public interface IGameModule

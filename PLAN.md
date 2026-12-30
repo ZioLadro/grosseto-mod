@@ -908,3 +908,38 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] co-op: `PROVA-COOP.md`, passi 47 e 48
 
 Difetti corretti durante le prove: la stazione prendeva i contanti senza avviare nulla; il bancomat non si vedeva, perché il gioco lo credeva parte della mappa di Hyland Point; scritte dello schermo in parte nascoste; a modulo spento restavano il cartello di vendita e la luce del bancomat.
+
+## 17. Banda rivale: i Maremmani, richiesta del 30 dicembre 2026
+
+Scelte tue: nome, tregua con tributo o guerra, imboscate, furti, sconfitta finale con il capo. Il capo è Show Bib: pelle olivastra, occhiaie pesanti, rasta.
+
+| Fase | Contenuto | Prova di fine fase |
+|---|---|---|
+| **K1** (0.31.0) | Messaggio e incontro con il capo, tributo o guerra, influenza, imboscate | Tregua e guerra complete, ricaricamento, modulo spento, partita senza mod |
+| **K2** (0.32.0) | Uomini in giro di notte, loro spacciatore, furti dai nascondigli e a Dude | Furti e difesa, influenza, Hyland Point invariata |
+| **K3** (0.33.0) | Missione finale a influenza zero, scontro con il capo, ricompensa, fine della banda | Missione completa e ripetibile dopo un fallimento, banda sparita dopo il ricaricamento |
+
+Dal codice del gioco: gli uomini del cartello stanno in una riserva comune di cinque, in rete e mai salvati. Li prendiamo in prestito e li restituiamo.
+
+### 17.1 K1: capo, tributo, imboscate, da approvare
+
+- **Regole** (`Core/Gang`): stato, scadenze, tributo secondo il grado, influenza con i numeri del gioco (100 per un'imboscata vinta, 75 per un cliente).
+- **Capo** (`Game/BossNpc.cs`, `Game/Dreadlocks.cs`): si vede solo all'incontro, invincibile. Il gioco non ha i rasta: sono modellati dal codice.
+- **Imboscate** (`Game/GangCrew.cs`): dieci vicoli, uomini che compaiono fuori vista, niente se c'è polizia entro 15 m o se sei ricercato. Armi del gioco, da fuoco solo dal terzo grado.
+- **Cassetta** (`Game/TributeBox.cs`): in Piazza Innocenzo II. Il resto di una confezione più grande rimane dentro.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Scadenze e avanzamento sono stati accelerati con comandi di prova:
+- [x] messaggio del capo, incontro di notte con due uomini, dialogo, sì e no detti di persona
+- [x] tributo: quantità insufficiente ignorata, quantità giusta ritirata con il resto
+- [x] ritardo, mancato pagamento, invito ignorato, "Non pago più" dal telefono
+- [x] imboscate in due vicoli: aggressione, vittoria, influenza 1000, 900, 800; uomini restituiti alla riserva quando ci si allontana
+- [x] nuovo cliente in guerra: -75
+- [x] influenza e incontro sulla mappa del telefono
+- [x] salvataggio e ricaricamento durante la guerra; modulo spento e riacceso
+- [x] partita senza mod
+- [ ] vittoria combattendo davvero: gli uomini sono stati messi KO con un comando
+- [ ] armi da fuoco, e sconfitta del giocatore in un'imboscata
+- [ ] messaggio dopo 60 vendite vere: il conteggio è stato riempito dal comando
+- [ ] co-op: `PROVA-COOP.md`, passo 49
+
+Difetti corretti durante le prove: rasta minuscoli e girati; il riquadro dell'influenza diceva "Benzies"; bollino da cliente e barra della relazione nella chat del capo; scritta della cassetta illeggibile; influenza fuori vista sulla mappa.

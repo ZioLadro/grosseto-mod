@@ -26,7 +26,7 @@ internal static class TownDrops
     private static GameObject? _shelf;
     private static Mesh? _frame, _plate;
 
-    private static IEnumerable<DropSpot> Boxes => DeadDrops.All.Append(DeadDrops.Stash);
+    private static IEnumerable<DropSpot> Boxes => DeadDrops.All.Append(DeadDrops.Stash).Append(DeadDrops.Tribute);
 
     /// <summary>On every PC and before anybody appears, after the officers: same order everywhere, so the numbers match.</summary>
     public static void Prepare(MelonLogger.Instance log, Localizer texts)
@@ -48,7 +48,7 @@ internal static class TownDrops
             var model = Object.Instantiate(from.gameObject, _shelf.transform);
             model.name = "GrossetoMod_Drop_" + box.Key;
             model.SetActive(true);
-            Dress(model, box == DeadDrops.Stash ? texts.Get("supplier.sign") : null);
+            Dress(model, box, box == DeadDrops.Stash ? texts.Get("supplier.sign") : box == DeadDrops.Tribute ? texts.Get("gang.sign") : null);
             var drop = model.GetComponent<DeadDrop>();
             drop._deadDropId = box.Id;
             drop.BakedGUID = box.Guid;
@@ -83,7 +83,7 @@ internal static class TownDrops
     /// ones, of the same size and material. The door, which moves, is the game's. The box for the money looks like those
     /// of the other suppliers: red, with a name.
     /// </summary>
-    private static void Dress(GameObject model, string? name)
+    private static void Dress(GameObject model, DropSpot box, string? name)
     {
         var hopper = model.transform.Find("Dead drop hopper");
         // Without a player nearby the game hides its own: the copies would stay hidden.
@@ -108,7 +108,13 @@ internal static class TownDrops
         model.transform.Find(Door).GetComponent<MeshRenderer>().sharedMaterials = other.transform.Find(Door).GetComponent<MeshRenderer>().sharedMaterials;
         var label = Object.Instantiate(other.transform.Find(Door + "/Label").gameObject, model.transform.Find(Door), false);
         label.GetComponent<MeshRenderer>().enabled = true;
-        label.GetComponent<Il2CppTMPro.TextMeshPro>().text = name;
+        var letters = label.GetComponent<Il2CppTMPro.TextMeshPro>();
+        letters.text = name;
+        if (box != DeadDrops.Tribute) return;
+        // Longer than the names of the suppliers, and to be read in the shade.
+        letters.enableAutoSizing = false;
+        letters.fontSize *= 0.72f;
+        letters.color = new Color(0.93f, 0.88f, 0.76f);
 
         void Add(string part, Mesh mesh, Material material, Vector3 at, Vector3 scale)
         {
@@ -205,7 +211,7 @@ internal static class TownDrops
             var empty = new List<DeadDrop>();
             var all = DeadDrop.DeadDrops;
             for (var i = 0; i < all.Count; i++)
-                if (all[i] is { } drop && drop != null && drop.Storage.ItemCount == 0 && DeadDrops.IsOurs(drop.DeadDropId) == _ours && drop.DeadDropId != DeadDrops.Stash.Id) empty.Add(drop);
+                if (all[i] is { } drop && drop != null && drop.Storage.ItemCount == 0 && DeadDrops.IsOurs(drop.DeadDropId) == _ours && drop.DeadDropId != DeadDrops.Stash.Id && drop.DeadDropId != DeadDrops.Tribute.Id) empty.Add(drop);
             var near = empty.OrderBy(d => Vector3.Distance(d.transform.position, __0)).ToList();
             var choice = _ours ? DeadDrops.OurCandidates(near.Count) : DeadDrops.Candidates(near.Count);
             __result = choice.Count == 0 ? null : near[choice[UnityEngine.Random.Range(0, choice.Count)]];

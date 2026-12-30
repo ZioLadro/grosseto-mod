@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.30.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.31.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -26,6 +26,9 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
   - **Il Sottobanco**, in un vicolo vicino al Cassero, 22:00-4:00: pressa automatica, scarti di bassa qualità e cinque rarità, scelte secondo il tuo grado, più tutto quello che vendono i mercati neri di Hyland Point (Oscar e Stan): Mixing Station Mk II, attrezzature, ingredienti, armi. Dal grado Hoodlum 5 il Talpa ti trova anche dipendenti, alle condizioni di Manny. Solo contanti, prezzi più alti del 25%, merce nuova ogni 3 notti. Non è sulla mappa: lo trovi da solo o te ne parla Blackmouth a relazione 2. Se passa una pattuglia chiude per un'ora di gioco.
 - **Polizia a Grosseto.** La stazione è a Porta Nuova. Quattro agenti fanno i loro giri a piedi: una coppia di giorno (9:00-13:00 e 15:00-19:00), due dalle 21:00 alle 4:00. Perquisiscono, fanno rispettare il coprifuoco, inseguono e arrestano come quelli di Hyland Point, e una notte su tre passano davanti al Sottobanco. Se ti arrestano a Grosseto, esci davanti a questa stazione. Due volanti girano fuori dalle mura: una di giorno (10:00-12:00 e 16:00-18:00), una dalle 20:30 alle 4:30 e l'altra dalle 22:00 alle 3:30. Se chi guida ti vede e sei ricercato, o in giro durante il coprifuoco, si ferma, scende e ti insegue a piedi. Quando il coprifuoco è attivo, dalle 21:00 alle 5:00 due guardie stanno a due delle tre porte (Porta Vecchia, Porta Corsica, Porta Nuova): la terza è libera, e cambia ogni notte. Il pannello in Piazza Dante dà gli stessi avvisi di quelli di Hyland Point.
 - **Il Fattore, fornitore di Grosseto.** Quando Horseman o Cinghio si fidano abbastanza ti danno il suo numero, come fanno i clienti di Hyland Point con i loro fornitori. Vende a credito semi di weed, terriccio e concimi, secondo il tuo grado. Ordini dai messaggi, lui lascia la merce in uno dei nove nascondigli di Grosseto e ti scrive quale; sulla mappa del telefono c'è il segno "Ritiro". Il conto si paga in contanti nella sua cassetta rossa, sotto l'arco di Porta Corsica. Con più fiducia fa anche incontri di persona, negli stessi quattro posti di Hyland Point degli altri fornitori, e consegne. I fornitori di Hyland Point continuano a usare solo i loro nascondigli.
+- **I Maremmani, banda rivale.** Dopo 60 unità vendute a Grosseto ti scrive Show Bib, il loro capo: ti aspetta tra le 21:00 e le 3:00 al Cassero Senese, entro tre notti. Puoi accettare o rifiutare; se non ti presenti, è guerra.
+  - **Tregua**: ogni 7 giorni chiede una quantità di un prodotto che hai in vendita, da 10 a 40 dosi secondo il tuo grado. La metti nella cassetta SHOW BIB in Piazza Innocenzo II entro tre giorni, con un giorno di tolleranza. Se non paghi, o gli rispondi "Non pago più", è guerra.
+  - **Guerra**: ogni 12-48 ore di gioco da due a quattro uomini possono aggredirti in un vicolo. L'influenza della banda parte da 1000: scende di 100 quando li batti e di 75 per ogni nuovo cliente di Grosseto. La vedi in alto sulla mappa del telefono. Per ora a zero le imboscate finiscono: furti, spacciatore rivale e scontro finale con il capo arrivano nelle prossime versioni.
 - **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Mercato Coperto) con del cibo (Gas-Mart o Mercato Coperto): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
 - **Video poker.** Compra il portatile in ferramenta o dal Rigattiere, posalo e premi E.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. Le insegne portano 192 nomi di negozi veri di Grosseto, presi da OpenStreetMap e da elenchi pubblici, ognuna con un carattere e uno stile suo; quelle luminose di sera si accendono. Qualche attività può essersi trasferita o aver chiuso.
@@ -63,7 +66,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang` | `true` | accende o spegne ogni parte |
 | `ClientsOpenRequests` | 3 | richieste aperte insieme, tra visite e appuntamenti |
 | `ClientsDailyRequests` | 8 | richieste al giorno, al massimo |
 | `ClientsDailyVisits` | 2 | di queste, visite a casa tua |
@@ -102,6 +105,9 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `DealerUnits`, `DealerRelation` | 40, 5 | quanto vendere a Dude, e a che relazione, prima che si offra |
 | `DealerFee`, `DealerCutPercent` | 2000, 20 | quanto costa assumerlo, e quanto trattiene ogni 100 |
 | `DealerLateMinutes` | 45 | minuti di gioco di ritardo con cui parte per una consegna |
+| `GangUnits` | 60 | unità vendute a Grosseto prima che i Maremmani ti scrivano |
+| `GangTributeLeast`, `GangTributeMost`, `GangTributeDays` | 10, 40, 7 | dosi del tributo al grado più basso e al più alto, e giorni tra due tributi |
+| `GangAmbushLeastHours`, `GangAmbushMostHours` | 12, 48 | ore di gioco tra due imboscate |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
 Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, e dopo un arresto esci a Hyland Point. Con `EnableDealer` spento Dude, se già assunto, sparisce con merce e contanti e i suoi clienti aspettano: riaccendendolo ritrovi tutto. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
@@ -158,6 +164,6 @@ Crediti e licenze: [CREDITS.md](CREDITS.md).
 
 ## In English
 
-Twenty customers who live in the old town of Grosseto and unlock like those of Hyland Point, visits at your door, police stings by text message, a customer who ends up working for you as a dealer, two cats, a video poker laptop, three shops (one of them a black market that also finds you employees), four properties for sale up to a warehouse with two loading docks, a police station with officers on foot, and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
+Twenty customers who live in the old town of Grosseto and unlock like those of Hyland Point, visits at your door, police stings by text message, a customer who ends up working for you as a dealer, two cats, a video poker laptop, three shops (one of them a black market that also finds you employees), four properties for sale up to a warehouse with two loading docks, a police station with officers on foot, a rival gang that wants a weekly tribute or war, and the old town of Grosseto (Italy) to visit by bus. Tested in single player with Schedule I 0.4.9f5 (IL2CPP), MelonLoader 0.7.3 and S1API.Forked 3.3.0; **co-op is written but has never been tested on two PCs**.
 
 Back up your saves, install MelonLoader and S1API.Forked, then copy `GrossetoMod.dll` into the game's `Mods` folder. For English texts set `Language = "en"` in `UserData\GrossetoMod.cfg` while the game is closed. Before removing the mod, empty your properties in Grosseto: saving without the mod deletes them, their furniture, their employees and all progress made in Grosseto.

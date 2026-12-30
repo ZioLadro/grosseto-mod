@@ -229,7 +229,7 @@ internal sealed class TownOfficers
     }
 
     /// <summary>The game's own rule for its officers, for a place.</summary>
-    private static bool IsSeen(Vector3 place)
+    public static bool IsSeen(Vector3 place)
     {
         const float far = 80f, near = 10f;
         var players = Player.PlayerList;

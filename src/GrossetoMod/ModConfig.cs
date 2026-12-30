@@ -38,7 +38,8 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<float> _marketTip, _marketScrapPrice;
     private readonly MelonPreferences_Entry<int> _dealerUnits, _dealerFee, _dealerCut, _dealerLate;
     private readonly MelonPreferences_Entry<float> _dealerRelation;
-    private readonly MelonPreferences_Entry<Key> _dealerKey;
+    private readonly MelonPreferences_Entry<Key> _dealerKey, _gangKey;
+    private readonly MelonPreferences_Entry<int> _gangUnits, _tributeLeast, _tributeMost, _tributeDays, _ambushLeast, _ambushMost;
     private readonly MelonPreferences_Entry<bool> _petsCanDie;
     private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours, _lostDays;
     private readonly MelonPreferences_Entry<int> _quietDays, _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds, _reportReward;
@@ -149,6 +150,13 @@ internal sealed class ModConfig
         _dealerCut = category.CreateEntry("DealerCutPercent", 20, description: "What Dude keeps of every sale");
         _dealerLate = category.CreateEntry("DealerLateMinutes", 45, description: "Dude takes it easy: game minutes he lets go by before he leaves for a delivery. He hardly ever misses one because of this");
         _dealerKey = category.CreateEntry("DebugDealerKey", Key.Numpad1, description: "Dude has everything he asks for before he works for you");
+        _gangUnits = category.CreateEntry("GangUnits", 60, description: "Units sold in Grosseto before the Maremmani write to you. In co-op the host decides about the gang");
+        _tributeLeast = category.CreateEntry("GangTributeLeast", 10, description: "Units that the Maremmani want every week from a beginner");
+        _tributeMost = category.CreateEntry("GangTributeMost", 40, description: "The same at the highest rank");
+        _tributeDays = category.CreateEntry("GangTributeDays", 7, description: "Days from one tribute to the next");
+        _ambushLeast = category.CreateEntry("GangAmbushLeastHours", 12, description: "In a war, the fewest game hours between two ambushes");
+        _ambushMost = category.CreateEntry("GangAmbushMostHours", 48, description: "The most, when the gang is almost finished");
+        _gangKey = category.CreateEntry("DebugGangKey", Key.Numpad2, description: "The Maremmani take the next step: the message, the tribute or an ambush");
         category.SaveToFile(false);
     }
 
@@ -208,6 +216,15 @@ internal sealed class ModConfig
     public float MarketTipRelation => _marketTip.Value;
     public float MarketScrapPrice => Math.Max(1f, _marketScrapPrice.Value);
     public Key DealerKey => _dealerKey.Value;
+    public Key GangKey => _gangKey.Value;
+    public Core.Gang.GangRules Gang
+    {
+        get
+        {
+            int least = Math.Clamp(_tributeLeast.Value, 5, 500), hours = Math.Clamp(_ambushLeast.Value, 1, 1000);
+            return new(Math.Max(0, _gangUnits.Value), least, Math.Clamp(_tributeMost.Value, least, 500), Math.Clamp(_tributeDays.Value, 4, 100), hours, Math.Clamp(_ambushMost.Value, hours, 1000));
+        }
+    }
     public Core.Clients.Partnership Partner => new(Math.Max(0, _dealerUnits.Value), Math.Clamp(_dealerRelation.Value, 0f, 5f), Math.Max(1, _dealerFee.Value), Math.Clamp(_dealerLate.Value, 0, 1440));
     public (float Least, float Most) SupplierCredit => (Math.Clamp(_supplierLeast.Value, 0, 100000), Math.Clamp(_supplierMost.Value, Math.Max(1, _supplierLeast.Value), 100000));
     public float PartnerCut => Math.Clamp(_dealerCut.Value, 0, 100) / 100f;

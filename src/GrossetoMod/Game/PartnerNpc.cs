@@ -125,7 +125,7 @@ internal static class PartnerPatches
     internal static Partnership? Rules { get; set; }
 
     /// <summary>Client of the town, units: on the host, for every sale the game completes.</summary>
-    internal static Action<string, int>? UnitsSold { get; set; }
+    internal static Action<string, int>? UnitsSold;
 
     private static bool IsPartner(Dealer? dealer) => dealer != null && dealer.ID == PartnerNpc.SaveId;
 

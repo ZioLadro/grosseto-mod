@@ -60,7 +60,7 @@ internal sealed class DealerModule : IGameModule
     {
         _running = true;
         PartnerPatches.Rules = _config.Partner;
-        PartnerPatches.UnitsSold = Count;
+        PartnerPatches.UnitsSold += Count;
         PartnerPatches.Card.Progress = Progress;
         _log.Msg($"Module Dealer: started. {PartnerSave.State.Sold} units sold to Dude{(PartnerSave.State.Hired ? ", hired" : PartnerSave.State.Offered ? ", he has offered" : "")}");
     }
@@ -71,7 +71,7 @@ internal sealed class DealerModule : IGameModule
         if (GameApi.InGame) Keep();
         _running = false;
         PartnerPatches.Rules = null;
-        PartnerPatches.UnitsSold = null;
+        PartnerPatches.UnitsSold -= Count;
         PartnerPatches.Card.Progress = null;
         if (_hire != null) _hire.Enabled = false;
         _log.Msg("Module Dealer: stopped");
