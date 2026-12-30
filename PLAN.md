@@ -847,7 +847,7 @@ Dal codice della versione Mono gemella (0.4.9f5, copia locale fuori dal progetto
 | **J2** (0.29.0) | Fornitore maremmano a credito, nascondigli in città, debito da pagare in un nascondiglio suo | Ordine, ritiro, pagamento, ricaricamento; fornitori di Hyland Point invariati; partita senza mod |
 | **J3** (0.30.0) | Bancomat in Piazza Dante, tre attività (bar, lavanderia, autolavaggio) con stazione di riciclaggio | Acquisto, riciclaggio durante il sonno, ricaricamento; limite settimanale comune; partita senza mod |
 
-### 16.1 J1: coprifuoco
+### 16.1 J1: coprifuoco, approvata il 30 dicembre 2026
 
 - **Regole** (`Core/Police/CurfewPlan.cs`): due guardie per tre porte (Porta Vecchia, Porta Corsica, Porta Nuova), dalle 21:00 alle 5:00. Una porta resta libera e cambia ogni notte. A Porta Vecchia e Porta Corsica la guardia alterna il lato interno e quello esterno ogni 30 minuti.
 - **Guardie** (`Game/TownOfficers.cs`): due agenti in più, con il posto di guardia del gioco. Se il coprifuoco non è attivo restano in stazione. `CurfewGuards` da 0 a 2.
