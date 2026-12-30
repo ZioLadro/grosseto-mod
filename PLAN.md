@@ -921,7 +921,7 @@ Scelte tue: nome, tregua con tributo o guerra, imboscate, furti, sconfitta final
 
 Dal codice del gioco: gli uomini del cartello stanno in una riserva comune di cinque, in rete e mai salvati. Li prendiamo in prestito e li restituiamo.
 
-### 17.1 K1: capo, tributo, imboscate, da approvare
+### 17.1 K1: capo, tributo, imboscate, approvata il 30 dicembre 2026
 
 - **Regole** (`Core/Gang`): stato, scadenze, tributo secondo il grado, influenza con i numeri del gioco (100 per un'imboscata vinta, 75 per un cliente).
 - **Capo** (`Game/BossNpc.cs`, `Game/Dreadlocks.cs`): si vede solo all'incontro, invincibile. Il gioco non ha i rasta: sono modellati dal codice.
