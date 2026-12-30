@@ -12,6 +12,8 @@
   "officer.4": "Officer Biagioni",
   "officer.5": "Officer Pellegrini",
   "officer.6": "Officer Santini",
+  "officer.7": "Officer Bernardini",
+  "officer.8": "Officer Rossi",
   "flat.buy": "Buy {1} (${0} from the bank)",
   "flat.confirm": "Press again to buy: ${0}",
   "flat.open": "Open",

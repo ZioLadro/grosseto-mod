@@ -12,6 +12,8 @@
   "officer.4": "Agente Biagioni",
   "officer.5": "Agente Pellegrini",
   "officer.6": "Agente Santini",
+  "officer.7": "Agente Bernardini",
+  "officer.8": "Agente Rossi",
   "flat.buy": "Compra {1} (${0} dal conto)",
   "flat.confirm": "Premi di nuovo per comprare: ${0}",
   "flat.open": "Apri",

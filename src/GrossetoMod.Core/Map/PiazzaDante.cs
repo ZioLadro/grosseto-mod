@@ -18,6 +18,10 @@ public static class PiazzaDante
     /// <summary>Whoever arrives faces the monument.</summary>
     public static readonly float ArrivalDegrees = MathF.Atan2(-Arrival.X, -Arrival.Z) * 180f / MathF.PI;
 
+    /// <summary>The board of the curfew: past the bus stop, turned like its sign.</summary>
+    public const float BoardDegrees = 290f;
+    public static readonly Vector3 Board = Frame.Standing(BusStop, BoardDegrees).Moved(3.6f, 0f, -0.4f).Origin;
+
     private static readonly Vector2 PlatformCenter = new Vector2(3f, 0f) * Scale;
     private static readonly Vector2 PlatformSize = new Vector2(18.5f, 22.5f) * Scale;
     private const float Curb = 0.09f;

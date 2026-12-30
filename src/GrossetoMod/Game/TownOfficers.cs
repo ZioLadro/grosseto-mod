@@ -7,6 +7,8 @@ using Il2CppFishNet.Managing.Object;
 using Il2CppFishNet.Object;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppScheduleOne.Core.Avatar;
+using Il2CppScheduleOne.DevUtilities;
+using Il2CppScheduleOne.Law;
 using Il2CppScheduleOne.Map;
 using Il2CppScheduleOne.NPCs;
 using Il2CppScheduleOne.NPCs.Behaviour;
@@ -19,7 +21,7 @@ using Object = UnityEngine.Object;
 namespace GrossetoMod.Game;
 
 /// <summary>
-/// The officers of Grosseto. Hyland Point has ten, all in use: these are four more, copied from its own when the world
+/// The officers of Grosseto. Hyland Point has ten, all in use: these are more, copied from its own when the world
 /// opens and never part of its station. Sight, searches, pursuit and arrest are the game's. The game does not save
 /// officers, so they leave nothing behind.
 /// </summary>
@@ -31,15 +33,18 @@ internal sealed class TownOfficers
     private const float TickSeconds = 1f, SettleSeconds = 4f;
     /// <summary>Seconds after which an order that had no effect is given again from the start.</summary>
     private const int Patience = 5;
+    /// <summary>Metres. More than from one side of a gate to the other.</summary>
+    private const float LongWalk = 40f;
 
     private static readonly List<NetworkObject> Models = new();
     private static GameObject? _shelf;
-    /// <summary>On foot, then one driver for each car.</summary>
-    private const int All = PatrolPlan.Most + CarPlan.Most;
+    /// <summary>On foot, then one driver for each car, then the guards of the gates.</summary>
+    private const int FirstGuard = PatrolPlan.Most + CarPlan.Most, All = FirstGuard + CurfewPlan.Guards;
     private static TownOfficers? _current;
 
     private readonly MelonLogger.Instance _log;
-    private readonly List<PoliceOfficer> _officers = new();
+    private readonly List<PoliceOfficer> _officers = new(), _guards = new();
+    private readonly Dictionary<string, SentryLocation> _posts = new();
     private readonly Pair[] _pairs = Enumerable.Range(0, PatrolPlan.Pairs).Select(_ => new Pair()).ToArray();
     private readonly Dictionary<string, FootPatrolRoute> _routes = new();
     private readonly Dictionary<IntPtr, int> _waiting = new();
@@ -121,18 +126,21 @@ internal sealed class TownOfficers
     }
 
     /// <summary>Host only.</summary>
-    public void Start(int count)
+    public void Start(int count, int guards)
     {
         _current = this;
         _atWork = true;
         _nextTick = 0f;
         _officers.RemoveAll(o => o == null);
-        if (_officers.Count > 0) return;
+        _guards.RemoveAll(o => o == null);
+        if (_officers.Count + _guards.Count > 0) return;
         for (var i = 0; i < Math.Min(count, PatrolPlan.Most); i++)
             if (Call(i) is { } officer) _officers.Add(officer);
+        for (var i = 0; i < Math.Min(guards, CurfewPlan.Guards); i++)
+            if (Call(FirstGuard + i) is { } guard) _guards.Add(guard);
         // An order given before they are fully awake is taken as done and never carried out.
         _nextTick = Time.unscaledTime + SettleSeconds;
-        _log.Msg($"Police: {_officers.Count} officers in Grosseto, {PoliceOfficer.Officers.Count} in the game");
+        _log.Msg($"Police: {_officers.Count} officers and {_guards.Count} guards in Grosseto, {PoliceOfficer.Officers.Count} in the game");
     }
 
     /// <summary>The driver of a car.</summary>
@@ -157,10 +165,12 @@ internal sealed class TownOfficers
         _atWork = false;
         if (_current == this) _current = null;
         foreach (var pair in _pairs) End(pair);
-        foreach (var officer in _officers.Where(o => o != null && o.IsSpawned && !o.isInBuilding && TownPeople.Station != null)) officer.EnterBuilding(null, TownPeople.Station, 0);
+        foreach (var guard in _guards.Where(o => o != null)) Relieve(guard);
+        foreach (var officer in _officers.Concat(_guards).Where(o => o != null && o.IsSpawned && !o.isInBuilding && TownPeople.Station != null)) officer.EnterBuilding(null, TownPeople.Station, 0);
         if (_root != null) Object.Destroy(_root);
         _root = null;
         _routes.Clear();
+        _posts.Clear();
         _waiting.Clear();
     }
 
@@ -181,6 +191,86 @@ internal sealed class TownOfficers
             foreach (var officer in _officers.Skip(i * PatrolPlan.PairSize).Take(PatrolPlan.PairSize))
                 if (officer != null && officer.IsSpawned) Direct(officer, pair);
         }
+        // The game does not always have a curfew: without it the gates are free.
+        var curfew = NetworkSingleton<CurfewManager>.Instance is { } law && law != null && law.IsEnabled;
+        for (var i = 0; i < _guards.Count; i++)
+            if (_guards[i] != null && _guards[i].IsSpawned) Guard(_guards[i], curfew ? CurfewPlan.Of(i, minute) : null);
+    }
+
+    /// <summary>One officer to one gate, the way the game posts its own.</summary>
+    private void Guard(PoliceOfficer officer, CurfewPlan.Post? post)
+    {
+        Untie(officer);
+        if (!officer.IsConscious) return;
+        var duty = officer.SentryBehaviour;
+        var assigned = duty.AssignedLocation;
+        var wanted = post == null ? null : PostOf(post);
+        if (assigned != null && (wanted == null || assigned.Pointer != wanted.Pointer))
+        {
+            Relieve(officer);
+            assigned = null;
+        }
+        if (IsBusy(officer)) return;
+        if (wanted == null)
+        {
+            GoHome(officer);
+            return;
+        }
+        if (officer.isInBuilding && officer.CurrentBuilding != null)
+        {
+            officer.ExitBuilding(officer.CurrentBuilding);
+            return;
+        }
+        if (!officer.isVisible) officer.SetVisible(true, true);
+        if (assigned == null) officer.AssignToSentryLocation(wanted);
+        // Some gates are hours of the game away on foot: nobody walks all the way when nobody looks.
+        var first = wanted.Routes[0].RoutePoints[0].position;
+        if (Vector3.Distance(officer.Movement.FootPosition, first) > LongWalk && !officer.IsVisibleToAnyPlayer(false) && !IsSeen(first)) officer.Movement.Warp(first);
+    }
+
+    /// <summary>The game's own rule for its officers, for a place.</summary>
+    private static bool IsSeen(Vector3 place)
+    {
+        const float far = 80f, near = 10f;
+        var players = Player.PlayerList;
+        for (var i = 0; i < players.Count; i++)
+        {
+            if (players[i] == null || players[i].MimicCamera is not { } eyes || eyes == null) continue;
+            var there = place + Vector3.up - eyes.position;
+            if (there.magnitude < near || there.magnitude < far && Vector3.Dot(there, eyes.forward) > 0f) return true;
+        }
+        return false;
+    }
+
+    private static void Relieve(PoliceOfficer officer)
+    {
+        if (officer.SentryBehaviour.AssignedLocation != null) officer.UnassignFromSentryLocation();
+    }
+
+    private SentryLocation PostOf(CurfewPlan.Post post)
+    {
+        if (_posts.TryGetValue(post.Gate, out var known) && known != null) return known;
+        var holder = new GameObject("Post " + post.Gate);
+        holder.transform.SetParent(Root().transform, false);
+        var location = holder.AddComponent<SentryLocation>();
+        var points = post.Places.Select(name =>
+        {
+            var place = TownPlan.Map.Places.First(p => p.Name == name);
+            var point = new GameObject(name).transform;
+            point.SetParent(holder.transform, false);
+            // Looking away from the gate, at who comes.
+            point.SetPositionAndRotation(TownWorld.ToWorld(place.At), Quaternion.Euler(0f, place.Degrees + 180f, 0f));
+            return point;
+        }).ToArray();
+        location.Routes ??= new();
+        location.Routes.Add(new SentryLocation.SentryRoute { RoutePoints = new Il2CppReferenceArray<Transform>(points), MinutesPerPoint = CurfewPlan.MinutesPerSide });
+        return _posts[post.Gate] = location;
+    }
+
+    private GameObject Root()
+    {
+        if (_root == null) _root = new GameObject("GrossetoMod_Beats");
+        return _root;
     }
 
     /// <summary>The timetable of the officer it was copied from leads to the station of Hyland Point.</summary>
@@ -239,7 +329,7 @@ internal sealed class TownOfficers
     {
         if (officer.IgnorePlayers || officer.PursuitTarget != null) return true;
         var doing = officer.Behaviour.activeBehaviour;
-        return doing != null && doing.Pointer != officer.FootPatrolBehaviour.Pointer && doing.TryCast<ScheduleBehaviour>() == null;
+        return doing != null && doing.Pointer != officer.FootPatrolBehaviour.Pointer && doing.Pointer != officer.SentryBehaviour.Pointer && doing.TryCast<ScheduleBehaviour>() == null;
     }
 
     private static void End(Pair pair)
@@ -252,9 +342,8 @@ internal sealed class TownOfficers
     private FootPatrolRoute RouteOf(Beat beat)
     {
         if (_routes.TryGetValue(beat.Name, out var known) && known != null) return known;
-        if (_root == null) _root = new GameObject("GrossetoMod_Beats");
         var holder = new GameObject(beat.Name);
-        holder.transform.SetParent(_root.transform, false);
+        holder.transform.SetParent(Root().transform, false);
         var route = holder.AddComponent<FootPatrolRoute>();
         route.RouteName = "Grosseto " + beat.Name;
         route.Waypoints = new Il2CppReferenceArray<Transform>(beat.Places.Select(name =>
@@ -272,7 +361,7 @@ internal sealed class TownOfficers
     private int Answer(Player wanted, int asked)
     {
         var sent = 0;
-        foreach (var officer in _officers.Concat(TownCars.Resting()).Where(o => o != null && o.IsSpawned && o.IsConscious && !IsBusy(o)).OrderBy(o => o.isInBuilding ? 0f : Vector3.Distance(o.Movement.FootPosition, wanted.PlayerBasePosition)))
+        foreach (var officer in _officers.Concat(_guards).Concat(TownCars.Resting()).Where(o => o != null && o.IsSpawned && o.IsConscious && !IsBusy(o)).OrderBy(o => o.isInBuilding ? 0f : Vector3.Distance(o.Movement.FootPosition, wanted.PlayerBasePosition)))
         {
             if (sent == asked) break;
             if (officer.isInBuilding && officer.CurrentBuilding != null) officer.ExitBuilding(officer.CurrentBuilding);
@@ -286,7 +375,7 @@ internal sealed class TownOfficers
     public static void Radio(Player wanted, int asked) => _current?.Answer(wanted, asked);
 
     /// <summary>For the log.</summary>
-    public string Describe() => string.Join("; ", _officers.Where(o => o != null).Select(o =>
+    public string Describe() => string.Join("; ", _officers.Concat(_guards).Where(o => o != null).Select(o =>
         $"{o.ID} at {o.Movement.FootPosition - TownWorld.Origin} visible {o.isVisible} inside {o.isInBuilding} does {o.Behaviour.activeBehaviour?.Name} beat {o.FootPatrolBehaviour.Group?.Route?.RouteName} next {o.FootPatrolBehaviour.Group?.CurrentWaypoint} timetable {o.Behaviour.ScheduleManager?.ScheduleEnabled}"));
 
     [HarmonyPatch]

@@ -33,7 +33,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<float> _hashPrice, _hashShare, _hashBonus, _sievePrice, _pressPrice, _autoPressPrice;
     private readonly MelonPreferences_Entry<int> _pressSeconds, _sieveSwings, _autoPressMinutes, _autoPressQueue;
     private readonly MelonPreferences_Entry<Key> _marketKey, _policeKey;
-    private readonly MelonPreferences_Entry<int> _townOfficers, _townCars, _raidLongestSeconds;
+    private readonly MelonPreferences_Entry<int> _townOfficers, _curfewGuards, _townCars, _raidLongestSeconds;
     private readonly MelonPreferences_Entry<int> _marketSurcharge, _marketNights, _marketShutMinutes, _marketPatrolMeters;
     private readonly MelonPreferences_Entry<float> _marketTip, _marketScrapPrice;
     private readonly MelonPreferences_Entry<int> _dealerUnits, _dealerFee, _dealerCut, _dealerLate;
@@ -132,6 +132,7 @@ internal sealed class ModConfig
         _policeKey = category.CreateEntry("DebugPoliceKey", Key.NumpadPeriod, description: "Writes what the officers of Grosseto are doing and takes you to their station");
         _townCars = category.CreateEntry("TownCars", 2, description: "Police cars around the walls of Grosseto, from 0 to 2. The first also goes to the raids. In co-op the host decides");
         _raidLongestSeconds = category.CreateEntry("RaidLongestSeconds", 120, description: "In Grosseto the police really have to get there: real seconds after which the seizure starts anyway");
+        _curfewGuards = category.CreateEntry("CurfewGuards", 2, description: "Officers who guard the gates of Grosseto under curfew, from 0 to 2: one gate stays free, another every night. In co-op the host decides");
         _townOfficers = category.CreateEntry("TownOfficers", 4, description: "Officers on foot in Grosseto, from 0 to 4. In co-op the host decides");
         _marketScrapPrice = category.CreateEntry("MarketScrapPrice", 4f, description: "Price of low quality weed scraps, before the surcharge");
         _dealerUnits = category.CreateEntry("DealerUnits", 40, description: "Units to sell to Dude before he offers to work for you");
@@ -192,6 +193,7 @@ internal sealed class ModConfig
     public Key PoliceKey => _policeKey.Value;
     public int TownCars => Math.Clamp(_townCars.Value, 0, Core.Police.CarPlan.Most);
     public int RaidLongestSeconds => Math.Clamp(_raidLongestSeconds.Value, 5, 600);
+    public int CurfewGuards => Math.Clamp(_curfewGuards.Value, 0, Core.Police.CurfewPlan.Guards);
     public int TownOfficers => Math.Clamp(_townOfficers.Value, 0, Core.Police.PatrolPlan.Most);
     public Core.Shops.MarketRules Market => new(Math.Clamp(_marketSurcharge.Value, 0, 1000) / 100.0, Math.Clamp(_marketNights.Value, 1, 100), Math.Clamp(_marketShutMinutes.Value, 1, 1440));
     public float MarketPatrolMeters => Math.Clamp(_marketPatrolMeters.Value, 1, 200);

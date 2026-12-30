@@ -830,3 +830,37 @@ Cercati con due programmi sulla geometria di tutta la città: uno guarda da circ
 - [x] mura da fuori e da sopra, tre porte, Bastione della Rimembranza, Corso Carducci a piedi, capannone e officina, giorno e notte
 - [x] 67 luoghi su 67 raggiungibili a piedi
 - Resta: a porta aperta la lampada di una proprietà può ancora schiarire il davanzale da fuori (il gioco non dà ombre a queste lampade)
+
+## 16. Coprifuoco, fornitore, riciclaggio, richiesta del 30 dicembre 2026
+
+Ogni parte ha codice, test, prova in gioco, commit e poi la tua conferma. Banda rivale, graffiti, negozi di servizio e missioni introduttive restano dopo, quando avrò i tuoi dettagli.
+
+Dal codice della versione Mono gemella (0.4.9f5, copia locale fuori dal progetto, mai ridistribuita) risulta:
+- **Coprifuoco**: il gioco lo attiva solo sopra una certa severità della polizia. I pannelli luminosi stanno in un elenco che il gioco scorre senza controllare se esistono ancora: il nostro va tolto prima di distruggerlo.
+- **Nascondigli**: un solo elenco per tutto il gioco, e il fornitore sceglie a caso nella metà più vicina al giocatore. Senza correzione i fornitori di Hyland Point userebbero i nascondigli di Grosseto e viceversa.
+- **Attività di copertura**: avviare un riciclaggio passa per la rete. Le nostre proprietà non hanno un oggetto di rete, quindi serve il nostro canale, come per acquisti e assunzioni.
+- **Bancomat**: il limite di 10.000 $ a settimana è unico per tutti. Quello di Grosseto lo condivide: comodità, non soldi in più.
+
+| Fase | Contenuto | Prova di fine fase |
+|---|---|---|
+| **J1** (0.28.0) | Guardie alle porte di notte, pannello del coprifuoco in Piazza Dante | Due porte sorvegliate e una libera, cambio di notte, arresto, coprifuoco spento |
+| **J2** (0.29.0) | Fornitore maremmano a credito, nascondigli in città, debito da pagare in un nascondiglio suo | Ordine, ritiro, pagamento, ricaricamento; fornitori di Hyland Point invariati; partita senza mod |
+| **J3** (0.30.0) | Bancomat in Piazza Dante, tre attività (bar, lavanderia, autolavaggio) con stazione di riciclaggio | Acquisto, riciclaggio durante il sonno, ricaricamento; limite settimanale comune; partita senza mod |
+
+### 16.1 J1: coprifuoco
+
+- **Regole** (`Core/Police/CurfewPlan.cs`): due guardie per tre porte (Porta Vecchia, Porta Corsica, Porta Nuova), dalle 21:00 alle 5:00. Una porta resta libera e cambia ogni notte. A Porta Vecchia e Porta Corsica la guardia alterna il lato interno e quello esterno ogni 30 minuti.
+- **Guardie** (`Game/TownOfficers.cs`): due agenti in più, con il posto di guardia del gioco. Se il coprifuoco non è attivo restano in stazione. `CurfewGuards` da 0 a 2.
+- **Pannello** (`Game/CurfewBoards.cs`): copia di quelli del gioco, che ci scrive da solo gli avvisi.
+- Le mura restano senza guardie: sono la via per chi vuole evitarle.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] due porte sorvegliate e una libera; la notte dopo cambiano
+- [x] cambio di lato ogni 30 minuti a Porta Vecchia
+- [x] arresto per violazione del coprifuoco a Porta Nuova, poi la guardia torna al posto
+- [x] alba: guardie in stazione, pannello di nuovo su "CURFEW TONIGHT"
+- [x] pannello: avviso, conto alla rovescia, scritta rossa a coprifuoco attivo
+- [x] coprifuoco spento e riacceso; moduli Mappa e Polizia spenti e riaccesi durante il coprifuoco, nessun errore
+- [ ] co-op: `PROVA-COOP.md`, passo 45
+
+Difetto corretto durante le prove: la guardia di Porta Vecchia faceva quasi 300 metri a piedi e arrivava verso l'una. Ora, se nessun giocatore può vederla, compare al suo posto, come fa il gioco con i suoi agenti.

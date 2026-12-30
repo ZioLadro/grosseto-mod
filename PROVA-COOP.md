@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.27.1».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.28.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -61,6 +61,7 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 42. **Chi non è host** assume dal Talpa un dipendente per il capannone (dal grado Hoodlum 5): i soldi calano a lui, il dipendente compare per entrambi nello stesso posto.
 43. Chi non è host ordina dall'app Deliveries verso una banchina del capannone: il furgone arriva per entrambi, e la merce si scarica una volta sola.
 44. Assegnate a un manovale un percorso dalla banchina a uno scaffale: entrambi vedete la saracinesca alzarsi quando passa.
+45. Di notte, con il coprifuoco attivo: entrambi vedete le stesse due guardie alle porte, e lo stesso avviso sul pannello di Piazza Dante. Una guardia vede **chi non è host** e lo insegue.
 
 ## Dopo
 

@@ -84,6 +84,7 @@ internal sealed class MapModule : IGameModule
         foreach (var estate in _estates) estate.Stop();
         _phone.Discard();
         _travel.Discard();
+        CurfewBoards.Remove();
         _town.Discard();
         _log.Msg("Module Map: stopped");
     }
@@ -158,6 +159,7 @@ internal sealed class MapModule : IGameModule
         if (_town.Built) return;
         _town.Build();
         _travel.AddStop(TownWorld.ToWorld(PiazzaDante.BusStop), new Vector3(0.8f, 2.8f, 0.8f), _texts.Get("map.back"), GoHome);
+        CurfewBoards.Create(_log);
     }
 
     private void GoHome() => _travel.Go(TownTravel.HylandArrival, 0f, () => { });

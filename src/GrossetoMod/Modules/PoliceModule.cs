@@ -39,7 +39,7 @@ internal sealed class PoliceModule : IGameModule
         _arrestedHere = false;
         if (GameApi.Role != SessionRole.Client)
         {
-            _officers.Start(_config.TownOfficers);
+            _officers.Start(_config.TownOfficers, _config.CurfewGuards);
             _cars.Start(_config.TownCars);
         }
         _log.Msg("Module Police: started");
