@@ -11,6 +11,18 @@ namespace GrossetoMod.Game;
 /// <summary>What the characters who live in the town have in common.</summary>
 internal static class Townsfolk
 {
+    /// <summary>In the phone, for whoever is not a client: a loaded game gives them the badge of the clients and a friendship to show.</summary>
+    public static void TidyTalk(NPC who)
+    {
+        if (who.ToS1().MSGConversation is not { } talk) return;
+        if (talk.Categories is { Count: > 0 }) talk.Categories.Clear();
+        if (talk.uiCreated && talk.entry.Find("Category") is { } badge && badge != null && badge.gameObject.activeSelf) badge.gameObject.SetActive(false);
+        if (!talk._sender._displayRelationshipInfo) return;
+        var sender = talk._sender;
+        sender._displayRelationshipInfo = false;
+        talk._sender = sender;
+    }
+
     /// <summary>Away from the day's round. Host only.</summary>
     public static void LeaveTown(NPC who)
     {

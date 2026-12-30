@@ -44,7 +44,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _dealerKey, _gangKey;
     private readonly MelonPreferences_Entry<int> _gangUnits, _tributeLeast, _tributeMost, _tributeDays, _ambushLeast, _ambushMost;
     private readonly MelonPreferences_Entry<int> _catsSales, _bossHealth, _bossPrize, _bossXp;
-    private readonly MelonPreferences_Entry<int> _writingLeast, _writingMost;
+    private readonly MelonPreferences_Entry<int> _writingLeast, _writingMost, _muralLeast, _muralMost, _muralPayLeast, _muralPayMost;
     private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours;
     private readonly MelonPreferences_Entry<int> _quietDays, _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds, _reportReward;
     private readonly MelonPreferences_Entry<int> _clientsWaitPercent;
@@ -166,6 +166,10 @@ internal sealed class ModConfig
         _ambushMost = category.CreateEntry("GangAmbushMostHours", 48, description: "The most, when the gang is almost finished");
         _writingLeast = category.CreateEntry("GangWritingLeastHours", 24, description: "In a war, the fewest game hours between two writings on the walls");
         _writingMost = category.CreateEntry("GangWritingMostHours", 48, description: "The most");
+        _muralLeast = category.CreateEntry("MuralLeastDays", 2, description: "The fewest game days between two drawings that people of Grosseto ask you for. In co-op the host decides");
+        _muralMost = category.CreateEntry("MuralMostDays", 4, description: "The most");
+        _muralPayLeast = category.CreateEntry("MuralPayLeast", 150, description: "What they pay a beginner for a drawing");
+        _muralPayMost = category.CreateEntry("MuralPayMost", 600, description: "The same at the highest rank");
         _bossHealth = category.CreateEntry("GangBossHealth", 300, description: "How much Show Bib can take in the last mission. Everybody else has 100");
         _bossPrize = category.CreateEntry("GangBossPrize", 5000, description: "Dollars that he leaves in the box when he is beaten");
         _bossXp = category.CreateEntry("GangBossXp", 500, description: "XP for beating him");
@@ -243,6 +247,14 @@ internal sealed class ModConfig
             return new(Math.Max(0, _gangUnits.Value), least, Math.Clamp(_tributeMost.Value, least, 500), Math.Clamp(_tributeDays.Value, 4, 100), hours, Math.Clamp(_ambushMost.Value, hours, 1000),
                 Math.Clamp(_bossHealth.Value, 50, 5000), Math.Clamp(_bossPrize.Value, 0, 1000000), Math.Clamp(_bossXp.Value, 0, 100000),
                 Math.Clamp(_writingLeast.Value, 1, 1000), Math.Clamp(_writingMost.Value, Math.Clamp(_writingLeast.Value, 1, 1000), 1000));
+        }
+    }
+    public Core.Graffiti.MuralRules Murals
+    {
+        get
+        {
+            int days = Math.Clamp(_muralLeast.Value, 1, 100), pay = Math.Clamp(_muralPayLeast.Value, 0, 100000);
+            return new(days, Math.Clamp(_muralMost.Value, days, 100), pay, Math.Clamp(_muralPayMost.Value, pay, 100000));
         }
     }
     public Core.Clients.Partnership Partner => new(Math.Max(0, _dealerUnits.Value), Math.Clamp(_dealerRelation.Value, 0f, 5f), Math.Max(1, _dealerFee.Value), Math.Clamp(_dealerLate.Value, 0, 1440));

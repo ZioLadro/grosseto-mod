@@ -5,6 +5,7 @@ using Il2CppScheduleOne.Dialogue;
 using S1API.Entities;
 using S1API.Entities.Appearances.CustomizationFields;
 using S1API.Entities.Appearances.FaceLayerFields;
+using S1API.Messaging;
 using UnityEngine;
 using static GrossetoMod.Game.Palette;
 
@@ -91,7 +92,26 @@ public abstract class ClerkNpc : NPC
         return choice;
     }
 
-    internal void EnsureDressed() => Look.Dress(this);
+    internal void EnsureDressed()
+    {
+        Look.Dress(this);
+        Townsfolk.TidyTalk(this);
+    }
+
+    /// <summary>A reply button was pressed: shop, label.</summary>
+    internal static event Action<string, string>? ReplyChosen;
+
+    internal Response Reply(string label, string text)
+    {
+        var shop = Shop;
+        return new Response { Label = label, Text = text, OnTriggered = () => ReplyChosen?.Invoke(shop, label) };
+    }
+
+    protected override void OnResponseLoaded(Response response)
+    {
+        var (shop, label) = (Shop, response.Label);
+        response.OnTriggered = () => ReplyChosen?.Invoke(shop, label);
+    }
 
     protected override void ConfigurePrefab(NPCPrefabBuilder builder) =>
         builder.WithIdentity(Look.SaveId, Look.Name, "")

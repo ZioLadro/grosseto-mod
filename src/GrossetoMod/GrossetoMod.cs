@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.36.0";
+    public const string Version = "0.37.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -62,6 +62,7 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += AutoPressSave.Reset;
         GameLifecycle.OnPreLoad += PartnerSave.Reset;
         GameLifecycle.OnPreLoad += GangSave.Reset;
+        GameLifecycle.OnPreLoad += MuralSave.Reset;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
         _phone = new PhoneBook(LoggerInstance, texts);
         _clients = new ClientsModule(LoggerInstance, texts, _config, _session, _phone);
@@ -87,7 +88,7 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(_business, needs: ModuleId.Map);
         _gang = new GangModule(LoggerInstance, texts, _config, _session, _clients);
         _modules.Register(_gang, needs: ModuleId.Map);
-        _modules.Register(new GraffitiModule(LoggerInstance), needs: ModuleId.Map);
+        _modules.Register(new GraffitiModule(LoggerInstance, texts, _config, _session, _clients), needs: ModuleId.Map);
         _map.BusinessesOpen = () => _business.Open;
         _map.StationOpen = () => _police.Open;
         _probe = new NavMeshProbe(LoggerInstance, texts);

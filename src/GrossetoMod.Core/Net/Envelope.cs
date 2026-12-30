@@ -21,6 +21,8 @@ public enum MessageType : byte
     Market = 16,
     GangAsk = 17,
     Gang = 18,
+    MuralAsk = 19,
+    Mural = 20,
 }
 
 /// <summary>Outer frame of every mod message: "GR", protocol version, type, payload.</summary>

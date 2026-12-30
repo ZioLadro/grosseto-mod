@@ -57,15 +57,7 @@ public sealed class BossNpc : NPC
     {
         if (this.ToS1().Avatar?._attachmentAnchorProvider?.Head is { } head && head != null) Dreadlocks.Wear(this.ToS1().Avatar.transform, head, Look.Hair);
         Look.Dress(this);
-        if (this.ToS1().MSGConversation is not { } talk) return;
-        // A loaded game gives him the badge of the clients.
-        if (talk.Categories is { Count: > 0 }) talk.Categories.Clear();
-        if (talk.uiCreated && talk.entry.Find("Category") is { } badge && badge != null && badge.gameObject.activeSelf) badge.gameObject.SetActive(false);
-        // There is no friendship to show with him.
-        if (!talk._sender._displayRelationshipInfo) return;
-        var sender = talk._sender;
-        sender._displayRelationshipInfo = false;
-        talk._sender = sender;
+        Townsfolk.TidyTalk(this);
     }
 
     /// <summary>At the meeting place, or nowhere. Host only.</summary>

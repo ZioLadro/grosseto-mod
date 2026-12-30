@@ -1,4 +1,5 @@
 using GrossetoMod.Core.Graffiti;
+using GrossetoMod.Core.Localization;
 using GrossetoMod.Core.Modules;
 using GrossetoMod.Core.Net;
 using GrossetoMod.Core.Police;
@@ -32,13 +33,18 @@ internal sealed class GraffitiModule : IGameModule
     public static event Action<bool>? WritingGone;
 
     private readonly MelonLogger.Instance _log;
+    private readonly MuralOrders _orders;
     private readonly Dictionary<PaintWall, Theirs> _theirs = new();
     private readonly Dictionary<PaintWall, bool> _painted = new();
     private PaintWatch _watch = new();
     private string _round = "";
     private float _nextLook;
 
-    public GraffitiModule(MelonLogger.Instance log) => _log = log;
+    public GraffitiModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, ClientsModule clients)
+    {
+        _log = log;
+        _orders = new MuralOrders(log, texts, config, session, clients);
+    }
 
     public ModuleId Id => ModuleId.Graffiti;
 
@@ -51,9 +57,15 @@ internal sealed class GraffitiModule : IGameModule
         if (_open == null) return Enumerable.Empty<(Vector3, bool)>();
         bool can = Has(CanId, inHand), cleaner = Has(CleanerId, inHand);
         return !can && !cleaner ? Enumerable.Empty<(Vector3, bool)>()
-            : TownWalls.All.Where(w => w.Value != null && (w.Value.DrawingStrokeCount == 0 ? can : w.Value.ContainsCartelGraffiti))
+            : TownWalls.All.Where(w => w.Value != null && w.Key != TownWalls.Ordered && (w.Value.DrawingStrokeCount == 0 ? can : w.Value.ContainsCartelGraffiti))
                 .Select(w => (TownWorld.ToWorld(w.Key.Middle), w.Value.DrawingStrokeCount > 0)).ToList();
     }
+
+    /// <summary>The wall that somebody has asked to paint, and the colour. For everybody, with or without a can.</summary>
+    public static (Vector3 At, int Color)? Order => _open?._orders.Now is { } order ? (TownWorld.ToWorld(order.Wall.Middle), order.Color) : null;
+
+    /// <summary>Debug.</summary>
+    public static string Orders => _open?._orders.Describe() ?? "off";
 
     /// <summary>Where the gang has written.</summary>
     public static IEnumerable<PaintWall> Written => _open == null ? Enumerable.Empty<PaintWall>()
@@ -70,16 +82,20 @@ internal sealed class GraffitiModule : IGameModule
         _watch = new PaintWatch();
         _round = "";
         _nextLook = 0f;
-        _log.Msg("Module Graffiti: started");
+        _orders.Start();
+        _log.Msg($"Module Graffiti: started, {_orders.Describe()}");
     }
 
     public void OnUpdate()
     {
         if (Time.unscaledTime < _nextLook) return;
         _nextLook = Time.unscaledTime + LookSeconds;
+        TownWalls.Ordered = _orders.Now?.Wall;
         foreach (var (wall, surface) in TownWalls.All)
         {
             if (surface == null) continue;
+            // Whoever has asked for the drawing has also told the police.
+            surface.IsVandalismSurface = wall != TownWalls.Ordered;
             if (!surface.Editable) surface.Editable = true;
             if (GameApi.Role == SessionRole.Client) continue;
             if (Watch(wall, surface) || surface.CurrentEditor != null) continue;
@@ -87,11 +103,12 @@ internal sealed class GraffitiModule : IGameModule
             // What was there when the save was opened is not news.
             if (painted && _painted.TryGetValue(wall, out var before) && !before)
             {
-                _watch.Painted(wall, GameApi.Minute);
+                if (wall != TownWalls.Ordered) _watch.Painted(wall, GameApi.Minute);
                 _log.Msg($"Graffiti: {wall.Key} is painted");
             }
             _painted[wall] = painted;
         }
+        _orders.Update();
         var round = _watch.Round(GameApi.Minute)?.Name ?? "";
         if (round != _round && round.Length > 0) _log.Msg($"Graffiti: the officers go round by {round}");
         _round = round;
@@ -136,7 +153,7 @@ internal sealed class GraffitiModule : IGameModule
         // Somebody who starts again from an empty wall has already been rewarded by the game.
         if (!surface.HasEverBeenMarkedByPlayer) NetworkSingleton<LevelManager>.Instance.AddXP(PaintWalls.Xp);
         TownWalls.Write(surface, now, true, false);
-        _watch.Painted(wall, GameApi.Minute);
+        if (wall != TownWalls.Ordered) _watch.Painted(wall, GameApi.Minute);
         _log.Msg($"Graffiti: the writing on {wall.Key} is painted over");
         WritingGone?.Invoke(true);
         return true;
@@ -145,6 +162,8 @@ internal sealed class GraffitiModule : IGameModule
     public void OnStop()
     {
         _open = null;
+        _orders.Stop();
+        TownWalls.Ordered = null;
         foreach (var surface in TownWalls.All.Values)
             if (surface != null) surface.Editable = false;
         _log.Msg("Module Graffiti: stopped");

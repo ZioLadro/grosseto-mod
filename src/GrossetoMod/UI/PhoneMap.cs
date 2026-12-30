@@ -321,10 +321,11 @@ internal sealed class PhoneMap
         foreach (var old in _drops)
             if (old != null) Object.Destroy(old);
         _drops.Clear();
-        var spots = TownDrops.Waiting().Select(at => (At: at, Text: "map.drop")).ToList();
-        if (Modules.SupplierModule.Box is { } box) spots.Add((box, "supplier.stash"));
-        spots.AddRange(Modules.GangModule.Marks);
-        spots.AddRange(Modules.GraffitiModule.Marks(false).Select(w => (w.At, w.Gang ? "map.writing" : "map.wall")));
+        var spots = TownDrops.Waiting().Select(at => (At: at, Text: _texts.Get("map.drop"))).ToList();
+        if (Modules.SupplierModule.Box is { } box) spots.Add((box, _texts.Get("supplier.stash")));
+        spots.AddRange(Modules.GangModule.Marks.Select(m => (m.At, _texts.Get(m.Text))));
+        spots.AddRange(Modules.GraffitiModule.Marks(false).Select(w => (w.At, _texts.Get(w.Gang ? "map.writing" : "map.wall"))));
+        if (Modules.GraffitiModule.Order is { } order) spots.Add((order.At, _texts.Get("map.mural", _texts.Get(new Core.Graffiti.ColorName(order.Color).TextKey))));
         foreach (var (at, text) in spots)
         {
             var group = new GameObject("Drop").AddComponent<RectTransform>();
@@ -332,7 +333,7 @@ internal sealed class PhoneMap
             group.sizeDelta = Vector2.zero;
             var town = new System.Numerics.Vector2(at.x - TownWorld.Origin.x, at.z - TownWorld.Origin.z);
             Dot("Box", group, new Color(1f, 0.59f, 0.57f), town);
-            Name(_app!, group, _texts.Get(text), town - new System.Numerics.Vector2(0f, 4f), 15f);
+            Name(_app!, group, text, town - new System.Numerics.Vector2(0f, 4f), 15f);
             _drops.Add(group.gameObject);
         }
     }

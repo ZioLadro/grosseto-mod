@@ -1074,3 +1074,23 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] co-op: `PROVA-COOP.md`, passo 54
 
 Difetto corretto durante le prove: un uomo riusato continuava a camminare verso la meta dell'incarico precedente mentre "scriveva".
+
+### 19.3 Murales su commissione (0.37.0), da approvare
+
+- `Core/Graffiti/Murals.cs`: una richiesta per volta, tempi, compenso, e la misura della vernice (`Coat`: quanto muro è coperto e quanto è del colore chiesto, contando solo la vernice che si vede).
+- `Modules/MuralOrders.cs`: messaggi, risposte, controllo e pagamento, dentro il modulo Graffiti. Decide l'host; agli altri manda solo muro e colore.
+- `Game/MuralSave.cs`: stato nel salvataggio. A modulo spento il tempo non scorre.
+- `Game/TownWalls.cs`: il muro ordinato si può riprendere più volte e non è vandalismo.
+- Scelte non previste nella proposta: si comincia solo dopo il primo muro dipinto; i clienti chiedono solo se si sono già presentati, gli altri sono «Numero sconosciuto» e saprebbero di trappola; un quarto di muro e metà colore; pagamento sul conto; il bonus del 15% dei gatti non vale, perché non è una vendita; nessuna penale se scade.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] Norma chiede, si accetta dal telefono, il muro compare sulla mappa con il colore
+- [x] poca vernice, colore sbagliato, murale buono: tre risposte giuste, $200 sul conto, 50 XP del primo disegno
+- [x] agente a quattro metri: nessun reato
+- [x] rifiuto, richiesta senza risposta, tempo scaduto
+- [x] scritta dei Maremmani sul muro ordinato: coperta e pagata con un disegno solo; la banda non prende un muro ordinato
+- [x] tutti i muri già dipinti: la richiesta arriva lo stesso
+- [x] salvataggio e ricaricamento con richiesta in sospeso, con i pulsanti; modulo spento e riacceso
+- [x] la stessa partita caricata senza la mod
+- [ ] un cliente che si è già presentato chiede un murale: visto solo con il filtro sui clienti non ancora attivo
+- [ ] co-op: `PROVA-COOP.md`, passo 55

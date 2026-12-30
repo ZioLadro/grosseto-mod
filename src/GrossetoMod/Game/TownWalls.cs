@@ -76,6 +76,7 @@ internal static class TownWalls
         Models.Clear();
         Known.Clear();
         _nextLook = 0f;
+        Ordered = null;
         if (_shelf != null) Object.Destroy(_shelf);
         _shelf = null;
     }
@@ -118,14 +119,17 @@ internal static class TownWalls
         return strokes;
     }
 
-    /// <summary>A writing of the gang can be painted over without cleaning the wall first.</summary>
+    /// <summary>The wall that somebody has asked to paint: with permission, and more than once.</summary>
+    public static PaintWall? Ordered { get; set; }
+
+    /// <summary>A writing of the gang can be painted over without cleaning the wall first, and so can the wall that somebody has asked for.</summary>
     [HarmonyPatch(typeof(SpraySurface), nameof(SpraySurface.CanBeEdited))]
     private static class EditPatch
     {
         private static void Postfix(SpraySurface __instance, bool checkEditor, ref bool __result)
         {
-            if (__result || !__instance.ContainsCartelGraffiti || !__instance.Editable || checkEditor && __instance.CurrentEditor != null) return;
-            if (__instance.TryCast<WorldSpraySurface>() is { } wall && IsOurs(wall)) __result = true;
+            if (__result || !__instance.ContainsCartelGraffiti && Ordered == null || !__instance.Editable || checkEditor && __instance.CurrentEditor != null) return;
+            if (__instance.TryCast<WorldSpraySurface>() is { } wall && PaintWalls.Find(wall.BakedGUID) is { } ours && (wall.ContainsCartelGraffiti || ours == Ordered)) __result = true;
         }
     }
 

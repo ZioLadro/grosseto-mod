@@ -38,7 +38,7 @@ internal sealed class GangWriter
     public Step? Start()
     {
         if (Working) return null;
-        var free = TownWalls.All.Where(w => w.Value != null && w.Value.DrawingStrokeCount == 0 && w.Value.CurrentEditor == null)
+        var free = TownWalls.All.Where(w => w.Value != null && w.Value.DrawingStrokeCount == 0 && w.Value.CurrentEditor == null && w.Key != TownWalls.Ordered)
             .Where(w => TownWorld.ToWorld(w.Key.Stand) is var at && !TownOfficers.IsSeen(at) && !GameApi.AnyPlayer(p => Vector3.Distance(p, at) < Away)).ToList();
         if (free.Count == 0) return null;
         var (wall, surface) = free[UnityEngine.Random.Range(0, free.Count)];

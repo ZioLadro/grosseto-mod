@@ -75,7 +75,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
         _debugClient = _profiles.FindIndex(p => p.Id == "fedem");
         _sale = new DoorSaleScreen(log, texts);
         // Handled in OnUpdate: the game is still busy with the conversation when a button is pressed.
-        ClientNpc.ReplyChosen += (client, label) => { if (_desk != null) _replies.Enqueue((client, label)); };
+        ClientNpc.ReplyChosen += (client, label) => { if (_desk != null && !label.StartsWith(MuralOrders.Prefix)) _replies.Enqueue((client, label)); };
     }
 
     /// <summary>On every PC and with the module on or off: the clients exist either way.</summary>
@@ -133,6 +133,13 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
 
     /// <summary>Clients who do not feel like buying today.</summary>
     public Func<string, bool> KeptAway { get; set; } = _ => false;
+
+    /// <summary>Clients who wait for the answer to something else: another message would take the buttons away.</summary>
+    public Func<string, bool> IsAsked { get; set; } = _ => false;
+
+    /// <summary>Friends with nothing open with the players: they can write about something else. Not those who have not said who they are yet. Host only.</summary>
+    public IEnumerable<string> FreeToWrite() => _desk == null || !_settled ? Enumerable.Empty<string>()
+        : _guests.Values.Where(g => g.Npc.Relationship.IsUnlocked && ClientsSave.State.Saved.Contains(g.Id) && !g.Npc.HasAppointment && g.Id != Elsewhere && _desk.VisitOf(g.Id) == null).Select(g => g.Id);
 
     /// <summary>Clients in the streets with nothing agreed with the players. Host only.</summary>
     public IEnumerable<ClientNpc> Idle() => _desk == null ? Enumerable.Empty<ClientNpc>() : _guests.Where(g => _desk.VisitOf(g.Key) == null).Select(g => g.Value.Npc)
@@ -325,14 +332,14 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     /// <summary>For the game's own requests. A dealer's customers do not write to the player, so they do not count.</summary>
     private bool MayAsk(string id)
     {
-        if (_desk == null || !_settled || id == Elsewhere || !_guests.TryGetValue(id, out var guest) || _desk.VisitOf(id) != null || KeptAway(id)) return false;
+        if (_desk == null || !_settled || id == Elsewhere || !_guests.TryGetValue(id, out var guest) || _desk.VisitOf(id) != null || KeptAway(id) || IsAsked(id)) return false;
         return guest.Npc.AsCustomer is { } customer && (customer.AssignedDealer != null || !_desk.Full);
     }
 
     /// <summary>The relation of a client who would come to the player's door, from 0 to 1. Null for the others.</summary>
     private double? Willing(string id)
     {
-        if (id == Elsewhere || !_guests.TryGetValue(id, out var guest) || !guest.Npc.Relationship.IsUnlocked || KeptAway(id)) return null;
+        if (id == Elsewhere || !_guests.TryGetValue(id, out var guest) || !guest.Npc.Relationship.IsUnlocked || KeptAway(id) || IsAsked(id)) return null;
         return HomeVisits.Comes(ClientsSave.State, id) && !guest.Npc.HasAppointment && guest.Npc.AsCustomer?.AssignedDealer == null ? guest.Npc.Relationship.Normalized : null;
     }
 
@@ -341,7 +348,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     public bool TellWhenFree(string clientId, float relation, string textKey)
     {
         if (_desk == null || !_guests.TryGetValue(clientId, out var guest) || !guest.Npc.Relationship.IsUnlocked || guest.Npc.Relationship.Delta < relation
-            || guest.Npc.HasAppointment || _desk.VisitOf(clientId) != null) return false;
+            || guest.Npc.HasAppointment || _desk.VisitOf(clientId) != null || IsAsked(clientId)) return false;
         ((IVisitOutput)this).Say(clientId, textKey, Array.Empty<object>(), Array.Empty<Choice>());
         return true;
     }
@@ -351,7 +358,7 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     {
         foreach (var guest in _guests.Values)
         {
-            if (!guest.Npc.Relationship.IsUnlocked || guest.Npc.HasAppointment || _desk!.VisitOf(guest.Id) != null) continue;
+            if (!guest.Npc.Relationship.IsUnlocked || guest.Npc.HasAppointment || _desk!.VisitOf(guest.Id) != null || IsAsked(guest.Id)) continue;
             foreach (var news in _config.HomeVisits.Follow(ClientsSave.State, guest.Id, guest.Npc.Relationship.Delta))
             {
                 if (news == RelationNews.Introduce) _phone.Refresh();
