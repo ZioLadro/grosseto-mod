@@ -1099,7 +1099,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 
 Cinque negozi in due versioni: barbiere, vestiti e tatuatore (0.38.0), poi pegni e carrozzeria (0.39.0).
 
-### 20.1 Barbiere, vestiti, tatuatore (0.38.0), da approvare
+### 20.1 Barbiere, vestiti, tatuatore (0.38.0), approvata il 30 dicembre 2026
 
 - `Core/Map/Stalls.cs`: tre banchi sotto insegne vere già in città; senza tenda, così l'insegna si legge.
 - `Modules/ServicesModule.cs`: orari, dialoghi e segni; si spegne con `EnableServices`.
