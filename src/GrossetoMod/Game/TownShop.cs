@@ -10,8 +10,9 @@ namespace GrossetoMod.Game;
 
 /// <param name="Price">Null for the price of Hyland Point.</param>
 /// <param name="Stock">Null for as many as one wants.</param>
+/// <param name="Daily">The stock is full again every morning.</param>
 /// <param name="Shown">A variable of the game that has to be true, or empty.</param>
-internal sealed record ShopOffer(string ItemId, float? Price = null, int? Stock = null, string Shown = "");
+internal sealed record ShopOffer(string ItemId, float? Price = null, int? Stock = null, string Shown = "", bool Daily = false);
 
 /// <summary>
 /// A shop screen of the mod: a copy of one of the game's, with its cart, its payments and its rank locks, and our goods.
@@ -80,7 +81,7 @@ internal sealed class TownShop
                 copy.Listings.Add(new ShopListing
                 {
                     name = item.Name, Item = item, OverridePrice = offer.Price != null, OverriddenPrice = offer.Price ?? 0f,
-                    LimitedStock = offer.Stock != null, DefaultStock = offer.Stock ?? -1, RestockRate = ShopListing.ERestockRate.Never,
+                    LimitedStock = offer.Stock != null, DefaultStock = offer.Stock ?? -1, RestockRate = offer.Daily ? ShopListing.ERestockRate.Daily : ShopListing.ERestockRate.Never,
                     StockVariableName = "", PurchasedQuantityVariableName = "", ConditionalVisibility = offer.Shown.Length > 0, ConditionalVisibilityVariableName = offer.Shown,
                 });
             }

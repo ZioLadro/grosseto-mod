@@ -1014,3 +1014,39 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] co-op: `PROVA-COOP.md`, passo 51
 
 Difetto corretto prima delle prove: ombre lunghe e dritte attraverso i prati.
+
+## 19. Graffiti, richiesta del 30 dicembre 2026
+
+| Versione | Contenuto |
+|---|---|
+| **0.35.0** | Quindici muri da dipingere con bomboletta, schermata e colori del gioco. 50 XP al primo disegno su ogni muro. Vandalismo se un agente vede. Dal secondo muro della stessa notte la pattuglia cambia giro. Bombolette al Rigattiere. Muri liberi sulle mappe con la bomboletta |
+| **0.36.0** | Scritte dei Maremmani: in guerra, ogni 24-48 ore di gioco uno dei loro scrive di notte su un muro e si può fermare. Firma «SB», cinghiale stilizzato, «MAREMMA». Allontanano un poco i clienti della zona. Pulire dà 25 XP e -25 influenza, coprire -50. Battuto Show Bib non scrivono più; quel che resta vale solo XP |
+| **0.37.0** | Murales su commissione: un negoziante o un cliente chiede un disegno su un muro preciso, con un colore dominante, entro due giorni. $150-600 secondo il grado. Autorizzato: la polizia non interviene. Si controllano solo colore e superficie coperta |
+
+Fermo: muri di Hyland Point identici, Benzies fuori da Grosseto, nessun conto per l'obiettivo di Steam, partita caricabile senza la mod.
+
+### 19.1 I muri (0.35.0)
+
+- `Core/Graffiti/PaintWalls.cs`: elenco dei muri (chiave e numero non cambiano mai) e regola della pattuglia (`PaintWatch`, 20:00-4:00).
+- `Game/TownWalls.cs`: copie dei muri del gioco, nella sua lista e nel suo salvataggio. Ci sono sempre, anche a modulo spento, così i disegni non si perdono.
+- `Modules/GraffitiModule.cs`: accende i muri, segna quelli liberi, avvisa la pattuglia. Decide l'host.
+- Il gioco non scrive nel salvataggio che un muro ha già dato il premio: corretto solo per i muri di Grosseto.
+- Il negozio è Il Rigattiere: a Grosseto non c'è una ferramenta con un banco. Due bombolette al giorno, di nuovo piene la mattina.
+- Sulla mappa del telefono basta avere la bomboletta con sé: aprendo il telefono la mano si svuota.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] disegno a mano su un muro: schermata, colori, bomboletta consumata, 50 XP
+- [x] gli altri quattordici muri guardati da vicino, quasi tutti dipinti con i comandi di prova
+- [x] pulizia (con il comando di prova) e muro di nuovo libero
+- [x] segni sulla minimappa e sulla mappa del telefono
+- [x] arresto per vandalismo con un agente alle spalle
+- [x] due muri nella stessa notte: la pattuglia lascia il suo giro e arriva vicino al primo
+- [x] Il Rigattiere: due bombolette, esaurite, di nuovo due dopo aver dormito
+- [x] salvataggio e ricaricamento: disegni presenti, premio non ripetuto
+- [x] modulo spento e riacceso; disegno su un muro di Hyland Point, elenco del gioco intatto
+- [x] la stessa partita caricata senza la mod
+- [ ] pattuglia seguita fino al secondo muro
+- [ ] pulizia a mano con il prodotto
+- [ ] co-op: `PROVA-COOP.md`, passo 53
+
+Difetto corretto durante le prove: dopo un ricaricamento ogni muro pagava di nuovo i 50 XP.

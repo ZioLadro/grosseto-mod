@@ -855,6 +855,7 @@
   "supplier.view": "Apri la cassetta del Fattore",
   "supplier.owe": "Devi ${0} al Fattore. Metti i contanti qui dentro e chiudi.",
   "map.drop": "Ritiro",
+  "map.wall": "Muro libero",
   "drop.sanfrancesco.name": "San Francesco",
   "drop.sanfrancesco.where": "su un muro davanti alla chiesa di San Francesco",
   "drop.spedale.name": "Pozzo dello Spedale",

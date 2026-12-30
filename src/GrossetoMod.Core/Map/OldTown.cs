@@ -95,6 +95,7 @@ public static class OldTown
         Bushes(mesh, rampart);
         // Last: the street furniture keeps away from the places above, and the square is already furnished.
         mesh.Places.Add(("Piazza Dante", PiazzaDante.Arrival, PiazzaDante.ArrivalDegrees));
+        foreach (var wall in Graffiti.PaintWalls.All) mesh.Places.Add((wall.Place, wall.Stand, wall.Degrees + 180f));
         return mesh;
     }
 

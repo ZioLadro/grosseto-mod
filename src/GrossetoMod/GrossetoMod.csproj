@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.34.0</Version>
+    <Version>0.35.0</Version>
     <!-- No symbols: they would carry the path of this folder into the DLL. -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <!-- We build for IL2CPP only, so direct game types are fine. -->
@@ -50,6 +50,7 @@
     <Reference Include="$(Interop)\UnityEngine.ImageConversionModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.UI.dll" />
     <Reference Include="$(Interop)\Unity.TextMeshPro.dll" />
+    <Reference Include="$(Interop)\Unity.RenderPipelines.Universal.Runtime.dll" />
     <Reference Include="$(Interop)\Unity.Localization.dll" />
     <Reference Include="$(Interop)\UnityEngine.UIModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.TextRenderingModule.dll" />

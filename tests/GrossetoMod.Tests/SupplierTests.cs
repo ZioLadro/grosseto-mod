@@ -109,7 +109,7 @@ public static class SupplierTests
         }
     }
 
-    private static float Hit(IReadOnlyList<Vector3> faces, Vector3 from, Vector3 way)
+    internal static float Hit(IReadOnlyList<Vector3> faces, Vector3 from, Vector3 way)
     {
         var nearest = float.MaxValue;
         for (var i = 0; i + 2 < faces.Count; i += 3)

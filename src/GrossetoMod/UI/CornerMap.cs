@@ -34,6 +34,7 @@ internal sealed class CornerMap
 
     private static readonly Color Ink = new(0.09f, 0.1f, 0.11f, 0.92f), Fields = new(0.35f, 0.4f, 0.28f),
         Friend = new(0.45f, 0.85f, 0.5f), Stranger = new(0.85f, 0.85f, 0.82f), Law = new(0.35f, 0.6f, 1f), Enemy = new(0.95f, 0.3f, 0.25f),
+        Paint = new(0.95f, 0.45f, 0.85f),
         ShopColor = new(1f, 0.85f, 0.35f), Mark = new(1f, 0.59f, 0.57f);
 
     private sealed class Pin
@@ -343,6 +344,7 @@ internal sealed class CornerMap
             if (model != null && model.IconContainer != null) spots.Add((at, Color.white, 0f, false, model));
         if (Modules.SupplierModule.Box is { } box) spots.Add((box, Mark, 11f, false, null));
         foreach (var (at, _) in Modules.GangModule.Marks) spots.Add((at, Enemy, 12f, true, null));
+        foreach (var at in Modules.GraffitiModule.Marks(true)) spots.Add((at, Paint, 10f, false, null));
         // Deals agreed, goods to collect: everything that the game sends the player to.
         var quests = Quest.ActiveQuests;
         for (var i = 0; quests != null && i < quests.Count; i++)

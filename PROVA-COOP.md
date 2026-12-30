@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.34.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.35.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -70,6 +70,7 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 51. Tutti e due a Grosseto: ognuno vede l'altro sulla propria minimappa, nel punto giusto e mentre cammina. **Chi non è host** ci vede anche agenti, clienti e uomini della banda vicini. Il tasto N cambia solo la minimappa di chi lo preme.
 
 52. Ultima missione (serve influenza a zero): su tutti e due i PC il diario mostra «La notte di Show Bib» e le mappe il Cassero Senese. Di notte l'**ospite** sceglie «Facciamola finita»: lo scontro parte per entrambi e Show Bib perde vita anche per i colpi dell'ospite. Se uno dei due va a terra l'altro può continuare. Dopo la vittoria la missione risulta completata su entrambi, e i due gatti compaiono. Adottane uno: l'avviso del 15% arriva a tutti e due, e una vendita dell'ospite è pagata il 15% in più.
+53. Date una bomboletta a tutti e due. **Chi non è host** dipinge un muro di Grosseto: il disegno compare all'altro mentre lo fa, e il muro sparisce dalla mappa a entrambi. Di notte ne dipingete uno a testa: gli agenti vanno verso quei muri. Se l'ospite esce e rientra, vede i disegni.
 
 ## Dopo
 

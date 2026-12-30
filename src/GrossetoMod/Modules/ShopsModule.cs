@@ -20,6 +20,9 @@ internal sealed class ShopsModule : IGameModule
     private const float TickSeconds = 1f, AskEvery = 5f, FoundWithin = 7f, UseWithin = 3.5f;
     private const int ForcedMinutes = 6 * 60;
 
+    /// <summary>The Gas-Marts sell one more for each rank and no more: here there are always some, but never many.</summary>
+    private const int CansPerDay = 2;
+
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
     private readonly ModConfig _config;
@@ -86,7 +89,7 @@ internal sealed class ShopsModule : IGameModule
             .Where(id => !id.StartsWith("grossetomod:"))
             .Concat(new[] { LaptopItem.Id, StationItems.SieveId, StationItems.PressId }).Distinct().Where(Sellable);
         OpenShop(TownShops.Grocery, "gas_mart_west", false, food.Select(id => new ShopOffer(id)));
-        OpenShop(TownShops.Furniture, "handy_hanks", false, furniture.Select(id => new ShopOffer(id)));
+        OpenShop(TownShops.Furniture, "handy_hanks", false, furniture.Select(id => new ShopOffer(id)).Concat(new[] { new ShopOffer(GraffitiModule.CanId, null, CansPerDay, Daily: true), new ShopOffer(GraffitiModule.CleanerId) }.Where(o => (_config.EnabledModules & ModuleId.Graffiti) != 0)));
         if (!Guest) _desk = new MarketDesk(MarketSave.State, _config.Market, new System.Random(), Sellable);
         _told = null;
         _shown = "";

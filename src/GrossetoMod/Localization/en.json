@@ -855,6 +855,7 @@
   "supplier.view": "Open Fattore's box",
   "supplier.owe": "You owe Fattore ${0}. Put the cash in here and close the box.",
   "map.drop": "Pickup",
+  "map.wall": "Free wall",
   "drop.sanfrancesco.name": "San Francesco",
   "drop.sanfrancesco.where": "on a wall in front of the church of San Francesco",
   "drop.spedale.name": "Pozzo dello Spedale",

@@ -131,6 +131,14 @@ internal sealed class MapModule : IGameModule
         {
             _log.Error($"The town has no cash machine: {e}");
         }
+        try
+        {
+            TownWalls.Prepare(_log);
+        }
+        catch (Exception e)
+        {
+            _log.Error($"The town has no walls to paint: {e}");
+        }
     }
 
     /// <summary>The world is gone.</summary>
@@ -141,6 +149,7 @@ internal sealed class MapModule : IGameModule
         TownOfficers.Forget();
         TownDrops.Forget();
         TownAtm.Forget();
+        TownWalls.Forget();
     }
 
     /// <summary>There and back, from anywhere.</summary>

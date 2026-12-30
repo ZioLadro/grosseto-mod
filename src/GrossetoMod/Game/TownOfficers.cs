@@ -182,6 +182,7 @@ internal sealed class TownOfficers
         {
             var pair = _pairs[i];
             var beat = PatrolPlan.Of(i, minute);
+            if (i == 0 && beat != null && Modules.GraffitiModule.Round(minute) is { } painted) beat = painted;
             if (beat?.Name != pair.Beat?.Name)
             {
                 End(pair);
