@@ -1075,7 +1075,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 
 Difetto corretto durante le prove: un uomo riusato continuava a camminare verso la meta dell'incarico precedente mentre "scriveva".
 
-### 19.3 Murales su commissione (0.37.0), da approvare
+### 19.3 Murales su commissione (0.37.0), approvata il 30 dicembre 2026
 
 - `Core/Graffiti/Murals.cs`: una richiesta per volta, tempi, compenso, e la misura della vernice (`Coat`: quanto muro è coperto e quanto è del colore chiesto, contando solo la vernice che si vede).
 - `Modules/MuralOrders.cs`: messaggi, risposte, controllo e pagamento, dentro il modulo Graffiti. Decide l'host; agli altri manda solo muro e colore.
