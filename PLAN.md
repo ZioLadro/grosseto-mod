@@ -1143,7 +1143,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] il giorno dopo la lite Oreste dovrebbe servire di nuovo
 - [ ] co-op: `PROVA-COOP.md`, passo 57
 
-## 21. Coerenza grafica di banchi e interni (0.40.0), richiesta del 30 dicembre 2026, da approvare
+## 21. Coerenza grafica di banchi e interni (0.40.0), richiesta del 30 dicembre 2026, approvata il 31 dicembre 2026
 
 Richiesta: gli oggetti sulle bancarelle e gli interni di appartamenti e capannoni, oggetti compresi, come a Hyland Point.
 
