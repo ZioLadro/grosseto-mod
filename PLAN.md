@@ -817,7 +817,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] fluidità (misurata con la 0.27.1): in Corso Carducci 14-15 ms a fotogramma con la città, 12 ms senza
 - [ ] co-op
 
-## 15. Muri mancanti e sfarfallii, richiesta del 30 dicembre 2026 (0.27.1)
+## 15. Muri mancanti e sfarfallii, richiesta del 30 dicembre 2026 (0.27.1), approvata il 30 dicembre 2026
 
 Cercati con due programmi sulla geometria di tutta la città: uno guarda da circa 1.700 punti e segnala dove si vede il retro di una faccia (cioè un muro che manca), l'altro trova colori diversi alla stessa profondità. Poi confermati in gioco.
 
