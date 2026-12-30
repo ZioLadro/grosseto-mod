@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.33.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.34.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -28,11 +28,12 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Il Fattore, fornitore di Grosseto.** Quando Horseman o Cinghio si fidano abbastanza ti danno il suo numero, come fanno i clienti di Hyland Point con i loro fornitori. Vende a credito semi di weed, terriccio e concimi, secondo il tuo grado. Ordini dai messaggi, lui lascia la merce in uno dei nove nascondigli di Grosseto e ti scrive quale; sulla mappa del telefono c'è il segno "Ritiro". Il conto si paga in contanti nella sua cassetta rossa, sotto l'arco di Porta Corsica. Con più fiducia fa anche incontri di persona, negli stessi quattro posti di Hyland Point degli altri fornitori, e consegne. I fornitori di Hyland Point continuano a usare solo i loro nascondigli.
 - **I Maremmani, banda rivale.** Dopo 60 unità vendute a Grosseto ti scrive Show Bib, il loro capo: ti aspetta tra le 21:00 e le 3:00 al Cassero Senese, entro tre notti. Puoi accettare o rifiutare; se non ti presenti, è guerra.
   - **Tregua**: ogni 7 giorni chiede una quantità di un prodotto che hai in vendita, da 10 a 40 dosi secondo il tuo grado. La metti nella cassetta SHOW BIB in Piazza Innocenzo II entro tre giorni, con un giorno di tolleranza. Se non paghi, o gli rispondi "Non pago più", è guerra.
-  - **Guerra**: ogni 12-48 ore di gioco da due a quattro uomini possono aggredirti in un vicolo. L'influenza della banda parte da 1000: scende di 100 quando li batti e di 75 per ogni nuovo cliente di Grosseto. La vedi in alto sulla mappa del telefono. Per ora a zero la guerra si ferma: lo scontro finale con il capo arriva nella prossima versione.
+  - **Guerra**: ogni 12-48 ore di gioco da due a quattro uomini possono aggredirti in un vicolo. L'influenza della banda parte da 1000: scende di 100 quando li batti e di 75 per ogni nuovo cliente di Grosseto. La vedi in alto sulla mappa del telefono. A zero comincia l'ultima missione.
     - **Ronde**: tra le 21:00 e le 4:00 due uomini girano per il centro e ti aggrediscono se ti vedono. Da accovacciato ti notano solo da vicino. Batterli toglie 50 di influenza.
     - **Il Buttero**, il loro spacciatore: dalle 17:00 all'1:00 vende in un angolo del centro, diverso ogni sera. Attira i tuoi clienti, prima quelli con cui hai meno confidenza. Quando lo vedi compare sulla mappa. Se lo batti perdono 100 di influenza, puoi frugargli le tasche e per due giorni non torna.
     - **Furti**: ogni 12-48 ore di gioco possono svuotare una cassetta di Grosseto in cui la merce è ferma da almeno sei ore, se non c'è nessuno vicino, oppure derubare Dude. Non toccano la cassetta del tributo né i nascondigli di Hyland Point.
-- **Gatti.** Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Mercato Coperto) con del cibo (Gas-Mart o Mercato Coperto): un gatto senza cibo per un giorno scappa, e hai tre giorni per ritrovarlo.
+  - **La notte di Show Bib**: quando la banda non ha più influenza il capo ti aspetta sul Cassero Senese, dalle 21:00 alle 3:00. La missione compare nel diario e sulle mappe. Comincia parlandogli o colpendolo: ha il triplo della vita di chiunque, due uomini ai lati e ne chiama altri tre quando è a metà. Vai armato. Se ti allontani troppo o vieni battuto, riprovi la notte dopo; in giocatore singolo, se muori, il gioco ricarica l'ultimo salvataggio. Quando lo batti la banda sparisce per sempre: guadagni 500 XP, quello che ha in tasca, $5.000 nella cassetta SHOW BIB e i suoi due gatti.
+- **Gatti.** Sono il premio dell'ultima missione (con la banda disattivata ci sono da subito; quelli già adottati restano tuoi). Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Mercato Coperto) con del cibo (Gas-Mart o Mercato Coperto): un gatto senza cibo per un giorno si indebolisce e poi scappa. Non muore mai: ti aspetta dove è stato visto finché non lo ritrovi. **Finché almeno un gatto è in casa, in una proprietà tua, ogni vendita vale il 15% in più**: ai clienti, tramite i dealer, ai gruppi di visitatori e al banco dei pegni, a Grosseto e a Hyland Point. Con due gatti il bonus non raddoppia, e un gatto che ti segue in giro non conta.
 - **Video poker.** Compra il portatile in ferramenta o dal Rigattiere, posalo e premi E.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. Le insegne portano 192 nomi di negozi veri di Grosseto, presi da OpenStreetMap e da elenchi pubblici, ognuna con un carattere e uno stile suo; quelle luminose di sera si accendono. Qualche attività può essersi trasferita o aver chiuso.
 - **Proprietà in vendita.** Si comprano alla porta, premendo E due volte, o dall'agenzia immobiliare del gioco. Si paga dal conto in banca.
@@ -89,8 +90,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `ReportReward` | 50 | XP per una segnalazione giusta |
 | `SphinxHungerHours`, `SiameseHungerHours` | 24, 36 | ore di gioco da sazio a digiuno |
 | `CatRunAwayHours` | 24 | ore a digiuno prima della fuga |
-| `CatLostDays` | 3 | giorni per ritrovarlo |
-| `PetsCanDie` | `true` | se non lo ritrovi muore; con `false` lo adotta un'altra famiglia |
+| `CatsSalesPercent` | 15 | quanto valgono in più le vendite con un gatto in casa, in percentuale (0 = niente) |
 | `FlatPrice`, `WorkshopPrice`, `GaragePrice`, `WarehousePrice` | 15000, 25000, 45000, 80000 | prezzi delle proprietà di Grosseto |
 | `LaundryPrice`, `BarPrice`, `CarWashPrice` | 8000, 15000, 30000 | prezzi delle attività di copertura |
 | `LaundryCapacity`, `BarCapacity`, `CarWashCapacity` | 4000, 6500, 9500 | quanto può riciclare insieme ogni attività |
@@ -112,6 +112,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `GangUnits` | 60 | unità vendute a Grosseto prima che i Maremmani ti scrivano |
 | `GangTributeLeast`, `GangTributeMost`, `GangTributeDays` | 10, 40, 7 | dosi del tributo al grado più basso e al più alto, e giorni tra due tributi |
 | `GangAmbushLeastHours`, `GangAmbushMostHours` | 12, 48 | ore di gioco tra due imboscate, e tra due furti |
+| `GangBossHealth`, `GangBossPrize`, `GangBossXp` | 300, 5000, 500 | vita di Show Bib nell'ultima missione, dollari ed esperienza per averlo battuto |
 | `MinimapKey` | `N` | tasto della minimappa |
 | `MinimapZoom`, `MinimapSize` | 1, 280 | ingrandimento (1 vicino, 2 medio, 3 largo, 0 spenta) e lato, da 160 a 480 su uno schermo alto 1080 |
 | `MinimapTurns` | `true` | la minimappa gira con te; con `false` il nord resta in alto |

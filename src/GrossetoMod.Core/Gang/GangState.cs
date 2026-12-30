@@ -1,7 +1,7 @@
 namespace GrossetoMod.Core.Gang;
 
 /// <summary>How the gang and the players stand. Saved and sent by number: only add at the end.</summary>
-public enum Standing { Unknown, Invited, Truce, War }
+public enum Standing { Unknown, Invited, Truce, War, Showdown, Beaten }
 
 /// <summary>What the gang wants this week.</summary>
 public sealed class Tribute
@@ -39,6 +39,12 @@ public sealed class GangState
     /// <summary>When their dealer is back on his feet.</summary>
     public int DealerBack { get; set; }
     public int NextSale { get; set; }
+    /// <summary>The boss, beaten back or gone home, does not come before this minute.</summary>
+    public int DuelFrom { get; set; }
+    /// <summary>What the boss leaves behind is in the box.</summary>
+    public bool Paid { get; set; }
+    /// <summary>And nobody has taken it yet.</summary>
+    public bool PrizeThere { get; set; }
     /// <summary>The last minute the module was at work: while it is off no deadline goes by.</summary>
     public int? Seen { get; set; }
 }

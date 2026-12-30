@@ -4,9 +4,14 @@ namespace GrossetoMod.Core.Pets;
 public enum PetKind { Sphinx = 0, Siamese = 1 }
 
 /// <summary>Written into save files: never renumber.</summary>
-public enum PetPhase { Stray = 0, Home = 1, RunAway = 2, Gone = 3 }
+public enum PetPhase
+{
+    Stray = 0, Home = 1, RunAway = 2,
+    /// <summary>Only in saves of 0.33.0 and before, when a cat could be lost for good.</summary>
+    Gone = 3,
+}
 
-public enum PetNotice { Adopted, Hungry, Weak, RanAway, Found, Died, Rehomed }
+public enum PetNotice { Adopted, Hungry, Weak, RanAway, Found }
 
 public sealed class Pet
 {
@@ -19,7 +24,6 @@ public sealed class Pet
     /// <summary>100 is full, 0 is empty.</summary>
     public double Food { get; set; } = 100;
     public int EmptyMinutes { get; set; }
-    public int AwayMinutes { get; set; }
     /// <summary>The player it follows, or empty.</summary>
     public string FollowId { get; set; } = "";
 }

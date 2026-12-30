@@ -22,6 +22,8 @@ public sealed class PetNews
 {
     public List<PetView> Pets { get; set; } = new();
     public Dictionary<string, int> Bowls { get; set; } = new();
+    /// <summary>How much more every sale is worth now, out of 100. The host's number, or nobody would agree on it.</summary>
+    public int Luck { get; set; }
 
     public byte[] Encode() => JsonSerializer.SerializeToUtf8Bytes(this);
 
@@ -29,7 +31,7 @@ public sealed class PetNews
     {
         var read = Json.Read<PetNews>(data);
         news = read ?? new PetNews();
-        return read is { Pets: not null, Bowls: not null } && read.Pets.Count <= 2
+        return read is { Pets: not null, Bowls: not null } && read.Pets.Count <= 2 && read.Luck is >= 0 and <= Core.Pets.Luck.Most
             && read.Pets.All(v => v is { Pet: { Name: not null, PlaceCode: not null, FollowId: not null, Spot: not null } }
                 && Enum.IsDefined(v.Pose) && Enum.IsDefined(v.Pet.Kind) && Enum.IsDefined(v.Pet.Phase));
     }

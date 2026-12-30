@@ -16,6 +16,10 @@ public sealed class GangNews
     public bool Tribute { get; set; }
     /// <summary>The corner of their dealer, once a player has seen him: one of <see cref="GangPlan.Corners"/>.</summary>
     public int? Dealer { get; set; }
+    /// <summary>The last fight is on.</summary>
+    public bool Duel { get; set; }
+    /// <summary>What the boss left is still in the box.</summary>
+    public bool Prize { get; set; }
 
     public byte[] Encode() => JsonSerializer.SerializeToUtf8Bytes(this);
 
@@ -32,6 +36,8 @@ public sealed class GangNews
 public sealed class GangAsk
 {
     public bool? Pays { get; set; }
+    /// <summary>Whoever says it is the first he goes for.</summary>
+    public bool Fights { get; set; }
 
     public byte[] Encode() => JsonSerializer.SerializeToUtf8Bytes(this);
 

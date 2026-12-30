@@ -119,6 +119,21 @@ internal sealed class GangCrew
     private void Attack(Player target, IReadOnlyList<CartelGoon> men, string shout, int rank)
     {
         if (men.Count == 0) return;
+        Arm(men, rank);
+        foreach (var man in men.Where(m => m.IsConscious)) man.Behaviour.CombatBehaviour.SetTargetAndEnable_Server(target.NetworkObject);
+        if (men.FirstOrDefault(m => m.IsConscious) is { } first)
+        {
+            first.DialogueHandler.ShowRawWorldspaceText(shout, 5f);
+            first.PlayVO(EVOLineType.Angry, true);
+        }
+        _target = target;
+        _quietSince = 0f;
+        _fighting.AddRange(men);
+    }
+
+    /// <summary>One gun at most, and only against somebody who has some experience.</summary>
+    internal static void Arm(IReadOnlyList<Il2CppScheduleOne.NPCs.NPC> men, int rank)
+    {
         var guns = rank >= Armed ? UnityEngine.Random.Range(0, 2) : 0;
         var blades = UnityEngine.Random.Range(1, 3);
         var arms = Object.FindObjectOfType<Ambush>(true);
@@ -128,16 +143,22 @@ internal sealed class GangCrew
             if (arms != null && guns-- > 0) fight.SetDefaultWeapon(arms.RangedWeapons[UnityEngine.Random.Range(0, arms.RangedWeapons.Length)]);
             else if (arms != null && blades-- > 0) fight.SetDefaultWeapon(arms.MeleeWeapons[UnityEngine.Random.Range(0, arms.MeleeWeapons.Length)]);
             else fight.SetDefaultWeapon(null);
-            fight.SetTargetAndEnable_Server(target.NetworkObject);
         }
-        if (men.FirstOrDefault(m => m.IsConscious) is { } first)
-        {
-            first.DialogueHandler.ShowRawWorldspaceText(shout, 5f);
-            first.PlayVO(EVOLineType.Angry, true);
-        }
-        _target = target;
-        _quietSince = 0f;
-        _fighting.AddRange(men);
+    }
+
+    /// <summary>As many as there are, out of the player's sight.</summary>
+    internal static List<CartelGoon> CallAround(Player player, int count)
+    {
+        var points = Hidden(player, count);
+        return points.Count == 0 ? new List<CartelGoon>() : Call(points);
+    }
+
+    /// <summary>The two at the sides of the boss are somebody else's from now on.</summary>
+    internal List<CartelGoon> TakeEscort()
+    {
+        var men = _escort.Where(m => !IsGone(m)).ToList();
+        _escort.Clear();
+        return men;
     }
 
     private static List<CartelGoon> Call(IReadOnlyList<Vector3> points)
@@ -289,7 +310,7 @@ internal sealed class GangCrew
         }
     }
 
-    private void Dismiss(List<CartelGoon> men)
+    internal void Dismiss(List<CartelGoon> men)
     {
         foreach (var man in men)
         {

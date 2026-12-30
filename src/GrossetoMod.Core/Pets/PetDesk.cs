@@ -1,5 +1,3 @@
-using GrossetoMod.Core.Clients;
-
 namespace GrossetoMod.Core.Pets;
 
 public interface IPetOutput
@@ -10,8 +8,7 @@ public interface IPetOutput
 
 /// <param name="SphinxHours">Game hours from full to empty.</param>
 /// <param name="RunAwayHours">At zero, before it runs away.</param>
-/// <param name="LostDays">To find it again.</param>
-public sealed record PetRules(int SphinxHours = 24, int SiameseHours = 36, int RunAwayHours = 24, int LostDays = 3);
+public sealed record PetRules(int SphinxHours = 24, int SiameseHours = 36, int RunAwayHours = 24);
 
 /// <summary>Hunger, bowls, running away and coming back. Counts game minutes only, so nothing happens while the game is closed.</summary>
 public sealed class PetDesk
@@ -27,18 +24,18 @@ public sealed class PetDesk
 
     private readonly PetsState _state;
     private readonly IPetOutput _output;
-    private readonly Func<bool> _canDie;
     private readonly PetRules _rules;
     private int? _minute;
 
-    public PetDesk(PetsState state, IPetOutput output, Func<bool> canDie, PetRules? rules = null)
+    public PetDesk(PetsState state, IPetOutput output, PetRules? rules = null)
     {
         _state = state;
         _output = output;
-        _canDie = canDie;
         _rules = rules ?? new PetRules();
         foreach (var kind in Enum.GetValues<PetKind>())
             if (state.Pets.All(p => p.Kind != kind)) state.Pets.Add(new Pet { Kind = kind });
+        // Whoever was lost for good is somewhere in the town again.
+        foreach (var pet in state.Pets.Where(p => p.Phase == PetPhase.Gone)) (pet.Phase, pet.Spot) = (PetPhase.RunAway, "");
     }
 
     public Pet Get(PetKind kind) => _state.Pets.First(p => p.Kind == kind);
@@ -114,6 +111,10 @@ public sealed class PetDesk
         return true;
     }
 
+    /// <summary>In one of the players' properties, not out for a walk: that is what brings luck.</summary>
+    /// <param name="owned">Whether a property is theirs.</param>
+    public bool SomebodyHome(Func<string, bool> owned) => _state.Pets.Any(p => p.Phase == PetPhase.Home && p.FollowId.Length == 0 && owned(p.PlaceCode));
+
     public int Portions(string bowlId) => _state.Bowls.TryGetValue(bowlId, out var portions) ? portions : 0;
 
     public bool Fill(string bowlId)
@@ -134,12 +135,7 @@ public sealed class PetDesk
 
     private void Step(Pet pet, IReadOnlyList<string> bowls)
     {
-        if (pet.Phase == PetPhase.RunAway)
-        {
-            if (++pet.AwayMinutes < _rules.LostDays * GameClock.Day) return;
-            pet.Phase = PetPhase.Gone;
-            _output.Notice(pet, _canDie() ? PetNotice.Died : PetNotice.Rehomed);
-        }
+        // A runaway waits where it hides until somebody finds it.
         if (pet.Phase != PetPhase.Home) return;
 
         var before = pet.Food;
@@ -161,7 +157,6 @@ public sealed class PetDesk
         pet.Phase = PetPhase.RunAway;
         pet.FollowId = "";
         pet.Spot = "";
-        pet.AwayMinutes = 0;
         _output.Notice(pet, PetNotice.RanAway);
     }
 
@@ -175,7 +170,7 @@ public sealed class PetDesk
     {
         pet.Phase = PetPhase.Home;
         pet.Food = food;
-        pet.EmptyMinutes = pet.AwayMinutes = 0;
+        pet.EmptyMinutes = 0;
         pet.Spot = "";
         pet.FollowId = followId;
     }

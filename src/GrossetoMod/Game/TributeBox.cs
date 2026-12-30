@@ -1,6 +1,8 @@
 using GrossetoMod.Core.Shops;
+using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Economy;
 using Il2CppScheduleOne.ItemFramework;
+using Il2CppScheduleOne.Money;
 using Il2CppScheduleOne.Product;
 using UnityEngine;
 
@@ -17,6 +19,24 @@ internal static class TributeBox
         for (var i = 0; i < all.Count; i++)
             if (all[i] != null && all[i].DeadDropId == DeadDrops.Tribute.Id) return all[i];
         return null;
+    }
+
+    /// <summary>Free of anybody's hands, and with room. Host only.</summary>
+    public static bool TryPay(int dollars)
+    {
+        if (Find() is not { } box || box.Storage.CurrentPlayerAccessor != null) return false;
+        var cash = NetworkSingleton<MoneyManager>.Instance.GetCashInstance(dollars);
+        if (!box.Storage.CanItemFit(cash)) return false;
+        box.Storage.InsertItem(cash, true);
+        return true;
+    }
+
+    public static bool HasCash()
+    {
+        if (Find() is not { } box) return false;
+        foreach (var slot in box.Storage.ItemSlots)
+            if (slot.ItemInstance?.TryCast<CashInstance>() is { Balance: > 0f }) return true;
+        return false;
     }
 
     private static List<(ItemSlot Slot, ProductItemInstance Goods)> Goods(string productId)

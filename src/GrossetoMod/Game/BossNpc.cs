@@ -44,6 +44,11 @@ public sealed class BossNpc : NPC
 
     internal bool IsReady => this.ToS1() is { } npc && npc != null && npc.IsSpawned;
 
+    internal Vector3 Feet => this.ToS1().Movement.FootPosition;
+
+    /// <summary>Whoever beats him can go through his pockets.</summary>
+    private const float Beaten = 40f;
+
     private static (string Name, System.Numerics.Vector3 At, float Degrees) Place => TownPlan.Map.Places.First(p => p.Name == GangPlan.MeetingPlace);
 
     internal static Vector3 Meeting => TownWorld.ToWorld(Place.At);
@@ -67,6 +72,12 @@ public sealed class BossNpc : NPC
     internal void Show(bool there)
     {
         var npc = this.ToS1();
+        if (!IsConscious)
+        {
+            // On the ground until everybody has left.
+            if (npc.isVisible && GameApi.AnyPlayer(p => Vector3.Distance(p, Feet) < Beaten)) return;
+            npc.Health.Revive();
+        }
         if (npc.isVisible == there && (!there || Vector3.Distance(npc.Movement.FootPosition, Meeting) < 3f)) return;
         npc.Movement.Stop();
         npc.Movement.Warp(Meeting);
@@ -76,8 +87,28 @@ public sealed class BossNpc : NPC
 
     internal DialogueController.DialogueChoice? AddChoice(string text, Action onChosen) => Townsfolk.AddChoice(this, text, onChosen);
 
-    internal void Greet(string text) =>
-        gameObject.GetComponentInChildren<DialogueController>(true)?.AddGreetingOverride(new DialogueController.GreetingOverride { _text = Townsfolk.Plain(text), ShouldShow = true });
+    /// <returns>To choose which one he says.</returns>
+    internal DialogueController.GreetingOverride Greet(string text)
+    {
+        var greeting = new DialogueController.GreetingOverride { _text = Townsfolk.Plain(text) };
+        gameObject.GetComponentInChildren<DialogueController>(true)?.AddGreetingOverride(greeting);
+        return greeting;
+    }
+
+    /// <summary>Only in the last mission can he be beaten. On every PC: each one counts the blows.</summary>
+    internal void Harden(bool on)
+    {
+        if (this.ToS1().Health._invincible != on) this.ToS1().Health._invincible = on;
+    }
+
+    /// <summary>What he has on him. Host only.</summary>
+    internal void FillPockets(int dollars)
+    {
+        var pockets = this.ToS1().Inventory;
+        pockets.Clear();
+        var cash = Il2CppScheduleOne.DevUtilities.NetworkSingleton<Il2CppScheduleOne.Money.MoneyManager>.Instance.GetCashInstance(dollars);
+        if (pockets.CanItemFit(cash)) pockets.InsertItem(cash, true);
+    }
 
     internal Response Refusal(string text) => new() { Label = "stop", Text = text, OnTriggered = () => Refused?.Invoke() };
 
@@ -96,6 +127,8 @@ public sealed class BossNpc : NPC
         Appearance.Build();
         // Until the last mission nobody can get rid of him.
         IsInvincible = true;
+        // He hits back instead of running for the police.
+        Aggressiveness = 1f;
         ClearConversationCategories();
     }
 }

@@ -971,6 +971,32 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Orari, scadenze e K
 
 Difetti corretti durante le prove: Il Buttero non reagiva ai pugni; Dude dava la colpa ai Benzies; i biglietti lasciati nelle cassette erano firmati dai Benzies, tolti; contanti rubati a Dude non contati.
 
+### K3 (0.34.0): la notte di Show Bib
+
+- Con l'influenza a zero il capo scrive di giorno e aspetta al Cassero Senese dalle 21:00 alle 3:00 (`GangDesk`, stati `Showdown` e `Beaten`). Vale anche per i salvataggi che erano già a zero.
+- `GangShowdown`: capo con 300 di vita, due uomini, altri tre a metà vita. Persa se per 8 secondi nessun giocatore in piedi è entro 60 m; si riprova la notte dopo.
+- `GangQuest`: missione nel diario, mai scritta nel salvataggio del gioco.
+- Premio: 500 XP, $500 in tasca al capo, $5.000 nella cassetta, i due gatti.
+- Gatti: non muoiono e non vengono più dati via; quelli persi nei vecchi salvataggi si possono ritrovare.
+- `Sales`: +15% con almeno un gatto in casa, in una proprietà posseduta. Interpretazione da confermare: due gatti non raddoppiano, un gatto che segue il giocatore non conta.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Influenza e colpi al capo dati con i comandi di prova:
+- [x] messaggio, segno sulla minimappa, missione nel diario, saluto e scelta del capo
+- [x] inizio parlando e inizio con un colpo; rinforzi a metà vita
+- [x] sconfitta per morte (con «Load Last Save») e per fuga; ripetuta e vinta
+- [x] banda e capo assenti dopo salvataggio e ricaricamento
+- [x] premio nella cassetta, ritirato a mano; messaggio di congedo
+- [x] gatti nascosti prima della vittoria, presenti dopo; adozione dalla finestra
+- [x] +15% su cliente, dealer, visitatori e banco dei pegni, chiamando le funzioni del gioco; normale senza gatto in casa
+- [x] modulo spento e riacceso, missione ricaricata a metà
+- [x] la stessa partita caricata senza la mod
+- [ ] vittoria combattendo davvero, con armi vere: la difficoltà è da giudicare
+- [ ] vendita con il bonus fatta dalle finestre del gioco, dall'inizio alla fine
+- [ ] soldi presi dalle tasche del capo
+- [ ] co-op: `PROVA-COOP.md`, passo 52
+
+Difetti corretti durante le prove: errore se il capo non aveva mai scritto prima; avviso del gioco sopra la minimappa, che ora si sposta sotto; avviso del 15% ripetuto a ogni caricamento.
+
 ## 18. Minimappa, richiesta del 30 dicembre 2026 (0.33.0)
 
 - **Foto della città** (`Core/Map/AerialView.cs`): disegnata dalla mod a partire dalla stessa forma con cui costruisce Grosseto, 4096 x 4096, 11 cm per punto, con ombre. Si prepara in sottofondo all'avvio: nessuna immagine in più nel pacchetto.

@@ -43,8 +43,8 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<float> _dealerRelation;
     private readonly MelonPreferences_Entry<Key> _dealerKey, _gangKey;
     private readonly MelonPreferences_Entry<int> _gangUnits, _tributeLeast, _tributeMost, _tributeDays, _ambushLeast, _ambushMost;
-    private readonly MelonPreferences_Entry<bool> _petsCanDie;
-    private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours, _lostDays;
+    private readonly MelonPreferences_Entry<int> _catsSales, _bossHealth, _bossPrize, _bossXp;
+    private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours;
     private readonly MelonPreferences_Entry<int> _quietDays, _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds, _reportReward;
     private readonly MelonPreferences_Entry<int> _clientsWaitPercent;
     private readonly MelonPreferences_Entry<float> _flatPrice, _workshopPrice, _garagePrice, _warehousePrice, _laundryPrice, _barPrice, _carWashPrice, _laundryCapacity, _barCapacity, _carWashCapacity;
@@ -109,11 +109,10 @@ internal sealed class ModConfig
         _measureKey = category.CreateEntry("DebugMeasureKey", Key.F1, description: "Measures the frame rate with and without the town");
         _tourKey = category.CreateEntry("DebugTourKey", Key.Insert, description: "Goes to the next known place of the town");
         _nightKey = category.CreateEntry("DebugNightKey", Key.Backspace, description: "Sets the clock to ten in the evening");
-        _petsCanDie = category.CreateEntry("PetsCanDie", true, description: "A runaway cat that nobody finds dies. If false, another family adopts it");
+        _catsSales = category.CreateEntry("CatsSalesPercent", 15, description: "With a cat at home every sale is worth this much more, out of 100. In co-op the host's number counts");
         _sphinxHours = category.CreateEntry("SphinxHungerHours", 24, description: "Game hours from full to empty");
         _siameseHours = category.CreateEntry("SiameseHungerHours", 36, description: "Game hours from full to empty");
         _runAwayHours = category.CreateEntry("CatRunAwayHours", 24, description: "Game hours without any food before a cat runs away");
-        _lostDays = category.CreateEntry("CatLostDays", 3, description: "Days to find a runaway cat");
         _flatPrice = category.CreateEntry("FlatPrice", 15000f, description: "The flat in Grosseto. In co-op the host's price counts");
         _workshopPrice = category.CreateEntry("WorkshopPrice", 25000f, description: "The workshop in Strada Corsini");
         _garagePrice = category.CreateEntry("GaragePrice", 45000f, description: "The garage in Via Colombo, with a loading dock");
@@ -164,6 +163,9 @@ internal sealed class ModConfig
         _tributeDays = category.CreateEntry("GangTributeDays", 7, description: "Days from one tribute to the next");
         _ambushLeast = category.CreateEntry("GangAmbushLeastHours", 12, description: "In a war, the fewest game hours between two ambushes");
         _ambushMost = category.CreateEntry("GangAmbushMostHours", 48, description: "The most, when the gang is almost finished");
+        _bossHealth = category.CreateEntry("GangBossHealth", 300, description: "How much Show Bib can take in the last mission. Everybody else has 100");
+        _bossPrize = category.CreateEntry("GangBossPrize", 5000, description: "Dollars that he leaves in the box when he is beaten");
+        _bossXp = category.CreateEntry("GangBossXp", 500, description: "XP for beating him");
         _gangKey = category.CreateEntry("DebugGangKey", Key.Numpad2, description: "The Maremmani take the next step: the message, the tribute or an ambush");
         category.SaveToFile(false);
     }
@@ -199,7 +201,7 @@ internal sealed class ModConfig
     public int RaidWarningSeconds => Math.Clamp(_raidWarningSeconds.Value, 5, 300);
     public int ReportReward => Math.Max(0, _reportReward.Value);
     public double ClientsWait => Math.Clamp(_clientsWaitPercent.Value, 10, 1000) / 100.0;
-    public PetRules Pets => new(Math.Max(1, _sphinxHours.Value), Math.Max(1, _siameseHours.Value), Math.Max(1, _runAwayHours.Value), Math.Max(1, _lostDays.Value));
+    public PetRules Pets => new(Math.Max(1, _sphinxHours.Value), Math.Max(1, _siameseHours.Value), Math.Max(1, _runAwayHours.Value));
     public Key PetKey => _petKey.Value;
     public Key HungerKey => _hungerKey.Value;
     public Key NoonKey => _noonKey.Value;
@@ -235,13 +237,14 @@ internal sealed class ModConfig
         get
         {
             int least = Math.Clamp(_tributeLeast.Value, 5, 500), hours = Math.Clamp(_ambushLeast.Value, 1, 1000);
-            return new(Math.Max(0, _gangUnits.Value), least, Math.Clamp(_tributeMost.Value, least, 500), Math.Clamp(_tributeDays.Value, 4, 100), hours, Math.Clamp(_ambushMost.Value, hours, 1000));
+            return new(Math.Max(0, _gangUnits.Value), least, Math.Clamp(_tributeMost.Value, least, 500), Math.Clamp(_tributeDays.Value, 4, 100), hours, Math.Clamp(_ambushMost.Value, hours, 1000),
+                Math.Clamp(_bossHealth.Value, 50, 5000), Math.Clamp(_bossPrize.Value, 0, 1000000), Math.Clamp(_bossXp.Value, 0, 100000));
         }
     }
     public Core.Clients.Partnership Partner => new(Math.Max(0, _dealerUnits.Value), Math.Clamp(_dealerRelation.Value, 0f, 5f), Math.Max(1, _dealerFee.Value), Math.Clamp(_dealerLate.Value, 0, 1440));
     public (float Least, float Most) SupplierCredit => (Math.Clamp(_supplierLeast.Value, 0, 100000), Math.Clamp(_supplierMost.Value, Math.Max(1, _supplierLeast.Value), 100000));
     public float PartnerCut => Math.Clamp(_dealerCut.Value, 0, 100) / 100f;
-    public bool PetsCanDie => _petsCanDie.Value;
+    public int CatsSalesPercent => Math.Clamp(_catsSales.Value, 0, Core.Pets.Luck.Most);
     /// <param name="code">See <see cref="Core.Map.Deed"/>.</param>
     public float PriceOf(string code) => Math.Max(1f, code switch
     {

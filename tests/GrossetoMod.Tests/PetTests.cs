@@ -13,11 +13,11 @@ public static class PetTests
         public string Text => string.Join(", ", Lines);
     }
 
-    private static (PetDesk desk, PetsState state, Log log) Start(bool canDie = true, params PetKind[] adopted)
+    private static (PetDesk desk, PetsState state, Log log) Start(params PetKind[] adopted)
     {
         var state = new PetsState();
         var log = new Log();
-        var desk = new PetDesk(state, log, () => canDie);
+        var desk = new PetDesk(state, log);
         foreach (var kind in adopted) desk.Adopt(kind, "rv", "Micio");
         log.Lines.Clear();
         return (desk, state, log);
@@ -28,7 +28,7 @@ public static class PetTests
 
     public static void HungerTakesTheRightTime()
     {
-        var (desk, _, log) = Start(true, PetKind.Sphinx, PetKind.Siamese);
+        var (desk, _, log) = Start(PetKind.Sphinx, PetKind.Siamese);
         desk.Advance(24 * 60 - 1, NoBowls);
         Check.True(desk.Get(PetKind.Sphinx).Food > 0, "empty too early");
         desk.Advance(1, NoBowls);
@@ -39,39 +39,56 @@ public static class PetTests
         Check.Equal("Sphinx Hungry, Sphinx Weak, Siamese Hungry, Siamese Weak", log.Text);
     }
 
-    public static void AStarvingCatRunsAwayAndIsLostAfterThreeDays()
+    public static void AStarvingCatRunsAwayAndNeverDies()
     {
-        foreach (var canDie in new[] { true, false })
-        {
-            var (desk, _, log) = Start(canDie, PetKind.Sphinx);
-            desk.Advance(48 * 60 - 2, NoBowls);
-            Check.True(desk.Get(PetKind.Sphinx).Phase == PetPhase.Home, "ran away too early");
-            desk.Advance(1, NoBowls);
-            Check.True(desk.Get(PetKind.Sphinx).Phase == PetPhase.RunAway, "still home");
-            desk.Advance(3 * 1440 - 1, NoBowls);
-            Check.True(desk.Get(PetKind.Sphinx).Phase == PetPhase.RunAway, "lost too early");
-            desk.Advance(1, NoBowls);
-            Check.True(desk.Get(PetKind.Sphinx).Phase == PetPhase.Gone, "not lost");
-            Check.Equal($"Sphinx Hungry, Sphinx Weak, Sphinx RanAway, Sphinx {(canDie ? "Died" : "Rehomed")}", log.Text);
-            desk.Advance(10000, NoBowls);
-            Check.Equal(4, log.Lines.Count);
-        }
+        var (desk, _, log) = Start(PetKind.Sphinx);
+        desk.Advance(48 * 60 - 2, NoBowls);
+        Check.True(desk.Get(PetKind.Sphinx).Phase == PetPhase.Home, "ran away too early");
+        desk.Advance(1, NoBowls);
+        Check.True(desk.Get(PetKind.Sphinx).Phase == PetPhase.RunAway, "still home");
+        desk.Advance(100 * 1440, NoBowls);
+        Check.True(desk.Get(PetKind.Sphinx).Phase == PetPhase.RunAway, "lost");
+        Check.Equal("Sphinx Hungry, Sphinx Weak, Sphinx RanAway", log.Text);
+        Check.True(desk.Lure(PetKind.Sphinx, ""), "cannot be won back");
+    }
+
+    public static void ACatLostInAnOldSaveCanBeFoundAgain()
+    {
+        var state = JsonSerializer.Deserialize<PetsState>("{\"Version\":1,\"Pets\":[{\"Kind\":0,\"Phase\":3,\"Name\":\"Micio\",\"PlaceCode\":\"rv\",\"Spot\":\"town:San Pietro\",\"Food\":0,\"AwayMinutes\":4320}]}")!;
+        var desk = new PetDesk(state, new Log());
+        Check.True(desk.Get(PetKind.Sphinx) is { Phase: PetPhase.RunAway, Name: "Micio", Spot: "" }, "still gone");
+        Check.True(desk.Get(PetKind.Siamese).Phase == PetPhase.Stray, "the other one");
+    }
+
+    public static void ACatAtHomeRaisesEverySale()
+    {
+        var (desk, _, _) = Start(PetKind.Sphinx);
+        Check.True(desk.SomebodyHome(p => p == "rv") && !desk.SomebodyHome(_ => false), "at home");
+        desk.Follow(PetKind.Sphinx, "me");
+        Check.True(!desk.SomebodyHome(_ => true), "out for a walk");
+        desk.Follow(PetKind.Sphinx, "");
+        desk.Advance(3 * 1440, NoBowls);
+        Check.True(!desk.SomebodyHome(_ => true), "ran away");
+        Check.Equal(115f, Luck.Raise(100f, 15));
+        Check.Equal(41f, Luck.Raise(36f, 15));
+        Check.Equal(36.5f, Luck.Raise(36.5f, 0));
+        Check.True(PetNews.TryDecode(new PetNews { Luck = 15 }.Encode(), out var news) && news.Luck == 15 && !PetNews.TryDecode(new PetNews { Luck = -1 }.Encode(), out _), "news");
     }
 
     public static void ARunawayIsWonBackWithFood()
     {
-        var (desk, _, log) = Start(true, PetKind.Sphinx);
+        var (desk, _, log) = Start(PetKind.Sphinx);
         Check.True(!desk.Lure(PetKind.Sphinx, "me"), "lured from home");
         desk.Advance(3 * 1440, NoBowls);
         Check.True(!desk.Feed(PetKind.Sphinx) && desk.Lure(PetKind.Sphinx, "me"), "not lured");
         var pet = desk.Get(PetKind.Sphinx);
-        Check.True(pet is { Phase: PetPhase.Home, Food: 50, FollowId: "me", EmptyMinutes: 0, AwayMinutes: 0 }, "state after the return");
+        Check.True(pet is { Phase: PetPhase.Home, Food: 50, FollowId: "me", EmptyMinutes: 0 }, "state after the return");
         Check.True(log.Text.EndsWith("Found"), log.Text);
     }
 
     public static void CatsEatFromTheirBowlEvenDuringALongSleep()
     {
-        var (desk, state, log) = Start(true, PetKind.Sphinx);
+        var (desk, state, log) = Start(PetKind.Sphinx);
         Check.True(desk.Fill("b") && desk.Fill("b") && !desk.Fill("b"), "bowl size");
         desk.Advance(49 * 60, RvBowl);
         Check.Equal(0, state.Bowls["b"]);
@@ -79,7 +96,7 @@ public static class PetTests
         Check.True(Math.Abs(desk.Get(PetKind.Sphinx).Food - (300 - 4900.0 / 24)) < 0.1, $"food {desk.Get(PetKind.Sphinx).Food}");
         Check.True(log.Lines.All(l => l == "Sphinx ate b") && log.Lines.Count == 4, log.Text);
 
-        var (far, farState, _) = Start(true, PetKind.Sphinx);
+        var (far, farState, _) = Start(PetKind.Sphinx);
         far.Fill("b");
         far.Follow(PetKind.Sphinx, "me");
         far.Advance(16 * 60, RvBowl);
@@ -90,11 +107,11 @@ public static class PetTests
 
     public static void TimeWithTheModuleOffDoesNotCount()
     {
-        var (desk, state, _) = Start(true, PetKind.Sphinx);
+        var (desk, state, _) = Start(PetKind.Sphinx);
         desk.Tick(1000, NoBowls);
         desk.Tick(1720, NoBowls);
         Check.True(Math.Abs(desk.Get(PetKind.Sphinx).Food - 50) < 0.01, "half a day");
-        var again = new PetDesk(state, new Log(), () => true);
+        var again = new PetDesk(state, new Log());
         again.Tick(9000, NoBowls);
         again.Tick(8000, NoBowls);
         Check.True(Math.Abs(again.Get(PetKind.Sphinx).Food - 50) < 0.01, "counted the gap");
@@ -103,14 +120,12 @@ public static class PetTests
     public static void HungerFollowsTheRules()
     {
         var log = new Log();
-        var desk = new PetDesk(new PetsState(), log, () => true, new PetRules(10, 20, 5, 1));
+        var desk = new PetDesk(new PetsState(), log, new PetRules(10, 20, 5));
         desk.Adopt(PetKind.Sphinx, "rv", "A");
         desk.Advance(10 * 60, NoBowls);
         Check.True(desk.Get(PetKind.Sphinx).Food == 0, "not empty after ten hours");
         desk.Advance(5 * 60, NoBowls);
         Check.Equal(PetPhase.RunAway, desk.Get(PetKind.Sphinx).Phase);
-        desk.Advance(1440, NoBowls);
-        Check.Equal(PetPhase.Gone, desk.Get(PetKind.Sphinx).Phase);
     }
 
     public static void CatsWaitInTheTownWhenItIsThere()

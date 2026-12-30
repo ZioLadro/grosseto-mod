@@ -16,6 +16,13 @@ public static class GangTests
         public void Say(string textKey, object[] args, bool canRefuse) => Said.Add(textKey);
         public void ClearReplies() { }
         public void Weaker(int before, int now) => Lost.Add((before, now));
+        public bool BoxIsFree = true;
+        public int Prize;
+        public bool LeavePrize(int dollars)
+        {
+            if (BoxIsFree) Prize += dollars;
+            return BoxIsFree;
+        }
     }
 
     private static int At(int day, int hour) => day * GameClock.Day + hour * 60;
@@ -241,10 +248,61 @@ public static class GangTests
         foreach (var language in new[] { "it", "en" })
         {
             var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Localization", language + ".json")))!;
-            foreach (var key in new[] { "invite", "ignored", "unpaid", "broken", "tribute", "late", "paid", "hello", "yes", "no", "yes.reply", "no.reply", "stop", "stop.reply", "ambush", "meet", "influence", "sign", "patrol", "theft", "sold", "dealer", "dealer.hello", "dealer.sale" })
+            foreach (var key in new[] { "invite", "ignored", "unpaid", "broken", "tribute", "late", "paid", "hello", "yes", "no", "yes.reply", "no.reply", "stop", "stop.reply", "ambush", "meet", "influence", "sign", "patrol", "theft", "sold", "dealer", "dealer.hello", "dealer.sale", "duel", "duel.lost", "duel.hello", "duel.start", "duel.reply", "duel.half", "farewell", "over", "prize", "mission", "mission.about", "mission.go", "mission.fight" })
                 Check.True(texts.ContainsKey("gang." + key), $"{language}: gang.{key}");
             foreach (var key in new[] { "none", "some", "all" }) Check.True(texts.ContainsKey("dude.robbed." + key), $"{language}: dude.robbed.{key}");
         }
+    }
+
+    public static void WithNothingLeftTheBossWantsToEndIt()
+    {
+        var (desk, phone) = Open(new GangState { Standing = Standing.War, Influence = 60, NextTheft = 1 });
+        desk.AmbushWon();
+        desk.Update(At(5, 2), 0);
+        Check.Equal(Standing.War, desk.State.Standing);
+        desk.Update(At(5, 9), 0);
+        Check.Equal("Showdown duel", $"{desk.State.Standing} {string.Join(",", phone.Said)}");
+        Check.True(!desk.DuelReady(At(5, 20)) && desk.DuelReady(At(5, 21)) && desk.DuelReady(At(6, 2)) && !desk.DuelReady(At(6, 3)), "wrong hours");
+        // Meanwhile the town is quiet, and there is nothing to agree on.
+        Check.True(!desk.AmbushReady(At(9, 22)) && !desk.PatrolOut(At(9, 22)) && !desk.TheftReady(At(9, 22)) && desk.DealerAt(At(9, 22)) == null, "the war goes on");
+        Check.True(!desk.Answer(At(5, 22), true) && desk.State.Standing == Standing.Showdown, "a truce at the last moment");
+    }
+
+    public static void AFightThatIsLostCanBeTriedAgain()
+    {
+        var (desk, phone) = Open(new GangState { Standing = Standing.Showdown });
+        for (var night = 5; night < 9; night++)
+        {
+            Check.True(desk.DuelReady(At(night, 23)), "he is not there");
+            desk.DuelOver(At(night, 23), false);
+            Check.True(!desk.DuelReady(At(night + 1, 1)) && desk.DuelReady(At(night + 1, 21)), "not the next night");
+        }
+        Check.Equal(4, phone.Said.Count(s => s == "duel.lost"));
+        desk.DuelOver(At(9, 23), true);
+        Check.Equal(Standing.Beaten, desk.State.Standing);
+    }
+
+    public static void TheGangIsGoneForEverAndPaysOnce()
+    {
+        var (desk, phone) = Open(new GangState { Standing = Standing.Showdown, Influence = 0, Sold = 500 });
+        desk.DuelOver(At(5, 23), true);
+        desk.Update(At(5, 23), 0);
+        phone.BoxIsFree = false;
+        desk.Update(At(6, 9), 0);
+        Check.Equal(0, phone.Said.Count);
+        phone.BoxIsFree = true;
+        // Also after a save and a load.
+        var saved = JsonSerializer.Deserialize<GangState>(JsonSerializer.Serialize(desk.State))!;
+        var again = new GangDesk(saved, new GangRules(), phone, new Random(1), () => new[] { new Product("ogkush", "OG Kush") });
+        for (var day = 6; day < 40; day++)
+            for (var hour = 0; hour < 24; hour++)
+            {
+                var now = At(day, hour);
+                again.Update(now, 5);
+                again.ClientWon();
+                Check.True(!again.IsWaiting(now) && !again.AmbushReady(now) && !again.TheftReady(now) && !again.PatrolOut(now) && again.DealerAt(now) == null, "somebody is still there");
+            }
+        Check.Equal("farewell 5000 Beaten", $"{string.Join(",", phone.Said)} {phone.Prize} {again.State.Standing}");
     }
 
     public static void TheNewsTravel()

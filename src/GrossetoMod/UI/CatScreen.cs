@@ -37,8 +37,8 @@ internal sealed class CatScreen
     public bool IsOpen => _root != null;
 
     /// <param name="cans">Cat food in the player's pockets.</param>
-    public void OpenCat(Pet pet, bool followsMe, int cans, List<Place> places) =>
-        Open(window => BuildCat(window, pet, followsMe, cans, places), null);
+    public void OpenCat(Pet pet, bool followsMe, int cans, List<Place> places, int luck) =>
+        Open(window => BuildCat(window, pet, followsMe, cans, places, luck), null);
 
     /// <summary>Does nothing while another screen is open: try again later.</summary>
     public void TryOpenNews(string title, string text, Action onRead) => Open(window =>
@@ -93,7 +93,7 @@ internal sealed class CatScreen
         }
     }
 
-    private void BuildCat(Transform window, Pet pet, bool followsMe, int cans, List<Place> places)
+    private void BuildCat(Transform window, Pet pet, bool followsMe, int cans, List<Place> places, int luck)
     {
         var breed = _texts.Get("pets.breed." + pet.Kind);
         Title(window, pet.Name.Length > 0 ? $"{pet.Name} ({breed})" : breed);
@@ -112,7 +112,7 @@ internal sealed class CatScreen
         }
 
         var stray = pet.Phase == PetPhase.Stray;
-        if (stray) Text(window, _texts.Get("pets.stray." + pet.Kind), 90f);
+        if (stray) Text(window, _texts.Get("pets.stray." + pet.Kind) + (luck > 0 ? "\n" + _texts.Get("pets.luck", luck) : ""), 90f);
         else
         {
             Text(window, _texts.Get(pet.Food <= 0 ? "pets.state.weak" : pet.Food < PetDesk.HungryBelow ? "pets.state.hungry" : "pets.state.fine"), 80f);

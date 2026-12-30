@@ -22,6 +22,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
     /// <summary>For a client to cross the town on foot.</summary>
     private const float BuyerSeconds = 180f;
     private const int Sated = 600;
+    private const int PocketMoney = 500;
 
     private static GangModule? _current;
 
@@ -31,10 +32,13 @@ internal sealed class GangModule : IGameModule, IGangOutput
     private readonly Session _session;
     private readonly ClientsModule _patrons;
     private readonly GangCrew _crew = new();
+    private readonly GangShowdown _duel;
+    private readonly GangQuest _quest = new();
     private GangDesk? _desk;
     /// <summary>What the host said last.</summary>
     private GangNews? _told;
-    private DialogueController.DialogueChoice? _yes, _no;
+    private DialogueController.DialogueChoice? _yes, _no, _end;
+    private DialogueController.GreetingOverride? _hello, _lastHello;
     private IntPtr _met, _metRival;
     private string _announced = "";
     private int? _clients;
@@ -44,12 +48,16 @@ internal sealed class GangModule : IGameModule, IGangOutput
     public GangModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, ClientsModule clients)
     {
         (_log, _texts, _config, _session, _patrons) = (log, texts, config, session, clients);
+        _duel = new GangShowdown(_crew);
         clients.UnitsSold += Count;
         session.Received += Receive;
         BossNpc.Refused += () => _desk?.Break(GameApi.Minute);
     }
 
     public ModuleId Id => ModuleId.Gang;
+
+    /// <summary>The cats belong to the boss as long as he is there.</summary>
+    public static bool HasTheCats => GangSave.State.Standing != Standing.Beaten;
 
     private static bool Guest => GameApi.Role == SessionRole.Client;
 
@@ -59,7 +67,8 @@ internal sealed class GangModule : IGameModule, IGangOutput
         get
         {
             if (_current?.Now is not { } news) yield break;
-            if (news.Waiting) yield return (BossNpc.Meeting, "gang.meet");
+            if (news.Waiting || news.Standing == Standing.Showdown) yield return (BossNpc.Meeting, news.Standing == Standing.Showdown ? "gang.mission" : "gang.meet");
+            if (news.Prize) yield return (TributeBox.At, "gang.prize");
             if (news.Tribute) yield return (TributeBox.At, "gang.box");
             if (news.Dealer is { } corner) yield return (RivalNpc.PlaceOf(corner), "gang.dealer");
         }
@@ -71,7 +80,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
     private GangNews? Now => Guest ? _told : _desk is not { } desk ? null : new GangNews
     {
         Standing = desk.State.Standing, Influence = desk.State.Influence, Waiting = desk.IsWaiting(GameApi.Minute), Tribute = desk.State.Tribute != null,
-        Dealer = _spotted,
+        Dealer = _spotted, Duel = _duel.On, Prize = desk.State.PrizeThere,
     };
 
     public void OnStart()
@@ -110,6 +119,8 @@ internal sealed class GangModule : IGameModule, IGangOutput
         if (_current == this) _current = null;
         PartnerPatches.UnitsSold -= Count;
         _running = false;
+        _quest.Clear();
+        _duel.Clear();
         _crew.Clear(GameApi.InGame);
         if (GameApi.InGame)
         {
@@ -123,7 +134,8 @@ internal sealed class GangModule : IGameModule, IGangOutput
         _down = _placed = false;
         _desk = null;
         _told = null;
-        _yes = _no = null;
+        _yes = _no = _end = null;
+        _hello = _lastHello = null;
         _met = IntPtr.Zero;
         _log.Msg("Module Gang: stopped");
     }
@@ -157,8 +169,10 @@ internal sealed class GangModule : IGameModule, IGangOutput
         var state = desk.State;
         desk.Update(now, GameApi.Rank);
 
+        Duel(desk, now);
+        if (state.PrizeThere && !TributeBox.HasCash()) state.PrizeThere = false;
         var there = desk.IsWaiting(now) || Time.time < _answeredAt + StaySeconds;
-        if (BossNpc.Find() is { IsReady: true } boss)
+        if (!_duel.On && BossNpc.Find() is { IsReady: true } boss)
         {
             boss.Show(there);
             _crew.Escort(BossNpc.Meeting, boss.gameObject.transform.forward, there);
@@ -193,6 +207,35 @@ internal sealed class GangModule : IGameModule, IGangOutput
         if (_clients == null) _settled = Time.unscaledTime + 20f;
         _clients = clients;
         Announce(null);
+    }
+
+    /// <summary>The last mission: it begins with a word or with a blow.</summary>
+    private void Duel(GangDesk desk, int now)
+    {
+        if (BossNpc.Find() is not { IsReady: true } boss) return;
+        if (!_duel.On)
+        {
+            var health = boss.ToS1().Health.Health;
+            if (desk.DuelReady(now) && boss.ToS1().isVisible && health < _bossHealth) StartDuel(GameApi.PlayerNear(boss.Feet, FarAway));
+            _bossHealth = health;
+            return;
+        }
+        var (over, won) = _duel.Update(boss, _texts.Get("gang.duel.half"), GameApi.Rank);
+        if (!over) return;
+        _log.Msg($"Gang: the last fight is {(won ? "won" : "lost")}");
+        _bossHealth = 0f;
+        desk.DuelOver(now, won);
+        if (won) S1API.Leveling.LevelManager.AddXP(_config.Gang.PrizeXp);
+    }
+
+    private float _bossHealth;
+
+    private void StartDuel(Il2CppScheduleOne.PlayerScripts.Player? first)
+    {
+        if (_desk?.DuelReady(GameApi.Minute) != true || BossNpc.Find() is not { IsReady: true } boss || !boss.IsConscious) return;
+        boss.FillPockets(PocketMoney);
+        _duel.Start(boss, first, _config.Gang.BossHealth, GameApi.Rank);
+        _log.Msg("Gang: the last fight begins, " + _duel.Describe());
     }
 
     private float _settled;
@@ -347,12 +390,19 @@ internal sealed class GangModule : IGameModule, IGangOutput
         if (_met != boss.gameObject.Pointer)
         {
             _met = boss.gameObject.Pointer;
-            boss.Greet(_texts.Get("gang.hello"));
+            _hello = boss.Greet(_texts.Get("gang.hello"));
+            _lastHello = boss.Greet(_texts.Get("gang.duel.hello"));
             _yes = boss.AddChoice(_texts.Get("gang.yes"), () => Answer(true));
             _no = boss.AddChoice(_texts.Get("gang.no"), () => Answer(false));
-            if (_yes == null || _no == null) _log.Warning("Gang: the boss cannot talk");
+            _end = boss.AddChoice(_texts.Get("gang.duel.start"), Challenge);
+            if (_yes == null || _no == null || _end == null) _log.Warning("Gang: the boss cannot talk");
         }
+        var last = Now?.Standing == Standing.Showdown;
+        boss.Harden(!last && Now?.Standing != Standing.Beaten);
+        if (_hello != null) _hello.ShouldShow = !last;
+        if (_lastHello != null) _lastHello.ShouldShow = last;
         Listen(Now is { Waiting: true });
+        Journal();
         if (RivalNpc.Find() is not { IsReady: true } rival || _metRival == rival.gameObject.Pointer) return;
         _metRival = rival.gameObject.Pointer;
         rival.Greet(_texts.Get("gang.dealer.hello"));
@@ -360,8 +410,28 @@ internal sealed class GangModule : IGameModule, IGangOutput
 
     private void Listen(bool on)
     {
-        if (_yes != null) _yes.Enabled = on;
-        if (_no != null) _no.Enabled = on;
+        var last = Now?.Standing == Standing.Showdown;
+        if (_yes != null) _yes.Enabled = on && !last;
+        if (_no != null) _no.Enabled = on && !last;
+        if (_end != null) _end.Enabled = on && last && Now is { Duel: false };
+    }
+
+    private void Journal()
+    {
+        var news = Now;
+        // A guest who has not heard from the host yet knows nothing.
+        if (news == null) return;
+        var step = news.Standing != Standing.Showdown ? GangQuest.Step.None : news.Duel ? GangQuest.Step.Fight : GangQuest.Step.Go;
+        if (_quest.Show(step, news.Standing == Standing.Beaten, key => _texts.Get(key))) GameApi.Notify(_texts.Get("gang.over"));
+    }
+
+    private void Challenge()
+    {
+        if (!_running || Now is not { Waiting: true, Standing: Standing.Showdown, Duel: false }) return;
+        Listen(false);
+        BossNpc.Find()?.Dialogue.ShowWorldText(_texts.Get("gang.duel.reply"), 5f);
+        if (Guest) _session.Send(_session.HostId, MessageType.GangAsk, new GangAsk { Fights = true }.Encode());
+        else StartDuel(Il2CppScheduleOne.PlayerScripts.Player.Local);
     }
 
     private void Answer(bool pays)
@@ -385,7 +455,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
     {
         if (Now is not { } news) return;
         news.Before = before;
-        var text = $"{news.Standing} {news.Influence} {news.Waiting} {news.Tribute} {news.Dealer}";
+        var text = $"{news.Standing} {news.Influence} {news.Waiting} {news.Tribute} {news.Dealer} {news.Duel} {news.Prize}";
         if (text == _announced && before == null) return;
         _announced = text;
         if (_session.HasReadyPeers) _session.SendToAll(MessageType.Gang, news.Encode());
@@ -397,6 +467,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
         if (type == MessageType.GangAsk && _desk != null && GangAsk.TryDecode(payload, out var ask))
         {
             if (ask.Pays is { } pays) Answered(pays);
+            if (ask.Fights) StartDuel(GameApi.PlayerWithId(sender.ToString()));
             _session.Send(sender, MessageType.Gang, Now!.Encode());
         }
         else if (type == MessageType.Gang && Guest && sender == _session.HostId && GangNews.TryDecode(payload, out var news))
@@ -413,7 +484,13 @@ internal sealed class GangModule : IGameModule, IGangOutput
         boss.SendTextMessage(_texts.Get("gang." + textKey, args), canRefuse ? new[] { boss.Refusal(_texts.Get("gang.stop")) } : null);
     }
 
-    void IGangOutput.ClearReplies() => BossNpc.Find()?.ToS1().MSGConversation?.ClearResponses(true);
+    bool IGangOutput.LeavePrize(int dollars) => dollars <= 0 || TributeBox.TryPay(dollars);
+
+    void IGangOutput.ClearReplies()
+    {
+        // Before the first message there is nothing on the phone, and the game would fail.
+        if (BossNpc.Find()?.ToS1().MSGConversation is { uiCreated: true } talk) talk.ClearResponses(true);
+    }
 
     void IGangOutput.Weaker(int before, int now)
     {
@@ -425,7 +502,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
     public string Describe()
     {
         var s = GangSave.State;
-        return $"{s.Standing}, influence {s.Influence}, {s.Sold} units sold, meet by {s.MeetBy}, tribute {(s.Tribute is { } t ? $"{t.Units} {t.ProductId} by {t.Due}{(t.Late ? " late" : "")}" : $"from {s.NextTribute}")}, ambush from {s.NextAmbush}, theft from {s.NextTheft}, patrol from {s.NextPatrol}, dealer back {s.DealerBack} sells from {s.NextSale} buyer {_buyer?.Look.ClientId}, now {GameApi.Minute}; {_crew.Describe()}";
+        return $"{s.Standing}, influence {s.Influence}, {s.Sold} units sold, meet by {s.MeetBy}, tribute {(s.Tribute is { } t ? $"{t.Units} {t.ProductId} by {t.Due}{(t.Late ? " late" : "")}" : $"from {s.NextTribute}")}, ambush from {s.NextAmbush}, theft from {s.NextTheft}, patrol from {s.NextPatrol}, dealer back {s.DealerBack} sells from {s.NextSale} buyer {_buyer?.Look.ClientId}, now {GameApi.Minute}; {_crew.Describe()}; {_duel.Describe()}";
     }
 
     /// <summary>One step on: enough sales, then an ambush at once. Host only.</summary>

@@ -117,6 +117,15 @@ internal sealed class CornerMap
         if (_root == null) return;
         if (_root.activeSelf != on) _root.SetActive(on);
         if (!on) return;
+        // The game writes its hints in the same corner.
+        var top = Margin;
+        if (Singleton<HintDisplay>.InstanceExists && Singleton<HintDisplay>.Instance is { IsOpen: true } hint)
+        {
+            var parent = _root.transform.parent.Cast<RectTransform>();
+            var under = parent.InverseTransformPoint(hint.Container.TransformPoint(new Vector3(0f, hint.Container.rect.yMin, 0f)));
+            top = Mathf.Max(Margin, parent.rect.yMax - under.y + Margin);
+        }
+        _root.transform.Cast<RectTransform>().anchoredPosition = new Vector2(-Margin, -top);
 
         var wanted = SmallMap.Zooms[zoom - 1];
         _metres = _metres <= 0f ? wanted : Mathf.Lerp(_metres, wanted, 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime));

@@ -8,7 +8,11 @@ namespace GrossetoMod.Core.Gang;
 /// <param name="TributeDays">From one tribute to the next.</param>
 /// <param name="AmbushLeastHours">Between two ambushes.</param>
 /// <param name="AmbushMostHours">The same, when the gang is almost finished.</param>
-public sealed record GangRules(int Units = 60, int TributeLeast = 10, int TributeMost = 40, int TributeDays = 7, int AmbushLeastHours = 12, int AmbushMostHours = 48)
+/// <param name="BossHealth">Everybody else has 100.</param>
+/// <param name="Prize">Dollars that the boss leaves behind.</param>
+/// <param name="PrizeXp">For beating him.</param>
+public sealed record GangRules(int Units = 60, int TributeLeast = 10, int TributeMost = 40, int TributeDays = 7, int AmbushLeastHours = 12, int AmbushMostHours = 48,
+    int BossHealth = 300, int Prize = 5000, int PrizeXp = 500)
 {
     /// <summary>The game's own numbers, out of <see cref="GangState.Most"/>.</summary>
     public const int AmbushWon = 100, ClientWon = 75, DealerBeaten = 100;
@@ -19,6 +23,9 @@ public sealed record GangRules(int Units = 60, int TributeLeast = 10, int Tribut
     /// <summary>Hours before the men go round again: the next night if beaten, the same one if whoever they were after got away.</summary>
     public const int PatrolBeatenHours = 12, PatrolLostHours = 3;
     public const int DealerAwayDays = 2;
+
+    /// <summary>After a lost fight the boss is back the next night.</summary>
+    public const int DuelAgainHours = 12;
 
     /// <summary>Game minutes between two sales, and after one that came to nothing.</summary>
     public const int SaleLeast = 120, SaleMost = 300, SaleAgain = 45;
@@ -78,6 +85,10 @@ public interface IGangOutput
 
     /// <summary>The gang has lost ground.</summary>
     void Weaker(int before, int now);
+
+    /// <summary>Puts money in the box of the tribute.</summary>
+    /// <returns>False if it cannot be done now: it is asked again.</returns>
+    bool LeavePrize(int dollars);
 }
 
 /// <summary>What the gang decides. Host only.</summary>
@@ -101,7 +112,7 @@ public sealed class GangDesk
     public GangState State { get; }
 
     /// <summary>The boss is waiting, now.</summary>
-    public bool IsWaiting(int now) => State.Standing == Standing.Invited && now < State.MeetBy && GangPlan.IsMeetingTime(now);
+    public bool IsWaiting(int now) => GangPlan.IsMeetingTime(now) && (State.Standing == Standing.Invited && now < State.MeetBy || State.Standing == Standing.Showdown && now >= State.DuelFrom);
 
     public void Sold(int units) => State.Sold += Math.Max(0, units);
 
@@ -118,6 +129,7 @@ public sealed class GangDesk
             State.NextPatrol += off;
             State.DealerBack += off;
             State.NextSale += off;
+            State.DuelFrom += off;
             if (State.Tribute != null) State.Tribute.Due += off;
         }
         State.Seen = now;
@@ -144,6 +156,18 @@ public sealed class GangDesk
                     _output.Say("late", new object[] { tribute.Units, tribute.ProductName }, false);
                 }
                 break;
+            case Standing.War when State.Influence <= 0:
+                // Nothing left in the streets: only he remains. He writes by day, for the same night.
+                if (!Writes(now)) break;
+                State.Standing = Standing.Showdown;
+                State.DuelFrom = now;
+                _output.ClearReplies();
+                _output.Say("duel", Array.Empty<object>(), false);
+                break;
+            case Standing.Beaten when !State.Paid && Writes(now) && _output.LeavePrize(_rules.Prize):
+                State.Paid = State.PrizeThere = true;
+                _output.Say("farewell", Array.Empty<object>(), false);
+                break;
             case Standing.War when State.NextTheft == 0:
                 Stolen(now);
                 break;
@@ -157,7 +181,7 @@ public sealed class GangDesk
     /// <returns>Whether he was waiting for an answer.</returns>
     public bool Answer(int now, bool pays)
     {
-        if (!IsWaiting(now)) return false;
+        if (State.Standing != Standing.Invited || !IsWaiting(now)) return false;
         if (pays)
         {
             State.Standing = Standing.Truce;
@@ -166,6 +190,21 @@ public sealed class GangDesk
         }
         else Fight(now, null);
         return true;
+    }
+
+    /// <summary>The last fight can begin.</summary>
+    public bool DuelReady(int now) => State.Standing == Standing.Showdown && IsWaiting(now);
+
+    /// <summary>The last fight is over.</summary>
+    public void DuelOver(int now, bool won)
+    {
+        if (State.Standing != Standing.Showdown) return;
+        if (won) State.Standing = Standing.Beaten;
+        else
+        {
+            State.DuelFrom = now + GangRules.DuelAgainHours * 60;
+            _output.Say("duel.lost", Array.Empty<object>(), false);
+        }
     }
 
     /// <summary>The player no longer wants to pay.</summary>
