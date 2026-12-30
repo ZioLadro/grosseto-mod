@@ -1120,7 +1120,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] barba e colore dei capelli: visti nel menu, non comprati
 - [ ] co-op: `PROVA-COOP.md`, passo 56
 
-### 20.2 Pegni e carrozzeria (0.39.0), da approvare
+### 20.2 Pegni e carrozzeria (0.39.0), approvata il 30 dicembre 2026
 
 - `Core/Map/PaintShop.cs`: la tettoia fuori le mura, con banco, posto auto e neon accesi anche di giorno. `Core/Map/Stalls.cs`: il banco dei pegni in Strada Vinzaglio, alla porta dove le volanti passano ancora e lontano dalle imboscate.
 - `Game/PawnDesk.cs`: la schermata del gioco parla solo con Mick; finché serve Oreste, battute, voce, facce, nome e rabbia vanno a lui. La variabile di Mick non viene toccata.
