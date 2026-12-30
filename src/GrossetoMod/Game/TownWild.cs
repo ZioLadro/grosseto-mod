@@ -17,7 +17,9 @@ internal sealed class TownWild
     private const float PlantCell = 32f, FarPlantCell = 260f, GrassCell = 14f;
     /// <summary>Whole crowns up to here, simple ones further away.</summary>
     private const float CrownWithin = 60f, CrownMargin = 6f;
-    private const float PlantShadowWithin = 55f;
+    private const float PlantShadowWithin = 55f, PlantShadowMargin = 5f;
+    /// <summary>A low sun throws the shadow of a tree this far: closer trees count even behind the back.</summary>
+    private const float BehindShadowWithin = 40f;
     /// <summary>Hyland Point draws its grass up to 50 metres.</summary>
     private const float GrassWithin = 50f, ThickWithin = 16f;
     /// <summary>The most that one call takes.</summary>
@@ -33,7 +35,7 @@ internal sealed class TownWild
         public int Count { get; init; }
         public float Radius { get; init; }
         public bool Grass { get; init; }
-        public bool Simple;
+        public bool Simple, Shaded;
     }
 
     private readonly List<Batch> _batches = new();
@@ -101,11 +103,11 @@ internal sealed class TownWild
                 if (batch.Simple != (batch.Detail == Detail.Far)) continue;
             }
             // Behind the back: only what may still throw a shadow into the picture.
-            var shaded = !batch.Grass && distance < PlantShadowWithin;
+            var shaded = batch.Shaded = !batch.Grass && distance < PlantShadowWithin + (batch.Shaded ? PlantShadowMargin : 0f);
             var depth = Num.Dot(towards, ahead);
             var aside = MathF.Sqrt(MathF.Max(0f, towards.LengthSquared() - depth * depth));
             var seen = aside * cos - depth * sin < batch.Radius;
-            if (!seen && !(shaded && distance < 25f)) continue;
+            if (!seen && !(shaded && distance < BehindShadowWithin)) continue;
             var count = batch.Count;
             if (batch.Grass) count = (int)(count * (1f - 0.7f * Math.Clamp((distance - ThickWithin) / (GrassWithin - ThickWithin), 0f, 1f)));
             if (count == 0) continue;

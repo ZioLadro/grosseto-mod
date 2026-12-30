@@ -261,6 +261,9 @@ public sealed class Rampart
             mesh.Face(towards, Paint.OldBrick, true, Surface.Plain, Ground(d, Height), Ground(c, Height), Ground(c, rail), Ground(d, rail));
             mesh.Face(-towards, Paint.Shade(Paint.OldBrick, 0.94f), true, Surface.Plain, Ground(p, Height), Ground(q, Height), Ground(q, rail), Ground(p, rail));
             mesh.Face(Vector3.UnitY, Paint.WarmStone, true, Surface.Plain, Ground(d, rail), Ground(c, rail), Ground(q, rail), Ground(p, rail));
+            // Its two ends, which the rails along the gates do not always reach.
+            if (i == 0) mesh.Face(Ground(d - c), Paint.OldBrick, true, Surface.Plain, Ground(d, Height), Ground(p, Height), Ground(p, rail), Ground(d, rail));
+            if (i + 2 == s.OuterFoot.Count) mesh.Face(Ground(c - d), Paint.OldBrick, true, Surface.Plain, Ground(c, Height), Ground(q, Height), Ground(q, rail), Ground(c, rail));
             Vector2 low = out_ * 0.05f, wide = out_ * 0.2f;
             mesh.Face(towards - Vector3.UnitY, Paint.Shade(Paint.WarmStone, 0.9f), Ground(d + low, Height - 0.3f), Ground(c + low, Height - 0.3f), Ground(c + wide, Height - 0.15f), Ground(d + wide, Height - 0.15f));
             mesh.Face(towards + Vector3.UnitY * 0.3f, Paint.WarmStone, Ground(d + wide, Height - 0.15f), Ground(c + wide, Height - 0.15f), Ground(c, Height + 0.06f), Ground(d, Height + 0.06f));
@@ -284,7 +287,9 @@ public sealed class Rampart
         {
             var inner = end == 0 ? 0 : s.InnerFoot.Count - 1;
             Vector2 a = s.OuterFoot[end], b = s.InnerFoot[inner];
-            var towards = Ground(s.OuterFoot[end] - s.OuterFoot[inside]);
+            // Square to the cut and away from the wall: the last stretch may run askew to it.
+            var square = Vector2.Normalize(new Vector2((b - a).Y, (a - b).X));
+            var towards = Ground(Vector2.Dot(square, s.OuterFoot[end] - s.OuterFoot[inside] + s.InnerFoot[inner] - s.InnerFoot[end == 0 ? 1 : inner - 1]) < 0f ? -square : square);
             mesh.Face(towards, Paint.OldDarkBrick, true, Surface.Plain, Ground(a), Ground(b), Ground(s.InnerTop[inner], Height), Ground(s.OuterTop[end], Height));
             Vector2 from = s.OuterTop[end], to = s.InnerTop[inner];
             var deep = (to - from).Length();
@@ -367,8 +372,9 @@ public sealed class Rampart
         for (var x = 0.04f; x < wall.Width - 0.3f;)
         {
             var next = Math.Min(wall.Width - 0.04f, x + 0.4f + (float)random.NextDouble() * 0.45f);
-            var middle = new Vector2((x + next) / 2f - center, Math.Max(0f, y + 0.36f - springing));
-            if (middle.Length() > opening / 2f + 0.3f || y > springing + opening / 2f) wall.Rect(x, y, next - 0.03f, y + 0.35f, 0.02f, Paint.Grain(Paint.WarmStone, random));
+            // The corner closest to the arch: no block may stand out into the opening.
+            var middle = new Vector2(Math.Clamp(center, x, next) - center, Math.Max(0f, y - springing));
+            if (middle.Length() > opening / 2f + 0.02f || y > springing + opening / 2f) wall.Rect(x, y, next - 0.03f, y + 0.35f, 0.02f, Paint.Grain(Paint.WarmStone, random));
             x = next;
         }
     }

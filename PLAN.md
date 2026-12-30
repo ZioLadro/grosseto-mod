@@ -814,5 +814,19 @@ Difetti corretti durante le prove: assumere in una nostra proprietà chiudeva la
 Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] insegne di giorno in Corso Carducci, Via San Martino e Piazza Dante; neon e box luminosi di sera; banco del Rigattiere
 - [x] 67 luoghi su 67 raggiungibili a piedi
-- [ ] fluidità: il portatile era a batteria, bloccato a 30 fotogrammi al secondo con e senza la città
+- [x] fluidità (misurata con la 0.27.1): in Corso Carducci 14-15 ms a fotogramma con la città, 12 ms senza
 - [ ] co-op
+
+## 15. Muri mancanti e sfarfallii, richiesta del 30 dicembre 2026 (0.27.1)
+
+Cercati con due programmi sulla geometria di tutta la città: uno guarda da circa 1.700 punti e segnala dove si vede il retro di una faccia (cioè un muro che manca), l'altro trova colori diversi alla stessa profondità. Poi confermati in gioco.
+
+- **Muri mancanti**: un tratto esterno delle mura presso la Fortezza (nella mappa la linea girava due volte attorno al bastione, `Outline.Untied`); la testata delle mura a Porta Nuova; il lato interno dei parapetti sopra le porte e della cinta della Fortezza (`Facade.Slab`); gli spigoli dei parapetti; una falda di tetto che usciva dalle altre.
+- **Superfici alla stessa profondità**: da circa 2.800 a circa 20 metri quadri, in pezzi minuscoli o nascosti. Zoccolo contro vetrine e saracinesche, sentieri contro asfalto, gronde di case vicine.
+- **Ombre e luci**: le ombre vicine si spengono un po' più lontano di dove si accendono; quelle degli alberi alle spalle arrivano a 40 metri; i lampioni sfumano invece di accendersi di colpo; le lampade delle proprietà attraversavano i muri e sono accese solo se si è dentro o la porta è aperta.
+- **Capannone**: i pilastri stanno tra le finestre, non davanti.
+
+`GlitchTests.cs` ripete le due ricerche a ogni prova. Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] mura da fuori e da sopra, tre porte, Bastione della Rimembranza, Corso Carducci a piedi, capannone e officina, giorno e notte
+- [x] 67 luoghi su 67 raggiungibili a piedi
+- Resta: a porta aperta la lampada di una proprietà può ancora schiarire il davanzale da fuori (il gioco non dà ombre a queste lampade)

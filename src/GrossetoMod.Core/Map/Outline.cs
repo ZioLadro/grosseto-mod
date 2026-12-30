@@ -29,6 +29,23 @@ public static class Outline
         return new Vector2(along.Y, -along.X);
     }
 
+    /// <summary>Where a mapped line walks twice around the same loop, keeps only the way in and the way out: the loop would turn walls inside out.</summary>
+    public static List<Vector2> Untied(IReadOnlyList<Vector2> outline)
+    {
+        var p = outline.ToList();
+        bool Same(int a, int b) => b < p.Count && Vector2.Distance(p[a], p[b]) < 0.05f;
+        for (var i = 0; i < p.Count; i++)
+        for (var j = i + 3; j < p.Count; j++)
+        {
+            var steps = 0;
+            while (i + steps < j && Same(i + steps, j + steps)) steps++;
+            if (i + steps < j) continue;
+            p.RemoveRange(i + 1, j + steps - 2 - i);
+            break;
+        }
+        return p;
+    }
+
     /// <summary>Drops corners that are nearly on a line or on top of each other.</summary>
     public static List<Vector2> Clean(IEnumerable<Vector2> outline, float tolerance = 0.02f)
     {
@@ -84,6 +101,18 @@ public static class Outline
         for (var i = 0; i < p.Count; i++)
             if (Vector2.Dot(p[(i + 1) % p.Count] - p[i], result[(i + 1) % p.Count] - result[i]) <= 0f) return null;
         return result;
+    }
+
+    /// <summary>Whether two edges of an outline cut each other: such a shape cannot be filled.</summary>
+    public static bool IsTangled(IReadOnlyList<Vector2> p)
+    {
+        for (var i = 0; i < p.Count; i++)
+        for (var j = i + 2; j < p.Count; j++)
+        {
+            Vector2 a = p[i], b = p[(i + 1) % p.Count], c = p[j], d = p[(j + 1) % p.Count];
+            if (Cross(b - a, c - a) * Cross(b - a, d - a) < -1e-6f && Cross(d - c, a - c) * Cross(d - c, b - c) < -1e-6f) return true;
+        }
+        return false;
     }
 
     /// <summary>Cuts an outline into triangles (ear clipping).</summary>

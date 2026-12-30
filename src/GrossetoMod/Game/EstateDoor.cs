@@ -9,6 +9,7 @@ internal sealed class EstateDoor
 {
     private const float Thickness = 0.06f, OpenDegrees = -100f, DegreesPerSecond = 260f, GateSpeed = 0.9f;
     private const float LampsWithin = 6f;
+    private const float LampPower = 2.2f, LampSpeed = 3f;
     /// <summary>What is still seen of a gate that is rolled up.</summary>
     private const float Rolled = 0.05f;
 
@@ -21,7 +22,8 @@ internal sealed class EstateDoor
     private readonly List<Light> _lamps = new();
     private readonly List<Material> _materials = new();
     private readonly Vector3 _middle;
-    private float _angle;
+    private Bounds _inside;
+    private float _angle, _power;
     private string _text = "";
 
     public EstateDoor(IEstate plan, Action onUsed)
@@ -104,12 +106,12 @@ internal sealed class EstateDoor
             lamp.type = LightType.Point;
             lamp.color = new Color(1f, 0.86f, 0.66f);
             lamp.range = plan.LampRange;
-            lamp.intensity = 2.2f;
             lamp.shadows = LightShadows.None;
             lamp.enabled = false;
             _lamps.Add(lamp);
         }
         _middle = TownWorld.ToWorld(plan.Middle);
+        _inside.SetMinMax(new Vector3(plan.Left, -1f, 0f), new Vector3(plan.Right, plan.Height + 0.5f, plan.Depth));
         _lampsWithin = LampsWithin + Mathf.Max(plan.Right - plan.Left, plan.Depth);
     }
 
@@ -138,9 +140,15 @@ internal sealed class EstateDoor
         }
         // Nobody gets pushed through a wall by the moving leaf.
         if (_leaf.isTrigger != moving) _leaf.isTrigger = moving;
-        var near = (player - _middle).sqrMagnitude < _lampsWithin * _lampsWithin;
+        // The lamps have no shadows and would shine on the street through the walls: they are only lit for whoever can look in.
+        var near = (player - _middle).sqrMagnitude < _lampsWithin * _lampsWithin && (_angle > 0f || _inside.Contains(_root.transform.InverseTransformPoint(player)));
+        _power = Mathf.MoveTowards(_power, near ? LampPower : 0f, LampPower * LampSpeed * Time.deltaTime);
         foreach (var lamp in _lamps)
-            if (lamp.enabled != near) lamp.enabled = near;
+        {
+            var on = _power > 0f;
+            if (lamp.enabled != on) lamp.enabled = on;
+            if (on && lamp.intensity != _power) lamp.intensity = _power;
+        }
     }
 
     public void Discard()

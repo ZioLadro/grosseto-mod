@@ -180,9 +180,12 @@ public sealed class Shed : IEstate
         {
             var wall = Facade.Over(mesh, _outline, i);
             var bays = Math.Max(1, (int)MathF.Round(wall.Width / 3.4f));
-            for (var k = 0; k <= bays; k++)
+            // On the street the windows come first: a pillar stands halfway between two of them.
+            var pillars = i > 0 ? Enumerable.Range(0, bays + 1).Select(k => wall.Width * k / bays)
+                : _kind.Windows.Zip(_kind.Windows.Skip(1), (a, b) => (a + b) / 2f).Prepend(0f).Append(wall.Width);
+            foreach (var at in pillars)
             {
-                var x = Math.Clamp(wall.Width * k / bays, 0.2f, wall.Width - 0.2f);
+                var x = Math.Clamp(at, 0.2f, wall.Width - 0.2f);
                 if (i == 0 && Math.Abs(x - Door.X) < Door.Y / 2f + 0.5f) continue;
                 wall.Slab(x - 0.2f, 0f, x + 0.2f, top, 0.12f, Paint.Shade(_kind.Wall, 0.88f));
             }

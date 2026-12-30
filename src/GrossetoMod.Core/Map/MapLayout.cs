@@ -56,7 +56,7 @@ public sealed class MapLayout
         foreach (var point in root.GetProperty("points").EnumerateArray())
             layout.Points[point.GetProperty("name").GetString()!] = Point(point.GetProperty("at"));
         var walls = root.GetProperty("walls");
-        layout.OuterWall.AddRange(Outline.Clean(Points(walls.GetProperty("outer")), 0.25f * scale));
+        layout.OuterWall.AddRange(Outline.Untied(Outline.Clean(Points(walls.GetProperty("outer")), 0.25f * scale)));
         layout.InnerWall.AddRange(Outline.Clean(Points(walls.GetProperty("inner")), 0.8f * scale));
         layout.Gates.AddRange(walls.GetProperty("gates").EnumerateArray().Select(e => new Gate(
             e.GetProperty("name").GetString()!, Point(e.GetProperty("from")), Point(e.GetProperty("to")), e.TryGetProperty("gap", out var gap) ? gap.GetSingle() * scale : 0f)));

@@ -130,6 +130,8 @@ public static class TownHouse
         {
             var inset = depth;
             ridge = Outline.Moved(outline, i => free(i) ? -inset : 0f);
+            // A flat top that crosses itself would stick out of the slopes.
+            if (ridge != null && Outline.IsTangled(ridge)) ridge = null;
         }
         ridge ??= outline.ToList();
         const float thick = 0.14f;
@@ -139,7 +141,7 @@ public static class TownHouse
         for (var i = 0; i < outline.Count; i++)
         {
             var next = (i + 1) % outline.Count;
-            var towards = free(i) ? Vector3.UnitY : Shapes.Ground(Outline.OutOf(outline, i));
+            var towards = (free(i) ? Vector3.UnitY : Vector3.Zero) + Shapes.Ground(Outline.OutOf(outline, i));
             Vector3 a = Shapes.Ground(eaves[i], y + thick), b = Shapes.Ground(eaves[next], y + thick), c = Shapes.Ground(ridge[next], top), d = Shapes.Ground(ridge[i], top);
             mesh.Face(towards, free(i) ? tiles : underside, a, b, c);
             mesh.Face(towards, free(i) ? tiles : underside, a, c, d);
@@ -351,7 +353,9 @@ public static class TownHouse
         {
             for (var i = 0; i < outline.Count; i++)
                 if (style.Fine && sides[i] is not Side.Blind && Facade.Over(mesh, outline, i) is var eaves) mesh.At(Detail.Near, () => eaves.Brackets(style.Height - 0.14f, 0.14f, 0.35f, 0.5f, Paint.Shade(Paint.Beam, 0.9f)));
-            TiledRoof(mesh, outline, style.Height, style.Roof, Paint.Shade(style.Wall, 0.8f), i => sides[i] != Side.Blind);
+            // The eaves of neighbours overlap at the corners: a few millimetres apart they do not flicker.
+            var apart = (int)(MathF.Abs(outline[0].X) * 10f + MathF.Abs(outline[0].Y) * 53f) % 17 * 0.002f;
+            TiledRoof(mesh, outline, style.Height + apart, style.Roof, Paint.Shade(style.Wall, 0.8f), i => sides[i] != Side.Blind);
             return;
         }
         Cap(mesh, outline, style.Height, style.Roof, true);

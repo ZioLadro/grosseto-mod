@@ -24,6 +24,10 @@ internal sealed class TownWorld
     private const float DetailWithin = 30f;
     /// <summary>The shadow of a window sill is only worth its price from close by.</summary>
     private const float DetailShadowWithin = 9f;
+    /// <summary>Shadows go a little later than they come: on the border they would flicker.</summary>
+    private const float ShadowMargin = 4f;
+    /// <summary>Lamps fade in over the last metres.</summary>
+    private const float LightFade = 12f, LightPower = 1.7f;
     /// <summary>Walking back and forth on the line must not switch things all the time.</summary>
     private const float DetailMargin = 5f;
     private const int MostLights = 14;
@@ -174,7 +178,7 @@ internal sealed class TownWorld
             // Distance from the nearest point of the square.
             float x = Mathf.Max(0f, Mathf.Abs(player.x - (cell.X + 0.5f) * PieceSize) - PieceSize / 2f), z = Mathf.Max(0f, Mathf.Abs(player.z - (cell.Z + 0.5f) * PieceSize) - PieceSize / 2f);
             var distance = x * x + z * z;
-            var shaded = distance < Square(DetailShadowWithin);
+            var shaded = distance < Square(DetailShadowWithin + (cell.Shaded == true ? ShadowMargin : 0f));
             if (cell.Shaded != shaded)
             {
                 cell.Shaded = shaded;
@@ -190,17 +194,24 @@ internal sealed class TownWorld
         foreach (var thing in _props)
         {
             var away = (thing.At - player).sqrMagnitude;
-            bool on = _shown && away < Square(PropsWithin) && (thing.Car is not { } car || TownCars.Find(car) == null), shaded = away < Square(PropShadowWithin);
+            bool on = _shown && away < Square(PropsWithin) && (thing.Car is not { } car || TownCars.Find(car) == null), shaded = away < Square(PropShadowWithin + (thing.Shaded == true ? ShadowMargin : 0f));
             if (thing.On != on) thing.Holder.SetActive(on);
             if (thing.Shaded != shaded)
                 foreach (var part in thing.Parts) part.shadowCastingMode = shaded ? ShadowCastingMode.On : ShadowCastingMode.Off;
             (thing.On, thing.Shaded) = (on, shaded);
         }
         var lit = 0;
-        foreach (var (light, at) in _lights.OrderBy(l => (l.at - player).sqrMagnitude))
+        var near = _lights.Select(l => (l.light, Away: (l.at - player).magnitude)).OrderBy(l => l.Away).ToList();
+        // Where there are too many, the first one left out marks the edge: whoever crosses it is already dark.
+        var edge = near.Count > MostLights ? MathF.Min(LightWithin, near[MostLights].Away) : LightWithin;
+        foreach (var (light, away) in near)
         {
-            var on = _shown && _night == true && lit < MostLights && (at - player).sqrMagnitude < Square(LightWithin);
-            if (on) lit++;
+            var on = _shown && _night == true && lit < MostLights && away < edge;
+            if (on)
+            {
+                lit++;
+                light.intensity = LightPower * MathF.Min(1f, (edge - away) / LightFade);
+            }
             if (light.enabled != on) light.enabled = on;
         }
     }
@@ -386,7 +397,7 @@ internal sealed class TownWorld
             light.type = LightType.Point;
             light.color = new Color(1f, 0.78f, 0.5f);
             light.range = LightRange;
-            light.intensity = 1.7f;
+            light.intensity = LightPower;
             light.shadows = LightShadows.None;
             light.enabled = false;
             _lights.Add((light, holder.transform.localPosition));

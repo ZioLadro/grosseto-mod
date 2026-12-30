@@ -6,7 +6,7 @@ namespace GrossetoMod.Core.Map;
 /// <summary>What lies on the ground: streets, paths, squares and gardens, in thin layers from the lowest to the highest.</summary>
 public static class Streets
 {
-    private const float Green = 0.006f, Curb = 0.012f, Lane = 0.018f, Square = 0.024f;
+    private const float Green = 0.006f, Curb = 0.012f, Path = 0.015f, Lane = 0.018f, Square = 0.024f;
 
     public static void Build(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots)
     {
@@ -21,8 +21,8 @@ public static class Streets
         {
             if (street.Foot)
             {
-                Strip(mesh, street.Line, Math.Max(1.5f, street.Width), Lane, Paint.Gravel, p => !InTown(p) && !rampart.Covers(p), -0.05f);
-                Strip(mesh, street.Line, Math.Max(1.5f, street.Width), Curb, Paint.Gravel, rampart.IsOnTop, Rampart.Height);
+                Strip(mesh, street.Line, Math.Max(1.5f, street.Width), Path, Paint.Gravel, p => !InTown(p) && !rampart.Covers(p), -0.05f);
+                Strip(mesh, street.Line, Math.Max(1.5f, street.Width), Curb, Paint.Gravel, rampart.IsOnTop, Rampart.Height, true);
                 Strip(mesh, street.Line, Math.Max(1.5f, street.Width), Curb, Paint.PaleStrip, p => InTown(p) && !rampart.Covers(p), 0f);
                 continue;
             }
@@ -47,7 +47,7 @@ public static class Streets
     }).MinBy(q => Vector2.DistanceSquared(q, p));
 
     /// <summary>A ribbon on the ground, only where it is wanted.</summary>
-    private static void Strip(MapMesh mesh, IReadOnlyList<Vector2> line, float width, float y, uint color, Func<Vector2, bool> wanted, float ground)
+    private static void Strip(MapMesh mesh, IReadOnlyList<Vector2> line, float width, float y, uint color, Func<Vector2, bool> wanted, float ground, bool within = false)
     {
         var points = new List<Vector2>();
         for (var i = 0; i + 1 < line.Count; i++)
@@ -57,6 +57,19 @@ public static class Streets
         }
         points.Add(line[^1]);
         points = points.Where((p, i) => i == 0 || Vector2.Distance(p, points[i - 1]) > 0.02f).ToList();
+        if (within)
+            for (var i = points.Count - 2; i >= 0; i--)
+            {
+                var (from, to, first) = (points[i], points[i + 1], wanted(points[i]));
+                if (first == wanted(to)) continue;
+                // End exactly at the edge, not half a step past it.
+                for (var k = 0; k < 10; k++)
+                {
+                    var half = (from + to) / 2f;
+                    if (wanted(half) == first) from = half; else to = half;
+                }
+                points.Insert(i + 1, first ? from : to);
+            }
         if (points.Count < 2) return;
         // Two edges with the same corners as the line: ends cut square.
         Vector2 End(int a, int b)
@@ -66,13 +79,18 @@ public static class Streets
         }
         var right = Rampart.Slide(points, width / 2f, End(0, 1), End(points.Count - 2, points.Count - 1));
         var left = Rampart.Slide(points, -width / 2f, End(0, 1), End(points.Count - 2, points.Count - 1));
+        // On the walls a path may not stick out over the edge.
+        if (within)
+            for (var i = 0; i < points.Count; i++)
+                foreach (var edge in new[] { right, left })
+                    for (var k = 0; k < 10 && !wanted(edge[i]); k++) edge[i] = Vector2.Lerp(edge[i], points[i], 0.2f);
         // A run of wanted pieces on a straight line becomes one face.
         for (var i = 0; i + 1 < points.Count;)
         {
             if (!wanted((points[i] + points[i + 1]) / 2f)) { i++; continue; }
             var last = i + 1;
             var direction = Vector2.Normalize(points[last] - points[i]);
-            while (last + 1 < points.Count && Vector2.Dot(Vector2.Normalize(points[last + 1] - points[last]), direction) > 0.9999f && wanted((points[last] + points[last + 1]) / 2f)) last++;
+            while (last + 1 < points.Count && Vector2.Dot(Vector2.Normalize(points[last + 1] - points[last]), direction) > 0.9999f && !within && wanted((points[last] + points[last + 1]) / 2f)) last++;
             Vector3 a = Ground(right[i], ground + y), b = Ground(right[last], ground + y), c = Ground(left[last], ground + y), d = Ground(left[i], ground + y);
             mesh.Face(Vector3.UnitY, color, a, b, c);
             mesh.Face(Vector3.UnitY, color, a, c, d);

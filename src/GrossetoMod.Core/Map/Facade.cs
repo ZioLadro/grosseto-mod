@@ -29,7 +29,7 @@ public sealed class Facade
     public float Width { get; }
 
     public void Slab(float x0, float y0, float x1, float y1, float thick, uint color, bool solid = false, float from = 0f) =>
-        Mesh.Box(Frame, x0, y0, from, x1, y1, from + thick, color, solid, from > 0f);
+        Mesh.Box(Frame, x0, y0, from, x1, y1, from + thick, color, solid, from != 0f);
 
     public void Rect(float x0, float y0, float x1, float y1, float z, uint color, Surface surface = Surface.Plain) =>
         Mesh.Face(Frame.Out, color, false, surface, Frame.At(x0, y0, z), Frame.At(x1, y0, z), Frame.At(x1, y1, z), Frame.At(x0, y1, z));
