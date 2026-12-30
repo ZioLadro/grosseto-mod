@@ -10,7 +10,8 @@ namespace GrossetoMod.Core.Graffiti;
 /// <param name="Middle">On the face of the wall, in the town.</param>
 /// <param name="Degrees">Where the wall looks.</param>
 /// <param name="Width">In the points of the game, 150 for each metre.</param>
-public sealed record PaintWall(string Key, int Number, Vector3 Middle, float Degrees, int Width, int Height)
+/// <param name="Street">How people call the place: a proper name, the same in every language.</param>
+public sealed record PaintWall(string Key, int Number, Vector3 Middle, float Degrees, int Width, int Height, string Street)
 {
     public const float PointSize = 1f / 150f;
 
@@ -32,21 +33,21 @@ public static class PaintWalls
 
     public static readonly IReadOnlyList<PaintWall> All = new PaintWall[]
     {
-        new("andrea", 0, new(-9.09f, 1.5f, 123.87f), -106.3f, 270, 270),
-        new("carducci", 1, new(-49.33f, 1.5f, 176f), 172.3f, 360, 240),
-        new("capannone", 2, new(-106.75f, 1.5f, 129.4f), 0f, 360, 240),
-        new("fuligni", 3, new(-108.5f, 1.5f, 108.2f), -90f, 270, 270),
-        new("sale", 4, new(31.41f, 1.65f, -65.59f), -35.2f, 450, 300),
-        new("saffi", 5, new(147.03f, 1.5f, 53.34f), 143.2f, 270, 270),
-        new("galilei", 6, new(30.4f, 1.5f, 3.75f), -108.8f, 270, 270),
-        new("goldoni", 7, new(-33.26f, 1.5f, 90.63f), 149.1f, 270, 270),
-        new("mazzini", 8, new(-53.28f, 1.65f, -8.51f), -132.7f, 450, 300),
-        new("popolo", 9, new(-1.32f, 1.65f, 212.65f), -100.2f, 450, 300),
-        new("mura_sud", 10, new(75.05f, 1.65f, -38.95f), -32.1f, 450, 300),
-        new("mura_est", 11, new(140.16f, 1.65f, 14.84f), -45.6f, 450, 300),
-        new("mura_ovest", 12, new(-107.63f, 1.65f, 16.56f), 31f, 450, 300),
-        new("amiata", 13, new(157.55f, 1.65f, 92.56f), -30.5f, 450, 300),
-        new("mura_nord", 14, new(84.39f, 1.65f, 179.18f), -146.7f, 450, 300),
+        new("andrea", 0, new(-9.09f, 1.5f, 123.87f), -106.3f, 270, 270, "Monumento ad Andrea da Grosseto"),
+        new("carducci", 1, new(-49.33f, 1.5f, 176f), 172.3f, 360, 240, "Corso Carducci"),
+        new("capannone", 2, new(-106.75f, 1.5f, 129.4f), 0f, 360, 240, "Piazza Nello Tognetti"),
+        new("fuligni", 3, new(-108.5f, 1.5f, 108.2f), -90f, 270, 270, "Passo Jago Fuligni"),
+        new("sale", 4, new(31.41f, 1.65f, -65.59f), -35.2f, 450, 300, "Piazza del Sale"),
+        new("saffi", 5, new(147.03f, 1.5f, 53.34f), 143.2f, 270, 270, "Via Aurelio Saffi"),
+        new("galilei", 6, new(30.4f, 1.5f, 3.75f), -108.8f, 270, 270, "Via Galilei"),
+        new("goldoni", 7, new(-33.26f, 1.5f, 90.63f), 149.1f, 270, 270, "Via Goldoni"),
+        new("mazzini", 8, new(-53.28f, 1.65f, -8.51f), -132.7f, 450, 300, "Via Mazzini"),
+        new("popolo", 9, new(-1.32f, 1.65f, 212.65f), -100.2f, 450, 300, "Piazza del Popolo"),
+        new("mura_sud", 10, new(75.05f, 1.65f, -38.95f), -32.1f, 450, 300, "Via Aurelio Saffi"),
+        new("mura_est", 11, new(140.16f, 1.65f, 14.84f), -45.6f, 450, 300, "Via Aurelio Saffi"),
+        new("mura_ovest", 12, new(-107.63f, 1.65f, 16.56f), 31f, 450, 300, "Via del Mulino a Vento"),
+        new("amiata", 13, new(157.55f, 1.65f, 92.56f), -30.5f, 450, 300, "Via Amiata"),
+        new("mura_nord", 14, new(84.39f, 1.65f, 179.18f), -146.7f, 450, 300, "Via Aurelio Saffi"),
     };
 
     public static PaintWall? Find(string? guid) => All.FirstOrDefault(w => string.Equals(w.Guid, guid, StringComparison.OrdinalIgnoreCase));

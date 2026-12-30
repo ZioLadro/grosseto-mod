@@ -344,7 +344,7 @@ internal sealed class CornerMap
             if (model != null && model.IconContainer != null) spots.Add((at, Color.white, 0f, false, model));
         if (Modules.SupplierModule.Box is { } box) spots.Add((box, Mark, 11f, false, null));
         foreach (var (at, _) in Modules.GangModule.Marks) spots.Add((at, Enemy, 12f, true, null));
-        foreach (var at in Modules.GraffitiModule.Marks(true)) spots.Add((at, Paint, 10f, false, null));
+        foreach (var (at, gang) in Modules.GraffitiModule.Marks(true)) spots.Add((at, gang ? Enemy : Paint, 10f, false, null));
         // Deals agreed, goods to collect: everything that the game sends the player to.
         var quests = Quest.ActiveQuests;
         for (var i = 0; quests != null && i < quests.Count; i++)

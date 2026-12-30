@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.35.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.36.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -34,6 +34,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
     - **Furti**: ogni 12-48 ore di gioco possono svuotare una cassetta di Grosseto in cui la merce è ferma da almeno sei ore, se non c'è nessuno vicino, oppure derubare Dude. Non toccano la cassetta del tributo né i nascondigli di Hyland Point.
   - **La notte di Show Bib**: quando la banda non ha più influenza il capo ti aspetta sul Cassero Senese, dalle 21:00 alle 3:00. La missione compare nel diario e sulle mappe. Comincia parlandogli o colpendolo: ha il triplo della vita di chiunque, due uomini ai lati e ne chiama altri tre quando è a metà. Vai armato. Se ti allontani troppo o vieni battuto, riprovi la notte dopo; in giocatore singolo, se muori, il gioco ricarica l'ultimo salvataggio. Quando lo batti la banda sparisce per sempre: guadagni 500 XP, quello che ha in tasca, $5.000 nella cassetta SHOW BIB e i suoi due gatti.
 - **Graffiti.** Quindici muri del centro si possono dipingere con la bomboletta del gioco: vicoli, retri di case, piedi delle mura; niente chiese né monumenti. Il primo disegno su ogni muro vale 50 XP. Con una bomboletta in mano i muri liberi compaiono sulla minimappa; basta averla con te per vederli sulla mappa del telefono ("Muro libero"). Per ridipingere un muro prima si pulisce, con il prodotto apposito. Se un agente ti vede è vandalismo, come a Hyland Point. Dal secondo muro dipinto tra le 20:00 e le 4:00 una pattuglia passa proprio di lì, fino alle 4:00.
+- **Scritte dei Maremmani.** Durante la guerra, ogni 24-48 ore di gioco, uno di loro va a scrivere su un muro libero, cominciando tra le 21:00 e l'1:00: «SB», un cinghiale o «MAREMMA». Ci mette due o tre ore, poi Show Bib ti dice dove. Se lo colpisci prima che finisca: 50 XP e 50 di influenza in meno. Chi abita entro 60 metri da una scritta ordina meno: ogni scritta toglie circa 15 giorni su 100, al massimo 45. Pulirla dà 25 XP e toglie 25 di influenza; dipingerci sopra (almeno due metri di vernice, senza pulire prima) toglie 50 di influenza e vale come primo disegno sul muro. Con la bomboletta o il prodotto le scritte sono segnate sulle mappe. Battuto Show Bib non scrivono più; pulire quel che resta dà solo gli XP.
 - **Gatti.** Sono il premio dell'ultima missione (con la banda disattivata ci sono da subito; quelli già adottati restano tuoi). Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Mercato Coperto) con del cibo (Gas-Mart o Mercato Coperto): un gatto senza cibo per un giorno si indebolisce e poi scappa. Non muore mai: ti aspetta dove è stato visto finché non lo ritrovi. **Finché almeno un gatto è in casa, in una proprietà tua, ogni vendita vale il 15% in più**: ai clienti, tramite i dealer, ai gruppi di visitatori e al banco dei pegni, a Grosseto e a Hyland Point. Con due gatti il bonus non raddoppia, e un gatto che ti segue in giro non conta.
 - **Video poker.** Compra il portatile in ferramenta o dal Rigattiere, posalo e premi E.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. Le insegne portano 192 nomi di negozi veri di Grosseto, presi da OpenStreetMap e da elenchi pubblici, ognuna con un carattere e uno stile suo; quelle luminose di sera si accendono. Qualche attività può essersi trasferita o aver chiuso.
@@ -114,6 +115,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `GangTributeLeast`, `GangTributeMost`, `GangTributeDays` | 10, 40, 7 | dosi del tributo al grado più basso e al più alto, e giorni tra due tributi |
 | `GangAmbushLeastHours`, `GangAmbushMostHours` | 12, 48 | ore di gioco tra due imboscate, e tra due furti |
 | `GangBossHealth`, `GangBossPrize`, `GangBossXp` | 300, 5000, 500 | vita di Show Bib nell'ultima missione, dollari ed esperienza per averlo battuto |
+| `GangWritingLeastHours`, `GangWritingMostHours` | 24, 48 | in guerra, ore di gioco tra due scritte sui muri: da un minimo a un massimo |
 | `MinimapKey` | `N` | tasto della minimappa |
 | `MinimapZoom`, `MinimapSize` | 1, 280 | ingrandimento (1 vicino, 2 medio, 3 largo, 0 spenta) e lato, da 160 a 480 su uno schermo alto 1080 |
 | `MinimapTurns` | `true` | la minimappa gira con te; con `false` il nord resta in alto |
@@ -141,7 +143,8 @@ Dalla 0.21.0 la pressa automatica non si vende più in ferramenta, ma al Sottoba
 ## Limiti conosciuti
 
 - I muri di Grosseto non contano per l'obiettivo di Steam sui graffiti, e i Benzies non ci scrivono.
-- Con `EnableGraffiti` spento i disegni fatti restano, ma i muri non si toccano. La bomboletta sparisce dal Rigattiere dal caricamento successivo.
+- Con `EnableGraffiti` spento i disegni fatti restano, ma i muri non si toccano. La bomboletta sparisce dal Rigattiere dal caricamento successivo. I Maremmani non scrivono.
+- I Maremmani non toccano i muri già dipinti: se i quindici muri sono tutti pieni non scrivono.
 - Uno spacciatore di Hyland Point non può raggiungere Grosseto, quindi i clienti di Grosseto non compaiono nel suo elenco. Li serve solo Dude.
 - Se Dude ha tre consegne nella stessa fascia oraria, o se dormi durante una consegna notturna, può perderne una.
 - La finestra di consegna del gioco mostra il nome del cliente anche quando non si è ancora presentato.

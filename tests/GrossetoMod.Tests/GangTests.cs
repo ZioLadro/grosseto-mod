@@ -196,12 +196,32 @@ public static class GangTests
         Check.True(!desk.TheftReady(At(500, 22)) && !desk.PatrolOut(At(500, 22)) && desk.DealerAt(At(500, 22)) == null, "a beaten gang goes on");
     }
 
+    public static void OneOfThemWritesOnTheWallsAtNight()
+    {
+        var (desk, _) = Truce();
+        Check.True(!desk.WritingReady(At(50, 22)), "in the truce");
+        desk.Break(At(6, 12));
+        Check.True(!desk.WritingReady(At(7, 0)) && desk.WritingReady(At(8, 22)) && desk.WritingReady(At(9, 0)), "not within two days");
+        Check.True(!desk.WritingReady(At(9, 1)) && !desk.WritingReady(At(9, 20)), "wrong hours");
+        desk.Wrote(At(8, 22));
+        Check.True(!desk.WritingReady(At(9, 21)) && desk.WritingReady(At(10, 22)), "the next one");
+        desk.WriterStopped();
+        desk.WritingGone(true);
+        desk.WritingGone(false);
+        Check.Equal(875, desk.State.Influence);
+        desk.State.Standing = Standing.Beaten;
+        desk.WritingGone(true);
+        Check.True(desk.State.Influence == 875 && !desk.WritingReady(At(50, 22)), "after the end");
+    }
+
     public static void AnOldWarGetsItsThievesLater()
     {
         var (desk, _) = Open(new GangState { Standing = Standing.War });
         Check.True(!desk.TheftReady(At(5, 12)), "at once");
         desk.Update(At(5, 12), 0);
         Check.True(!desk.TheftReady(At(5, 23)) && desk.TheftReady(At(6, 12)), "never");
+        desk.Update(At(5, 13), 0);
+        Check.True(!desk.WritingReady(At(5, 23)) && desk.WritingReady(At(7, 22)), "no writings");
     }
 
     public static void TheDealerStaysOnTheSameCornerForTheEvening()
@@ -248,7 +268,7 @@ public static class GangTests
         foreach (var language in new[] { "it", "en" })
         {
             var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Localization", language + ".json")))!;
-            foreach (var key in new[] { "invite", "ignored", "unpaid", "broken", "tribute", "late", "paid", "hello", "yes", "no", "yes.reply", "no.reply", "stop", "stop.reply", "ambush", "meet", "influence", "sign", "patrol", "theft", "sold", "dealer", "dealer.hello", "dealer.sale", "duel", "duel.lost", "duel.hello", "duel.start", "duel.reply", "duel.half", "farewell", "over", "prize", "mission", "mission.about", "mission.go", "mission.fight" })
+            foreach (var key in new[] { "invite", "ignored", "unpaid", "broken", "tribute", "late", "paid", "hello", "yes", "no", "yes.reply", "no.reply", "stop", "stop.reply", "ambush", "meet", "influence", "sign", "patrol", "theft", "writing", "sold", "dealer", "dealer.hello", "dealer.sale", "duel", "duel.lost", "duel.hello", "duel.start", "duel.reply", "duel.half", "farewell", "over", "prize", "mission", "mission.about", "mission.go", "mission.fight" })
                 Check.True(texts.ContainsKey("gang." + key), $"{language}: gang.{key}");
             foreach (var key in new[] { "none", "some", "all" }) Check.True(texts.ContainsKey("dude.robbed." + key), $"{language}: dude.robbed.{key}");
         }

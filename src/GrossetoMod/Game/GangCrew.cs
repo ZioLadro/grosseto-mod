@@ -153,6 +153,13 @@ internal sealed class GangCrew
         return points.Count == 0 ? new List<CartelGoon>() : Call(points);
     }
 
+    /// <summary>One man, in a place that nobody is looking at.</summary>
+    internal static CartelGoon? CallOne(Vector3 at) =>
+        Pool is { UnspawnedGoonCount: > 0 } && NavMesh.SamplePosition(at, out var hit, 2f, NavMesh.AllAreas) ? Call(new[] { hit.position }).FirstOrDefault() : null;
+
+    /// <summary>He may finish what he is doing, then he goes like the others.</summary>
+    internal void LetGo(CartelGoon man) => _leaving.Add(man);
+
     /// <summary>The two at the sides of the boss are somebody else's from now on.</summary>
     internal List<CartelGoon> TakeEscort()
     {
@@ -173,6 +180,8 @@ internal sealed class GangCrew
             // Their own timetable leads to a door of Hyland Point.
             man.Behaviour.GetBehaviour("Follow Schedule")?.Disable();
             man.Movement.Warp(points[i]);
+            // The same men are used again and again: they would still go where they had been sent the last time.
+            man.Movement.Stop();
             men.Add(man);
         }
         return men;

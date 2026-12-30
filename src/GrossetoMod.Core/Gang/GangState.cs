@@ -34,6 +34,8 @@ public sealed class GangState
     public int NextAmbush { get; set; }
     /// <summary>From here on something can be stolen. 0 in a war that began before there were thefts.</summary>
     public int NextTheft { get; set; }
+    /// <summary>When one of them goes to write on a wall. 0 in a war that began before they did.</summary>
+    public int NextWriting { get; set; }
     /// <summary>When the men who walk the town at night are back.</summary>
     public int NextPatrol { get; set; }
     /// <summary>When their dealer is back on his feet.</summary>

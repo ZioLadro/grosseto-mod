@@ -324,7 +324,7 @@ internal sealed class PhoneMap
         var spots = TownDrops.Waiting().Select(at => (At: at, Text: "map.drop")).ToList();
         if (Modules.SupplierModule.Box is { } box) spots.Add((box, "supplier.stash"));
         spots.AddRange(Modules.GangModule.Marks);
-        spots.AddRange(Modules.GraffitiModule.Marks(false).Select(at => (at, "map.wall")));
+        spots.AddRange(Modules.GraffitiModule.Marks(false).Select(w => (w.At, w.Gang ? "map.writing" : "map.wall")));
         foreach (var (at, text) in spots)
         {
             var group = new GameObject("Drop").AddComponent<RectTransform>();

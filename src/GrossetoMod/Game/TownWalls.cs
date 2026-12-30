@@ -1,5 +1,6 @@
 using GrossetoMod.Core.Graffiti;
 using HarmonyLib;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppFishNet;
 using Il2CppFishNet.Managing.Object;
 using Il2CppFishNet.Object;
@@ -50,6 +51,7 @@ internal static class TownWalls
             // The Benzies stay in Hyland Point.
             surface.CanBeSprayedByNPCs = false;
             surface.BottomLeftPoint.localPosition = new Vector3(wall.Width, -wall.Height, 0f) * (PaintWall.PointSize / 2f) + Vector3.forward * 0.01f;
+            surface.NPCStandPoint.localPosition = new Vector3(0f, 0.1f - wall.Middle.Y, 1.4f);
             var thing = model.GetComponent<NetworkObject>();
             // Not the one standing in the scene, nor part of the network object of the map.
             thing.SceneId = 0;
@@ -93,7 +95,51 @@ internal static class TownWalls
         }
     }
 
-    private static bool IsOurs(WorldSpraySurface surface) => PaintWalls.Find(surface.BakedGUID) != null;
+    /// <summary>What is on a wall now.</summary>
+    public static List<Line> Read(WorldSpraySurface surface)
+    {
+        var lines = new List<Line>();
+        if (surface.drawing == null) return lines;
+        var strokes = surface.drawing.GetStrokes();
+        for (var i = 0; i < strokes.Count; i++)
+            if (strokes[i] is { } s) lines.Add(new Line(s.Start.X, s.Start.Y, s.End.X, s.End.Y, (int)s.Color, s.StrokeSize));
+        return lines;
+    }
+
+    /// <summary>Replaces what is on a wall, for everybody. Host only.</summary>
+    /// <param name="marked">A player has already been rewarded for this wall.</param>
+    public static void Write(WorldSpraySurface surface, IEnumerable<Line> lines, bool marked, bool gang) =>
+        surface.Set(null, new Il2CppReferenceArray<SprayStroke>(ToGame(lines).ToArray()), marked, gang);
+
+    public static Il2CppSystem.Collections.Generic.List<SprayStroke> ToGame(IEnumerable<Line> lines)
+    {
+        var strokes = new Il2CppSystem.Collections.Generic.List<SprayStroke>();
+        foreach (var l in lines) strokes.Add(new SprayStroke(new UShort2((ushort)l.X1, (ushort)l.Y1), new UShort2((ushort)l.X2, (ushort)l.Y2), (ESprayColor)l.Color, (byte)l.Size));
+        return strokes;
+    }
+
+    /// <summary>A writing of the gang can be painted over without cleaning the wall first.</summary>
+    [HarmonyPatch(typeof(SpraySurface), nameof(SpraySurface.CanBeEdited))]
+    private static class EditPatch
+    {
+        private static void Postfix(SpraySurface __instance, bool checkEditor, ref bool __result)
+        {
+            if (__result || !__instance.ContainsCartelGraffiti || !__instance.Editable || checkEditor && __instance.CurrentEditor != null) return;
+            if (__instance.TryCast<WorldSpraySurface>() is { } wall && IsOurs(wall)) __result = true;
+        }
+    }
+
+    /// <summary>The writings of Grosseto are not the Benzies' business: whoever cleans them is rewarded by the module.</summary>
+    [HarmonyPatch(typeof(WorldSpraySurface), nameof(WorldSpraySurface.CleanGraffiti))]
+    private static class CleanPatch
+    {
+        private static void Prefix(WorldSpraySurface __instance)
+        {
+            if (IsOurs(__instance)) __instance.ContainsCartelGraffiti = false;
+        }
+    }
+
+    internal static bool IsOurs(WorldSpraySurface surface) => PaintWalls.Find(surface.BakedGUID) != null;
 
     /// <summary>The town is outside every region, and the game would complain. The rest is what the game does.</summary>
     [HarmonyPatch(typeof(WorldSpraySurface), nameof(WorldSpraySurface.Start))]
@@ -133,7 +179,8 @@ internal static class TownWalls
             if (IsOurs(__instance))
             {
                 __instance.SetCurrentEditor_Server(null);
-                if (__instance.DrawingStrokeCount == 0 || __instance.HasEverBeenMarkedByPlayer) return false;
+                // Over a writing of the gang, the host looks at what has been painted.
+                if (__instance.ContainsCartelGraffiti || __instance.DrawingStrokeCount == 0 || __instance.HasEverBeenMarkedByPlayer) return false;
                 __instance.MarkDrawingFinalized();
                 NetworkSingleton<LevelManager>.Instance.AddXP(PaintWalls.Xp);
                 return false;

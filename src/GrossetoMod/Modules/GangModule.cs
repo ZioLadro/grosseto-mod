@@ -33,6 +33,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
     private readonly ClientsModule _patrons;
     private readonly GangCrew _crew = new();
     private readonly GangShowdown _duel;
+    private readonly GangWriter _writer;
     private readonly GangQuest _quest = new();
     private GangDesk? _desk;
     /// <summary>What the host said last.</summary>
@@ -49,6 +50,8 @@ internal sealed class GangModule : IGameModule, IGangOutput
     {
         (_log, _texts, _config, _session, _patrons) = (log, texts, config, session, clients);
         _duel = new GangShowdown(_crew);
+        _writer = new GangWriter(_crew);
+        GraffitiModule.WritingGone += covered => _desk?.WritingGone(covered);
         clients.UnitsSold += Count;
         session.Received += Receive;
         BossNpc.Refused += () => _desk?.Break(GameApi.Minute);
@@ -97,6 +100,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
             _desk = new GangDesk(GangSave.State, _config.Gang, this, new System.Random(), () => GameApi.ProductsOnSale().Select(p => new Product(p.Id, p.Name)).ToList());
             _desk.Resume(GameApi.Minute);
             PartnerPatches.UnitsSold += Count;
+            _patrons.KeptAway = IsKeptAway;
         }
         _log.Msg($"Module Gang: started, {(Guest ? "the host decides" : Describe())}");
     }
@@ -120,7 +124,9 @@ internal sealed class GangModule : IGameModule, IGangOutput
         PartnerPatches.UnitsSold -= Count;
         _running = false;
         _quest.Clear();
+        _patrons.KeptAway = _ => false;
         _duel.Clear();
+        _writer.Clear(GameApi.InGame);
         _crew.Clear(GameApi.InGame);
         if (GameApi.InGame)
         {
@@ -194,6 +200,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
         if (_crew.Patrol(desk.PatrolOut(now), _texts.Get("gang.patrol"), GameApi.Rank)) _log.Msg("Gang: the patrol attacks");
         Deal(desk, now);
         Steal(desk, now);
+        Write(desk, now);
         if (desk.AmbushReady(now) && _crew.TryAmbush(_texts.Get("gang.ambush"), GameApi.Rank) is { } place)
         {
             desk.AmbushSprung(now);
@@ -258,6 +265,31 @@ internal sealed class GangModule : IGameModule, IGangOutput
     private (PartnerNpc Dude, (Dictionary<string, int>, float) Before)? _robbed;
 
     private void Rob(PartnerNpc dude) => _robbed = (dude, GangThefts.Rob(dude));
+
+    /// <summary>Whoever lives near the writings of the gang buys less.</summary>
+    private bool IsKeptAway(string client) => _desk?.State.Standing == Standing.War && ClientBook.Homes.TryGetValue(client, out var home)
+        && Core.Graffiti.Writings.KeepsAway(client, Core.Clients.GameClock.DayOf(GameApi.Minute), home.At, GraffitiModule.Written.Select(w => w.Middle));
+
+    /// <summary>One of them writes on a wall at night, unless somebody stops him.</summary>
+    private void Write(GangDesk desk, int now)
+    {
+        var step = _writer.Update();
+        if (_writer.Working && (!GraffitiModule.IsOn || desk.State.Standing != Standing.War)) _writer.Clear(true);
+        if (step == GangWriter.Step.None && GraffitiModule.IsOn && !_writer.Working && desk.WritingReady(now) && _writer.Start() is { } begun)
+        {
+            desk.Wrote(now);
+            step = begun;
+            _log.Msg($"Gang: {_writer.Describe()}, the next from {Core.Clients.GameClock.Format(desk.State.NextWriting)} on day {Core.Clients.GameClock.DayOf(desk.State.NextWriting)}");
+        }
+        if (step == GangWriter.Step.None) return;
+        _log.Msg($"Gang: writing on {_writer.Wall!.Key} {(step == GangWriter.Step.Written ? "finished" : "stopped")}");
+        if (step == GangWriter.Step.Written) ((IGangOutput)this).Say("writing", new object[] { _writer.Wall.Street }, false);
+        else
+        {
+            S1API.Leveling.LevelManager.AddXP(Core.Graffiti.Writings.StopXp);
+            desk.WriterStopped();
+        }
+    }
 
     /// <summary>He tells about it a moment later.</summary>
     private void Tell()
@@ -502,7 +534,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
     public string Describe()
     {
         var s = GangSave.State;
-        return $"{s.Standing}, influence {s.Influence}, {s.Sold} units sold, meet by {s.MeetBy}, tribute {(s.Tribute is { } t ? $"{t.Units} {t.ProductId} by {t.Due}{(t.Late ? " late" : "")}" : $"from {s.NextTribute}")}, ambush from {s.NextAmbush}, theft from {s.NextTheft}, patrol from {s.NextPatrol}, dealer back {s.DealerBack} sells from {s.NextSale} buyer {_buyer?.Look.ClientId}, now {GameApi.Minute}; {_crew.Describe()}; {_duel.Describe()}";
+        return $"{s.Standing}, influence {s.Influence}, {s.Sold} units sold, meet by {s.MeetBy}, tribute {(s.Tribute is { } t ? $"{t.Units} {t.ProductId} by {t.Due}{(t.Late ? " late" : "")}" : $"from {s.NextTribute}")}, ambush from {s.NextAmbush}, theft from {s.NextTheft}, writing from {s.NextWriting}, patrol from {s.NextPatrol}, dealer back {s.DealerBack} sells from {s.NextSale} buyer {_buyer?.Look.ClientId}, now {GameApi.Minute}; {_crew.Describe()}; {_writer.Describe()}; {_duel.Describe()}";
     }
 
     /// <summary>One step on: enough sales, then an ambush at once. Host only.</summary>

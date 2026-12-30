@@ -11,11 +11,16 @@ namespace GrossetoMod.Core.Gang;
 /// <param name="BossHealth">Everybody else has 100.</param>
 /// <param name="Prize">Dollars that the boss leaves behind.</param>
 /// <param name="PrizeXp">For beating him.</param>
+/// <param name="WritingLeastHours">Between two writings on the walls.</param>
 public sealed record GangRules(int Units = 60, int TributeLeast = 10, int TributeMost = 40, int TributeDays = 7, int AmbushLeastHours = 12, int AmbushMostHours = 48,
-    int BossHealth = 300, int Prize = 5000, int PrizeXp = 500)
+    int BossHealth = 300, int Prize = 5000, int PrizeXp = 500,
+    int WritingLeastHours = 24, int WritingMostHours = 48)
 {
     /// <summary>The game's own numbers, out of <see cref="GangState.Most"/>.</summary>
     public const int AmbushWon = 100, ClientWon = 75, DealerBeaten = 100;
+
+    /// <summary>A writing that is cleaned away, one that is painted over, and the man stopped before he has finished.</summary>
+    public const int WritingCleaned = 25, WritingCovered = 50, WriterStopped = 50;
 
     /// <summary>Two men who were only walking are half an ambush.</summary>
     public const int PatrolWon = 50;
@@ -126,6 +131,7 @@ public sealed class GangDesk
             State.NextTribute += off;
             State.NextAmbush += off;
             if (State.NextTheft != 0) State.NextTheft += off;
+            if (State.NextWriting != 0) State.NextWriting += off;
             State.NextPatrol += off;
             State.DealerBack += off;
             State.NextSale += off;
@@ -170,6 +176,9 @@ public sealed class GangDesk
                 break;
             case Standing.War when State.NextTheft == 0:
                 Stolen(now);
+                break;
+            case Standing.War when State.NextWriting == 0:
+                Wrote(now);
                 break;
             case Standing.Truce when now >= State.NextTribute && Writes(now):
                 Ask(now, rank);
@@ -232,6 +241,17 @@ public sealed class GangDesk
     public bool TheftReady(int now) => AtWar && State.NextTheft != 0 && now >= State.NextTheft;
 
     public void Stolen(int now) => State.NextTheft = now + _rules.AmbushDelay(State.Influence, _random.NextDouble());
+
+    /// <summary>One of them can go and write on a wall.</summary>
+    public bool WritingReady(int now) => AtWar && State.NextWriting != 0 && now >= State.NextWriting && GangPlan.IsWritingTime(now);
+
+    /// <summary>He is on his way: the next one comes a day or two later.</summary>
+    public void Wrote(int now) => State.NextWriting = now + (int)((_rules.WritingLeastHours + (_rules.WritingMostHours - _rules.WritingLeastHours) * _random.NextDouble()) * 60);
+
+    public void WriterStopped() => Lose(GangRules.WriterStopped);
+
+    /// <param name="covered">Painted over, not only cleaned.</param>
+    public void WritingGone(bool covered) => Lose(covered ? GangRules.WritingCovered : GangRules.WritingCleaned);
 
     /// <summary>Two men walk the town.</summary>
     public bool PatrolOut(int now) => AtWar && now >= State.NextPatrol && GangPlan.IsPatrolTime(now);
@@ -298,6 +318,7 @@ public sealed class GangDesk
         State.NextAmbush = now + _rules.AmbushLeastHours * 60;
         State.NextPatrol = State.DealerBack = State.NextSale = now;
         Stolen(now);
+        Wrote(now);
         _output.ClearReplies();
         if (message != null) _output.Say(message, Array.Empty<object>(), false);
     }

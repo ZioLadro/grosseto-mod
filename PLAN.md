@@ -1046,7 +1046,31 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] modulo spento e riacceso; disegno su un muro di Hyland Point, elenco del gioco intatto
 - [x] la stessa partita caricata senza la mod
 - [ ] pattuglia seguita fino al secondo muro
-- [ ] pulizia a mano con il prodotto
+- [x] pulizia a mano con il prodotto (provata con la 0.36.0)
 - [ ] co-op: `PROVA-COOP.md`, passo 53
 
 Difetto corretto durante le prove: dopo un ricaricamento ogni muro pagava di nuovo i 50 XP.
+
+### 19.2 Le scritte dei Maremmani (0.36.0), da approvare
+
+- `Core/Graffiti/Writings.cs`: i tre disegni, adattati a ogni muro; quanta vernice basta a coprire (due metri); quali clienti restano a casa (60 metri, 15% per scritta, al massimo 45%, stessa risposta per tutto il giorno).
+- `Core/Gang/GangDesk.cs`: quando scrivono e quanta influenza perdono.
+- `Game/GangWriter.cs`: un uomo della banda usa il lavoro che il gioco dà ai Benzies, con i nostri disegni. Se in città non c'è nessuno la scritta compare senza di lui. Alla fine riprende i disegni suoi.
+- `Game/TownWalls.cs`: a Grosseto pulire o fermare l'uomo non tocca l'influenza dei Benzies; sulle scritte si può dipingere senza pulire.
+- `Modules/GraffitiModule.cs`: l'host guarda le scritte: pulite, coperte o solo toccate (in quel caso tornano com'erano).
+- Scelte non previste nella proposta: 50 XP e -50 influenza per chi ferma l'uomo; i muri già dipinti non si toccano; una scritta coperta vale come primo disegno sul muro (50 XP).
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] i tre disegni su sei muri; tutti i muri per misura nei test
+- [x] di notte l'uomo arriva, scrive, Show Bib avvisa con il nome della via, l'uomo se ne va
+- [x] un pugno lo ferma: -50 influenza, 50 XP
+- [x] puntino con la bomboletta: la scritta torna com'era; croce grande: -50 influenza, 50 XP
+- [x] pulizia a mano: -25 influenza, 25 XP
+- [x] nessuno in città: scritta comparsa lo stesso
+- [x] clienti che restano a casa in guerra, nessuno dopo la vittoria
+- [x] dopo Show Bib: nessuna scritta nuova, pulire dà solo XP
+- [x] segni sulla mappa del telefono; modulo spento e riacceso; salvataggio e ricaricamento
+- [x] la stessa partita caricata senza la mod
+- [ ] co-op: `PROVA-COOP.md`, passo 54
+
+Difetto corretto durante le prove: un uomo riusato continuava a camminare verso la meta dell'incarico precedente mentre "scriveva".

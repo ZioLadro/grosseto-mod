@@ -53,6 +53,9 @@ public static class GangPlan
         ("San Francesco", new(9.3f, 163.4f), 270f),
     };
 
+    /// <summary>Whoever writes begins between nine in the evening and one: it takes two or three hours.</summary>
+    public static bool IsWritingTime(int minute) => minute % GameClock.Day is >= 21 * 60 or < 1 * 60;
+
     public static bool IsPatrolTime(int minute) => minute % GameClock.Day is >= PatrolFrom or < PatrolUntil;
 
     public static bool IsDealerTime(int minute) => minute % GameClock.Day is >= DealerFrom or < DealerUntil;

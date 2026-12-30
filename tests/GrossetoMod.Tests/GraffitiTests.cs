@@ -66,6 +66,46 @@ public static class GraffitiTests
         Check.True(watch.Round(At(4, 22)) == null, "by day it does not count");
     }
 
+    public static void EveryWritingFitsEveryWall()
+    {
+        foreach (var wall in PaintWalls.All)
+            foreach (var what in Enum.GetValues<Writing>())
+            {
+                var lines = Writings.Draw(what, wall.Width, wall.Height);
+                Check.True(lines.Count is > 10 and < 120, $"{what} on {wall.Key}: {lines.Count} strokes");
+                foreach (var l in lines)
+                {
+                    var half = l.Size / 2;
+                    Check.True(Math.Min(l.X1, l.X2) >= half && Math.Max(l.X1, l.X2) <= wall.Width - half && Math.Min(l.Y1, l.Y2) >= half - 6 && Math.Max(l.Y1, l.Y2) <= wall.Height - half, $"{what} on {wall.Key} goes over the edge: {l}");
+                    Check.True(l.Size is >= 10 and <= 32 && l.Color is 1 or 2 or 3, $"{what}: {l}");
+                }
+                float wide = lines.Max(l => Math.Max(l.X1, l.X2)) - lines.Min(l => Math.Min(l.X1, l.X2));
+                Check.True(wide > wall.Width * 0.45f, $"{what} on {wall.Key} is small");
+            }
+    }
+
+    public static void ADotDoesNotHideAWriting()
+    {
+        var old = Writings.Draw(Writing.Signature, 450, 300);
+        Check.True(!Writings.IsCovered(old, old), "nothing drawn");
+        Check.True(!Writings.IsCovered(old, old.Append(new Line(10, 10, 110, 10, 4, 16))), "a short line");
+        Check.True(Writings.IsCovered(old, old.Append(new Line(10, 10, 410, 10, 4, 16))), "a long line");
+        // Whoever empties the wall first must still paint something.
+        Check.True(!Writings.IsCovered(old, old.Take(5)) && Writings.IsCovered(old, new[] { new Line(10, 10, 410, 10, 4, 16) }), "from an empty wall");
+    }
+
+    public static void WritingsKeepSomeNeighboursAway()
+    {
+        var home = PaintWalls.All[0].Middle;
+        int Days(params Vector3[] walls) => Enumerable.Range(0, 2000).Count(d => Writings.KeepsAway("fedem", d, home, walls));
+        Check.Equal(0, Days());
+        Check.Equal(0, Days(home + new Vector3(61f, 0f, 0f)));
+        Check.True(Days(home) is > 230 and < 370, $"one: {Days(home)}");
+        var many = Enumerable.Repeat(home, 9).ToArray();
+        Check.True(Days(many) is > 800 and < 1000, $"many: {Days(many)}");
+        Check.True(Enumerable.Range(0, 50).Any(d => Writings.KeepsAway("fedem", d, home, many) != Writings.KeepsAway("ciaccino", d, home, many)), "all on the same days");
+    }
+
     private static List<Vector3> Near(IReadOnlyList<Vector3> faces, PaintWall wall)
     {
         var near = new List<Vector3>();
