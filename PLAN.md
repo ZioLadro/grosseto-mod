@@ -917,7 +917,7 @@ Scelte tue: nome, tregua con tributo o guerra, imboscate, furti, sconfitta final
 |---|---|---|
 | **K1** (0.31.0) | Messaggio e incontro con il capo, tributo o guerra, influenza, imboscate | Tregua e guerra complete, ricaricamento, modulo spento, partita senza mod |
 | **K2** (0.32.0) | Uomini in giro di notte, loro spacciatore, furti dai nascondigli e a Dude | Furti e difesa, influenza, Hyland Point invariata |
-| **K3** (0.33.0) | Missione finale a influenza zero, scontro con il capo, ricompensa, fine della banda | Missione completa e ripetibile dopo un fallimento, banda sparita dopo il ricaricamento |
+| **K3** (0.34.0) | Missione finale a influenza zero, scontro con il capo, ricompensa, fine della banda | Missione completa e ripetibile dopo un fallimento, banda sparita dopo il ricaricamento |
 
 Dal codice del gioco: gli uomini del cartello stanno in una riserva comune di cinque, in rete e mai salvati. Li prendiamo in prestito e li restituiamo.
 
@@ -944,7 +944,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Scadenze e avanzame
 
 Difetti corretti durante le prove: rasta minuscoli e girati; il riquadro dell'influenza diceva "Benzies"; bollino da cliente e barra della relazione nella chat del capo; scritta della cassetta illeggibile; influenza fuori vista sulla mappa.
 
-### 17.2 K2: ronde, spacciatore rivale, furti, da approvare
+### 17.2 K2: ronde, spacciatore rivale, furti, approvata il 30 dicembre 2026
 
 - **Ronde** (`Game/GangCrew.cs`): due uomini della riserva del cartello, tra le 21:00 e le 4:00. Vista 18 m, 8 m se sei accovacciato. Vinta: -50 e niente ronda fino alla notte dopo.
 - **Il Buttero** (`Game/RivalNpc.cs`): sei angoli, uno per sera, dalle 17:00 all'1:00, merce scelta come fa il gioco per gli spacciatori del cartello. Battuto: -100 e via due giorni.
