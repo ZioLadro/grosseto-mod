@@ -888,7 +888,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 
 Difetti corretti durante le prove: le cassette non si vedevano, perché FishNet le credeva parte della mappa di Hyland Point; tre punti erano finiti dentro le proprietà in vendita (ora un test lo impedisce); nell'app delle consegne il Fattore aveva la faccia di Dan.
 
-### 16.3 J3: attività di copertura e bancomat, in attesa di conferma
+### 16.3 J3: attività di copertura e bancomat, approvata il 30 dicembre 2026
 
 - **Attività** (`Core/Map/Shed.cs`, `Game/EstateProperty.cs`): lavanderia in Strada Vinzaglio (8.000 $, capienza 4.000), bar in Via Mazzini (15.000 $, 6.500), autolavaggio in Strada Colombo (30.000 $, 9.500). A Hyland Point vanno da 4.000 $ con capienza 2.000 a 80.000 $ con 18.000. Sono attività del gioco: stazione, durata, notifiche e agente immobiliare sono i suoi.
 - **Riciclaggio**: la richiesta passa dal nostro canale, perché le nostre proprietà non hanno un oggetto di rete. Decide l'host; se rifiuta, i contanti tornano a chi li ha messi.
