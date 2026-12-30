@@ -1,13 +1,17 @@
 using GrossetoMod.Core.Map;
+using GrossetoMod.Core.Shops;
 using HarmonyLib;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppScheduleOne.Core.Localization;
+using Il2CppScheduleOne.Building;
 using Il2CppScheduleOne.Lighting;
+using Il2CppScheduleOne.UI;
 using Il2CppScheduleOne.Map;
 using Il2CppScheduleOne.Property;
 using Il2CppScheduleOne.Delivery;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Employees;
+using Il2CppScheduleOne.ObjectScripts;
 using Il2CppScheduleOne.Tiles;
 using MelonLoader;
 using S1API.Property;
@@ -39,6 +43,7 @@ internal sealed class EstateProperty
     private readonly MelonLogger.Instance _log;
     private GameObject? _root;
     private Property? _property;
+    private Business? _business;
 
     public EstateProperty(MelonLogger.Instance log, IEstate plan, float price)
     {
@@ -62,6 +67,42 @@ internal sealed class EstateProperty
 
     /// <summary>A player hired somebody to work here and paid.</summary>
     public event Action<int>? Hired;
+
+    /// <summary>Somebody asked the game to launder: a player at the counter, who has already paid, or a save being loaded.</summary>
+    public event Action<Wash>? Laundered;
+
+    /// <summary>Of a business: how much it launders at a time.</summary>
+    public float Capacity => _business == null ? 0f : _business.LaunderCapacity;
+
+    public void SetCapacity(float capacity)
+    {
+        if (_business != null) _business.LaunderCapacity = capacity;
+    }
+
+    public List<Wash> Washes()
+    {
+        var washes = new List<Wash>();
+        for (var i = 0; _business != null && i < _business.LaunderingOperations.Count; i++)
+            washes.Add(new Wash(_business.LaunderingOperations[i].amount, _business.LaunderingOperations[i].minutesSinceStarted));
+        return washes;
+    }
+
+    /// <summary>On this PC only. The game does the rest: time, notice, money.</summary>
+    public void Launder(Wash wash) => _business?.RpcLogic___ReceiveLaunderingOperation_1001022388(null, wash.Amount, wash.Minutes);
+
+    /// <summary>
+    /// Host only. In the game's own businesses the station is part of a new save: here it is put in place the first time,
+    /// and from then on it is saved with the rest. Nobody can take it away.
+    /// </summary>
+    public bool FitOut()
+    {
+        if (_business == null || Plan.Counter is not { } counter) return false;
+        var items = _business.BuildableItems;
+        for (var i = 0; i < items.Count; i++)
+            if (items[i] != null && items[i].TryCast<LaunderingStation>() != null) return false;
+        var item = Il2CppScheduleOne.Registry.GetItem("launderingstation") ?? throw new InvalidOperationException("the game has no laundering station");
+        return NetworkSingleton<BuildManager>.Instance.CreateGridItem(item.GetDefaultInstance(1), _business.Grids[0], new Vector2(counter.X, counter.Y), counter.Degrees) != null;
+    }
 
     /// <summary>Somebody who works here is walking through the door.</summary>
     public bool StaffAtDoor()
@@ -101,7 +142,7 @@ internal sealed class EstateProperty
         root.transform.SetPositionAndRotation(TownWorld.ToWorld(front.At(0f, 0f)), Quaternion.LookRotation(-V(front.Out), Vector3.up));
         try
         {
-            var property = root.AddComponent<Property>();
+            var property = plan.Deed.Trade == Trade.None ? root.AddComponent<Property>() : _business = root.AddComponent<Business>();
             var name = new LocalizableString();
             name.SetNonLocalizedString(Name);
             name.SetMode(LocalizableString.EMode.NonLocalized);
@@ -127,7 +168,7 @@ internal sealed class EstateProperty
             sign.transform.position = TownWorld.ToWorld(plan.Sign);
             property.ForSaleSign = sign;
             // On the phone's map, at the stop of the bus that goes there: the town itself is off the map.
-            var marker = Object.Instantiate(model.PoI.gameObject, root.transform);
+            var marker = Object.Instantiate((_business != null && Find("laundromat") is { } shop && shop.PoI != null ? shop : model).PoI.gameObject, root.transform);
             marker.name = "PoI";
             marker.transform.position = TownTravel.HylandStop;
             property.PoI = marker.GetComponent<POI>();
@@ -165,6 +206,11 @@ internal sealed class EstateProperty
         var list = Property.UnownedProperties;
         if (offered && !list.Contains(_property)) list.Add(_property);
         else if (!offered) list.Remove(_property);
+        if (_property.ForSaleSign != null) _property.ForSaleSign.SetActive(offered);
+        // The estate agent has a list of its own for these.
+        if (_business == null) return;
+        if (offered && !Business.UnownedBusinesses.Contains(_business)) Business.UnownedBusinesses.Add(_business);
+        else if (!offered) Business.UnownedBusinesses.Remove(_business);
     }
 
     public void SetPrice(float price)
@@ -188,6 +234,7 @@ internal sealed class EstateProperty
     {
         _root = null;
         _property = null;
+        _business = null;
     }
 
     /// <summary>A copy of a place for deliveries of the game, with its own identity. The van stands in front of it.</summary>
@@ -292,6 +339,31 @@ internal sealed class EstateProperty
             var ours = Of(property);
             ours?.Hired?.Invoke((int)type);
             return ours == null;
+        }
+    }
+
+    /// <summary>
+    /// Here too the game talks to the others through the network object. StartLaunderingOperation itself is never called: it is so
+    /// short that the compiler has put this in its place.
+    /// </summary>
+    [HarmonyPatch(typeof(Business), nameof(Business.RpcWriter___Server_StartLaunderingOperation_1481775633))]
+    private static class LaunderPatch
+    {
+        private static bool Prefix(Business __instance, float amount, int minutesSinceStarted)
+        {
+            var ours = Of(__instance);
+            ours?.Laundered?.Invoke(new Wash(amount, minutesSinceStarted));
+            return ours == null;
+        }
+    }
+
+    /// <summary>The writings lie on the glass of the screen: this far from the middle of the world the glass would show through them.</summary>
+    [HarmonyPatch(typeof(LaunderingInterface), nameof(LaunderingInterface.Initialize))]
+    private static class ScreenPatch
+    {
+        private static void Postfix(LaunderingInterface __instance, Business bus)
+        {
+            if (bus != null && IsOurs(bus.PropertyCode)) __instance.transform.localPosition += Vector3.forward * 0.003f;
         }
     }
 

@@ -162,8 +162,10 @@ public static class MapTests
     public static void ThePlacesForWorkCanBeFurnishedAndEntered()
     {
         var all = Estates.All(Plan);
-        Check.Equal(4, all.Count);
-        Check.True(all.Zip(all.Skip(1), (a, b) => a.Tiles.Count < b.Tiles.Count && a.Deed.Staff < b.Deed.Staff).All(ok => ok), "not from the smallest to the largest: " + string.Join(", ", all.Select(e => e.Tiles.Count)));
+        var homes = all.Where(e => e.Deed.Trade == Trade.None).ToList();
+        Check.Equal(4, homes.Count);
+        Check.Equal("Laundry, Bar, CarWash", string.Join(", ", all.Skip(4).Select(e => e.Deed.Trade)));
+        Check.True(homes.Zip(homes.Skip(1), (a, b) => a.Tiles.Count < b.Tiles.Count && a.Deed.Staff < b.Deed.Staff).All(ok => ok), "not from the smallest to the largest: " + string.Join(", ", homes.Select(e => e.Tiles.Count)));
         Check.True(all.SelectMany(e => e.Deed.Docks.SelectMany(d => new[] { d.Dock, d.Parking }).Append(e.Deed.GridId)).GroupBy(id => id).All(g => g.Count() == 1 && Guid.TryParse(g.Key, out _)), "an identity twice");
         foreach (var shed in all.Skip(1))
         {
@@ -193,6 +195,19 @@ public static class MapTests
             foreach (var dock in shed.Docks)
                 foreach (var side in new[] { -1.4f, 0f, 1.4f })
                     Check.True(Hit(dock + shed.Front.Right * side + shed.Front.Out * -0.9f + Vector3.UnitY * 0.8f, shed.Front.Out) > 5.8f, $"{name}: something stands where the vans go");
+        }
+    }
+
+    /// <summary>The station takes four squares by two, and whoever uses it stands on the ones in front.</summary>
+    public static void EveryBusinessHasRoomForItsStation()
+    {
+        foreach (var place in Estates.All(Plan))
+        {
+            Check.Equal(place.Deed.Trade != Trade.None, place.Counter != null);
+            if (place.Counter is not { } at) continue;
+            Check.Equal(180, at.Degrees);
+            for (var x = 0; x < 4; x++)
+                for (var y = 0; y < 4; y++) Check.True(place.Tiles.Contains((at.X - x, at.Y - y)), $"{place.Deed.Code}: no square {at.X - x},{at.Y - y}");
         }
     }
 

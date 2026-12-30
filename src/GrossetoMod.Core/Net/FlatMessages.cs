@@ -1,5 +1,6 @@
 using System.Text.Json;
 using GrossetoMod.Core.Homes;
+using GrossetoMod.Core.Shops;
 
 namespace GrossetoMod.Core.Net;
 
@@ -10,6 +11,12 @@ public sealed class FlatNews
     public string Code { get; set; } = "";
     public bool Owned { get; set; }
     public float Price { get; set; }
+    /// <summary>Of a business: how much it launders at a time.</summary>
+    public float Capacity { get; set; }
+    /// <summary>What it is laundering.</summary>
+    public List<Wash> Washes { get; set; } = new();
+    /// <summary>Cash that found no place and goes back to who sent it.</summary>
+    public float Refund { get; set; }
     /// <summary>The answer to a player who wanted to buy.</summary>
     public SaleAnswer? Answer { get; set; }
 
@@ -19,7 +26,8 @@ public sealed class FlatNews
     {
         var read = Json.Read<FlatNews>(data);
         news = read ?? new FlatNews();
-        return read != null && float.IsFinite(read.Price) && read.Price >= 0f && (read.Answer is not { } answer || Enum.IsDefined(answer));
+        static bool Money(float amount) => float.IsFinite(amount) && amount >= 0f;
+        return read != null && Money(read.Price) && Money(read.Capacity) && Money(read.Refund) && read.Washes != null && read.Washes.All(w => w != null && Money(w.Amount) && w.Minutes >= 0) && (read.Answer is not { } answer || Enum.IsDefined(answer));
     }
 }
 
@@ -33,6 +41,8 @@ public sealed class FlatRequest
     public bool Paid { get; set; }
     /// <summary>Send an employee of this kind, already paid. The number is the game's own.</summary>
     public int? Hire { get; set; }
+    /// <summary>Launder this much cash, already taken from the player.</summary>
+    public float? Launder { get; set; }
 
     public byte[] Encode() => JsonSerializer.SerializeToUtf8Bytes(this);
 
@@ -40,6 +50,6 @@ public sealed class FlatRequest
     {
         var read = Json.Read<FlatRequest>(data);
         request = read ?? new FlatRequest();
-        return read != null;
+        return read != null && (read.Launder is not { } amount || float.IsFinite(amount));
     }
 }

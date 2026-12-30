@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.29.0";
+    public const string Version = "0.30.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -37,6 +37,7 @@ public sealed class GrossetoMelon : MelonMod
     private PoliceModule _police = null!;
     private DealerModule _dealer = null!;
     private SupplierModule _supplier = null!;
+    private BusinessModule _business = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -80,6 +81,9 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(_dealer, needs: ModuleId.Clients);
         _supplier = new SupplierModule(LoggerInstance, texts, _config);
         _modules.Register(_supplier, needs: ModuleId.Map);
+        _business = new BusinessModule(LoggerInstance);
+        _modules.Register(_business, needs: ModuleId.Map);
+        _map.BusinessesOpen = () => _business.Open;
         _map.StationOpen = () => _police.Open;
         _probe = new NavMeshProbe(LoggerInstance, texts);
         LoggerInstance.Msg($"Ready. Modules: {_config.EnabledModules}. DebugMode: {_config.DebugMode}");

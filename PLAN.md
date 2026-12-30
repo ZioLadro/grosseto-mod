@@ -865,7 +865,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 
 Difetto corretto durante le prove: la guardia di Porta Vecchia faceva quasi 300 metri a piedi e arrivava verso l'una. Ora, se nessun giocatore può vederla, compare al suo posto, come fa il gioco con i suoi agenti.
 
-### 16.2 J2: fornitore e nascondigli, in attesa di conferma
+### 16.2 J2: fornitore e nascondigli, approvata il 30 dicembre 2026
 
 - **Il Fattore** (`Game/FattoreNpc.cs`): un fornitore del gioco, creato con S1API. Ordini a credito, debito, promemoria, incontri e consegne sono quelli del gioco. Lo consigliano Horseman e Cinghio. Credito da 150 $ a 1.000 $, secondo la fiducia (`SupplierLeastCredit`, `SupplierMostCredit`). Le sue frasi sono nostre: quelle di riserva del gioco avevano segnaposto vuoti.
 - **Merce** (`Core/Shops/FarmGoods.cs`): quattro semi di weed, tre terricci, tre concimi, ai prezzi e ai gradi del gioco.
@@ -887,3 +887,24 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] co-op: `PROVA-COOP.md`, passo 46
 
 Difetti corretti durante le prove: le cassette non si vedevano, perché FishNet le credeva parte della mappa di Hyland Point; tre punti erano finiti dentro le proprietà in vendita (ora un test lo impedisce); nell'app delle consegne il Fattore aveva la faccia di Dan.
+
+### 16.3 J3: attività di copertura e bancomat, in attesa di conferma
+
+- **Attività** (`Core/Map/Shed.cs`, `Game/EstateProperty.cs`): lavanderia in Strada Vinzaglio (8.000 $, capienza 4.000), bar in Via Mazzini (15.000 $, 6.500), autolavaggio in Strada Colombo (30.000 $, 9.500). A Hyland Point vanno da 4.000 $ con capienza 2.000 a 80.000 $ con 18.000. Sono attività del gioco: stazione, durata, notifiche e agente immobiliare sono i suoi.
+- **Riciclaggio**: la richiesta passa dal nostro canale, perché le nostre proprietà non hanno un oggetto di rete. Decide l'host; se rifiuta, i contanti tornano a chi li ha messi.
+- **Stazione**: la mette l'host al primo caricamento, una per locale, e resta nel salvataggio.
+- **Bancomat** (`Game/TownAtm.cs`): copia di uno del gioco, a sinistra della porta del palazzo in Piazza Dante. Il limite settimanale è quello comune.
+- **Modulo spento** (`EnableBusiness`): niente cartelli né vendite, porte "Chiuso", bancomat nascosto. Quello che è già comprato continua a funzionare.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] i tre locali visti dalla strada e da dentro, con insegna, arredi e stazione
+- [x] acquisto alla porta (lavanderia) e dall'agente immobiliare (bar), soldi scalati una volta
+- [x] riciclaggio dalla schermata della stazione; importo oltre la capienza rifiutato e restituito
+- [x] avanza dormendo come nella lavanderia di Hyland Point, e arriva sul conto una volta sola (2.059 $ + 500 $, più 700 $ in quella del gioco)
+- [x] salvataggio e ricaricamento durante il riciclaggio: riprende da dove era, una sola stazione per locale
+- [x] versamento al bancomat; il totale della settimana è lo stesso in un bancomat di Hyland Point
+- [x] modulo spento in partita e già all'avvio, poi riacceso
+- [x] partita senza mod
+- [ ] co-op: `PROVA-COOP.md`, passi 47 e 48
+
+Difetti corretti durante le prove: la stazione prendeva i contanti senza avviare nulla; il bancomat non si vedeva, perché il gioco lo credeva parte della mappa di Hyland Point; scritte dello schermo in parte nascoste; a modulo spento restavano il cartello di vendita e la luce del bancomat.

@@ -18,6 +18,11 @@ public static class Ads
     /// <summary>The shops of the mod, see <see cref="Stalls"/>: no other wall may have these signs.</summary>
     public static readonly IReadOnlyList<string> OwnShops = Core.Shops.TownShops.All.Select(s => "shop " + s).ToArray();
 
+    /// <summary>The businesses for sale, with invented names. The last of the sheet.</summary>
+    public static readonly IReadOnlyList<string> OwnTrades = new[] { Trade.Laundry, Trade.Bar, Trade.CarWash }.Select(SignOf).ToArray();
+
+    public static string SignOf(Trade trade) => "trade " + trade;
+
     /// <summary>Adverts of Hyland Point that also reached Grosseto.</summary>
     public static readonly IReadOnlyList<string> FromTheGame = new[] { "Cuke banner mat off", "Taco tickler mat off", "HAM legal services banner mat off", "Rays realty banner off", "Lenny banner mat off" }.Select(n => GameMark + n).ToArray();
     public static readonly IReadOnlyList<string> GameWritings = new[] { "Graffiti_King_Mat", "Graffiti_AK_Mat", "Graffiti_STH_Mat", "Graffiti_Throne_Mat", "Graffiti_PeaceIcon_Mat", "Graffiti_LegalizeRanch_Mat" }.Select(n => GameMark + n).ToArray();
@@ -42,7 +47,7 @@ public static class Ads
         var places = new Dictionary<string, (int, int, int, int)>();
         for (var i = 0; i < Posters.Count; i++) places[Posters[i]] = (8 + i % 5 * 408, 8 + i / 5 * 560, 384, 544);
         for (var i = 0; i < Writings.Count; i++) places[Writings[i]] = (8 + (13 + i / 2) % 5 * 408, 8 + (13 + i / 2) / 5 * 560 + i % 2 * 280, 384, 264);
-        var signs = OwnShops.Append(PoliceHouse.Sign).Concat(Signs.All.Select(s => RealShops.SignOf(s.Name))).ToList();
+        var signs = OwnShops.Append(PoliceHouse.Sign).Concat(Signs.All.Select(s => RealShops.SignOf(s.Name))).Concat(OwnTrades).ToList();
         for (var i = 0; i < signs.Count; i++) places[signs[i]] = (8 + i % 5 * 408, 1692 + i / 5 * 100, 384, 91);
         return places;
     }

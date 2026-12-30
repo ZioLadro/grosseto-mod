@@ -22,6 +22,10 @@ public static class PiazzaDante
     public const float BoardDegrees = 290f;
     public static readonly Vector3 Board = Frame.Standing(BusStop, BoardDegrees).Moved(3.6f, 0f, -0.4f).Origin;
 
+    /// <summary>The cash machine, with its back to the palace, between the first window and the door. Its middle is as high above the ground as in the game.</summary>
+    public const float AtmDegrees = 250f;
+    public static readonly Vector3 Atm = new(17.26f, 0.4f, 0.65f);
+
     private static readonly Vector2 PlatformCenter = new Vector2(3f, 0f) * Scale;
     private static readonly Vector2 PlatformSize = new Vector2(18.5f, 22.5f) * Scale;
     private const float Curb = 0.09f;

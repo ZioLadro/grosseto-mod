@@ -15,6 +15,7 @@ public enum ModuleId : ushort
     Police = 128,
     Dealer = 256,
     Supplier = 512,
+    Business = 1024,
 }
 
 public interface IGameModule

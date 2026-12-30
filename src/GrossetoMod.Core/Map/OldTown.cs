@@ -69,7 +69,7 @@ public static class OldTown
         var driven = homes.SelectMany(home => new[] { cars.Into(0, home), cars.Outwards(0, home)?.Track }).OfType<Track>().Select(t => t.Cut(0f, t.Length)).ToList();
         bool OnTheWay(Vector2 p) => driven.Any(d => Streets.Distance(p, d) < 2f);
         foreach (var (a, b) in GardenWalls(layout, p => rampart.Covers(p) || InAYard(p, 0.3f) || OnTheWay(p))) Furniture.GardenWall(mesh, a, b);
-        Trees(mesh, layout, rampart, lots, p => monuments.Claims(p, 1.2f) || InAYard(p, 1.5f) || OnTheWay(p), near);
+        Trees(mesh, layout, rampart, lots, p => monuments.Claims(p, 1.2f) || InAYard(p, 1.5f) || OnTheWay(p) || sheds.Any(s => s.Touches(p, 3f)), near);
         Country.Furnish(mesh, layout, near, lots);
         Barrier(mesh, layout.OuterWall);
         var inwards = MathF.Atan2(-flat.Front.Out.X, -flat.Front.Out.Z) * 180f / MathF.PI;

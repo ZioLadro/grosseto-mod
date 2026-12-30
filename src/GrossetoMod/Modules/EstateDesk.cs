@@ -2,6 +2,7 @@ using GrossetoMod.Core.Homes;
 using GrossetoMod.Core.Localization;
 using GrossetoMod.Core.Map;
 using GrossetoMod.Core.Net;
+using GrossetoMod.Core.Shops;
 using GrossetoMod.Game;
 using MelonLoader;
 using UnityEngine;
@@ -18,22 +19,26 @@ internal sealed class EstateDesk
     private readonly Session _session;
     private readonly EstateProperty _estate;
     private readonly FlatSale _sale = new();
-    private readonly float _price;
+    private readonly float _price, _capacity;
+    private readonly Func<bool> _onSale;
     private readonly string _named;
     private EstateDoor? _door;
-    private bool _running, _told;
+    private bool _running, _told, _offered;
     private float _nextAsk;
 
-    public EstateDesk(MelonLogger.Instance log, Localizer texts, IEstate plan, float price, Session session)
+    public EstateDesk(MelonLogger.Instance log, Localizer texts, IEstate plan, float price, float capacity, Func<bool> onSale, Session session)
     {
         _log = log;
         _texts = texts;
         _session = session;
         _price = price;
+        _capacity = capacity;
+        _onSale = onSale;
         _named = texts.Get("estate." + plan.Deed.Code);
         _estate = new EstateProperty(log, plan, _price);
         _estate.Bought += OnBought;
         _estate.Hired += OnHired;
+        _estate.Laundered += OnLaundered;
         session.Received += Receive;
     }
 
@@ -56,6 +61,7 @@ internal sealed class EstateDesk
             _estate.Forget();
             _estate.SetPrice(_price);
             _estate.Create();
+            _estate.SetCapacity(_capacity);
             _estate.Offer(false);
         }
         catch (Exception e)
@@ -71,7 +77,8 @@ internal sealed class EstateDesk
         EstateProperty.OutOfReach = false;
         _told = false;
         _nextAsk = 0f;
-        _estate.Offer(true);
+        _estate.Offer(_offered = _onSale());
+        if (!Guest && _estate.FitOut()) _log.Msg($"{_estate.Name}: the laundering station is in place");
         _door = new EstateDoor(_estate.Plan, UseDoor);
         _log.Msg($"{_estate.Name}: owned {_estate.Owned}");
     }
@@ -84,7 +91,8 @@ internal sealed class EstateDesk
             _nextAsk = Time.unscaledTime + AskEvery;
             Ask(new FlatRequest { Code = _estate.Code });
         }
-        _door!.SetText(_estate.Owned ? _texts.Get(_door.Open ? "flat.close" : "flat.open")
+        if (_offered != _onSale()) _estate.Offer(_offered = !_offered);
+        _door!.SetText(!_estate.Owned && !_offered ? _texts.Get("flat.closed") : _estate.Owned ? _texts.Get(_door.Open ? "flat.close" : "flat.open")
             : _texts.Get(_sale.Asking(Time.unscaledTime) ? "flat.confirm" : "flat.buy", Amount(_estate.Price), _named));
         _door.Update(GameApi.PlayerPosition, _estate.StaffAtDoor());
     }
@@ -101,7 +109,7 @@ internal sealed class EstateDesk
     private void UseDoor()
     {
         if (_estate.Owned) _door!.Toggle();
-        else if (_sale.Press(Time.unscaledTime)) Buy();
+        else if (_offered && _sale.Press(Time.unscaledTime)) Buy();
     }
 
     private void Buy()
@@ -146,7 +154,26 @@ internal sealed class EstateDesk
 
     private void Employ(int kind) => _log.Msg($"{_estate.Name}: employee of kind {kind}, arrived {_estate.Employ(kind)}");
 
-    private FlatNews News(SaleAnswer? answer = null) => new() { Code = _estate.Code, Owned = _estate.Owned, Price = _estate.Price, Answer = answer };
+    /// <summary>Every PC keeps its own list and sees the time pass; the money comes from the host's.</summary>
+    private void OnLaundered(Wash wash)
+    {
+        if (!GameApi.InGame) _estate.Launder(wash);
+        else if (Guest) Ask(new FlatRequest { Code = _estate.Code, Launder = wash.Amount });
+        else if (!TryLaunder(wash.Amount)) GameApi.GiveCash((int)wash.Amount);
+    }
+
+    /// <summary>Host only.</summary>
+    private bool TryLaunder(float amount)
+    {
+        var accepted = Laundry.Accepts(_estate.Owned, _estate.Capacity, _estate.Washes().Sum(w => w.Amount), amount);
+        _log.Msg($"{_estate.Name}: launder ${amount}, accepted {accepted}");
+        if (!accepted) return false;
+        _estate.Launder(new Wash(amount, 0));
+        _session.SendToAll(MessageType.FlatNews, News().Encode());
+        return true;
+    }
+
+    private FlatNews News(SaleAnswer? answer = null) => new() { Code = _estate.Code, Owned = _estate.Owned, Price = _estate.Price, Capacity = _estate.Capacity, Washes = _estate.Washes(), Answer = answer };
 
     private void Ask(FlatRequest request) => _session.Send(_session.HostId, MessageType.FlatAsk, request.Encode());
 
@@ -156,6 +183,13 @@ internal sealed class EstateDesk
         if (type == MessageType.FlatAsk && !Guest && FlatRequest.TryDecode(payload, out var request) && request.Code == _estate.Code)
         {
             if (request.Hire is { } kind) Employ(kind);
+            else if (request.Launder is { } amount)
+            {
+                if (TryLaunder(amount)) return;
+                var back = News();
+                back.Refund = Math.Max(0f, amount);
+                _session.Send(sender, MessageType.FlatNews, back.Encode());
+            }
             else _session.Send(sender, MessageType.FlatNews, News(request.Buy ? Sell(request.Paid) : null).Encode());
         }
         else if (type == MessageType.FlatNews && Guest && sender == _session.HostId && FlatNews.TryDecode(payload, out var news) && news.Code == _estate.Code)
@@ -163,6 +197,9 @@ internal sealed class EstateDesk
             _told = true;
             _estate.SetPrice(news.Price);
             if (news.Owned) _estate.Own();
+            _estate.SetCapacity(news.Capacity);
+            foreach (var wash in Laundry.Missing(_estate.Washes(), news.Washes)) _estate.Launder(wash);
+            if (news.Refund > 0f) GameApi.GiveCash((int)news.Refund);
             if (news.Answer is { } answer) Tell(answer);
         }
     }

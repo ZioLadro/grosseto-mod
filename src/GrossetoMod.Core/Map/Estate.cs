@@ -5,7 +5,10 @@ namespace GrossetoMod.Core.Map;
 /// <param name="Code">Part of the save. Never change it.</param>
 /// <param name="Name">The save file is named after it: the same in every language.</param>
 /// <param name="GridId">Part of the saved position of every piece of furniture. Never change it.</param>
-public sealed record Deed(string Code, string Name, string GridId, int Staff, IReadOnlyList<(string Dock, string Parking)> Docks);
+public sealed record Deed(string Code, string Name, string GridId, int Staff, IReadOnlyList<(string Dock, string Parking)> Docks, Trade Trade = Trade.None);
+
+/// <summary>A business that can launder money. None is a place to live or work in.</summary>
+public enum Trade { None, Laundry, Bar, CarWash }
 
 /// <summary>Something for sale: rooms at the ground floor behind a street wall, with a floor made of squares.</summary>
 public interface IEstate
@@ -23,6 +26,8 @@ public interface IEstate
     Vector3 Doorstep { get; }
     Vector3 Inside { get; }
     Vector3 Middle { get; }
+    /// <summary>Where the laundering station of a business stands: the first of its squares, and its turn.</summary>
+    (int X, int Y, int Degrees)? Counter { get; }
     /// <summary>For the "for sale" sign.</summary>
     Vector3 Sign { get; }
     IEnumerable<Vector3> Lamps { get; }
@@ -37,7 +42,7 @@ public interface IEstate
     IReadOnlyList<Vector3> Docks { get; }
 }
 
-/// <summary>Everything for sale in the town, from the smallest to the largest.</summary>
+/// <summary>Everything for sale in the town: homes and places for work from the smallest to the largest, then the businesses.</summary>
 public static class Estates
 {
     public static IReadOnlyList<IEstate> All(MapLayout layout) => new IEstate[] { new Flat(layout) }.Concat(Shed.All(layout)).ToList();

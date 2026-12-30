@@ -29,7 +29,7 @@ internal sealed class MapModule : IGameModule
         _log = log;
         _texts = texts;
         _town = new TownWorld(log, adverts);
-        _estates = TownPlan.ForSale.Select(plan => new EstateDesk(log, texts, plan, config.PriceOf(plan.Deed.Code), session)).ToList();
+        _estates = TownPlan.ForSale.Select(plan => new EstateDesk(log, texts, plan, config.PriceOf(plan.Deed.Code), config.CapacityOf(plan.Deed.Trade), () => plan.Deed.Trade == Trade.None || BusinessesOpen(), session)).ToList();
         _phone = new PhoneMap(log, texts, () => _estates.Select(e => (e.Marker, e.Place)), () => ShopsOpen(), () => StationOpen());
         _meter = new FrameMeter(log, _town.Show);
     }
@@ -38,6 +38,9 @@ internal sealed class MapModule : IGameModule
 
     /// <summary>Whether the shops have a place on the phone's map.</summary>
     public Func<bool> ShopsOpen { get; set; } = () => false;
+
+    /// <summary>Whether the businesses are for sale.</summary>
+    public Func<bool> BusinessesOpen { get; set; } = () => false;
 
     /// <summary>Whether the police station has a place on the phone's map.</summary>
     public Func<bool> StationOpen { get; set; } = () => false;
@@ -69,6 +72,7 @@ internal sealed class MapModule : IGameModule
         _phone.Update();
         _meter.Update();
         foreach (var estate in _estates) estate.Update();
+        TownAtm.Show(BusinessesOpen());
         if (!_town.Built && (_estates.Any(e => e.NeedsTown) || SomebodyIsThere())) BuildTown();
         if (!_town.Built) return;
         var player = GameApi.PlayerPosition;
@@ -114,6 +118,14 @@ internal sealed class MapModule : IGameModule
         {
             _log.Error($"The town has no dead drops: {e}");
         }
+        try
+        {
+            TownAtm.Prepare(_log);
+        }
+        catch (Exception e)
+        {
+            _log.Error($"The town has no cash machine: {e}");
+        }
     }
 
     /// <summary>The world is gone.</summary>
@@ -123,6 +135,7 @@ internal sealed class MapModule : IGameModule
         TownPeople.Forget();
         TownOfficers.Forget();
         TownDrops.Forget();
+        TownAtm.Forget();
     }
 
     /// <summary>There and back, from anywhere.</summary>

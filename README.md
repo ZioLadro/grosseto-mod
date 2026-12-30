@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.29.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.30.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -39,6 +39,15 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
   | Capannone, Via Mazzini | $80.000 | 1150 | 12 | 2 |
 
   Le banchine ricevono le consegne dell'app Deliveries. Le saracinesche si alzano da sole quando passa un dipendente.
+- **Attività di copertura.** Tre locali da comprare allo stesso modo, alla porta o dall'agenzia. Dentro c'è già la stazione di riciclaggio del gioco: ci metti contanti, e dopo un giorno di gioco, anche mentre dormi, arrivano sul conto.
+
+  | Attività | Prezzo | Al massimo per volta |
+  |---|---|---|
+  | Lavanderia, Strada Vinzaglio | $8.000 | $4.000 |
+  | Bar, Via Mazzini | $15.000 | $6.500 |
+  | Autolavaggio, Strada Colombo | $30.000 | $9.500 |
+
+- **Bancomat.** In Piazza Dante, accanto alla porta del palazzo Aldobrandeschi. Il limite settimanale dei versamenti è quello del gioco, uno solo per tutti i bancomat.
 - **Mappa.** La città è anche sulla mappa del telefono.
 - **Hashish.** Ogni cima di weed raccolta lascia anche uno scarto, della stessa qualità. Quelli dei botanici finiscono nel contenitore di destinazione del vaso, o in quello delle provviste, se c'è posto. Setaccio e pressa manuale sono in ferramenta e dal Rigattiere, la pressa automatica solo al Sottobanco:
   1. **Setaccio**: prepara fino a 20 scarti alla volta. Trascinalo a destra e a sinistra.
@@ -54,7 +63,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness` | `true` | accende o spegne ogni parte |
 | `ClientsOpenRequests` | 3 | richieste aperte insieme, tra visite e appuntamenti |
 | `ClientsDailyRequests` | 8 | richieste al giorno, al massimo |
 | `ClientsDailyVisits` | 2 | di queste, visite a casa tua |
@@ -76,6 +85,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `CatLostDays` | 3 | giorni per ritrovarlo |
 | `PetsCanDie` | `true` | se non lo ritrovi muore; con `false` lo adotta un'altra famiglia |
 | `FlatPrice`, `WorkshopPrice`, `GaragePrice`, `WarehousePrice` | 15000, 25000, 45000, 80000 | prezzi delle proprietà di Grosseto |
+| `LaundryPrice`, `BarPrice`, `CarWashPrice` | 8000, 15000, 30000 | prezzi delle attività di copertura |
+| `LaundryCapacity`, `BarCapacity`, `CarWashCapacity` | 4000, 6500, 9500 | quanto può riciclare insieme ogni attività |
 | `LaptopPrice`, `CatBowlPrice`, `CatFoodPrice` | 400, 20, 8 | prezzi |
 | `HashPriceMultiplier` | 2 | valore dell'hashish rispetto al suo weed; i tipi già creati tengono il loro prezzo |
 | `SievePrice`, `ManualPressPrice`, `AutoPressPrice` | 150, 800, 3000 | prezzi delle macchine |

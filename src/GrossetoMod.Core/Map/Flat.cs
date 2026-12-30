@@ -50,6 +50,7 @@ public sealed class Flat : IEstate
     public Vector3 Door => new(DoorAt, DoorWidth, DoorHeight);
     public bool Rolling => false;
     public Vector3 Middle => At(3.5f, 4.4f);
+    public (int X, int Y, int Degrees)? Counter => null;
     public float LampRange => 7.5f;
     public IReadOnlyList<Vector3> Idle => Array.Empty<Vector3>();
     public IReadOnlyList<Vector3> Docks => Array.Empty<Vector3>();
