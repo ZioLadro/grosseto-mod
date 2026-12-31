@@ -61,6 +61,8 @@ internal sealed class TownWorld
         public bool? On, Shaded;
         /// <summary>For the cars in front of the station: which one of the real ones takes its place.</summary>
         public int? Car;
+        /// <summary>Only while the checkpoint is at this gate.</summary>
+        public string? Gate { get; init; }
         public float Within { get; init; } = PropsWithin;
         public float ShadowWithin { get; init; } = PropShadowWithin;
     }
@@ -210,7 +212,7 @@ internal sealed class TownWorld
         foreach (var thing in _props)
         {
             var away = (thing.At - player).sqrMagnitude;
-            bool on = _shown && away < Square(thing.Within) && (thing.Car is not { } car || TownCars.Find(car) == null), shaded = away < Square(thing.ShadowWithin + (thing.Shaded == true ? ShadowMargin : 0f));
+            bool on = _shown && away < Square(thing.Within) && (thing.Car is not { } car || TownCars.Find(car) == null) && (thing.Gate == null || thing.Gate == TownOfficers.CheckedGate), shaded = away < Square(thing.ShadowWithin + (thing.Shaded == true ? ShadowMargin : 0f));
             if (thing.On != on) thing.Holder.SetActive(on);
             if (thing.Shaded != shaded)
                 foreach (var part in thing.Parts) part.shadowCastingMode = shaded ? ShadowCastingMode.On : ShadowCastingMode.Off;
@@ -399,6 +401,20 @@ internal sealed class TownWorld
     {
         var props = new TownProps(_log, game, Own);
         var cars = 0;
+        foreach (var point in map.Checkpoints)
+            foreach (var (kind, at, degrees) in point.Things)
+            {
+                var place = new Vector3(at.X, at.Y, at.Z);
+                if (props.Place(_root!.transform, kind, place, degrees) is not { } thing) continue;
+                _props.Add(new Thing(thing.Holder, thing.Parts, place) { Gate = point.Gate });
+                if (kind != Prop.PoliceBarrier) continue;
+                var size = new Vector3(Core.Police.Checkpoint.BarrierLong, 1.1f, 0.5f);
+                var box = thing.Holder.AddComponent<BoxCollider>();
+                (box.center, box.size) = (Vector3.up * 0.55f, size);
+                // People walk round it.
+                var hole = thing.Holder.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+                (hole.center, hole.size, hole.carving) = (Vector3.up * 0.55f, size, true);
+            }
         foreach (var (kind, at, degrees) in map.Props)
         {
             var place = new Vector3(at.X, at.Y, at.Z);

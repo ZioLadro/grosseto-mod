@@ -12,7 +12,7 @@ public static class RoundsTests
     /// <summary>For the talk and the exchange.</summary>
     private const int Handover = 5;
 
-    private static readonly Lazy<MapMesh> Town = new(() => OldTown.Build(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"))));
+    private static readonly Lazy<MapMesh> Town = PoliceTests.Town;
 
     private static (int orders, int missed) Work(int late, int seed)
     {

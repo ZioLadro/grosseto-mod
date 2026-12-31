@@ -66,6 +66,7 @@ Le texture sono fotografiche ma sbiadite, quasi grigie: il colore viene dalla ti
 
 ## Regole per le parti nuove
 
+0. Prima le schermate e i comportamenti del gioco: se una cosa esiste già a Hyland Point, a Grosseto funziona allo stesso modo, con la stessa schermata. Una schermata nostra solo dove il gioco non ne ha, copiata dalla più vicina (`PLAN.md`, 22.2).
 1. Prima si cerca la texture o l'oggetto nel gioco; si disegna solo quello che manca.
 2. Mai cambiare un materiale del gioco: copia, e la copia muore con la città.
 3. Texture solo sulle superfici grandi; i dettagli piccoli usano la tavolozza a tinte piatte.

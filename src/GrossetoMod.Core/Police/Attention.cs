@@ -43,7 +43,7 @@ public sealed class AttentionDesk
     public const int Most = 100, WatchedFrom = 40, RaidFrom = 70, AfterRaid = 20;
     /// <summary>Between two raids of any kind, traps included.</summary>
     public const int DaysBetweenRaids = 7;
-    public const int DropPerDay = 8, SignsKept = 4;
+    public const int DropPerDay = 5, SignsKept = 4;
     /// <summary>When somebody stands in front of a place. The curfew has other plans for them.</summary>
     public const int WatchFrom = 8 * 60, WatchUntil = 20 * 60 + 30;
     /// <summary>Minutes in front of the door, and then away: a client who waits can be served in between.</summary>

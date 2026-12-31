@@ -73,7 +73,7 @@ internal static class Evidence
     {
         foreach (var container in Containers(property))
         {
-            var goods = ProductStock.Create(productId, doses, 2);
+            var goods = PackedGoods.Create(productId, doses, 2);
             var money = NetworkSingleton<Il2CppScheduleOne.Money.MoneyManager>.Instance.GetCashInstance(cash);
             if (goods == null || !container.CanItemFit(goods, doses) || !container.CanItemFit(money, 1)) continue;
             container.InsertItem(goods, true);

@@ -166,7 +166,7 @@ internal sealed class StingModule : IGameModule, IStingOutput
     public void DebugStock()
     {
         var product = GameApi.ProductsOnSale().FirstOrDefault();
-        var done = _desk != null && product != null && NearestPlace() is { } place && Evidence.Stock(place, product.Id, 10, 500);
+        var done = _desk != null && product.Id != null && NearestPlace() is { } place && Evidence.Stock(place, product.Id, 10, 500);
         GameApi.Notify(_texts.Get(done ? "raid.stocked" : "raid.noRoom"));
     }
 
@@ -288,7 +288,7 @@ internal sealed class StingModule : IGameModule, IStingOutput
             return;
         }
         var replies = choices.Select(c => npc.Reply(c.Label, c.TextKey.Length > 0 ? _texts.Get(c.TextKey) : c.Text)).ToArray();
-        npc.SendTextMessage(text, replies.Length > 0 ? replies : null);
+        npc.SendTextMessage(GameApi.Green(text), replies.Length > 0 ? replies : null);
         // The log must not give the police away to a player who reads it.
         _log.Msg("The unknown number wrote");
     }
@@ -302,7 +302,7 @@ internal sealed class StingModule : IGameModule, IStingOutput
         GameApi.Notify(police ? _texts.Get("sting.reportedPolice", _config.ReportReward) : _texts.Get("sting.reportedClient"));
     }
 
-    bool IStingOutput.Book(Visit order, Place place) => _clients.Book(order, place);
+    bool IStingOutput.Book(Order order, Place place) => _clients.Book(order, place);
 
     private static object Named(object arg) => arg is string { Length: > 1 } text && text[0] == '@' ? ClientBook.Of(text[1..]).Number : arg;
 

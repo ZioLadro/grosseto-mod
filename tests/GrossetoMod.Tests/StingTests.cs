@@ -13,7 +13,7 @@ public static class StingTests
     private sealed class Output : IStingOutput
     {
         public readonly List<(string[] keys, string[] labels)> Said = new();
-        public readonly List<Visit> Booked = new();
+        public readonly List<Order> Booked = new();
         public string Reports = "";
         public bool CanBook = true;
         public int Cleared;
@@ -31,21 +31,21 @@ public static class StingTests
         public void ClearChoices(int line) => Cleared++;
         public void Reported(string clientId, bool police) => Reports += $"{clientId}:{police};";
 
-        public bool Book(Visit order, Place place)
+        public bool Book(Order order, Place place)
         {
             if (CanBook) Booked.Add(order);
             return CanBook;
         }
     }
 
-    private static Visit Order() => new()
+    private static Order Order() => new()
     {
         ClientId = "fedem", ProductId = "ogkush", ProductName = "OG Kush", Quantity = 3, Price = 100,
         ArrivalMinute = Noon + 60, DeadlineMinute = Noon + 60,
     };
 
     private static Surroundings At(int minute, params Place[] places) =>
-        new(minute, Array.Empty<ProductOption>(), places.Length == 0 ? new[] { Rv } : places);
+        new(minute, places.Length == 0 ? new[] { Rv } : places);
 
     private static (StingDesk desk, StingState state, Output output) Desk(int seed = 1, StingState? state = null)
     {
@@ -92,7 +92,7 @@ public static class StingTests
                 if (seed % 2 == 0) order.ArrivalMinute += GameClock.Day;
                 if (seed % 3 == 0) desk.ForceTrap(order, Noon); else desk.Divert(order, Noon);
                 desk.Choose(StingDesk.Verify, At(Noon));
-                desk.Choose(VisitDesk.Accept, At(Noon, Rv, Motel));
+                desk.Choose(StingDesk.Accept, At(Noon, Rv, Motel));
                 desk.Choose("place:rv", At(Noon, Rv, Motel));
                 foreach (var key in output.Said.SelectMany(s => s.keys)) Check.True(texts.ContainsKey(key), $"no text for {key}");
             }
@@ -167,7 +167,7 @@ public static class StingTests
     {
         var old = JsonSerializer.Deserialize<StingState>("{\"Version\":1,\"FirstMinute\":0,\"Contact\":{\"Order\":{\"ClientId\":\"fedem\",\"ArrivalMinute\":99999,\"DeadlineMinute\":99999},\"Police\":true,\"Stranger\":true}}")!;
         var (desk, state, output) = Desk(1, old);
-        desk.Choose(VisitDesk.Accept, At(Noon));
+        desk.Choose(StingDesk.Accept, At(Noon));
         Check.True(state.Raid != null && output.Lines.Single() == 0 && state.Lines.Count == StingDesk.LineCount, "old conversation lost");
     }
 
@@ -175,7 +175,7 @@ public static class StingTests
     {
         var (desk, state, output) = Desk();
         Check.True(desk.ForceTrap(Order(), Noon), "refused");
-        desk.Choose(VisitDesk.Accept, At(Noon, Rv, Motel));
+        desk.Choose(StingDesk.Accept, At(Noon, Rv, Motel));
         Check.Equal("place:rv,place:motelroom", string.Join(",", output.Said[^1].labels));
         state = JsonSerializer.Deserialize<StingState>(JsonSerializer.Serialize(state))!;
         (desk, _, output) = Desk(2, state);
@@ -184,7 +184,7 @@ public static class StingTests
         Check.Equal(0, output.Booked.Count);
         var due = state.Raid!.Minute;
         Check.Equal("motelroom", state.Raid.PlaceCode);
-        Check.True(due == Noon + 75 && !desk.RaidDue(due - 1) && desk.RaidDue(due), "wrong time");
+        Check.True(due == Noon + 6 * 60 && !desk.RaidDue(due - 1) && desk.RaidDue(due), "wrong time");
         // Closing the game before the seizure is saved: the whole raid happens again.
         state = JsonSerializer.Deserialize<StingState>(JsonSerializer.Serialize(state))!;
         (desk, _, _) = Desk(3, state);
@@ -209,13 +209,13 @@ public static class StingTests
     {
         var (desk, state, output) = Desk(HonestSeed());
         desk.Divert(Order(), Noon);
-        desk.Choose(VisitDesk.Accept, At(Noon));
+        desk.Choose(StingDesk.Accept, At(Noon));
         Check.True(output.Booked.Count == 1 && state.Raid == null && state.Contact == null, "no visit");
         Check.Equal("sting.confirmed", output.Said[^1].keys[0]);
         (desk, _, output) = Desk(HonestSeed());
         output.CanBook = false;
         desk.Divert(Order(), Noon);
-        desk.Choose(VisitDesk.Accept, At(Noon));
+        desk.Choose(StingDesk.Accept, At(Noon));
         Check.Equal("sting.cancelled", output.Said[^1].keys[0]);
     }
 
@@ -229,9 +229,9 @@ public static class StingTests
         desk.ForceTrap(Order(), Noon);
         desk.Choose(StingDesk.Ignore, At(Noon));
         desk.ForceTrap(Order(), Noon);
-        desk.Tick(Noon + 59);
+        desk.Tick(Noon + 599);
         Check.True(state.Contact != null, "gave up too early");
-        desk.Tick(Noon + 60);
+        desk.Tick(Noon + 600);
         Check.True(state.Contact == null && state.Raid == null && output.Cleared == 3, "ignoring must have no consequence");
         Check.Equal("fedem:True;", output.Reports);
     }
@@ -245,28 +245,6 @@ public static class StingTests
         Check.Equal(2, output.Said.Count);
         Check.Equal("accept,block,ignore", string.Join(",", output.Said[1].labels));
         Check.Equal(2, state.Contact!.Messages.Count);
-    }
-
-    public static void DivertedRequestsAreNotWrittenByTheClient()
-    {
-        var state = new ClientsState();
-        var profiles = ClientProfile.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "clients.json"))).Where(p => p.Id == "fedem");
-        var desk = new VisitDesk(profiles, state, new Silent(), 3, 8, 2, _ => 0);
-        Visit? taken = null;
-        desk.Divert = (visit, _) => { taken = visit; return true; };
-        var now = new Surroundings(Noon, new[] { new ProductOption("ogkush", "OG Kush", "Marijuana", 38) }, new[] { Rv });
-        desk.Tick(now, _ => 0.5);
-        desk.Tick(now with { Minute = Noon + 200 }, _ => 0.5);
-        Check.True(taken != null && state.Visits.Count == 0 && state.NextRequest["fedem"] > Noon + 200, "not diverted");
-        Check.True(desk.Book(taken!, Rv) && !desk.Book(taken!, Rv), "booking");
-        Check.Equal(VisitStage.Scheduled, state.Visits.Single().Stage);
-    }
-
-    private sealed class Silent : IVisitOutput
-    {
-        public void Say(string clientId, string textKey, object[] args, IReadOnlyList<Choice> choices) => throw new Exception("wrote " + textKey);
-        public void ClearChoices(string clientId) { }
-        public void AddRelation(string clientId, double change) { }
     }
 
     public static void RaidNewsRoundTripsAndGarbageIsRefused()

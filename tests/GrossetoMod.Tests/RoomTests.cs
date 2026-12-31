@@ -7,7 +7,7 @@ using GrossetoMod.Core.Net;
 public static class RoomTests
 {
     private static readonly string Layout = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"));
-    private static readonly MapMesh Town = OldTown.Build(Layout);
+    private static readonly MapMesh Town = PoliceTests.Town.Value;
     private static readonly IReadOnlyList<IEstate> Homes = Estates.Read(Layout);
     private static readonly Covering[] Kinds = Enum.GetValues<Covering>();
 

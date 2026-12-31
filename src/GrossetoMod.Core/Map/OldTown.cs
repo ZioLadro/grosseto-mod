@@ -101,6 +101,7 @@ public static class OldTown
         mesh.Places.Add(("Piazza Dante", PiazzaDante.Arrival, PiazzaDante.ArrivalDegrees));
         foreach (var wall in Graffiti.PaintWalls.All) mesh.Places.Add((wall.Place, wall.Stand, wall.Degrees + 180f));
         Lookouts.Add(mesh, sheds.Prepend<IEstate>(flat));
+        Police.CheckpointPlan.Build(mesh);
         return mesh;
     }
 

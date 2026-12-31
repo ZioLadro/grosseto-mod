@@ -379,7 +379,7 @@ internal sealed class CornerMap
         var wanted = new List<(Transform Who, Color Color, float Size, POI? Model)>();
         var players = Player.PlayerList;
         for (var i = 0; players != null && i < players.Count; i++)
-            if (players[i] is { } other && other != null && !other.IsLocalPlayer && other.PoI?.IconContainer != null && TownWorld.IsInside(other.PlayerBasePosition)) wanted.Add((other.transform, Color.white, 0f, other.PoI));
+            if (players[i] is { } other && other != null && !other.IsLocalPlayer && other.PoI?.IconContainer != null && TownWorld.IsInside(GameApi.PositionOf(other))) wanted.Add((other.transform, Color.white, 0f, other.PoI));
         if (_config.MinimapPeople)
         {
             for (var i = 0; i < 2; i++)

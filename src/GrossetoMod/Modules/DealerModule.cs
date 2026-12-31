@@ -48,7 +48,6 @@ internal sealed class DealerModule : IGameModule
         PartnerNpc.Fee = config.Partner.Fee;
         PartnerNpc.Cut = config.PartnerCut;
         clients.Retired = id => id == Partnership.Who && PartnerNpc.Find()?.Hired == true;
-        clients.UnitsSold += Count;
         GameLifecycle.OnSaveStart += Keep;
     }
 
@@ -110,7 +109,7 @@ internal sealed class DealerModule : IGameModule
         }
         if (IsHost && _config.Partner.WantsToOffer(PartnerSave.State, client.Relationship.Delta)
             && _clients.TellWhenFree(Partnership.Who, 0f, "dealer")) PartnerSave.State.Offered = true;
-        if (_hire != null) _hire.Enabled = Offered && client.Relationship.IsUnlocked && !client.HasAppointment && !_clients.IsVisiting(Partnership.Who);
+        if (_hire != null) _hire.Enabled = Offered && client.Relationship.IsUnlocked && !client.HasAppointment;
     }
 
     /// <summary>With the module on or off: S1API creates him either way.</summary>

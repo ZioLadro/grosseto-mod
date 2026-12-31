@@ -52,6 +52,44 @@ internal static class Townsfolk
         npc.SetVisible(false, true);
     }
 
+    /// <summary>At a place, or on the way back to it. Host only, about once a second.</summary>
+    /// <param name="onShown">Just before they can be seen.</param>
+    /// <returns>Whether they are there.</returns>
+    public static bool Stand(NPC who, Vector3 post, Vector3 facing, Action? onShown = null)
+    {
+        var npc = who.ToS1();
+        // Fighting, running away or on the ground.
+        if (!who.IsConscious || npc.Behaviour.activeBehaviour != null) return false;
+        if (!npc.isVisible)
+        {
+            // Nobody appears out of nothing.
+            if (TownOfficers.IsSeen(post)) return false;
+            npc.Movement.Warp(post);
+            onShown?.Invoke();
+            npc.SetVisible(true, true);
+            npc.Movement.FaceDirection(facing, 0f);
+            return true;
+        }
+        if (Vector3.Distance(npc.Movement.FootPosition, post) > 1f)
+        {
+            if (!npc.Movement.IsMoving) npc.Movement.SetDestination(post);
+            return false;
+        }
+        if (!npc.Movement.IsMoving && !who.Dialogue.IsDialogueInProgress && Vector3.Angle(npc.transform.forward, facing) > 12f && !npc.Movement.FaceDirectionInProgress) npc.Movement.FaceDirection(facing, 0.5f);
+        return true;
+    }
+
+    /// <summary>Gone, as soon as nobody looks. Host only.</summary>
+    public static bool Vanish(NPC who, bool atOnce)
+    {
+        var npc = who.ToS1();
+        if (!npc.isVisible || !atOnce && TownOfficers.IsSeen(npc.Movement.FootPosition)) return false;
+        if (!who.IsConscious) npc.Health.Revive();
+        npc.Movement.Stop();
+        npc.SetVisible(false, true);
+        return true;
+    }
+
     /// <summary>S1API only corrects the height of the places to walk to: some would end up inside a wall.</summary>
     /// <returns>How many were moved, and how many have no ground nearby.</returns>
     public static (int moved, int lost) CheckRound(NPC who, Vector3 home)

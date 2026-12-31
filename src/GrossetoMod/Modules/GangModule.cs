@@ -52,7 +52,6 @@ internal sealed class GangModule : IGameModule, IGangOutput
         _duel = new GangShowdown(_crew);
         _writer = new GangWriter(_crew);
         GraffitiModule.WritingGone += covered => _desk?.WritingGone(covered);
-        clients.UnitsSold += Count;
         session.Received += Receive;
         BossNpc.Refused += () => _desk?.Break(GameApi.Minute);
     }
@@ -395,7 +394,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
         client.SetAnimationTrigger_Networked(null, "GrabItem");
         rival.ToS1().SetAnimationTrigger_Networked(null, "GrabItem");
         rival.Dialogue.ShowWorldText(_texts.Get("gang.dealer.sale"), 4f);
-        var customer = buyer.AsCustomer;
+        var customer = buyer.AsCustomer!;
         customer.TimeSinceLastDealCompleted = customer.TimeSinceLastDealOffered = 0;
         _log.Msg($"Gang: {buyer.Look.ClientId} bought from their dealer");
         if (buyer.Relationship.IsUnlocked)

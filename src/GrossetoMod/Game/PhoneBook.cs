@@ -28,7 +28,7 @@ internal sealed class PhoneBook
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
     /// <summary>What the host says. Null on the host's own PC, and until it has answered.</summary>
-    private DoorState? _told;
+    private PhoneState? _told;
     /// <summary>The digits each spare conversation had when last seen.</summary>
     private readonly Dictionary<int, string> _digits = new();
     private float _next;
@@ -47,7 +47,7 @@ internal sealed class PhoneBook
 
     public string NumberOf(string clientId) => Unknown(ClientBook.Of(clientId).Number);
 
-    public void Receive(DoorState state)
+    public void Receive(PhoneState state)
     {
         _told = state;
         Refresh();

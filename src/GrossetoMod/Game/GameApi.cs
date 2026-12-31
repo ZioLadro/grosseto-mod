@@ -50,7 +50,10 @@ internal static class GameApi
         return result;
     }
 
-    public static Vector3 PlayerPosition => Player.Local.PlayerBasePosition;
+    public static Vector3 PlayerPosition => PositionOf(Player.Local);
+
+    /// <summary>Who is in a car stays, for the game, where they got in.</summary>
+    public static Vector3 PositionOf(Player player) => player.CurrentVehicle is { } car && car != null ? car.transform.position : player.PlayerBasePosition;
 
     public static void TeleportPlayer(Vector3 position) =>
         PlayerSingleton<PlayerMovement>.Instance.Teleport(position, true);
@@ -152,7 +155,7 @@ internal static class GameApi
     {
         var players = Player.PlayerList;
         for (var i = 0; players != null && i < players.Count; i++)
-            if (players[i] != null && where(players[i].PlayerBasePosition)) return true;
+            if (players[i] != null && where(GameApi.PositionOf(players[i]))) return true;
         return false;
     }
 
@@ -161,7 +164,7 @@ internal static class GameApi
     {
         Player? nearest = null;
         for (var i = 0; i < Player.PlayerList.Count; i++)
-            if (Player.PlayerList[i] is { } player && player != null && player.Health.IsAlive && Vector3.Distance(player.PlayerBasePosition, at) is var away && away < within) (nearest, within) = (player, away);
+            if (Player.PlayerList[i] is { } player && player != null && player.Health.IsAlive && Vector3.Distance(GameApi.PositionOf(player), at) is var away && away < within) (nearest, within) = (player, away);
         return nearest;
     }
 
@@ -217,12 +220,21 @@ internal static class GameApi
     public static int Minute => GameClock.Absolute(S1API.GameTime.TimeManager.ElapsedDays, S1API.GameTime.TimeManager.CurrentTime);
 
     /// <summary>What the player has put on sale in the phone's product app, or everything discovered if nothing is.</summary>
-    public static List<ProductOption> ProductsOnSale()
+    public static List<(string Id, string Name)> ProductsOnSale()
     {
         var products = S1API.Products.ProductManager.ListedProducts;
         if (products.Length == 0) products = S1API.Products.ProductManager.DiscoveredProducts;
-        return products.Select(p => new ProductOption(p.ID, p.Name, p.PrimaryDrugType.ToString(), p.MarketValue, HashProducts.IsHash(p.ID))).ToList();
+        return products.Select(p => (p.ID, p.Name)).ToList();
     }
+
+    /// <summary>Sums of money in the green of the game.</summary>
+    /// <param name="bright">In dialogues. Messages have a darker one, for their light background.</param>
+    public static string Green(string text, bool bright = false) => System.Text.RegularExpressions.Regex.Replace(text, @"\$\d+", m =>
+        bright ? Il2CppScheduleOne.Money.MoneyManager.ApplyMoneyTextColor(m.Value) : Il2CppScheduleOne.Money.MoneyManager.ApplyMoneyTextColorDarker(m.Value));
+
+    /// <summary>What the player asks for one unit.</summary>
+    public static float ListedPrice(string productId) => Il2CppScheduleOne.Registry.GetItem(productId)?.TryCast<Il2CppScheduleOne.Product.ProductDefinition>() is { } product
+        ? NetworkSingleton<Il2CppScheduleOne.Product.ProductManager>.Instance.GetPrice(product) : 0f;
 
     public static float Cash => Money.GetCashBalance();
 

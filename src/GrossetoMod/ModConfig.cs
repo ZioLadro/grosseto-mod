@@ -49,7 +49,6 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<int> _writingLeast, _writingMost, _muralLeast, _muralMost, _muralPayLeast, _muralPayMost;
     private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours;
     private readonly MelonPreferences_Entry<int> _quietDays, _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds, _reportReward;
-    private readonly MelonPreferences_Entry<int> _clientsWaitPercent;
     private readonly MelonPreferences_Entry<float> _flatPrice, _workshopPrice, _garagePrice, _warehousePrice, _laundryPrice, _barPrice, _carWashPrice, _laundryCapacity, _barCapacity, _carWashCapacity;
     private readonly MelonPreferences_Entry<float> _bowlPrice;
     private readonly MelonPreferences_Entry<float> _catFoodPrice;
@@ -58,6 +57,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<int> _clientsMaxActive;
     private readonly MelonPreferences_Entry<int> _clientsMessagesPerDay;
     private readonly MelonPreferences_Entry<int> _clientsVisitsPerDay;
+    private readonly MelonPreferences_Entry<int> _checkpointOfficers, _policeRadioSeconds, _strangersPercent, _undercoverPercent;
     private readonly MelonPreferences_Entry<float> _visitsOpenAt, _visitsSuspendBelow, _savedAt;
     private readonly MelonPreferences_Entry<Key> _unlockKey, _friendlierKey, _colderKey, _appointmentKey;
 
@@ -91,7 +91,6 @@ internal sealed class ModConfig
         _friendlierKey = category.CreateEntry("DebugFriendlierKey", Key.NumpadPlus, description: "Relation with the chosen client, half a point up");
         _colderKey = category.CreateEntry("DebugColderKey", Key.NumpadMinus, description: "Relation with the chosen client, half a point down");
         _appointmentKey = category.CreateEntry("DebugAppointmentKey", Key.NumpadDivide, description: "The chosen client asks for an appointment in town");
-        _clientsWaitPercent = category.CreateEntry("ClientsWaitPercent", 100, description: "How long clients wait at the door: 100 is 40 to 120 game minutes, depending on the client");
         _trapKey = category.CreateEntry("DebugTrapKey", Key.F4, description: "A police message; once accepted, the raid starts");
         _raidKey = category.CreateEntry("DebugRaidKey", Key.F3, description: "A raid on the nearest property");
         _stockKey = category.CreateEntry("DebugStockKey", Key.F2, description: "10 doses and $500 in a container of the nearest property");
@@ -154,6 +153,10 @@ internal sealed class ModConfig
         _townCars = category.CreateEntry("TownCars", 2, description: "Police cars around the walls of Grosseto, from 0 to 2. The first also goes to the raids. In co-op the host decides");
         _raidLongestSeconds = category.CreateEntry("RaidLongestSeconds", 120, description: "In Grosseto the police really have to get there: real seconds after which the seizure starts anyway");
         _curfewGuards = category.CreateEntry("CurfewGuards", 2, description: "Officers who guard the gates of Grosseto under curfew, from 0 to 2: one gate stays free, another every night. In co-op the host decides");
+        _checkpointOfficers = category.CreateEntry("CheckpointOfficers", 2, description: "Officers at the checkpoint of Grosseto, from 8 to 20 at one gate, another every day. From 0 to 2: 0 is no checkpoint. In co-op keep the host's value");
+        _policeRadioSeconds = category.CreateEntry("PoliceRadioSeconds", 10, description: "Real seconds of chase in Grosseto before an officer calls two more by radio. 0 is never");
+        _strangersPercent = category.CreateEntry("StrangersPercent", 75, description: "Days out of 100 on which a stranger asks for goods in Grosseto");
+        _undercoverPercent = category.CreateEntry("UndercoverPercent", 40, description: "Strangers out of 100 who are officers in plain clothes");
         _supplierLeast = category.CreateEntry("SupplierLeastCredit", 150, description: "Dollars of goods that Fattore gives on credit to who has just met him");
         _supplierMost = category.CreateEntry("SupplierMostCredit", 1000, description: "The same at the best relationship");
         _townOfficers = category.CreateEntry("TownOfficers", 4, description: "Officers on foot in Grosseto, from 0 to 4. In co-op the host decides");
@@ -183,6 +186,10 @@ internal sealed class ModConfig
         category.SaveToFile(false);
     }
 
+    public int CheckpointOfficers => Math.Clamp(_checkpointOfficers.Value, 0, 2);
+    public int PoliceRadioSeconds => Math.Max(0, _policeRadioSeconds.Value);
+    public int StrangersPercent => Math.Clamp(_strangersPercent.Value, 0, 100);
+    public int UndercoverPercent => Math.Clamp(_undercoverPercent.Value, 0, 100);
     public string Language => _language.Value;
     public bool DebugMode => _debugMode.Value;
     public Key MinimapKey => _minimapKey.Value;
@@ -214,7 +221,6 @@ internal sealed class ModConfig
     public double RaidGoodsShare => Math.Clamp(_raidGoodsPercent.Value, 0, 100) / 100.0;
     public int RaidWarningSeconds => Math.Clamp(_raidWarningSeconds.Value, 5, 300);
     public int ReportReward => Math.Max(0, _reportReward.Value);
-    public double ClientsWait => Math.Clamp(_clientsWaitPercent.Value, 10, 1000) / 100.0;
     public PetRules Pets => new(Math.Max(1, _sphinxHours.Value), Math.Max(1, _siameseHours.Value), Math.Max(1, _runAwayHours.Value));
     public Key PetKey => _petKey.Value;
     public Key HungerKey => _hungerKey.Value;

@@ -407,7 +407,7 @@ Data: 28 dicembre 2026. Fonte: `prompt-mod-grosseto-2.md`, che dove contrasta co
 - Le connessioni raggiungono tutti e venti da Fedem, GG e Ciaccino: controllato a mano, diventerà un test.
 - I limiti (8 messaggi al giorno, 3 richieste attive) contano insieme appuntamenti del gioco, visite e trappole. Chi non ci sta scrive più tardi.
 - Tutti lontani dal giocatore restano fermi e invisibili, come oggi: con venti personaggi è la parte da misurare.
-- Le visite a casa tengono la finestra della mod. Gli appuntamenti usano la consegna originale del gioco.
+- Le visite a casa tenevano la finestra della mod. Dalla 0.44.0 sono appuntamenti del gioco, con la sua consegna (22.8).
 - **Dalla mappa spenta:** senza Grosseto questi clienti non hanno dove stare. Il modulo clienti richiederà la mappa.
 
 ### 10.3 Numero sconosciuto
@@ -1193,6 +1193,7 @@ Fonte: bacheca Trello "Schedule I Roadmap", letta il 31 dicembre 2026. Fuori dal
 
 ### 22.2 Regole per tutte
 
+- **Prima il gioco (regola generale del progetto, dal 31 dicembre 2026):** prima di progettare una funzione si guarda come il gioco fa la stessa cosa e si usa quella: appuntamenti, consegna, dialoghi, perquisizioni, chiamate alla polizia, numeri. Logica e schermate nostre solo dove il gioco non ne ha, e allora nello stile della sua schermata più vicina. Per ogni versione qui si scrive che cosa è del gioco, che cosa è nostro e perché.
 - **Grafica:** prima il modello o il materiale del gioco, copiato a partita aperta; si disegna solo ciò che manca, a tinte piatte e pochi poligoni come il resto (`STYLE.md`). Schermate: copie di quelle del gioco. Nessun file estratto nella repo o nel pacchetto.
 - **Prima di disegnare** si cerca nella mappa un modello adatto. Dai nomi non risultano zaini, borsoni, pesci né mitragliette: probabilmente questi saranno nostri. "Vacuum" esiste [N], forse la colonnina dell'autolavaggio.
 - **Solo Grosseto:** negozi, macchine e regole stanno qui. Gli oggetti comprati si possono usare anche a Hyland Point, come già l'hashish.
@@ -1208,7 +1209,7 @@ Fonte: bacheca Trello "Schedule I Roadmap", letta il 31 dicembre 2026. Fuori dal
 | **0.41.0** L1 | **Ristrutturazione.** Nelle quattro proprietà un catalogo di pareti, pavimenti e luci, $200-2.000 a stanza; si vede subito, si paga dal conto | Solo tinte e materiali già in `Paint.Indoors` | Cambiare una stanza senza ricostruire la città |
 | **0.42.0** L2 | **Chirurgo.** Studio in centro, 9:00-17:00, circa $1.000 a intervento | Banco e interni come gli altri negozi; schermata del barbiere | Quali lineamenti il gioco salva davvero |
 | **0.43.0** M1 | **Attenzione.** Da 0 a 100 per proprietà: sale con visite, clienti notturni, spari e agenti che vedono; scende ogni giorno. Sotto 40 niente, da 40 appostamenti, da 70 retata possibile. Si vede sul portatile | Pagina nuova con lo stile del portatile | Simulazione: non più di una retata a settimana in tutto, comprese le trappole |
-| **0.44.0** M2 | **Polizia.** Posto di controllo a una porta, che cambia ogni giorno; rinforzi via radio; un agente in borghese che compra per incastrarti, riconoscibile da un indizio | Coni e barriere del gioco; abiti del gioco | Perquisizione al posto di controllo senza bloccare i nostri clienti |
+| **0.44.0** M2 | **Clienti a casa** come appuntamenti del gioco. **Polizia.** Posto di controllo a una porta, che cambia ogni giorno; rinforzi via radio; un agente in borghese che compra per incastrarti, riconoscibile da un indizio | Coni e barriere del gioco; abiti del gioco | Perquisizione al posto di controllo senza bloccare i nostri clienti |
 | **0.45.0** N1 | **MDMA.** Base dal Fattore o dal Sottobanco, pressa per pasticche con minigioco, colore e stampo a scelta, clienti con gusto proprio | Pressa sulla linea di quelle dell'hashish; pasticca del gioco, se adatta [N] | Prodotto creato, imballato, venduto e ricaricato |
 | **0.46.0** N2 | **Eroina.** Prezzo alto, dipendenza alta, multa massima, più attenzione sulla proprietà; pochi clienti la vogliono | Stazione e bustine sulla base delle precedenti | Miscela e sequestro |
 | **0.47.0** O1 | **Borse e aspirapolvere.** Marsupio 2 caselle, zaino 4, borsone 6; una sola alla volta. Gli agenti ci guardano dentro | Modelli nostri a tinte piatte, visibili addosso | Contenuto salvato, e perquisizione che lo trova |
@@ -1297,4 +1298,34 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] modulo spento, e la stessa partita caricata senza la mod
 - [ ] vincita al video poker e giro completo di Ride the Bus: solo nei test automatici
 - [ ] app aggiunte da altre mod
+- [ ] co-op
+
+### 22.8 Versione 0.44.0, Clienti a casa e Polizia (M2): fatta il 31 dicembre 2026, da approvare
+
+**Clienti a casa.** Erano una nostra copia di qualcosa che il gioco ha già. Ora:
+- del gioco: messaggio, Deal / Counter-offer / No, fascia oraria, diario, bussola, saluto, finestra di consegna, pagamento, relazione, scadenza
+- nostro: chi viene, a quale porta (`Game/HomeDoors.cs`, `Game/HomeDeals.cs`), le frasi di ogni cliente, i limiti giornalieri
+- tolti: `VisitDesk`, `SaleDesk`, `HandoverPlan`, `DoorSaleScreen`, `HomeVisitor`, i loro messaggi di rete e `ClientsWaitPercent`
+- il numero sconosciuto della polizia usa lo stesso messaggio con offerta
+- l'attenzione scende di 5 al giorno invece di 8, perché le visite sono distribuite in modo diverso. Simulazione: circa 9 visite e 27 appuntamenti in città a settimana, mai più di una retata a settimana
+
+**Polizia.**
+- Posto di controllo: `Core/Police/Checkpoints.cs` sceglie la porta e posa barriere e coni senza chiudere il passaggio; `Game/CheckpointDuty.cs`. Perquisizione e controllo dell'auto sono del gioco.
+- Radio: `Core/Police/RadioCall.cs`, `Game/PoliceRadio.cs`. Il gesto è quello con cui gli abitanti chiamano la polizia.
+- Sconosciuti: `Core/Sting/Strangers.cs`, `Game/StrangerNpc.cs`, `Modules/UndercoverModule.cs`. L'indizio è la cintura della polizia del gioco.
+
+Difetti trovati e corretti:
+- Chi guida, per il gioco, resta nel punto in cui è salito: le auto passavano senza controllo, e anche mappe, attenzione e agenti guardavano il posto sbagliato. Ora si usa `GameApi.PositionOf`.
+- A Porta Vecchia una barriera entrava nel muro inclinato: il controllo guardava punti troppo distanti. Più fitto, anche nel test.
+- Se la visita di uno sconosciuto finiva mentre gli parlavi, «Vendi» non faceva nulla. Ora risponde che deve andare.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] richiesta, controfferta, rifiuto, fascia oraria, cliente alla porta, consegna, pagamento; appuntamento scaduto
+- [x] due appuntamenti a casa ritrovati dopo salvataggio e ricaricamento
+- [x] numero sconosciuto onesto; trappola con retata e resoconto
+- [x] posto di controllo alle tre porte, via la sera; perquisizione pulita e con merce; auto vuota e con merce; abitanti che passano
+- [x] chiamata radio riuscita, con due agenti in più, e interrotta
+- [x] sconosciuto onesto; agente in borghese, con chiamata riuscita e interrotta
+- [x] moduli Clienti e Polizia spenti; la stessa partita, con un appuntamento a casa aperto, caricata senza la mod
+- [ ] salvataggi delle versioni più vecchie, oltre allo slot di prova
 - [ ] co-op

@@ -20,7 +20,7 @@ public interface IStingOutput
     void Reported(string clientId, bool police);
 
     /// <summary>Adds an agreed visit. False if the client cannot come.</summary>
-    bool Book(Visit order, Place place);
+    bool Book(Order order, Place place);
 }
 
 /// <param name="Percent">How many messages out of a hundred come from the police.</param>
@@ -37,6 +37,8 @@ public sealed record StingRules(int Percent = 10, int QuietDays = 5, int DaysBet
 /// </summary>
 public sealed class StingDesk
 {
+    public const string Accept = "accept";
+    public const string PlacePrefix = "place:";
     public const string Verify = "verify";
     public const string Block = "block";
     public const string Ignore = "ignore";
@@ -44,6 +46,9 @@ public sealed class StingDesk
     /// <summary>Spare conversations. The phone keeps this many old ones.</summary>
     public const int LineCount = 4;
 
+    /// <summary>As long as the game leaves an offer open.</summary>
+    private const int AnswerMinutes = 600;
+    /// <summary>The police are never at the door the moment one says yes.</summary>
     private const int WalkMinutes = 45;
     /// <summary>A raid this late belongs to a time when the module was off.</summary>
     private const int ForgetMinutes = 2 * GameClock.Day;
@@ -80,7 +85,7 @@ public sealed class StingDesk
     }
 
     /// <summary>A client is about to write. True if the message comes from a new number instead.</summary>
-    public bool Divert(Visit order, int minute)
+    public bool Divert(Order order, int minute)
     {
         if (_state.Contact != null || IsSaved(order.ClientId)) return false;
         var roll = _random(100);
@@ -113,7 +118,7 @@ public sealed class StingDesk
         !_state.NewNumbers.TryGetValue(clientId, out var last) || minute >= last + _rules.HonestDays * GameClock.Day;
 
     /// <summary>Debug: a police message now, whatever the calendar says.</summary>
-    public bool ForceTrap(Visit order, int minute)
+    public bool ForceTrap(Order order, int minute)
     {
         if (_state.Contact != null || _state.Raid != null || IsSaved(order.ClientId)) return false;
         Open(order, true, minute);
@@ -133,16 +138,16 @@ public sealed class StingDesk
         if (_state.Contact is not { } contact) return;
         if (contact.ChoosingPlace)
         {
-            if (!label.StartsWith(VisitDesk.PlacePrefix)) return;
-            var code = label[VisitDesk.PlacePrefix.Length..];
+            if (!label.StartsWith(PlacePrefix)) return;
+            var code = label[PlacePrefix.Length..];
             if (now.Places.FirstOrDefault(p => p.Code == code) is { } place) Agree(contact, place, now.Minute);
             else AskPlace(contact, now);
             return;
         }
         switch (label)
         {
-            case VisitDesk.Accept when now.Places.Count == 1: Agree(contact, now.Places[0], now.Minute); break;
-            case VisitDesk.Accept when now.Places.Count > 1: AskPlace(contact, now); break;
+            case Accept when now.Places.Count == 1: Agree(contact, now.Places[0], now.Minute); break;
+            case Accept when now.Places.Count > 1: AskPlace(contact, now); break;
             case Verify when !contact.Checked: Answer(contact); break;
             case Block:
                 End();
@@ -176,8 +181,9 @@ public sealed class StingDesk
 
     public void ReportRead() => _state.Report = null;
 
-    private void Open(Visit order, bool police, int minute)
+    private void Open(Order order, bool police, int minute)
     {
+        order.DeadlineMinute = minute + AnswerMinutes;
         var contact = new Contact { Order = order, Police = police, Line = NewLine(minute) };
         contact.Clues = PickClues(contact);
         if (contact.Clues.Contains(Clue.Price)) order.Price = (int)Math.Round(order.Price * (police ? 1.7 : 1.4));
@@ -190,13 +196,11 @@ public sealed class StingDesk
         if (!police) _state.NewNumbers[order.ClientId] = minute;
         _output.NewNumber(contact.Line);
 
-        var when = GameClock.DayOf(order.ArrivalMinute) > GameClock.DayOf(minute) ? ".tomorrow" : ".today";
         var ownStyle = !contact.Clues.Contains(Clue.Style);
         var lines = new List<Line>
         {
             new(ownStyle ? order.ClientId + ".newNumber" : "sting.new" + Pick3(), OldNumber(order)),
-            new((ownStyle ? order.ClientId + ".offer" : "sting.order") + Pick3() + when,
-                order.Quantity, order.ProductName, order.Price, GameClock.Format(order.ArrivalMinute)),
+            new((ownStyle ? order.ClientId + ".offer" : "sting.order") + Pick3(), order.Quantity, order.ProductName, order.Price),
         };
         // The other clues show in the lines above.
         lines.AddRange(contact.Clues
@@ -254,18 +258,18 @@ public sealed class StingDesk
     {
         contact.ChoosingPlace = true;
         _output.Say(contact.Line, new[] { new Line("sting.where") },
-            now.Places.Select(p => new Choice(VisitDesk.PlacePrefix + p.Code, "", p.Name)).ToList());
+            now.Places.Select(p => new Choice(PlacePrefix + p.Code, "", p.Name)).ToList());
     }
 
     private void Agree(Contact contact, Place place, int minute)
     {
         var order = contact.Order;
-        order.ArrivalMinute = order.ActualArrivalMinute = Math.Max(order.ArrivalMinute, minute + WalkMinutes);
+        order.ArrivalMinute = GameClock.NextWindow(minute);
         var agreed = contact.Police || _output.Book(order, place);
         if (contact.Police)
             _state.Raid = new Raid
             {
-                PlaceCode = place.Code, PlaceName = place.Name, Minute = order.ArrivalMinute,
+                PlaceCode = place.Code, PlaceName = place.Name, Minute = Math.Max(order.ArrivalMinute, minute + WalkMinutes),
                 Clues = contact.Clues, Messages = contact.Messages,
             };
         _state.Contact = null;
@@ -283,7 +287,7 @@ public sealed class StingDesk
 
     private static List<Choice> Replies(Contact contact)
     {
-        var replies = new List<Choice> { new(VisitDesk.Accept, "reply.accept") };
+        var replies = new List<Choice> { new(Accept, "reply.accept") };
         if (!contact.Checked) replies.Add(new Choice(Verify, "reply.verify"));
         replies.Add(new Choice(Block, "reply.block"));
         replies.Add(new Choice(Ignore, "reply.ignore"));
@@ -291,7 +295,7 @@ public sealed class StingDesk
     }
 
     /// <summary>The caller replaces it with the number the client usually writes from: no message says a name.</summary>
-    private static string OldNumber(Visit order) => "@" + order.ClientId;
+    private static string OldNumber(Order order) => "@" + order.ClientId;
 
     private int Pick3() => 1 + _random(3);
 }

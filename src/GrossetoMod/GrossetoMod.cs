@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.43.0";
+    public const string Version = "0.44.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -42,6 +42,7 @@ public sealed class GrossetoMelon : MelonMod
     private BusinessModule _business = null!;
     private GangModule _gang = null!;
     private AttentionModule _attention = null!;
+    private UndercoverModule _undercover = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -69,6 +70,7 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += ServicesSave.Reset;
         GameLifecycle.OnPreLoad += RoomsSave.Reset;
         GameLifecycle.OnPreLoad += AttentionSave.Reset;
+        GameLifecycle.OnPreLoad += StrangerSave.Reset;
         GameLifecycle.OnPreLoad += PawnDesk.Forget;
         GameLifecycle.OnPreLoad += PaintYard.Forget;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
@@ -90,7 +92,7 @@ public sealed class GrossetoMelon : MelonMod
         _surgeon = new SurgeonModule(LoggerInstance, texts, _config);
         _modules.Register(_surgeon, needs: ModuleId.Map);
         _map.ShopOpen = shop => shop == Core.Shops.TownShops.Surgeon ? _surgeon.Open : Core.Shops.TownShops.Services.Contains(shop) ? _services.Open : _shops.Open;
-        _police = new PoliceModule(LoggerInstance, _config);
+        _police = new PoliceModule(LoggerInstance, texts, _config);
         _modules.Register(_police, needs: ModuleId.Map);
         _dealer = new DealerModule(LoggerInstance, texts, _config, _clients, _phone);
         _modules.Register(_dealer, needs: ModuleId.Clients);
@@ -104,8 +106,11 @@ public sealed class GrossetoMelon : MelonMod
         _gang = new GangModule(LoggerInstance, texts, _config, _session, _clients);
         _modules.Register(_gang, needs: ModuleId.Map);
         _modules.Register(new GraffitiModule(LoggerInstance, texts, _config, _session, _clients), needs: ModuleId.Map);
-        _attention = new AttentionModule(LoggerInstance, texts, _config, _session, _clients, _sting);
+        _attention = new AttentionModule(LoggerInstance, texts, _config, _session, _sting);
         _modules.Register(_attention, needs: ModuleId.Map | ModuleId.PoliceSting);
+        StrangerNpc.DisplayName = texts.Get("stranger.name");
+        _undercover = new UndercoverModule(LoggerInstance, texts, _config, _session);
+        _modules.Register(_undercover, needs: ModuleId.Map | ModuleId.Police);
         _videoPoker.Attention = () => _attention.News;
         _map.BusinessesOpen = () => _business.Open;
         _map.StationOpen = () => _police.Open;
@@ -145,6 +150,7 @@ public sealed class GrossetoMelon : MelonMod
         _surgeon.Dress();
         _supplier.Dress();
         _gang.Dress();
+        _undercover.Dress();
         _phone.Update();
 
         if (!_config.DebugMode) return;

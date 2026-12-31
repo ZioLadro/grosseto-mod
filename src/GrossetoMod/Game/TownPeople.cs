@@ -20,6 +20,7 @@ namespace GrossetoMod.Game;
 internal static class TownPeople
 {
     private static GameObject? _root;
+    private static DeliveryLocation? _model;
     private static readonly Dictionary<string, string> ShopHouses = new();
 
     public static void Create(MelonLogger.Instance log, Localizer texts)
@@ -129,30 +130,38 @@ internal static class TownPeople
     private static List<DeliveryLocation> AddMeetings(Localizer texts)
     {
         var known = TownPlan.Map.Places;
-        var model = Object.FindObjectsOfType<DeliveryLocation>(true).FirstOrDefault(l => l.LocalizedName is { IsEmpty: false } && l.LocalizedDescription is { IsEmpty: false }) ?? throw new InvalidOperationException("there is no meeting place to copy");
         var all = new List<DeliveryLocation>();
         foreach (var meeting in Meeting.All)
         {
             var (_, at, degrees) = known.First(p => p.Name == meeting.Place);
-            var holder = new GameObject("Meeting " + meeting.Key);
-            holder.transform.SetParent(_root!.transform, false);
-            holder.transform.SetPositionAndRotation(TownWorld.ToWorld(at), Quaternion.Euler(0f, degrees, 0f));
-            Transform Point(string name)
-            {
-                var point = new GameObject(name).transform;
-                point.SetParent(holder.transform, false);
-                return point;
-            }
-            var location = holder.AddComponent<DeliveryLocation>();
-            location.StaticGUID = meeting.Id;
-            location._locationId = "grossetomod_" + meeting.Key;
-            location.LocalizedName = Tell(model.LocalizedName, $"grossetomod.meeting.{meeting.Key}.name", texts.Get($"meeting.{meeting.Key}.name"));
-            location.LocalizedDescription = Tell(model.LocalizedDescription, $"grossetomod.meeting.{meeting.Key}.where", texts.Get($"meeting.{meeting.Key}.where"));
-            location.CustomerStandPoint = Point("CustomerStandPoint");
-            location.TeleportPoint = Point("TeleportPoint");
+            var location = NewMeeting(_root!.transform, meeting.Id, meeting.Key, texts.Get($"meeting.{meeting.Key}.name"), texts.Get($"meeting.{meeting.Key}.where"));
+            location.transform.SetPositionAndRotation(TownWorld.ToWorld(at), Quaternion.Euler(0f, degrees, 0f));
             all.Add(location);
         }
         return all;
+    }
+
+    /// <summary>A place where the game can send a customer. The parent must be asleep: the game registers it when it wakes up.</summary>
+    internal static DeliveryLocation NewMeeting(Transform parent, string id, string key, string name, string where)
+    {
+        if (_model == null) _model = Object.FindObjectsOfType<DeliveryLocation>(true).FirstOrDefault(l => l.LocalizedName is { IsEmpty: false } && l.LocalizedDescription is { IsEmpty: false })
+            ?? throw new InvalidOperationException("there is no meeting place to copy");
+        var holder = new GameObject("Meeting " + key);
+        holder.transform.SetParent(parent, false);
+        Transform Point(string pointName)
+        {
+            var point = new GameObject(pointName).transform;
+            point.SetParent(holder.transform, false);
+            return point;
+        }
+        var location = holder.AddComponent<DeliveryLocation>();
+        location.StaticGUID = id;
+        location._locationId = "grossetomod_" + key;
+        location.LocalizedName = Tell(_model.LocalizedName, $"grossetomod.meeting.{key}.name", name);
+        location.LocalizedDescription = Tell(_model.LocalizedDescription, $"grossetomod.meeting.{key}.where", where);
+        location.CustomerStandPoint = Point("CustomerStandPoint");
+        location.TeleportPoint = Point("TeleportPoint");
+        return location;
     }
 
     /// <summary>

@@ -15,7 +15,7 @@ public enum Surface
 }
 
 /// <summary>Things of Hyland Point that the town uses as they are.</summary>
-public enum Prop { Dumpster, TrashCan, Bench, Suv, Sedan, Crate, GarbageBag, PoliceCar }
+public enum Prop { Dumpster, TrashCan, Bench, Suv, Sedan, Crate, GarbageBag, PoliceCar, PoliceBarrier, Cone }
 
 /// <summary>Plants of Hyland Point, stretched to the size wanted: a bush, which also makes the crowns of the trees, and the same with darker leaves for the cypresses.</summary>
 public enum Plant { Leaves, Cypress }
@@ -74,6 +74,8 @@ public sealed class MapMesh
 
     /// <summary>Things that the game already has, standing on the ground and looking towards an angle (0 = north, clockwise).</summary>
     public List<(Prop Kind, Vector3 At, float Degrees)> Props { get; } = new();
+    /// <summary>One for each gate; only that of the day is there.</summary>
+    public List<Police.Checkpoint> Checkpoints { get; } = new();
 
     /// <summary>A plant standing on <paramref name="At"/> in the middle of its foot, inside a box of this size before it is tilted.</summary>
     public readonly record struct Growth(Plant Kind, Vector3 At, Vector3 Size, Quaternion Turn, Detail Detail);

@@ -61,27 +61,7 @@ public sealed class RivalNpc : NPC
     /// <returns>Whether he is there.</returns>
     internal bool Stand(int corner)
     {
-        var npc = this.ToS1();
-        if (!IsCalm) return false;
-        var post = PlaceOf(corner);
-        var away = Vector3.Distance(npc.Movement.FootPosition, post);
-        if (!npc.isVisible)
-        {
-            // Nobody appears out of nothing.
-            if (TownOfficers.IsSeen(post)) return false;
-            npc.Movement.Warp(post);
-            Stock();
-            npc.SetVisible(true, true);
-            npc.Movement.FaceDirection(FacingOf(corner), 0f);
-            return true;
-        }
-        if (away > 1f)
-        {
-            if (!npc.Movement.IsMoving) npc.Movement.SetDestination(post);
-            return false;
-        }
-        if (!npc.Movement.IsMoving && Vector3.Angle(npc.transform.forward, FacingOf(corner)) > 12f && !npc.Movement.FaceDirectionInProgress) npc.Movement.FaceDirection(FacingOf(corner), 0.5f);
-        return true;
+        return Townsfolk.Stand(this, PlaceOf(corner), FacingOf(corner), Stock);
     }
 
     /// <summary>The game only makes him complain about the first blows. Host only.</summary>
@@ -94,12 +74,7 @@ public sealed class RivalNpc : NPC
     /// <summary>Gone, as soon as nobody looks. Host only.</summary>
     internal void Leave(bool atOnce = false)
     {
-        var npc = this.ToS1();
-        if (!npc.isVisible || !atOnce && TownOfficers.IsSeen(npc.Movement.FootPosition)) return;
-        if (!IsConscious) npc.Health.Revive();
-        npc.Movement.Stop();
-        npc.SetVisible(false, true);
-        npc.Inventory.Clear();
+        if (Townsfolk.Vanish(this, atOnce)) this.ToS1().Inventory.Clear();
     }
 
     /// <summary>What he sells, packed: whoever beats him can take it.</summary>

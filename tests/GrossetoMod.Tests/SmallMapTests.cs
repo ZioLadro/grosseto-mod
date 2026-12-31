@@ -4,7 +4,7 @@ using GrossetoMod.Core.Map;
 public static class SmallMapTests
 {
     private static readonly Lazy<string> Json = new(() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json")));
-    private static readonly Lazy<MapMesh> Town = new(() => OldTown.Build(Json.Value));
+    private static readonly Lazy<MapMesh> Town = PoliceTests.Town;
     private static readonly Lazy<uint[]> View = new(() => AerialView.Take(Town.Value, 2));
     private static readonly Lazy<TownNames> Names = new(() =>
     {

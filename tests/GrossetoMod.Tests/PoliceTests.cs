@@ -5,6 +5,7 @@ using GrossetoMod.Core.Shops;
 
 public static class PoliceTests
 {
+    /// <summary>One for all the tests, which only look at it: it takes seconds to build.</summary>
     internal static readonly Lazy<MapMesh> Town = new(() => OldTown.Build(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"))));
 
     private static int At(int day, int hour, int minute = 0) => day * 1440 + hour * 60 + minute;

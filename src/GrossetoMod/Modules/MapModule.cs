@@ -120,6 +120,14 @@ internal sealed class MapModule : IGameModule
         }
         try
         {
+            HomeDoors.Prepare(_log, _texts);
+        }
+        catch (Exception e)
+        {
+            _log.Error($"No client can come home: {e}");
+        }
+        try
+        {
             TownDrops.Prepare(_log, _texts);
         }
         catch (Exception e)
@@ -149,6 +157,7 @@ internal sealed class MapModule : IGameModule
     {
         _town.ForgetGround();
         TownPeople.Forget();
+        HomeDoors.Forget();
         TownOfficers.Forget();
         TownDrops.Forget();
         TownAtm.Forget();

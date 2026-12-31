@@ -11,22 +11,22 @@ Il co-op non è mai stato provato con due PC: questa è la prima volta. Usate un
 5. Fate una copia dei salvataggi: `%USERPROFILE%\AppData\LocalLow\TVGS\Schedule I\Saves`.
 6. Per i tasti di prova, `DebugMode` deve essere `true` in `UserData\GrossetoMod.cfg`, nella cartella del gioco, su tutti e due i PC (il file nasce al primo avvio con la mod).
 
-Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host: richiesta, poi arrivo immediato. **F7** su chi vende: merce richiesta, quando il cliente è alla porta.
+Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **\*** del tastierino lo sblocca. **F7** sull'host: chiede di venire a casa; serve una proprietà vostra. **F7** su chi vende, ad appuntamento preso: la merce richiesta.
 
 ## Prova
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.43.0».
-2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
-3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
-4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
-5. Chi non è host si avvicina, preme F7 per avere la merce, poi E e «Consegna». Deve perdere la merce e ricevere i soldi lui, non l'host.
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.44.0».
+2. L'host preme * del tastierino, poi F7: Fedem chiede di venire a casa vostra. Il messaggio arriva sui telefoni di entrambi, con le tre risposte del gioco.
+3. **Chi non è host** accetta e sceglie la fascia oraria: l'appuntamento «A casa: ...» compare nel diario di entrambi, una volta sola.
+4. All'ora scelta Fedem cammina fino alla porta: entrambi lo vedete nello stesso punto, vestito allo stesso modo.
+5. Chi non è host preme F7 per avere la merce, poi E e la voce per consegnare. Deve perdere la merce e ricevere i soldi lui, non l'host.
 6. Dopo la vendita Fedem ringrazia e se ne va su entrambi i PC.
-7. Con un altro cliente (F5 su tutti e due i PC): tutti e due aprite la finestra e premete «Consegna» insieme. Solo uno vende; all'altro la finestra si chiude o dice «Troppo tardi», e la merce gli resta.
-8. Con un altro cliente ancora: chi non è host preme «Manda via». Il cliente se ne va per entrambi.
-9. Con un cliente alla porta, chi non è host esce e rientra: ritrova il cliente e può vendergli.
-10. L'host salva, uscite, ricaricate: i clienti in attesa sono ancora lì.
+7. Con un altro cliente (F5 su tutti e due i PC): tutti e due provate a consegnare insieme. Solo uno vende, e la merce resta all'altro.
+8. Con un altro cliente ancora: chi non è host fa una controfferta dal telefono. La risposta e il prezzo nuovo si vedono su entrambi i PC.
+9. Con un cliente alla porta, chi non è host esce e rientra: ritrova il cliente e l'appuntamento, e può vendergli.
+10. L'host salva, uscite, ricaricate: gli appuntamenti a casa sono ancora nel diario.
 11. L'host va in una proprietà con uno scaffale, preme F2 e poi F3: entrambi sentono le sirene. Dopo 30 secondi, merce e contanti calano allo stesso modo su entrambi i PC e tutti e due vedono il riepilogo.
 12. L'host preme Canc e va a Grosseto, poi Pag↓: è accanto a un gatto. L'altro lo raggiunge (Canc, poi Corso Carducci o San Francesco). Lo adotta e gli dà un nome: entrambi vedono lo stesso gatto, nello stesso posto e con lo stesso nome.
 13. **Chi non è host** apre la finestra del gatto e preme «Accarezza», «Seguimi» e «Dai cibo»: il gatto segue lui, e la lattina sparisce dal suo inventario.
@@ -87,6 +87,12 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 60. **Chi non è host** apre il portatile e guarda «Attenzione»: deve vedere gli stessi livelli dell'host. Spara un colpo vicino a una vostra proprietà di Grosseto: il livello sale di 15 su tutti e due i PC. Da 40 in su l'avviso arriva a entrambi.
 
 61. Tutti e due aprite un portatile insieme: uno gioca a blackjack, l'altro risponde a un messaggio di un cliente dall'app Messaggi. I soldi in contanti sono di ciascuno; la risposta si vede anche sul telefono dell'altro, come nel gioco. Scegliete due sfondi diversi: ognuno tiene il suo.
+
+62. Di giorno, tra le 8:00 e le 20:00, tutti e due al posto di controllo (una delle tre porte): vedete le stesse barriere e gli stessi due agenti. **Chi non è host** passa con merce addosso: la schermata della perquisizione si apre solo a lui, e la multa è sua. Poi passa in auto con merce nel bagagliaio.
+
+63. **Chi non è host** si fa inseguire a piedi per più di 10 secondi: entrambi vedete l'agente fermarsi con la radio e poi arrivare altri due.
+
+64. Tutti e due dallo stesso sconosciuto: ha gli stessi vestiti e la stessa cintura, e chiede la stessa merce. **Chi non è host** gli vende: la merce e i soldi sono suoi, e per l'host lo sconosciuto ha già comprato.
 
 ## Dopo
 

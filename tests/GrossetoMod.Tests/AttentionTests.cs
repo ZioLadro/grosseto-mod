@@ -166,33 +166,16 @@ public static class AttentionTests
         Check.Equal(ModuleId.Map | ModuleId.Surgeon, copy.Modules);
     }
 
-    private sealed class Quiet : IVisitOutput, IStingOutput
-    {
-        public VisitDesk? Visits;
-        public void Say(string clientId, string textKey, object[] args, IReadOnlyList<Choice> choices) { }
-        public void ClearChoices(string clientId) { }
-        public void AddRelation(string clientId, double change) { }
-        public void NewNumber(int line) { }
-        public string Say(int line, IReadOnlyList<Line> lines, IReadOnlyList<Choice> choices) => "";
-        public void ClearChoices(int line) { }
-        public void Reported(string clientId, bool police) { }
-        public bool Book(Visit order, Place place) => Visits!.Book(order, place);
-    }
-
     /// <summary>A year in which every client is served and every trap believed. Returns when the raids were, and the highest level.</summary>
     private static (List<(int Minute, bool Noticed)> Raids, double Top, double WatchedDays) Year(int seed, int places, bool careless)
     {
         const int days = 364;
-        var profiles = ClientProfile.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "clients.json")));
         var random = new Random(seed);
-        var output = new Quiet();
-        ClientsState state = new();
-        StingState trouble = new();
-        var visits = output.Visits = new VisitDesk(profiles, state, output, 3, 8, 2, random.Next);
-        var sting = new StingDesk(trouble, output, new StingRules(), random.Next) { Friends = () => 2, LeastDays = AttentionDesk.DaysBetweenRaids };
-        visits.Divert = sting.Divert;
         var homes = Enumerable.Range(0, places).Select(i => new Place("place" + i, "Place " + i)).ToArray();
         var codes = homes.Select(h => h.Code).ToArray();
+        var town = new PlayedTown(seed, 0.6, homes);
+        var (sting, trouble) = (town.Sting, town.Trouble);
+        sting.LeastDays = AttentionDesk.DaysBetweenRaids;
         // Through the save at every step: nothing may live outside of it.
         AttentionState saved = new();
         var desk = new AttentionDesk(saved, 100, random.Next)
@@ -200,18 +183,20 @@ public static class AttentionTests
             RaidAllowed = sting.RaidAllowed,
             Raid = (code, minute, causes) => sting.PlanRaid(homes.First(h => h.Code == code), minute, causes),
         };
-        var products = new[] { new ProductOption("ogkush", "OG Kush", "Marijuana", 38), new("coke", "Cocaine", "Cocaine", 150) };
+        town.Serve = (place, minute, end) =>
+        {
+            // The careful player waits until the officer in front of the door has gone.
+            var watched = desk.Watched(minute, codes).Contains(place);
+            if (watched && !careless && minute < end - 10) return false;
+            desk.Sold(place, minute, watched || random.Next(100) < 10);
+            return true;
+        };
         List<(int, bool)> raids = new();
         double top = 0, watchedDays = 0;
         for (var minute = 7 * 60; minute < days * GameClock.Day; minute += 5)
         {
-            // The game offers the places in turn.
-            var now = new Surroundings(minute, products, homes);
-            visits.Tick(now, _ => 0.6);
-            sting.Tick(minute);
             desk.Tick(minute, codes);
-            string Where() => VisitDesk.PlacePrefix + codes[random.Next(codes.Length)];
-            if (trouble.Contact is { } contact) sting.Choose(contact.ChoosingPlace ? Where() : VisitDesk.Accept, now);
+            town.Step(minute);
             if (sting.RaidDue(minute))
             {
                 raids.Add((minute, trouble.Raid!.Causes.Count > 0));
@@ -219,18 +204,6 @@ public static class AttentionTests
                 sting.RaidDone(0, Array.Empty<LostGoods>(), minute);
                 sting.ReportRead();
             }
-            foreach (var visit in state.Visits.ToList())
-                if (visit.Stage == VisitStage.ChoosingPlace) visits.Choose(visit.ClientId, Where(), now);
-                else if (visit.Stage == VisitStage.Offered) visits.Choose(visit.ClientId, VisitDesk.Accept, now);
-                else if (visit.Stage == VisitStage.Scheduled && minute >= visit.ActualArrivalMinute) visits.Arrived(visit.ClientId, minute);
-                else if (visit.Stage == VisitStage.Waiting)
-                {
-                    // The careful player waits until the officer in front of the door has gone.
-                    var watched = desk.Watched(minute, codes).Contains(visit.PlaceCode);
-                    if (watched && !careless && minute < visit.DeadlineMinute - 10) continue;
-                    desk.Sold(visit.PlaceCode, minute, watched || random.Next(100) < 10);
-                    visits.Sold(visit.ClientId, visit.MinQuality);
-                }
             if (careless && random.Next(600) == 0) desk.Notice(codes[0], Cause.Shots, minute);
             top = Math.Max(top, codes.Max(desk.LevelOf));
             if (minute % GameClock.Day == 12 * 60 && codes.Any(c => desk.LevelOf(c) >= AttentionDesk.WatchedFrom)) watchedDays++;

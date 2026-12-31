@@ -30,17 +30,15 @@ internal sealed class AttentionModule : IGameModule
     private readonly Localizer _texts;
     private readonly ModConfig _config;
     private readonly Session _session;
-    private readonly ClientsModule _clients;
     private readonly StingModule _sting;
     private readonly System.Random _random = new();
     private readonly Dictionary<string, Band> _bands = new();
     private AttentionDesk? _desk;
     private float _nextTick;
 
-    public AttentionModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, ClientsModule clients, StingModule sting)
+    public AttentionModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, StingModule sting)
     {
-        (_log, _texts, _config, _session, _clients, _sting) = (log, texts, config, session, clients, sting);
-        clients.UnitsSold += (client, _) => Sold(client);
+        (_log, _texts, _config, _session, _sting) = (log, texts, config, session, sting);
         sting.Raided += code => _desk?.Raided(code);
         session.Received += Receive;
     }
@@ -72,6 +70,7 @@ internal sealed class AttentionModule : IGameModule
             RaidAllowed = minute => _sting.Desk?.RaidAllowed(minute) == true,
             Raid = Plan,
         };
+        PartnerPatches.UnitsSold += Sold;
         _log.Msg("Module Attention: started. " + Describe());
     }
 
@@ -102,6 +101,7 @@ internal sealed class AttentionModule : IGameModule
     public void OnStop()
     {
         if (_running == this) _running = null;
+        PartnerPatches.UnitsSold -= Sold;
         if (_sting.Desk is { } sting) sting.LeastDays = 0;
         _desk = null;
         News = null;
@@ -122,9 +122,9 @@ internal sealed class AttentionModule : IGameModule
         _log.Msg($"Attention: the police have decided about {code}");
     }
 
-    private void Sold(string client)
+    private void Sold(string client, int units)
     {
-        if (_desk == null || _clients.PlaceOf(client) is not { } code || !EstateProperty.IsOurs(code)) return;
+        if (_desk == null || HomeDeals.PlaceOf(ClientNpc.Find(client)?.AsCustomer) is not { } code || !EstateProperty.IsOurs(code)) return;
         var seen = ClientNpc.Find(client) is { } npc && TownOfficers.Sees(npc.Position);
         _desk.Sold(code, GameApi.Minute, seen);
         _log.Msg($"Attention: a sale at {code}{(seen ? " under the eyes of an officer" : "")}, now {_desk.LevelOf(code):0.0}");
@@ -143,7 +143,7 @@ internal sealed class AttentionModule : IGameModule
         for (var i = 0; i < players.Count; i++)
         {
             if (players[i] is not { } player || player == null || player.CrimeData.CurrentPursuitLevel < EPursuitLevel.Arresting) continue;
-            foreach (var place in owned.Where(p => Vector3.Distance(p.Door, player.PlayerBasePosition) < ChaseWithin))
+            foreach (var place in owned.Where(p => Vector3.Distance(p.Door, GameApi.PositionOf(player)) < ChaseWithin))
                 if (_desk!.Notice(place.Code, Cause.Chase, GameApi.Minute)) _log.Msg($"Attention: a chase near {place.Code}, now {_desk.LevelOf(place.Code):0.0}");
         }
     }

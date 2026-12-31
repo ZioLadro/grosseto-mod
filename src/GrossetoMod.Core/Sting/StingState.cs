@@ -10,7 +10,7 @@ public enum Clue { Style, Price, Quantity, Questions, Bureaucratic, Hurry, Wrong
 public sealed class Contact
 {
     /// <summary>What is asked for. Its ClientId is who the number claims to be, or who sent it.</summary>
-    public Visit Order { get; set; } = new();
+    public Order Order { get; set; } = new();
     public bool Police { get; set; }
     /// <summary>Which of the spare numbers is writing, see <see cref="StingState.Lines"/>.</summary>
     public int Line { get; set; }

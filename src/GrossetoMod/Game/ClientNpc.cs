@@ -19,7 +19,7 @@ namespace GrossetoMod.Game;
 /// <summary>
 /// A client who lives in the town. S1API finds the classes below this one by itself and creates one character per
 /// save, on every PC. They are the game's own customers: samples, introductions and appointments are the game's.
-/// This mod adds the visits to the player's home.
+/// Friends have some of their appointments at the player's door, see <see cref="HomeDeals"/>.
 /// </summary>
 public abstract class ClientNpc : NPC
 {
@@ -40,6 +40,15 @@ public abstract class ClientNpc : NPC
 
     internal static ClientNpc? Find(string clientId) => All.OfType<ClientNpc>()
         .FirstOrDefault(npc => npc.Look.ClientId == clientId && npc.gameObject != null);
+
+    /// <summary>Null for a customer who is not of the town.</summary>
+    internal static string? IdOf(Customer? customer)
+    {
+        var id = customer == null || customer.NPC == null ? null : customer.NPC.ID;
+        return id != null && id.StartsWith(ClientLook.Prefix) ? id[ClientLook.Prefix.Length..] : null;
+    }
+
+    internal static string NameOfProduct(string id) => Il2CppScheduleOne.Registry.GetItem(id)?.Name ?? id;
 
     internal void EnsureDressed() => Look.Dress(this);
 
@@ -98,8 +107,8 @@ public abstract class ClientNpc : NPC
             .WithRegion(ClientBook.Region)
             .WithAppearanceDefaults(look.Shape)
             .WithCustomerDefaults(customer => customer
-                .WithSpending(profile.WeeklyBudgetMin, profile.WeeklyBudgetMax)
-                .WithOrdersPerWeek(profile.OrdersPerWeekMin, profile.OrdersPerWeekMax)
+                .WithSpending(profile.WeeklyBudgetMin, profile.BudgetOfAFriend)
+                .WithOrdersPerWeek(profile.OrdersPerWeekMin, profile.OrdersOfAFriend)
                 .WithOrderTime(profile.OrderTime)
                 .WithStandards((CustomerStandard)profile.MinQuality)
                 .AllowDirectApproach(true)
@@ -184,14 +193,19 @@ internal sealed record ClientLook(string ClientId, string Name)
             Portrait.Shoot(SaveId, npc.ToS1());
             return;
         }
+        Redress(npc, Clothes);
+    }
+
+    public void Redress(NPC npc, (string Id, Color Color)[] wanted)
+    {
         var clothes = new Il2CppSystem.Collections.Generic.List<SerializedAvatarObject>();
-        foreach (var (id, color) in Clothes)
+        foreach (var (id, color) in wanted)
         {
             var garment = AvatarObjectLibrary.GetAvatarObjectById(id);
             if (garment == null) throw new InvalidOperationException($"unknown garment '{id}'");
             clothes.Add(garment.SerializeWithPrimaryColor(color));
         }
-        avatar.Appearance.ApplyOutfit(clothes);
+        npc.ToS1().Avatar.Appearance.ApplyOutfit(clothes);
     }
 }
 
@@ -267,10 +281,11 @@ internal static class ClientRequestsPatch
 
     /// <summary>The one place where the bonus is added: what is agreed here is what the client pays, to the player or to a dealer.</summary>
     [HarmonyPatch(nameof(Customer.TryGenerateContract)), HarmonyPostfix]
-    private static void Priced(Customer __instance, Il2CppScheduleOne.Quests.ContractInfo __result)
+    private static void Priced(Customer __instance, Dealer dealer, ref Il2CppScheduleOne.Quests.ContractInfo __result)
     {
-        if (__result?.Products == null || __result.Products.entries.Count == 0 || IdOf(__instance) == null) return;
+        if (__result?.Products == null || __result.Products.entries.Count == 0 || IdOf(__instance) is not { } id) return;
         __result.Payment = ClientNpc.Taste.Payment(__result.Payment, HashProducts.IsHash(__result.Products.entries[0].ProductID));
+        if (dealer == null && HomeDeals.Arrange?.Invoke(id, __result) == false) __result = null!;
     }
 
     private static bool Allow(Customer customer, ref bool result)
@@ -280,9 +295,5 @@ internal static class ClientRequestsPatch
         return false;
     }
 
-    private static string? IdOf(Customer customer)
-    {
-        var id = customer == null || customer.NPC == null ? null : customer.NPC.ID;
-        return id != null && id.StartsWith(ClientLook.Prefix) ? id[ClientLook.Prefix.Length..] : null;
-    }
+    private static string? IdOf(Customer customer) => ClientNpc.IdOf(customer);
 }

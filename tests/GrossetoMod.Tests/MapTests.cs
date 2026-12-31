@@ -4,7 +4,7 @@ using GrossetoMod.Core.Map;
 public static class MapTests
 {
     private static readonly string Layout = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"));
-    private static readonly MapMesh Town = OldTown.Build(Layout);
+    private static readonly MapMesh Town = PoliceTests.Town.Value;
     private static readonly MapLayout Plan = OldTown.Plan(Layout);
     private static readonly Rampart Walls = Rampart.Plan(Plan);
 
@@ -238,7 +238,7 @@ public static class MapTests
 public static class StyleTests
 {
     private static readonly string Layout = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"));
-    private static readonly MapMesh Town = OldTown.Build(Layout);
+    private static readonly MapMesh Town = PoliceTests.Town.Value;
 
     public static void ShadesKeepTheirMaterial()
     {

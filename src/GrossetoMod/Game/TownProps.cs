@@ -18,6 +18,7 @@ internal sealed class TownProps
     {
         [Prop.Dumpster] = ("Body_LOD0", "dumpster", false), [Prop.TrashCan] = ("Body", "trash can", false), [Prop.Bench] = ("Chair_Bench_Outdoor_LOD0", "Chair_Bench_Outdoor", false),
         [Prop.Suv] = ("Body", "suv combined", true), [Prop.Sedan] = ("Body", "sedan", true), [Prop.Crate] = ("Cube", "wood crate", false), [Prop.GarbageBag] = ("GarbageBag01", "", false),
+        [Prop.PoliceBarrier] = ("Main", "policebarrier", false), [Prop.Cone] = ("trafficcone", "", false),
     };
 
     private readonly Dictionary<Prop, List<Part>> _shapes = new();

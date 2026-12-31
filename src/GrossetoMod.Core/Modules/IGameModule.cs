@@ -23,6 +23,7 @@ public enum ModuleId : uint
     Surgeon = 32768,
     // From here on in the second half of Net.Hello.
     Attention = 65536,
+    Undercover = 131072,
 }
 
 public interface IGameModule

@@ -44,13 +44,14 @@ public sealed record HomeVisits(float OpenAt, float SuspendBelow, float SavedAt 
     private const float OldStart = 2f;
 
     /// <summary>Saves of the first version: whoever was already a client keeps coming.</summary>
-    /// <returns>True if there was something to convert.</returns>
-    public static bool Migrate(ClientsState state, IEnumerable<string> unlocked)
+    /// <returns>The version the save had.</returns>
+    public static int Migrate(ClientsState state, IEnumerable<string> unlocked)
     {
-        if (state.Version >= ClientsState.Current) return false;
-        foreach (var id in unlocked)
-            if (!state.HomeVisits.Contains(id)) state.HomeVisits.Add(id);
+        var old = state.Version;
+        if (old < 2)
+            foreach (var id in unlocked)
+                if (!state.HomeVisits.Contains(id)) state.HomeVisits.Add(id);
         state.Version = ClientsState.Current;
-        return true;
+        return old;
     }
 }

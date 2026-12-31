@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.43.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.44.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -16,7 +16,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 ## Cosa aggiunge
 
 - **Clienti di Grosseto.** Venti clienti vivono nel centro storico, ognuno con casa, orari, gusti, soldi e modi suoi. Si sbloccano come quelli di Hyland Point: nella regione "Grosseto" dei Contatti cominci da Fedem, GG e Ciaccino con un campione gratuito, poi ogni cliente ti presenta altri. Di sera bussa a casa loro. Ordinano via messaggio e li incontri in un punto della città. Se sei a Grosseto, a volte ti cercano di persona. Se vendi hashish lo chiedono in circa 7 ordini su 10, e lo pagano il 15% in più.
-- **Visite a domicilio.** Un cliente di Grosseto con relazione da 3 in su viene anche a casa tua. Puoi accettare, chiedere di più, rimandare o rifiutare. Se accetti scegli dove, poi avvicinati al cliente alla porta e premi E. Sotto 2,5 le visite si fermano finché la relazione non torna a 3. Il cliente te lo scrive.
+- **Visite a domicilio.** Un cliente di Grosseto con relazione da 3 in su a volte chiede di venire a casa tua, in una delle tue proprietà. È un appuntamento del gioco come gli altri: ti scrive, rispondi con Deal, Counter-offer o No, scegli la fascia oraria, e la consegna compare nel diario e sulla bussola. Il posto è la tua porta. Quando arriva gli parli e consegni nella finestra del gioco. Se non ti fai trovare ci resta male, come a Hyland Point. Sotto 2,5 le visite si fermano finché la relazione non torna a 3: te lo scrive lui.
 - **Numeri sconosciuti.** I clienti di Grosseto non si firmano: vedi solo le ultime tre cifre del loro numero, sempre le stesse, e scopri chi sono incontrandoli. A relazione 5 il cliente si presenta e resta in rubrica per sempre, con nome e ritratto.
 - **Dude, spacciatore di Grosseto.** Con relazione 5 e 40 unità vendute a lui, Dude ti scrive e si offre di lavorare per te. L'avanzamento è sulla sua scheda nei Contatti. Per assumerlo vai a parlargli e pagalo $2.000 in contanti. Da lì è uno spacciatore come quelli del gioco: gli assegni i clienti dall'app Dealers, gli dai la merce, ritiri i contanti, e lui tiene il 20%. Serve solo clienti di Grosseto. È affidabile ma lento: parte per ogni consegna con 45 minuti di gioco di ritardo. Da quel momento non compra più. La conversazione continua nello stesso contatto.
 - **Trappole.** Dopo i primi 5 giorni, e quando almeno due clienti vengono a casa tua, la polizia può scriverti da un numero mai visto fingendosi uno di loro. A volte però un cliente vero ha davvero cambiato telefono: conta quello che scrive. Le trappole hanno sempre almeno due indizi, e nessuno può fingersi un cliente che hai in rubrica. Se accetti, arriva una retata: 30 secondi di sirene (a Grosseto il tempo che gli agenti impiegano dalla stazione alla porta, in auto o a piedi), poi la polizia porta via il 70% della merce e il 50% dei contanti nei contenitori di quella proprietà. Se segnali un messaggio della polizia ricevi 50 XP.
@@ -25,6 +25,9 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
   - **Il Rigattiere**, Via Caroli, 9:00-19:00: arredi, contenitori, portatile, setaccio, pressa manuale, due bombolette di vernice al giorno e il prodotto per pulire i muri.
   - **Il Sottobanco**, in un vicolo vicino al Cassero, 22:00-4:00: pressa automatica, scarti di bassa qualità e cinque rarità, scelte secondo il tuo grado, più tutto quello che vendono i mercati neri di Hyland Point (Oscar e Stan): Mixing Station Mk II, attrezzature, ingredienti, armi. Dal grado Hoodlum 5 il Talpa ti trova anche dipendenti, alle condizioni di Manny. Solo contanti, prezzi più alti del 25%, merce nuova ogni 3 notti. Non è sulla mappa: lo trovi da solo o te ne parla Blackmouth a relazione 2. Se passa una pattuglia chiude per un'ora di gioco.
 - **Polizia a Grosseto.** La stazione è a Porta Nuova. Quattro agenti fanno i loro giri a piedi: una coppia di giorno (9:00-13:00 e 15:00-19:00), due dalle 21:00 alle 4:00. Perquisiscono, fanno rispettare il coprifuoco, inseguono e arrestano come quelli di Hyland Point, e una notte su tre passano davanti al Sottobanco. Se ti arrestano a Grosseto, esci davanti a questa stazione. Due volanti girano fuori dalle mura: una di giorno (10:00-12:00 e 16:00-18:00), una dalle 20:30 alle 4:30 e l'altra dalle 22:00 alle 3:30. Se chi guida ti vede e sei ricercato, o in giro durante il coprifuoco, si ferma, scende e ti insegue a piedi. Quando il coprifuoco è attivo, dalle 21:00 alle 5:00 due guardie stanno a due delle tre porte (Porta Vecchia, Porta Corsica, Porta Nuova): la terza è libera, e cambia ogni notte. Il pannello in Piazza Dante dà gli stessi avvisi di quelli di Hyland Point.
+  - **Posto di controllo.** Ogni giorno dalle 8:00 alle 20:00 due agenti con barriere e coni stanno a una delle tre porte, mai la stessa del giorno prima. Chi passa a piedi viene perquisito con la schermata del gioco; se passi in auto guardano nel bagagliaio. Le altre due porte sono libere.
+  - **Rinforzi via radio.** Se un agente a piedi ti insegue per più di 10 secondi si ferma a chiamare: altri due colleghi arrivano dalla stazione. La chiamata dura 4 secondi: se lo stendi prima, non parte. Una sola chiamata per inseguimento.
+- **Sconosciuti.** Circa tre giorni su quattro, tra le 10:00 e le 23:00, qualcuno mai visto aspetta in un punto del centro e ti chiede da 1 a 4 dosi, pagandole il 25% in più. A volte però è un agente in borghese: guarda la cintura, quella della polizia non se la toglie. Se gli vendi chiama i colleghi, e hai pochi secondi per stenderlo o scappare. Puoi sempre dire di no.
 - **Il Fattore, fornitore di Grosseto.** Quando Horseman o Cinghio si fidano abbastanza ti danno il suo numero, come fanno i clienti di Hyland Point con i loro fornitori. Vende a credito semi di weed, terriccio e concimi, secondo il tuo grado. Ordini dai messaggi, lui lascia la merce in uno dei nove nascondigli di Grosseto e ti scrive quale; sulla mappa del telefono c'è il segno "Ritiro". Il conto si paga in contanti nella sua cassetta rossa, sotto l'arco di Porta Corsica. Con più fiducia fa anche incontri di persona, negli stessi quattro posti di Hyland Point degli altri fornitori, e consegne. I fornitori di Hyland Point continuano a usare solo i loro nascondigli.
 - **I Maremmani, banda rivale.** Dopo 60 unità vendute a Grosseto ti scrive Show Bib, il loro capo: ti aspetta tra le 21:00 e le 3:00 al Cassero Senese, entro tre notti. Puoi accettare o rifiutare; se non ti presenti, è guerra.
   - **Tregua**: ogni 7 giorni chiede una quantità di un prodotto che hai in vendita, da 10 a 40 dosi secondo il tuo grado. La metti nella cassetta SHOW BIB in Piazza Innocenzo II entro tre giorni, con un giorno di tolleranza. Se non paghi, o gli rispondi "Non pago più", è guerra.
@@ -46,7 +49,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
   - **Tutte le app del telefono**: messaggi, diario, prodotti, contatti, mappa, spacciatori e consegne, con le notifiche. Sono quelle vere: ciò che fai qui è fatto anche sul telefono.
   - **Sfondo**: tinte, lo sfondo del telefono, vedute di Hyland Point, Grosseto dall'alto e due quadri del gioco. La scelta resta su quel PC.
   - **Attenzione della polizia**, spiegata qui sotto.
-- **Attenzione della polizia.** Ogni tua proprietà di Grosseto ha un livello da 0 a 100: sale con i clienti alla porta (4 punti, 7 dalle 19 alle 6), con una vendita sotto gli occhi di un agente (altri 10), con gli spari (15) e gli inseguimenti (12) lì vicino; scende di 8 al giorno. Da 40 un agente sorveglia la porta a turni, di giorno. Da 70 può arrivare una retata anche senza trappola, e il resoconto dice che cosa ha attirato la polizia. Dopo una retata il livello torna a 20. Contando anche le trappole, mai più di una retata ogni 7 giorni.
+- **Attenzione della polizia.** Ogni tua proprietà di Grosseto ha un livello da 0 a 100: sale con i clienti alla porta (4 punti, 7 dalle 19 alle 6), con una vendita sotto gli occhi di un agente (altri 10), con gli spari (15) e gli inseguimenti (12) lì vicino; scende di 5 al giorno. Da 40 un agente sorveglia la porta a turni, di giorno. Da 70 può arrivare una retata anche senza trappola, e il resoconto dice che cosa ha attirato la polizia. Dopo una retata il livello torna a 20. Contando anche le trappole, mai più di una retata ogni 7 giorni.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. Le insegne portano 192 nomi di negozi veri di Grosseto, presi da OpenStreetMap e da elenchi pubblici, ognuna con un carattere e uno stile suo; quelle luminose di sera si accendono. Qualche attività può essersi trasferita o aver chiuso.
 - **Proprietà in vendita.** Si comprano alla porta, premendo E due volte, o dall'agenzia immobiliare del gioco. Si paga dal conto in banca.
 
@@ -85,7 +88,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation`, `EnableSurgeon`, `EnableAttention` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation`, `EnableSurgeon`, `EnableAttention`, `EnableUndercover` | `true` | accende o spegne ogni parte |
 | `RenovationPercent` | 100 | prezzo della ristrutturazione: 100 vale da $200 a $2.000 (0 = gratis) |
 | `SurgeryPercent` | 100 | prezzo del chirurgo: 100 vale da $500 a $2.500 (0 = gratis) |
 | `AttentionPercent` | 100 | quanto in fretta sale l'attenzione della polizia (0 = mai) |
@@ -95,7 +98,6 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `ClientsDailyVisits` | 2 | di queste, visite a casa tua |
 | `ClientsVisitRelation`, `ClientsVisitSuspendRelation` | 3, 2.5 | relazione (da 0 a 5) da cui iniziano le visite, e sotto cui si fermano |
 | `ClientsHashShare`, `ClientsHashBonus` | 0.7, 0.15 | quanti ordini di hashish, e quanto in più lo pagano |
-| `ClientsWaitPercent` | 100 | attesa alla porta: 100 vale da 40 a 120 minuti di gioco, secondo il cliente |
 | `ClientsNameRelation` | 5 | relazione a cui il cliente si presenta e resta in rubrica |
 | `ClientsNewNumberPercent`, `ClientsNewNumberDays` | 5, 7 | richieste ogni 100 da un cliente vero con un numero nuovo, e giorni minimi tra due cambi dello stesso cliente |
 | `StingPercent` | 10 | messaggi della polizia ogni 100 richieste |
@@ -122,6 +124,9 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `MarketTipRelation`, `MarketScrapPrice` | 2, 4 | relazione a cui Blackmouth te ne parla, e prezzo degli scarti prima del rincaro |
 | `TownOfficers` | 4 | agenti a piedi a Grosseto, da 0 a 4 |
 | `CurfewGuards` | 2 | guardie alle porte durante il coprifuoco, da 0 a 2; una porta resta sempre libera |
+| `CheckpointOfficers` | 2 | agenti al posto di controllo, da 0 a 2; con 0 non c'è |
+| `PoliceRadioSeconds` | 10 | secondi reali di inseguimento prima della chiamata via radio (0 = mai) |
+| `StrangersPercent`, `UndercoverPercent` | 75, 40 | giorni su 100 in cui si presenta uno sconosciuto, e quanti sconosciuti su 100 sono agenti |
 | `SupplierLeastCredit`, `SupplierMostCredit` | 150, 1000 | quanto credito fa il Fattore, dalla fiducia minima alla massima |
 | `TownCars` | 2 | volanti a Grosseto, da 0 a 2; con 0 restano ferme e le retate arrivano a piedi |
 | `DealerUnits`, `DealerRelation` | 40, 5 | quanto vendere a Dude, e a che relazione, prima che si offra |
@@ -140,7 +145,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `MinimapPeople` | `true` | mostra clienti, agenti e uomini della banda |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
-Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, e dopo un arresto esci a Hyland Point. Con `EnableDealer` spento Dude, se già assunto, sparisce con merce e contanti e i suoi clienti aspettano: riaccendendolo ritrovi tutto. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
+Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, senza posto di controllo, e dopo un arresto esci a Hyland Point. Con `EnableDealer` spento Dude, se già assunto, sparisce con merce e contanti e i suoi clienti aspettano: riaccendendolo ritrovi tutto. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
 
 ## Togliere la mod
 
@@ -153,6 +158,8 @@ Se Dude lavora per te, ritira prima merce e contanti: senza la mod si perdono al
 Poi cancella `Mods\GrossetoMod.dll` e, se vuoi, `UserData\GrossetoMod.cfg`.
 
 ## Aggiornare da una versione precedente
+
+Dalla 0.44.0 le visite a casa sono appuntamenti del gioco, senza più finestre della mod. Le richieste lasciate in sospeso prima si perdono; relazioni e clienti restano.
 
 I clienti che avevi già servito restano sbloccati e continuano a venire a casa. Se la relazione era tra 2 e 2,5 sale a 2,5. Le loro conversazioni passano dal nome al numero, finché non arrivano a relazione 5.
 
@@ -174,6 +181,7 @@ Dalla 0.21.0 la pressa automatica non si vende più in ferramenta, ma al Sottoba
 - L'appartamento non ha dipendenti né consegne. Nessuna proprietà di Grosseto ha un rubinetto.
 - Le volanti di Grosseto seguono un percorso fisso: davanti a un ostacolo si fermano e aspettano, e chi guida insegue solo a piedi. Nella stazione non si entra.
 - Appuntamenti, clienti in visita e gatti non compaiono sulla mappa del telefono.
+- Al posto di controllo passano senza fermarsi gli abitanti e i clienti: si controllano solo i giocatori.
 - Con il controller il pulsante per cambiare mappa non si può premere.
 - Se la centrale è vuota, gli agenti della retata vengono presi dalle pattuglie a piedi che nessun giocatore vede, e alla fine riprendono il giro. Se non ci sono neanche quelle, alla porta arrivano meno di tre agenti o nessuno; sirene e sequestro ci sono comunque.
 - Il primo viaggio a Grosseto ferma il gioco per 3-4 secondi. Se possiedi una proprietà a Grosseto succede al caricamento.

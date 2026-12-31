@@ -277,7 +277,7 @@ internal sealed class PhoneMap
                 marker = Copy(player.PoI, "Player");
                 _players.Add((player, marker));
             }
-            var at = player.PlayerBasePosition;
+            var at = GameApi.PositionOf(player);
             var there = TownWorld.IsInside(at);
             if (marker.gameObject.activeSelf != there) marker.gameObject.SetActive(there);
             if (!there) continue;

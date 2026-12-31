@@ -428,7 +428,7 @@ internal sealed class TownCars
         var clear = float.MaxValue;
         var byPlayer = false;
         foreach (var player in Player.PlayerList)
-            if (player != null && player.CurrentVehicle == null) byPlayer |= Meets(car, player.PlayerBasePosition, 1.5f, ref clear);
+            if (player != null && player.CurrentVehicle == null) byPlayer |= Meets(car, GameApi.PositionOf(player), 1.5f, ref clear);
         foreach (var npc in car.Near)
             if (npc != null) Meets(car, npc.position, 1.4f, ref clear);
         foreach (var other in _cars)
@@ -465,7 +465,7 @@ internal sealed class TownCars
     {
         var spot = TownWorld.Origin + new Vector3(at.X, 0f, at.Y);
         foreach (var player in Player.PlayerList)
-            if (player != null && Vector3.Distance(player.PlayerBasePosition, spot) < SeenWithin) return true;
+            if (player != null && Vector3.Distance(GameApi.PositionOf(player), spot) < SeenWithin) return true;
         return false;
     }
 

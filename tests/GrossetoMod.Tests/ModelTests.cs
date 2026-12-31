@@ -5,7 +5,7 @@ using GrossetoMod.Core.Map;
 public static class ModelTests
 {
     private static readonly string Layout = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json"));
-    private static readonly MapMesh Town = OldTown.Build(Layout);
+    private static readonly MapMesh Town = PoliceTests.Town.Value;
     private static readonly IReadOnlyList<IEstate> Homes = Estates.Read(Layout);
 
     /// <summary>Points of the space it takes, from above: a little less than all of it, corners included.</summary>

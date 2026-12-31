@@ -9,11 +9,12 @@ var failed = 0;
 // Half of the processors: the computer stays usable meanwhile.
 Parallel.ForEach(tests, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) }, test =>
 {
+    var clock = System.Diagnostics.Stopwatch.StartNew();
     var name = $"{test.DeclaringType!.Name}.{test.Name}";
     try
     {
         test.Invoke(null, null);
-        Console.WriteLine($"PASS {name}");
+        Console.WriteLine($"PASS {name}{(clock.ElapsedMilliseconds > 3000 ? $" ({clock.ElapsedMilliseconds / 1000.0:0.0} s)" : "")}");
     }
     catch (TargetInvocationException e)
     {

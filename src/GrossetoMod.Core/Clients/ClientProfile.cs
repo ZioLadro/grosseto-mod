@@ -23,13 +23,7 @@ public sealed class ClientProfile
     public int MinQuality { get; set; }
     /// <summary>Preferred first. Anything else is only asked for when none of these is on sale.</summary>
     public string[] Drugs { get; set; } = Array.Empty<string>();
-    /// <summary>First offer, relative to the market value.</summary>
-    public double PriceFactor { get; set; } = 1;
-    public double MaxPriceFactor { get; set; } = 1;
-    /// <summary>How many times the player can ask for more.</summary>
-    public int PriceRounds { get; set; } = 1;
-    public int PunctualityPercent { get; set; } = 100;
-    public int PatienceMinutes { get; set; } = 60;
+    /// <summary>What a friend adds to the orders in town.</summary>
     public int VisitsPerWeek { get; set; } = 2;
 
     // The game's own appointments.
@@ -48,6 +42,15 @@ public sealed class ClientProfile
     /// <summary>From coming back until going out again.</summary>
     public int MinutesAtHome => (GameClock.Absolute(1, LeavesHome) - GameClock.Absolute(0, BackHome) - 1) % GameClock.Day + 1;
 
+    /// <summary>How many of a friend's appointments, out of 100, are at the player's door.</summary>
+    public int HomePercent => 100 * VisitsPerWeek / (VisitsPerWeek + OrdersPerWeekMax);
+
+    /// <summary>The game goes from the least to the most as the client grows fond of the player.</summary>
+    public int OrdersOfAFriend => Math.Min(7, OrdersPerWeekMax + VisitsPerWeek);
+
+    /// <summary>In a week, in town and at the door together.</summary>
+    public int BudgetOfAFriend => WeeklyBudgetMax + (WeeklyBudgetMin + WeeklyBudgetMax) / 2;
+
     /// <summary>How much a drug is liked, from -1 to 1, as the game counts it. All of them smoke.</summary>
     public float Affinity(string drug)
     {
@@ -60,7 +63,6 @@ public sealed class ClientProfile
         var profiles = JsonSerializer.Deserialize<List<ClientProfile>>(json) ?? new List<ClientProfile>();
         foreach (var p in profiles)
             if (p.Id.Length == 0 || p.WeeklyBudgetMin <= 0 || p.WeeklyBudgetMax < p.WeeklyBudgetMin || p.VisitsPerWeek <= 0
-                || p.PriceFactor <= 0 || p.MaxPriceFactor < p.PriceFactor || p.PatienceMinutes <= 0 || p.PriceRounds <= 0
                 || p.OrdersPerWeekMin <= 0 || p.OrdersPerWeekMax < p.OrdersPerWeekMin || p.OrdersPerWeekMax > 7
                 || p.Home.Length == 0 || p.Stops.Length == 0 || p.Stops[0].From != p.LeavesHome
                 || p.Number.Length != 3 || !p.Number.All(c => c is >= '0' and <= '9') || profiles.Count(q => q.Number == p.Number) != 1

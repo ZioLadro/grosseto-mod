@@ -10,16 +10,27 @@ public static class GameClock
 
     public static int DayOf(int minute) => minute / Day;
 
+    /// <summary>When to expect somebody with an appointment between two hours of the game: soon, if they have begun.</summary>
+    /// <param name="end">2400 for midnight.</param>
+    public static int Meeting(int minute, int start, int end)
+    {
+        const int walk = 45, quarter = 15;
+        var time = minute % Day;
+        var (from, to) = (Absolute(0, start), Absolute(0, end));
+        if (time < from || time >= to) return from;
+        return Math.Min((time + walk + quarter - 1) / quarter * quarter, to);
+    }
+
     public static string Format(int minute) => $"{minute % Day / 60:00}:{minute % 60:00}";
 
-    /// <summary>The first quarter of an hour at or after the given minute, inside visiting hours.</summary>
-    public static int NextVisitTime(int minute)
+    /// <summary>
+    /// When the next of the game's afternoons (12:00) or evenings (18:00) begins. Always the very next one, or the game
+    /// would take the appointment for one of the hours going on.
+    /// </summary>
+    public static int NextWindow(int minute)
     {
-        minute = (minute + 14) / 15 * 15;
         var time = minute % Day;
         var midnight = minute - time;
-        if (time < 9 * 60) return midnight + 10 * 60;
-        // The game's curfew starts at 21:00.
-        return time > 20 * 60 ? midnight + Day + 10 * 60 : minute;
+        return time < 12 * 60 ? midnight + 12 * 60 : time < 18 * 60 ? midnight + 18 * 60 : midnight + Day + 12 * 60;
     }
 }

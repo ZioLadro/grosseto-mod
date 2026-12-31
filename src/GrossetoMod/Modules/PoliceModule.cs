@@ -1,5 +1,7 @@
+using GrossetoMod.Core.Localization;
 using GrossetoMod.Core.Modules;
 using GrossetoMod.Core.Net;
+using GrossetoMod.Core.Police;
 using GrossetoMod.Game;
 using Il2CppScheduleOne.PlayerScripts;
 using MelonLoader;
@@ -17,16 +19,18 @@ internal sealed class PoliceModule : IGameModule
     private readonly ModConfig _config;
     private readonly TownOfficers _officers;
     private readonly TownCars _cars;
+    private readonly PoliceRadio _radio;
     private bool _started, _arrestedHere;
     private float _releasedAt;
     private Vector3 _arrestedAt;
 
-    public PoliceModule(MelonLogger.Instance log, ModConfig config)
+    public PoliceModule(MelonLogger.Instance log, Localizer texts, ModConfig config)
     {
         _log = log;
         _config = config;
         _officers = new TownOfficers(log);
         _cars = new TownCars(log);
+        _radio = new PoliceRadio(log, texts);
     }
 
     public ModuleId Id => ModuleId.Police;
@@ -39,7 +43,7 @@ internal sealed class PoliceModule : IGameModule
         _arrestedHere = false;
         if (GameApi.Role != SessionRole.Client)
         {
-            _officers.Start(_config.TownOfficers, _config.CurfewGuards);
+            _officers.Start(_config.TownOfficers, _config.CurfewGuards, _config.CheckpointOfficers);
             _cars.Start(_config.TownCars);
         }
         _log.Msg("Module Police: started");
@@ -47,10 +51,12 @@ internal sealed class PoliceModule : IGameModule
 
     public void OnUpdate()
     {
+        TownOfficers.CheckedGate = _config.CheckpointOfficers > 0 ? CheckpointPlan.GateAt(GameApi.Minute) : null;
         if (GameApi.Role != SessionRole.Client)
         {
             _officers.Update(GameApi.Minute);
             _cars.Update(GameApi.Minute);
+            _radio.Update(_config.PoliceRadioSeconds);
         }
         WatchArrest();
     }
@@ -58,6 +64,8 @@ internal sealed class PoliceModule : IGameModule
     public void OnStop()
     {
         _started = false;
+        TownOfficers.CheckedGate = null;
+        _radio.Forget();
         _cars.Stop();
         _officers.Stop();
         _log.Msg("Module Police: stopped");

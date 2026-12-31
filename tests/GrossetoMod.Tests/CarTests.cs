@@ -129,6 +129,25 @@ public static class CarTests
             catch (Exception e) { throw new Exception($"{name}: {e.Message}"); }
     }
 
+    public static void NoCheckpointStandsInTheWayOfThePolice()
+    {
+        var (town, roads, _, _) = World.Value;
+        var ways = new List<Track> { roads.Ring };
+        foreach (var home in Homes.Select(h => town.Places.First(p => p.Name == h).At).Select(at => new Vector2(at.X, at.Z)))
+        {
+            ways.Add(roads.Into(CarPlan.RaidCar, home));
+            if (roads.Outwards(CarPlan.RaidCar, home) is { } way) ways.Add(way.Track);
+        }
+        foreach (var point in town.Checkpoints)
+            foreach (var (kind, at, degrees) in point.Things.Where(t => t.Kind == Prop.PoliceBarrier))
+            {
+                var yaw = degrees * MathF.PI / 180f;
+                var along = new Vector2(MathF.Cos(yaw), -MathF.Sin(yaw));
+                var near = ways.Min(way => Enumerable.Range(-3, 7).Min(i => Streets.Distance(new Vector2(at.X, at.Z) + along * i * 0.58f, way.Cut(0f, way.Length))));
+                Check.True(near > 1.2f, $"{point.Gate}: the cars pass {near:0.0} m from a barrier");
+            }
+    }
+
     private static void Raid(Vector3 door)
     {
         var (roads, flat) = (World.Value.Roads, new Vector2(door.X, door.Z));
