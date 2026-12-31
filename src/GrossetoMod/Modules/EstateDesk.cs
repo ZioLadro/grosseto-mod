@@ -117,7 +117,7 @@ internal sealed class EstateDesk
     public void Stop()
     {
         _running = false;
-        _catalogue.Close();
+        _catalogue.CloseNow();
         EstateProperty.OutOfReach = true;
         _door?.Discard();
         _door = null;

@@ -218,6 +218,19 @@ public sealed class PawnbrokerNpc : ClerkNpc
     };
 }
 
+/// <summary>Never asks why, and never forgets a face: he has made half of them.</summary>
+public sealed class SurgeonNpc : ClerkNpc
+{
+    internal override string Shop => TownShops.Surgeon;
+    internal override ClientLook Look => new("clerk_surgeon", "Dottor Ferri")
+    {
+        Height = 1.02f, Weight = 0.3f, EyesOpen = 0.45f, Eyebrows = 0.8f,
+        Skin = new Color32(226, 182, 156, 255), Hair = Grey, HairPath = HairStyle.Receding,
+        Face = new[] { (Face.SlightSmile, Color.black) },
+        Clothes = new[] { ("collarjacket", White), ("buttonupshirt", new Color(0.62f, 0.8f, 0.8f)), ("jeans", Grey), ("dressshoes", Black), ("gloves", new Color(0.55f, 0.75f, 0.78f)), ("rectangularframeglasses", Black) },
+    };
+}
+
 /// <summary>Can tell the year of a car from its rust.</summary>
 public sealed class PainterNpc : ClerkNpc
 {

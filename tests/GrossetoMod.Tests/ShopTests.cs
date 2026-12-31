@@ -19,7 +19,7 @@ public static class ShopTests
             (TownShops.Grocery, 6, 59, false), (TownShops.Grocery, 7, 0, true), (TownShops.Grocery, 19, 59, true), (TownShops.Grocery, 20, 0, false),
             (TownShops.Furniture, 8, 59, false), (TownShops.Furniture, 9, 0, true), (TownShops.Furniture, 18, 59, true), (TownShops.Furniture, 19, 0, false),
             (TownShops.Market, 21, 59, false), (TownShops.Market, 22, 0, true), (TownShops.Market, 23, 59, true), (TownShops.Market, 0, 0, true), (TownShops.Market, 3, 59, true), (TownShops.Market, 4, 0, false), (TownShops.Market, 12, 0, false),
-            (TownShops.Barber, 8, 59, false), (TownShops.Barber, 9, 0, true), (TownShops.Barber, 19, 0, false), (TownShops.Clothes, 19, 29, true), (TownShops.Clothes, 19, 30, false), (TownShops.Tattoo, 13, 59, false), (TownShops.Tattoo, 14, 0, true), (TownShops.Tattoo, 22, 0, false),
+            (TownShops.Barber, 8, 59, false), (TownShops.Barber, 9, 0, true), (TownShops.Barber, 19, 0, false), (TownShops.Clothes, 19, 29, true), (TownShops.Clothes, 19, 30, false), (TownShops.Surgeon, 8, 59, false), (TownShops.Surgeon, 9, 0, true), (TownShops.Surgeon, 17, 0, false), (TownShops.Tattoo, 13, 59, false), (TownShops.Tattoo, 14, 0, true), (TownShops.Tattoo, 22, 0, false),
         })
             Check.Equal(open, TownShops.HoursOf(shop).IsOpen(At(3, hour, minute)));
     }

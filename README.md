@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.41.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.42.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -54,6 +54,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 
   Le banchine ricevono le consegne dell'app Deliveries. Le saracinesche si alzano da sole quando passa un dipendente.
 - **Ristrutturazione.** Nelle quattro proprietà, accanto alla porta o tra le finestre, c'è un campionario: premi E e scegli pareti, pavimento e luci di ogni stanza, nella schermata del barbiere del gioco. Quello che scegli si vede subito; se non lo compri, la stanza torna com'era. Da $200 a $2.000 a scelta, secondo il materiale e la grandezza, dal conto in banca.
+- **Chirurgo.** Allo Studio Narciso, in Via Manin, dalle 9 alle 17, il dottor Ferri cambia bocca, pelle, palpebre, sopracciglia e corporatura, nella schermata del barbiere del gioco. Il risultato si vede prima di pagare; se non compri, resti come sei. Da $500 a $2.500 a intervento, dal conto in banca. Tre bocche non si possono scegliere quando si crea il personaggio. Il nuovo aspetto è nel salvataggio del gioco: resta anche senza la mod.
 - **Attività di copertura.** Tre locali da comprare allo stesso modo, alla porta o dall'agenzia. Dentro c'è già la stazione di riciclaggio del gioco: ci metti contanti, e dopo un giorno di gioco, anche mentre dormi, arrivano sul conto.
 
   | Attività | Prezzo | Al massimo per volta |
@@ -79,8 +80,9 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation`, `EnableSurgeon` | `true` | accende o spegne ogni parte |
 | `RenovationPercent` | 100 | prezzo della ristrutturazione: 100 vale da $200 a $2.000 (0 = gratis) |
+| `SurgeryPercent` | 100 | prezzo del chirurgo: 100 vale da $500 a $2.500 (0 = gratis) |
 | `ClientsOpenRequests` | 3 | richieste aperte insieme, tra visite e appuntamenti |
 | `ClientsDailyRequests` | 8 | richieste al giorno, al massimo |
 | `ClientsDailyVisits` | 2 | di queste, visite a casa tua |

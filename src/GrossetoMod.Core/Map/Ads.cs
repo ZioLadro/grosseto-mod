@@ -19,7 +19,7 @@ public static class Ads
     public static readonly IReadOnlyList<string> OwnShops = Core.Shops.TownShops.Goods.Select(s => "shop " + s).ToArray();
 
     /// <summary>The services that no real shop of the town offers, with invented names. The last of the sheet.</summary>
-    public static readonly IReadOnlyList<string> OwnServices = new[] { Core.Shops.TownShops.Pawn, Core.Shops.TownShops.Paint }.Select(Stalls.SignOf).ToArray();
+    public static readonly IReadOnlyList<string> OwnServices = new[] { Core.Shops.TownShops.Pawn, Core.Shops.TownShops.Paint, Core.Shops.TownShops.Surgeon }.Select(Stalls.SignOf).ToArray();
 
     /// <summary>The businesses for sale, with invented names.</summary>
     public static readonly IReadOnlyList<string> OwnTrades = new[] { Trade.Laundry, Trade.Bar, Trade.CarWash }.Select(SignOf).ToArray();

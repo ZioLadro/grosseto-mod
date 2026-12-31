@@ -45,8 +45,6 @@ public static class Stalls
     /// <summary>After the real shops, because these are three of them: the counter stands under their sign.</summary>
     public static void AddServices(MapMesh mesh, MapLayout layout, Rampart rampart, Lots lots)
     {
-        // A mural needs room in front of it.
-        bool Quiet(MapMesh.Door door) => Graffiti.PaintWalls.All.All(w => Vector3.Distance(w.Stand, door.At) > 6f);
         void Under(string shop, params string[] signs) => Open(mesh, lots, rampart, shop, signs.Where(mesh.ShopDoors.ContainsKey).SelectMany(s => Along(mesh.ShopDoors[s])), (d, _) => Quiet(d), 4.5f);
         Under(TownShops.Barber, "Antica Barberia");
         Under(TownShops.Clothes, "Centro Confezioni Poli");
@@ -55,6 +53,16 @@ public static class Stalls
         var wide = new Vector3(6.85f, 0f, 120.65f);
         Open(mesh, lots, rampart, TownShops.Pawn, mesh.Doors.OrderBy(d => Vector3.DistanceSquared(d.At, wide)).ToList(), (d, _) => StreetOf(layout, d) == "Strada Vinzaglio" && Quiet(d), 4.5f);
     }
+
+    /// <summary>The last of all, so that nothing else moves: a consulting room near the square, but not on it.</summary>
+    public static void AddSurgeon(MapMesh mesh, Rampart rampart, Lots lots)
+    {
+        var square = PiazzaDante.Arrival;
+        Open(mesh, lots, rampart, TownShops.Surgeon, mesh.Doors.OrderBy(d => Vector3.DistanceSquared(d.At, square)).ToList(), (d, _) => Quiet(d) && Vector3.Distance(d.At, square) > 45f, 4.5f);
+    }
+
+    /// <summary>A mural needs room in front of it.</summary>
+    private static bool Quiet(MapMesh.Door door) => Graffiti.PaintWalls.All.All(w => Vector3.Distance(w.Stand, door.At) > 6f);
 
     /// <summary>In the middle of the shop, or a step to the side when the house ends there.</summary>
     private static IEnumerable<MapMesh.Door> Along(MapMesh.Door door)
@@ -72,7 +80,7 @@ public static class Stalls
             .FirstOrDefault(f => Room(f) is var room && room >= least && wanted(f.Door, room) && Free(mesh, f, Math.Min(room, 4f)))
             ?? throw new InvalidOperationException($"no room for the shop '{shop}'");
         // Nobody lives behind the counter, nor so close that it would be in the way.
-        mesh.Doors.RemoveAll(d => Vector3.Distance(d.At, front.Door.At) < (TownShops.Services.Contains(shop) ? 2.4f : 3f));
+        mesh.Doors.RemoveAll(d => Vector3.Distance(d.At, front.Door.At) < (TownShops.Goods.Contains(shop) ? 3f : 2.4f));
         Add(mesh, front);
 
         // How far one can go from the wall before the next obstacle. Zero without a straight wall behind.
@@ -154,6 +162,12 @@ public static class Stalls
             case TownShops.Paint:
                 Counter(mesh, f, Paint.SheetMetal);
                 PaintDesk(mesh, f);
+                break;
+            case TownShops.Surgeon:
+                Counter(mesh, f, Paint.PaleCounter);
+                Awning(mesh, f, 0x4E8C8A, Paint.White);
+                Sign(mesh, f, front.Shop);
+                Surgeon(mesh, f);
                 break;
             default:
                 Market(mesh, f);
@@ -342,6 +356,38 @@ public static class Stalls
         });
         Row(mesh, f, -0.2f, 0.15f, Back + 0.27f, Models.SprayPaint, Models.SprayPaint, Models.SprayPaint, Models.MotorOil, Models.MotorOil);
         mesh.Put(f, 1.15f, 1f, Back + 0.3f, Models.Mug, 30f);
+    }
+
+    /// <summary>A chair, a tray of tools, and two profiles on a board: before and after.</summary>
+    private static void Surgeon(MapMesh mesh, Frame f)
+    {
+        mesh.Put(f, 1.95f, 0f, 0.7f, Models.BarberChair, 0f, true);
+        mesh.At(Detail.Near, () =>
+        {
+            mesh.Box(f, -1.2f, 1f, Back + 0.18f, -0.46f, 1.5f, Back + 0.22f, Paint.Iron);
+            for (var i = 0; i < 2; i++)
+            {
+                var x = -1.17f + i * 0.35f;
+                mesh.Box(f, x, 1.03f, Back + 0.22f, x + 0.33f, 1.47f, Back + 0.225f, 0xEFF4F2, back: false);
+                // Head, neck and shoulders. The first has more of a nose.
+                Head(x + 0.17f, i == 0 ? 0.075f : 0.035f);
+            }
+            // Steel tools on a cloth.
+            mesh.Box(f, 0.1f, 1f, Back + 0.12f, 0.62f, 1.012f, Back + 0.44f, 0x7FB0AC);
+            for (var i = 0; i < 5; i++) mesh.Box(f, 0.15f + i * 0.09f, 1.012f, Back + 0.17f, 0.17f + i * 0.09f, 1.024f, Back + 0.34f + i % 2 * 0.05f, 0xC9CED0);
+        });
+        Row(mesh, f, -0.3f, 0.13f, Back + 0.26f, Models.Iodine, Models.FluMedicine, Models.Iodine);
+        mesh.Put(f, 1.05f, 1f, Back + 0.24f, Models.Computer.Times(0.55f), 180f);
+
+        void Head(float x, float nose)
+        {
+            const uint ink = 0x3C6E6C;
+            const float z = Back + 0.225f;
+            mesh.Box(f, x - 0.07f, 1.2f, z, x + 0.06f, 1.42f, z + 0.004f, ink, back: false);
+            mesh.Box(f, x + 0.06f, 1.29f, z, x + 0.06f + nose, 1.33f, z + 0.004f, ink, back: false);
+            mesh.Box(f, x - 0.035f, 1.12f, z, x + 0.03f, 1.2f, z + 0.004f, ink, back: false);
+            mesh.Box(f, x - 0.13f, 1.06f, z, x + 0.12f, 1.12f, z + 0.004f, ink, back: false);
+        }
     }
 
     /// <summary>A folding table under a lamp, that can disappear in a minute.</summary>

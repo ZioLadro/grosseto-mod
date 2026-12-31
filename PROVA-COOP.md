@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.41.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.42.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -81,6 +81,8 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 57. **Chi non è host** vende qualcosa al Banco dei Pegni e lo fa arrabbiare: Oreste lo caccia. Provate se l'altro può ancora vendere: è una cosa da annotare, non un errore. Poi chi non è host si fa portare l'auto alla Carrozzeria Due Botte, la rivernicia, la guida fuori e la rimanda a Hyland Point: l'altro vede l'auto arrivare **ferma al suo posto**, cambiare colore e ripartire.
 
 58. **Chi non è host** apre il campionario dell'appartamento, prova una carta da parati senza comprarla e poi compra le piastrelle: l'anteprima la vede solo lui, le piastrelle tutti e due, e i soldi escono una volta sola dal conto comune. Esce e rientra: la stanza è come l'ha lasciata.
+
+59. **Chi non è host** va dal dottor Ferri (Via Manin, 9:00-17:00), prova una bocca senza comprarla e poi compra «Sorriso fisso»: l'altro vede solo quella comprata, e i soldi escono una volta sola dal conto comune. Provate ad andarci tutti e due insieme. Uscendo e rientrando, il viso resta.
 
 ## Dopo
 

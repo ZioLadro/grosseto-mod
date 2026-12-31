@@ -20,6 +20,8 @@ public enum ModuleId : ushort
     Graffiti = 4096,
     Services = 8192,
     Renovation = 16384,
+    /// <summary>The last that fits: the next one needs a wider number in <see cref="Net.Hello"/>.</summary>
+    Surgeon = 32768,
 }
 
 public interface IGameModule

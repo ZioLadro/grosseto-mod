@@ -1253,3 +1253,23 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] modulo spento, e la stessa partita caricata senza la mod
 - [x] tutte le finiture guardate almeno in una stanza; luce soffusa comprata nel capannone
 - [ ] co-op
+
+### 22.6 Versione 0.42.0, Chirurgo (L2): fatta il 31 dicembre 2026, da approvare
+
+- Risposta alla domanda di partenza: il gioco salva tutti i lineamenti (`PlayerAppearance`, in `Appearance.json`), quindi il viso resta anche senza la mod.
+- `Core/Looks/Surgery.cs`: 28 interventi in cinque gruppi, solo visi e limiti presenti nel gioco. Niente colore della pelle, sesso e colore degli occhi.
+- `UI/CatalogueScreen.cs`: la schermata copiata dal barbiere, ora comune a ristrutturazione e chirurgo. `UI/SurgeryScreen.cs` usa la figura e la stanza dei negozi del gioco.
+- Banco in Via Manin, aggiunto per ultimo: nessuna casa di cliente e nessun altro negozio si sposta. Il dottor Ferri e lo Studio Narciso sono inventati.
+- Paga e cambia aspetto chi si opera, dal suo PC, come nel barbiere del gioco.
+- Modulo `EnableSurgeon`. È l'ultimo posto libero in `ModuleId`: va allargato nella 0.43.0.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] anteprima in tutti e cinque i gruppi; senza pagare si resta come prima
+- [x] acquisti di bocca, palpebre e corporatura; doppio clic pagato una volta sola; se i soldi non bastano, prezzo rosso
+- [x] salvataggio e ricaricamento; `SurgeryPercent` a 50
+- [x] fuori orario il dottore non c'è e il banco dice quando apre
+- [x] barbiere del gioco aperto dopo il chirurgo; ristrutturazione riprovata con anteprima e due acquisti
+- [x] modulo spento, e la stessa partita caricata senza la mod
+- [x] davanti al banco 53 fotogrammi al secondo
+- [ ] senza la mod il viso è stato controllato nel salvataggio, non guardato sul personaggio
+- [ ] co-op
