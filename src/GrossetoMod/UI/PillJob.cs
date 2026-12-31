@@ -25,7 +25,7 @@ internal sealed class PillJob : StationJob
     public override StationSlots Open(Action begin)
     {
         var slots = new StationSlots(Texts.Get("pillpress.name"), Texts.Get("pillpress.base"), Texts.Get("pillpress.extra"), Texts.Get("station.output"), Texts.Get("pillpress.begin"), begin);
-        GameApi.AcceptOnly(slots.First, PillBase.Id);
+        GameApi.AcceptOnly(slots.First, BaseGrade.Ids(DrugBase.Pills));
         slots.Second.AddFilter(new Il2CppScheduleOne.ItemFramework.ItemFilter_MixingIngredient());
         Chooser(slots.Panel);
         return slots;
@@ -82,9 +82,11 @@ internal sealed class PillJob : StationJob
         if (slots.Output.ItemInstance == null) return (Texts.Get("station.ready"), true);
         // Without knowing how well it will go: the result must be taken away, unless it is a pill like the ones to come.
         var known = PillProducts.Known(_look, Extra(slots));
-        return known != null && Enumerable.Range(1, 3).All(q => Room(slots.Output, NewProducts.Create(known, 1, q), PillFormula.PillsPerCycle))
+        return known != null && Enum.GetValues<Core.Hash.PressResult>().All(r => Room(slots.Output, NewProducts.Create(known, 1, PillFormula.Quality(r, Grade(slots))), PillFormula.PillsPerCycle))
             ? (Texts.Get("station.ready"), true) : (Texts.Get("station.outputFull"), false);
     }
+
+    private static int Grade(StationSlots slots) => BaseGrade.Of(DrugBase.Pills, slots.First.ItemInstance?.ID ?? "") ?? BaseGrade.Standard;
 
     private static string Extra(StationSlots slots) => slots.Second.ItemInstance?.ID ?? "";
 
@@ -97,7 +99,7 @@ internal sealed class PillJob : StationJob
     {
         var press = ((PillTask)task).Result;
         var extra = Extra(slots);
-        var quality = PillFormula.Quality(press);
+        var quality = PillFormula.Quality(press, Grade(slots));
         var product = PillProducts.Known(_look, extra);
         var pills = product == null ? null : NewProducts.Create(product, PillFormula.PillsPerCycle, quality);
         if (pills == null)

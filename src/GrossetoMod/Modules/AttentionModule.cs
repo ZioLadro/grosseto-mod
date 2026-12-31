@@ -122,12 +122,12 @@ internal sealed class AttentionModule : IGameModule
         _log.Msg($"Attention: the police have decided about {code}");
     }
 
-    private void Sold(string client, int units)
+    private void Sold(string client, int units, bool heroin)
     {
         if (_desk == null || HomeDeals.PlaceOf(ClientNpc.Find(client)?.AsCustomer) is not { } code || !EstateProperty.IsOurs(code)) return;
         var seen = ClientNpc.Find(client) is { } npc && TownOfficers.Sees(npc.Position);
-        _desk.Sold(code, GameApi.Minute, seen);
-        _log.Msg($"Attention: a sale at {code}{(seen ? " under the eyes of an officer" : "")}, now {_desk.LevelOf(code):0.0}");
+        _desk.Sold(code, GameApi.Minute, seen, heroin);
+        _log.Msg($"Attention: a sale{(heroin ? " of heroin" : "")} at {code}{(seen ? " under the eyes of an officer" : "")}, now {_desk.LevelOf(code):0.0}");
     }
 
     private void Shot(Vector3 at)

@@ -282,6 +282,8 @@ internal static class ClientRequestsPatch
     private static void Orderable(Customer __instance, Il2CppSystem.Collections.Generic.List<Il2CppSystem.Tuple<Il2CppScheduleOne.Product.ProductDefinition, int>> __result)
     {
         if (_roll is not { } roll || __result == null || IdOf(__instance) is not { } id) return;
+        // Few want heroin. The others buy something else, if there is anything else.
+        if (!ClientBook.Of(id).Drugs.Contains("Heroin")) KeepIfAny(__result, p => !HeroinProducts.IsHeroin(p));
         var likes = ClientBook.Of(id).Pill;
         var pills = 0;
         for (var i = 0; i < __result.Count; i++)
@@ -303,6 +305,16 @@ internal static class ClientRequestsPatch
             else others = true;
         if (ClientNpc.Taste.Choose(hash, others, roll) is not { } wanted) return;
         Keep(__result, p => HashProducts.IsHash(p) == wanted);
+    }
+
+    private static void KeepIfAny(Il2CppSystem.Collections.Generic.List<Il2CppSystem.Tuple<Il2CppScheduleOne.Product.ProductDefinition, int>> products, Func<string, bool> wanted)
+    {
+        for (var i = 0; i < products.Count; i++)
+            if (wanted(products[i].Item1.ID))
+            {
+                Keep(products, wanted);
+                return;
+            }
     }
 
     private static void Keep(Il2CppSystem.Collections.Generic.List<Il2CppSystem.Tuple<Il2CppScheduleOne.Product.ProductDefinition, int>> products, Func<string, bool> wanted)

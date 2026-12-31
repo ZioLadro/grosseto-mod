@@ -1355,3 +1355,36 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] modulo spento; la stessa partita caricata senza la mod: le pasticche in tasca restano, con un'icona sbagliata
 - [x] pressa automatica dell'hashish, anche lei toccata dalla parte in comune
 - [ ] co-op
+
+### 22.10 Versione 0.46.0, eroina (N2) e chimici: fatta il 31 dicembre 2026, da approvare
+
+- Del gioco: tipo di prodotto Eroina, stazione di chimica con la sua finestra e le sue mani, forno e martello, chimico con appunti e tempi, stazione di miscelazione, bustine, barattoli e mattoni, ordini, reato di droga pesante, multa e sequestro.
+- Nostro: base in tre qualità (`Core/Pills/BaseGrade.cs`, `Game/DrugBase.cs`), ricette aggiunte alla stazione (`Game/StationRecipes.cs`), copie ridipinte dei recipienti (`Game/StationPieces.cs`), prodotto e miscele (`Game/HeroinProducts.cs`), `Modules/HeroinModule.cs`, attenzione (`Core/Police/Attention.cs`), scritte degli appunti (`Game/ClipboardPaper.cs`).
+- **La qualità la decide la base**, come lo pseudo per la metanfetamina: scadente, normale o pregiata. Il chimico non la cambia mai, come nel gioco. A mano la pressa per pasticche la alza o la abbassa di uno.
+- Ogni pasticca pressata una volta diventa una ricetta per la stazione e per i chimici: 5 basi (e l'additivo) per 10 pezzi, 8 ore.
+- Eroina: 1 base, 1 Chili, 1 Flu Medicine, 10 ore; poi 6 ore di forno per 10 pezzi, circa 200 $ l'uno. Passaggi e ingredienti di fantasia.
+- Il gioco non ha una mappa di miscelazione per l'eroina: si usa quella della metanfetamina. Gli effetti su chi la usa sono quelli della cocaina.
+- Base per eroina al Sottobanco dal grado Bagman, sempre presente. La vogliono B8, Zladro e Contessa.
+- Ogni vendita d'eroina in casa dà 8 punti di attenzione in più.
+
+Difetti trovati e corretti:
+- S1API rilegge solo due stati legali: la miscela d'eroina, salvata come droga pesante, spariva al ricaricamento. Ora si salva come sostanza illegale e torna pesante al caricamento.
+- Le ricette arrivavano dopo le stazioni salvate: una cottura in corso si perdeva. Ora si registrano prima.
+- Bustina e barattolo sembravano vuoti: S1API riscrive la grandezza del modello.
+- Basi ed eroina liquida, in mano e sugli scaffali, mostravano oggetti ed etichette del gioco.
+- A Grosseto le scritte degli appunti di gestione sparivano a pezzi nel foglio, per la distanza dal centro della mappa. Riguardava ogni dipendente, non solo i chimici.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Merce, ore e assegnazioni date con comandi di prova; il resto con le mani o dai personaggi:
+- [x] chimico: pasticche da base pregiata (Premium) e scadente (Poor), eroina dalla stazione al forno allo scaffale
+- [x] scelta della ricetta dagli appunti e dalla finestra della stazione
+- [x] eroina fatta a mano alla stazione, con la temperatura tenuta da un comando di prova
+- [x] pressa a mano con base pregiata e colpi sbagliati: qualità Standard
+- [x] miscela alla Mk II, ritrovata dopo due ricaricamenti, anche nella stessa sessione
+- [x] salvataggio con stazione e forno in funzione: entrambi finiscono
+- [x] vendita a Zladro per strada e alla porta di casa (attenzione da 0 a 15), e a un cliente di Hyland Point
+- [x] basi al Sottobanco: quelle per eroina assenti al grado 3, presenti dopo; acquisto
+- [x] arresto con 25 dosi: 780 $ di multa e sequestro
+- [x] la stessa partita caricata senza la mod: si carica e si gioca; nel log un errore di Il2CppInterop e quelli attesi per personale e mobili di Grosseto
+- [x] moduli Pasticche ed Eroina spenti
+- [ ] retata provocata dall'eroina; posto di controllo con eroina addosso
+- [ ] co-op

@@ -172,6 +172,35 @@ public static class PillTests
         Check.Equal(200f, PillTaste.None.Payment(200f, 2));
     }
 
+    public static void TheBaseGivesTheQuality()
+    {
+        Check.Equal("p,plow,phigh", string.Join(",", BaseGrade.Ids("p")));
+        foreach (var grade in BaseGrade.All)
+        {
+            Check.Equal<int?>(grade, BaseGrade.Of("p", BaseGrade.Id("p", grade)));
+            Check.Equal(grade, PillFormula.Quality(PressResult.Normal, grade));
+            Check.Equal(grade - 1, PillFormula.Quality(PressResult.Poor, grade));
+            Check.Equal(grade + 1, PillFormula.Quality(PressResult.Perfect, grade));
+        }
+        Check.Equal<int?>(null, BaseGrade.Of("p", "pseudo"));
+        Check.Equal<int?>(null, BaseGrade.Of("p", ""));
+        Check.True(BaseGrade.Price(80f, BaseGrade.Low) < 80f && BaseGrade.Price(80f, BaseGrade.High) > 80f, "prices");
+    }
+
+    public static void ThePillKnowsItsIngredient()
+    {
+        foreach (var look in new[] { new PillLook("blue", "bolt"), PillLook.First })
+        foreach (var extra in new[] { "", "cuke", "motoroil" })
+            Check.Equal(extra, PillId.IngredientOf(PillId.For(look, extra)));
+        Check.Equal("", PillId.IngredientOf("meth"));
+    }
+
+    public static void HeroinHasItsOwnIds()
+    {
+        Check.True(HeroinId.IsPlain(HeroinId.Plain) && !HeroinId.IsPlain(HeroinId.Base) && !HeroinId.IsPlain(HeroinId.Liquid) && !HeroinId.IsMix(HeroinId.Plain), "ids");
+        Check.True(HeroinId.IsMix("grossetomod:mix/abc") && !PillId.IsPill(HeroinId.Plain), "mixes");
+    }
+
     public static void NewsSurviveTheTrip()
     {
         var sent = new PillNews { Color = "green", Stamp = "paw", Ingredient = "cuke", Price = 71 };

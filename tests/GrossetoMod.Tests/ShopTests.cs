@@ -40,7 +40,7 @@ public static class ShopTests
         var desk = Desk();
         Check.Equal<MarketNewsKind?>(MarketNewsKind.Restocked, desk.Update(At(1, 23), 3, false));
         var first = Goods(desk);
-        var always = MarketDesk.Offers.Count(o => o.Always);
+        var always = MarketDesk.Offers.Count(o => o.Always && o.Rank <= 3);
         Check.Equal(always + MarketDesk.Rarities, first.Count);
         // The same night after midnight, and the two after it.
         foreach (var minute in new[] { At(2, 3, 59), At(2, 13), At(3, 23), At(4, 3), At(4, 11, 59) }) Check.Equal<MarketNewsKind?>(null, desk.Update(minute, 3, false));
@@ -59,7 +59,7 @@ public static class ShopTests
                 var desk = new MarketDesk(new MarketState(), Rules, new Random(seed), _ => true);
                 desk.Update(At(1, 22), rank, false);
                 foreach (var id in Goods(desk)) Check.True(MarketDesk.Offers.First(o => o.Id == id).Rank <= rank, $"{id} at rank {rank}");
-                Check.Equal(MarketDesk.Offers.Count(o => o.Always) + MarketDesk.Rarities, desk.State.Goods.Count);
+                Check.Equal(MarketDesk.Offers.Count(o => o.Always && o.Rank <= rank) + MarketDesk.Rarities, desk.State.Goods.Count);
             }
         Check.True(MarketDesk.Offers.Any(o => o.Rank >= 5), "nothing to look forward to");
         Check.Equal(MarketDesk.Offers.Count, MarketDesk.Offers.Select(o => o.Id).Distinct().Count());

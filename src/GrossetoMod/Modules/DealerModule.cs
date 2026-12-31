@@ -130,7 +130,7 @@ internal sealed class DealerModule : IGameModule
 
     private int Sold => IsHost ? PartnerSave.State.Sold : _clients.Told?.PartnerSold ?? 0;
 
-    private void Count(string client, int units)
+    private void Count(string client, int units, bool heroin)
     {
         if (!_running || client != Partnership.Who || PartnerSave.State.Hired) return;
         PartnerSave.State.Sold += units;

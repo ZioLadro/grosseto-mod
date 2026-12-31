@@ -120,14 +120,40 @@ internal static class Portrait
     });
 
     /// <summary>A clear bag of pale powder, closed at the top.</summary>
-    public static Sprite PillBase() => Draw((x, y) =>
+    public static Sprite Powder(Color powder, Color cap) => Draw((x, y) =>
     {
         if (Math.Abs(x) > 0.6f || y < -0.8f || y > 0.8f) return new Color(0f, 0f, 0f, 0f);
-        if (y > 0.62f) return new Color(0.85f, 0.3f, 0.45f);
+        if (y > 0.62f) return cap;
         if (y > 0.2f + 0.08f * Mathf.Sin(x * 5f)) return new Color(0.82f, 0.87f, 0.92f, 0.55f);
         var grain = Mathf.Sin(x * 67f + y * 41f) * Mathf.Sin(y * 79f - x * 31f);
         var light = 0.9f + 0.08f * (y + 0.8f) - (grain > 0.6f ? 0.1f : 0f);
-        return new Color(0.98f * light, 0.92f * light, 0.94f * light);
+        return new Color(powder.r * light, powder.g * light, powder.b * light);
+    });
+
+    /// <summary>A small round flask, half full.</summary>
+    public static Sprite Flask(Color liquid) => Draw((x, y) =>
+    {
+        var round = x * x + (y + 0.25f) * (y + 0.25f);
+        var neck = Math.Abs(x) < 0.17f && y is > 0.2f and < 0.75f;
+        if (Math.Abs(x) < 0.26f && y is >= 0.7f and < 0.82f) return new Color(0.75f, 0.82f, 0.88f);
+        if (round > 0.55f * 0.55f && !neck) return new Color(0f, 0f, 0f, 0f);
+        if (y < -0.1f + 0.03f * Mathf.Sin(x * 9f) && round < 0.49f * 0.49f) return liquid * (x < -0.2f && y > -0.45f ? 1.25f : 1f) + new Color(0f, 0f, 0f, 1f);
+        return round > 0.49f * 0.49f && !neck || neck && Math.Abs(x) > 0.11f ? new Color(0.75f, 0.82f, 0.88f, 0.9f) : new Color(0.8f, 0.88f, 0.95f, 0.45f);
+    });
+
+    /// <summary>A few rough lumps in a heap.</summary>
+    public static Sprite Lumps(Color color) => Draw((x, y) =>
+    {
+        foreach (var (cx, cy, size, light) in new[] { (0.05f, 0.18f, 0.42f, 1.15f), (-0.36f, -0.3f, 0.4f, 1f), (0.36f, -0.3f, 0.4f, 0.85f) })
+        {
+            var turn = Mathf.Atan2(y - cy, x - cx);
+            var edge = size * (0.88f + 0.09f * Mathf.Sin(turn * 5f + cx * 20f) + 0.05f * Mathf.Sin(turn * 9f));
+            var far = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+            if (far > edge) continue;
+            var shade = light * (0.85f + 0.3f * (y - cy) / size) * (Mathf.Sin(x * 23f + cy * 9f) * Mathf.Sin(y * 19f) > 0.45f ? 0.86f : 1f);
+            return new Color(Math.Min(1f, color.r * shade), Math.Min(1f, color.g * shade), Math.Min(1f, color.b * shade));
+        }
+        return new Color(0f, 0f, 0f, 0f);
     });
 
     /// <param name="paint">The color at a point; both coordinates go from -1 to 1.</param>

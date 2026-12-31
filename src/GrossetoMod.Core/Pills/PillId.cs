@@ -18,6 +18,9 @@ public static class PillId
         return parts.Length >= 2 && new PillLook(parts[0], parts[1]) is { Exists: true } look ? look : null;
     }
 
+    /// <summary>The ingredient pressed into it, empty if there is none. Only as good as <see cref="Clean"/>: the ids of other mods may have lost something.</summary>
+    public static string IngredientOf(string productId) => IsPill(productId) && productId[(Kind.Length + 1)..].Split('-', 3) is { Length: 3 } parts ? parts[2] : "";
+
     /// <summary>Ids of the game are simple, those of other mods can hold anything.</summary>
     private static string Clean(string id) => new(id.Trim().ToLowerInvariant().Where(c => c is >= 'a' and <= 'z' or >= '0' and <= '9').Take(MaxIngredient).ToArray());
 }

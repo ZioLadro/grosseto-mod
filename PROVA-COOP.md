@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **\*** del tastie
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.45.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.46.0».
 2. L'host preme * del tastierino, poi F7: Fedem chiede di venire a casa vostra. Il messaggio arriva sui telefoni di entrambi, con le tre risposte del gioco.
 3. **Chi non è host** accetta e sceglie la fascia oraria: l'appuntamento «A casa: ...» compare nel diario di entrambi, una volta sola.
 4. All'ora scelta Fedem cammina fino alla porta: entrambi lo vedete nello stesso punto, vestito allo stesso modo.
@@ -97,6 +97,10 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 65. **Chi non è host** usa la pressa per pasticche, con un colore e uno stampo mai fatti: il prodotto compare nell'app Prodotti di entrambi, con lo stesso aspetto. Mentre lavora, l'altro non può usare quella pressa. Ne passa una all'altro, che la imballa. Poi chi non è host vende a B8 delle «Fulmine blu», e nessuno dei due si disconnette.
 
 66. L'host salva con pasticche in tasca a tutti e due, uscite e ricaricate: colore e stampo sono quelli di prima su entrambi i PC.
+
+67. **Chi non è host** pressa una pasticca mai fatta: su entrambi i PC compare tra le ricette della stazione di chimica e negli appunti. Chi non è host la sceglie per la stazione di un chimico, che la fa con una base pregiata: la qualità è la stessa per tutti e due.
+
+68. **Chi non è host** fa l'eroina alla stazione di chimica e al forno, poi la miscela: la miscela compare a entrambi con lo stesso nome. Salvate, uscite e ricaricate con una cottura in corso: riprende da dove era. I valori `PillCookMinutes`, `HeroinCookMinutes`, `HeroinValue` e `PillValue` devono essere uguali sui due PC.
 
 ## Dopo
 

@@ -166,7 +166,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
         }
     }
 
-    private void Count(string client, int units) => _desk?.Sold(units);
+    private void Count(string client, int units, bool heroin) => _desk?.Sold(units);
 
     private void Decide(GangDesk desk)
     {

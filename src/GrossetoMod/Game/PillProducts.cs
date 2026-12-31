@@ -25,8 +25,6 @@ internal sealed class PillProducts
     private const string Owner = "grossetomod", Always = "euphoric";
     /// <summary>The game's own product that is eaten: how it is held, eaten and put on a shelf is copied.</summary>
     private const string Template = "shroom";
-    /// <summary>The police look at a pill as at this.</summary>
-    private const string AsIllegalAs = "meth";
     private const float Addictiveness = 0.3f;
     private static readonly Color Color = new(0.93f, 0.52f, 0.66f);
     private static readonly string[] Packagings = { "baggie", "jar", "brick" };
@@ -36,12 +34,27 @@ internal sealed class PillProducts
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
     private readonly float _price;
+    private static int _cookMinutes;
     private readonly NewProducts _births;
     private readonly Dictionary<string, PropertyBase> _effects = new(StringComparer.OrdinalIgnoreCase);
     private ProductKind? _kind;
     private bool _prepared;
 
-    public PillProducts(MelonLogger.Instance log, Localizer texts, float price, NewProducts births) => (_log, _texts, _price, _births) = (log, texts, price, births);
+    /// <param name="cookMinutes">Game minutes for ten pills at the chemistry station.</param>
+    public PillProducts(MelonLogger.Instance log, Localizer texts, float price, int cookMinutes, NewProducts births) => (_log, _texts, _price, _cookMinutes, _births) = (log, texts, price, cookMinutes, births);
+
+    /// <summary>Whether pills can be made now.</summary>
+    public static bool Open { get; set; }
+
+    /// <summary>What somebody has pressed once, a chemist can repeat, with the same doses as at the press.</summary>
+    private static void Teach(string id)
+    {
+        if (PillId.LookOf(id) is not { } look) return;
+        var (r, g, b) = PillLook.Paint(look.Color);
+        var ingredients = new List<(string[], int)> { (BaseGrade.Ids(DrugBase.Pills), PillFormula.BasePerCycle) };
+        if (PillId.IngredientOf(id) is { Length: > 0 } extra) ingredients.Add((new[] { extra }, PillFormula.IngredientsPerCycle));
+        StationRecipes.Want(new StationRecipeSpec(id, PillFormula.PillsPerCycle, _cookMinutes, new Color(r, g, b), ingredients.ToArray(), () => Open));
+    }
 
     /// <summary>The host has made a new kind of pill, at this price.</summary>
     public event Action<PillLook, string, int>? Made;
@@ -114,6 +127,18 @@ internal sealed class PillProducts
                 MelonLogger.Error($"Grosseto: {productId} will look like another pill: {e}");
             }
         }
+
+        private static void Postfix(string productId)
+        {
+            try
+            {
+                Teach(productId);
+            }
+            catch (Exception e)
+            {
+                MelonLogger.Error($"Grosseto: no chemist can make {productId}: {e}");
+            }
+        }
     }
 
     private static ProductPresentationProfile Look(PillLook look) => new ProductPresentationProfileBuilder()
@@ -183,7 +208,7 @@ internal sealed class PillProducts
             var product = CustomProductItemCreator.CreateBuilder(id, _kind)
                 .WithName(name)
                 .WithDescription(_texts.Get("pill.description"))
-                .WithProductPrice(hostPrice ?? Price(effects))
+                .WithProductPrice(hostPrice ?? NewProducts.Price(_price, effects))
                 .WithProperties(effects.ToArray())
                 .WithLegalStatus(LegalStatus.Illegal)
                 .WithBaseAddictiveness(Addictiveness)
@@ -192,7 +217,7 @@ internal sealed class PillProducts
                 .WithRepresentationsFrom(ItemManager.GetDefinition(Template) as S1API.Products.ProductDefinition ?? throw new InvalidOperationException($"no {Template}"))
                 .Build();
             _births.KeepInThisSave(id, hostPrice != null);
-            SetLegalStatus(product.ToS1());
+            NewProducts.SetLegalStatus(product.ToS1());
             if (hostPrice == null)
             {
                 Made?.Invoke(look, ingredient, (int)product.MarketValue);
@@ -208,28 +233,6 @@ internal sealed class PillProducts
         }
     }
 
-    /// <summary>As the game values its own products: a base, and what each effect adds.</summary>
-    private float Price(IEnumerable<PropertyBase> effects)
-    {
-        var all = NetworkSingleton<ProductManager>.Instance._allEffects;
-        var list = new Il2CppSystem.Collections.Generic.List<Il2CppScheduleOne.Effects.Effect>();
-        foreach (var effect in effects) list.Add(all.First(e => string.Equals(e.ID, effect.ID, StringComparison.OrdinalIgnoreCase)));
-        return Mathf.Clamp(Mathf.Round(ProductManager.CalculateProductValue(_price, list)), 1f, Core.Hash.HashFormula.MaxPrice);
-    }
-
-    /// <summary>S1API knows only legal and illegal, the game four degrees of it. Saved products come back without.</summary>
-    public static void SetLegalStatuses()
-    {
-        var all = NetworkSingleton<ProductManager>.Instance.AllProducts;
-        for (var i = 0; i < all.Count; i++)
-            if (PillId.IsPill(all[i].ID)) SetLegalStatus(all[i]);
-    }
-
-    private static void SetLegalStatus(ProductDefinition pill)
-    {
-        if (Il2CppScheduleOne.Registry.GetItem(AsIllegalAs) is { } model) pill.legalStatus = model.legalStatus;
-    }
-
     /// <summary>The game has no table of mixes for this type, and its mixing station would stop halfway. What goes with the pills is pressed into them.</summary>
     [HarmonyPatch(typeof(Il2CppScheduleOne.ItemFramework.ItemSlot), nameof(Il2CppScheduleOne.ItemFramework.ItemSlot.DoesItemMatchHardFilters))]
     private static class NoMixingPatch
@@ -237,46 +240,6 @@ internal sealed class PillProducts
         private static void Postfix(Il2CppScheduleOne.ItemFramework.ItemSlot __instance, Il2CppScheduleOne.ItemFramework.ItemInstance item, ref bool __result)
         {
             if (__result && item != null && PillId.IsPill(item.ID) && __instance.SlotOwner?.TryCast<Il2CppScheduleOne.ObjectScripts.MixingStation>() != null) __result = false;
-        }
-    }
-
-    /// <summary>
-    /// The game's customers have no opinion of this drug, and it wants to change one it does not find: the error would drop the
-    /// connection, also alone. The opinion is there only for that moment, so that their saved tastes stay as they are.
-    /// </summary>
-    [HarmonyPatch(typeof(Il2CppScheduleOne.Economy.Customer), nameof(Il2CppScheduleOne.Economy.Customer.RpcReader___Server_AdjustAffinity_3036964899))]
-    private static class NoOpinionPatch
-    {
-        private static void Prefix(Il2CppScheduleOne.Economy.Customer __instance, out Il2CppScheduleOne.Economy.ProductTypeAffinity? __state)
-        {
-            __state = null;
-            if (__instance.currentAffinityData?.ProductAffinities is not { } tastes) return;
-            for (var i = 0; i < tastes.Count; i++)
-                if (tastes[i].DrugType == EDrugType.MDMA) return;
-            tastes.Add(__state = new Il2CppScheduleOne.Economy.ProductTypeAffinity { DrugType = EDrugType.MDMA });
-        }
-
-        private static void Finalizer(Il2CppScheduleOne.Economy.Customer __instance, Il2CppScheduleOne.Economy.ProductTypeAffinity? __state)
-        {
-            if (__state != null) __instance.currentAffinityData.ProductAffinities.Remove(__state);
-        }
-    }
-
-    /// <summary>The game's people know how to take four types of product, not this one: they eat a pill as they eat a mushroom, without the mushroom.</summary>
-    [HarmonyPatch(typeof(Il2CppScheduleOne.NPCs.Behaviour.ConsumeProductBehaviour), nameof(Il2CppScheduleOne.NPCs.Behaviour.ConsumeProductBehaviour.RpcLogic___ConsumeProduct_Client_2622925554))]
-    private static class EatPatch
-    {
-        private static void Prefix(ProductItemInstance product, out ProductDefinition? __state)
-        {
-            __state = product != null && PillId.IsPill(product.ID) ? product.Definition?.TryCast<ProductDefinition>() : null;
-            if (__state != null) __state.DrugTypes[0].DrugType = EDrugType.Shrooms;
-        }
-
-        private static void Finalizer(Il2CppScheduleOne.NPCs.Behaviour.ConsumeProductBehaviour __instance, ProductDefinition? __state)
-        {
-            if (__state == null) return;
-            __state.DrugTypes[0].DrugType = EDrugType.MDMA;
-            __instance.Npc?.SetEquippable_Return("");
         }
     }
 }

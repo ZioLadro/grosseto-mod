@@ -20,6 +20,8 @@ namespace GrossetoMod.Game;
 internal sealed class NewProducts
 {
     private const float OthersNeed = 3f;
+    /// <summary>The police look at pills and heroin as at this.</summary>
+    private const string AsIllegalAs = "meth";
 
     private static readonly Dictionary<string, (string Text, Color Color)> Titles = new();
 
@@ -28,7 +30,29 @@ internal sealed class NewProducts
 
     public NewProducts(MelonLogger.Instance log) => _log = log;
 
-    public static bool IsOurs(string productId) => HashProducts.IsHash(productId) || Core.Pills.PillId.IsPill(productId);
+    public static bool IsOurs(string productId) => HashProducts.IsHash(productId) || Core.Pills.PillId.IsPill(productId) || HeroinProducts.IsHeroin(productId);
+
+    /// <summary>As the game values its own products: a base, and what each effect adds.</summary>
+    public static float Price(float plain, IEnumerable<S1API.Properties.Interfaces.PropertyBase> effects)
+    {
+        var all = Il2CppScheduleOne.DevUtilities.NetworkSingleton<ProductManager>.Instance._allEffects;
+        var list = new Il2CppSystem.Collections.Generic.List<Il2CppScheduleOne.Effects.Effect>();
+        foreach (var effect in effects) list.Add(all.First(e => string.Equals(e.ID, effect.ID, StringComparison.OrdinalIgnoreCase)));
+        return Mathf.Clamp(Mathf.Round(ProductManager.CalculateProductValue(plain, list)), 1f, Core.Hash.HashFormula.MaxPrice);
+    }
+
+    /// <summary>S1API knows only legal and illegal, the game four degrees of it. Saved products come back without.</summary>
+    public static void SetLegalStatuses()
+    {
+        var all = Il2CppScheduleOne.DevUtilities.NetworkSingleton<ProductManager>.Instance.AllProducts;
+        for (var i = 0; i < all.Count; i++)
+            if (Core.Pills.PillId.IsPill(all[i].ID) || HeroinProducts.IsHeroin(all[i].ID)) SetLegalStatus(all[i]);
+    }
+
+    public static void SetLegalStatus(ProductDefinition product)
+    {
+        if (Il2CppScheduleOne.Registry.GetItem(AsIllegalAs) is { } model) product.legalStatus = model.legalStatus;
+    }
 
     /// <summary>What to write over the section of a kind in the products app.</summary>
     public static void Title(string kind, string text, Color color) => Titles[kind] = (text, color);
@@ -95,6 +119,57 @@ internal sealed class NewProducts
         {
             if (__instance.Visuals != null && _item?.TryCast<ProductItemInstance>() is { } product && IsOurs(product.ID))
                 __instance.Visuals.ApplyVisuals(product);
+        }
+    }
+
+    /// <summary>
+    /// The game's customers have no opinion of these drugs, and it wants to change one it does not find: the error would drop the
+    /// connection, also alone. The opinion is there only for that moment, so that their saved tastes stay as they are.
+    /// </summary>
+    [HarmonyPatch(typeof(Il2CppScheduleOne.Economy.Customer), nameof(Il2CppScheduleOne.Economy.Customer.RpcReader___Server_AdjustAffinity_3036964899))]
+    private static class NoOpinionPatch
+    {
+        private static readonly EDrugType[] Unknown = { EDrugType.MDMA, EDrugType.Heroin };
+
+        private static void Prefix(Il2CppScheduleOne.Economy.Customer __instance, out List<Il2CppScheduleOne.Economy.ProductTypeAffinity> __state)
+        {
+            __state = new();
+            if (__instance.currentAffinityData?.ProductAffinities is not { } tastes) return;
+            foreach (var type in Unknown)
+            {
+                var known = false;
+                for (var i = 0; i < tastes.Count && !known; i++) known = tastes[i].DrugType == type;
+                if (!known) __state.Add(new Il2CppScheduleOne.Economy.ProductTypeAffinity { DrugType = type });
+            }
+            foreach (var taste in __state) tastes.Add(taste);
+        }
+
+        private static void Finalizer(Il2CppScheduleOne.Economy.Customer __instance, List<Il2CppScheduleOne.Economy.ProductTypeAffinity>? __state)
+        {
+            if (__state == null) return;
+            foreach (var taste in __state) __instance.currentAffinityData.ProductAffinities.Remove(taste);
+        }
+    }
+
+    /// <summary>
+    /// The game's people know how to take four types of product, not these: they eat a pill as they eat a mushroom, without the
+    /// mushroom, and take heroin as they take cocaine.
+    /// </summary>
+    [HarmonyPatch(typeof(Il2CppScheduleOne.NPCs.Behaviour.ConsumeProductBehaviour), nameof(Il2CppScheduleOne.NPCs.Behaviour.ConsumeProductBehaviour.RpcLogic___ConsumeProduct_Client_2622925554))]
+    private static class ConsumePatch
+    {
+        private static void Prefix(ProductItemInstance product, out ProductDefinition? __state)
+        {
+            __state = product != null && product.Definition?.TryCast<ProductDefinition>() is { DrugType: EDrugType.MDMA or EDrugType.Heroin } ours ? ours : null;
+            if (__state != null) __state.DrugTypes[0].DrugType = __state.DrugType == EDrugType.MDMA ? EDrugType.Shrooms : EDrugType.Cocaine;
+        }
+
+        private static void Finalizer(Il2CppScheduleOne.NPCs.Behaviour.ConsumeProductBehaviour __instance, ProductDefinition? __state)
+        {
+            if (__state == null) return;
+            var pill = __state.DrugType == EDrugType.Shrooms;
+            __state.DrugTypes[0].DrugType = pill ? EDrugType.MDMA : EDrugType.Heroin;
+            if (pill) __instance.Npc?.SetEquippable_Return("");
         }
     }
 

@@ -3,7 +3,7 @@ using GrossetoMod.Core.Clients;
 namespace GrossetoMod.Core.Police;
 
 /// <summary>What makes people talk about a place. The names are part of the save, and text keys.</summary>
-public enum Cause { Visit, Evening, Seen, Shots, Chase }
+public enum Cause { Visit, Evening, Seen, Shots, Chase, Heroin }
 
 /// <summary>What the police do about it.</summary>
 public enum Band { Quiet, Watched, Raid }
@@ -69,7 +69,7 @@ public sealed class AttentionDesk
 
     public static Band BandOf(double level) => level >= RaidFrom ? Band.Raid : level >= WatchedFrom ? Band.Watched : Band.Quiet;
 
-    public static double PointsOf(Cause cause) => cause switch { Cause.Visit => 4, Cause.Evening => 7, Cause.Seen => 10, Cause.Shots => 15, _ => 12 };
+    public static double PointsOf(Cause cause) => cause switch { Cause.Visit => 4, Cause.Evening => 7, Cause.Seen => 10, Cause.Shots => 15, Cause.Heroin => 8, _ => 12 };
 
     /// <summary>Game minutes in which the same thing counts once.</summary>
     private static int OnceIn(Cause cause) => cause switch { Cause.Shots => 60, Cause.Chase => 6 * 60, _ => 0 };
@@ -83,8 +83,10 @@ public sealed class AttentionDesk
 
     /// <summary>A sale at the door.</summary>
     /// <param name="seen">An officer was looking.</param>
-    public void Sold(string code, int minute, bool seen)
+    /// <param name="heroin">Whoever comes for that is noticed by the whole street.</param>
+    public void Sold(string code, int minute, bool seen, bool heroin = false)
     {
+        if (heroin) Notice(code, Cause.Heroin, minute);
         Notice(code, minute % GameClock.Day is >= EveningFrom or < EveningUntil ? Cause.Evening : Cause.Visit, minute);
         if (seen) Notice(code, Cause.Seen, minute);
     }

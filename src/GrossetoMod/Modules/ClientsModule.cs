@@ -162,7 +162,8 @@ internal sealed class ClientsModule : IGameModule
         ClientNpc.Taste = _config.HashTaste;
         ClientNpc.PillTaste = _config.PillTaste;
         foreach (var profile in _profiles)
-            if (profile.Pill != null) ClientNpc.Find(profile.Id)?.LearnToLike(Il2CppScheduleOne.Product.EDrugType.MDMA, profile.Affinity("MDMA"));
+            foreach (var drug in new[] { Il2CppScheduleOne.Product.EDrugType.MDMA, Il2CppScheduleOne.Product.EDrugType.Heroin })
+                if (profile.Drugs.Contains(drug.ToString())) ClientNpc.Find(profile.Id)?.LearnToLike(drug, profile.Affinity(drug.ToString()));
         _log.Msg("Module Clients: started");
     }
 

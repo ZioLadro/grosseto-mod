@@ -31,6 +31,21 @@ public static class AttentionTests
         Check.Equal(0.0, Desk().LevelOf(Shed));
     }
 
+    public static void HeroinIsNoticedMoreThanAnythingElseSold()
+    {
+        double After(bool heroin, int sales = 1)
+        {
+            var desk = Desk();
+            for (var i = 0; i < sales; i++) desk.Sold(Home, At(3, 12) + i * 120, false, heroin);
+            return desk.LevelOf(Home);
+        }
+        Check.True(After(true) >= After(false) + 5, $"{After(true)} against {After(false)}");
+        Check.True(After(true, 3) > After(true, 1), "only once");
+        var desk = Desk();
+        desk.Sold(Home, At(3, 12), false, true);
+        Check.True(desk.SignsOf(Home).Any(s => s.Cause == Cause.Heroin), "no reason given");
+    }
+
     public static void ABurstOfShotsCountsOnceWhateverComesAfter()
     {
         var desk = Desk();

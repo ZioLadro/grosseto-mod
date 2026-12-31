@@ -29,7 +29,7 @@ internal sealed class PillsModule : IGameModule
     private readonly Func<ModuleId> _others;
     private readonly NewProducts _births;
     private readonly PillProducts _products;
-    private readonly PillBase _base;
+    private readonly DrugBase _base;
     private readonly StationItems _stations;
     private readonly StationScreen _screen;
     private readonly Dictionary<string, (IntPtr Body, DialogueController.DialogueChoice? Ask)> _talks = new();
@@ -42,8 +42,8 @@ internal sealed class PillsModule : IGameModule
     {
         (_log, _texts, _config, _session, _others) = (log, texts, config, session, others);
         _births = new NewProducts(log);
-        _products = new PillProducts(log, texts, config.PillValue, _births);
-        _base = new PillBase(log, texts, config.PillBasePrice);
+        _products = new PillProducts(log, texts, config.PillValue, config.PillCookMinutes, _births);
+        _base = new DrugBase(log, texts, DrugBase.Pills, "pillbase", config.PillBasePrice, new Color(0.98f, 0.92f, 0.94f), new Color(0.85f, 0.3f, 0.45f));
         _screen = new StationScreen(log, texts);
         var job = new PillJob(log, texts, _products, Prepare);
         _stations = new StationItems(log, texts, (_, model) =>
@@ -78,8 +78,8 @@ internal sealed class PillsModule : IGameModule
         if (!_base.Registered) _base.Register("late, saved base may be missing");
         if (!_stations.Registered) _stations.Register("late, saved presses may be missing");
         _stations.AddToShops(_session.AllowedModules(_config.EnabledModules).HasFlag(ModuleId.Shops | ModuleId.Map));
-        PillProducts.SetLegalStatuses();
-        _running = true;
+        NewProducts.SetLegalStatuses();
+        _running = PillProducts.Open = true;
         _refreshes = 4;
         _nextRefresh = Time.unscaledTime + RefreshSeconds;
         _log.Msg("Module Pills: started");
@@ -93,6 +93,7 @@ internal sealed class PillsModule : IGameModule
         if (Time.unscaledTime >= _nextTick)
         {
             _nextTick = Time.unscaledTime + TickSeconds;
+            StationRecipes.Update();
             var open = _others().HasFlag(ModuleId.Clients);
             foreach (var profile in ClientBook.Profiles)
                 if (profile.Pill is { } likes) Talk(profile, likes, open);
@@ -105,7 +106,8 @@ internal sealed class PillsModule : IGameModule
 
     public void OnStop()
     {
-        _running = false;
+        _running = PillProducts.Open = false;
+        StationRecipes.Update();
         _screen.Close();
         _screen.Forget();
         _births.Forget();
@@ -149,7 +151,7 @@ internal sealed class PillsModule : IGameModule
             _products.For(look, news.Ingredient, Math.Max(HashFormula.MinPrice, news.Price));
     }
 
-    internal bool DebugGive(PillLook look, string ingredient, int quantity, int quality) =>
+    internal bool DebugGive(PillLook look, string ingredient, int quantity, int quality, int grade = BaseGrade.Standard) =>
         GameApi.Role != SessionRole.Client && _products.For(look, ingredient, othersToo: _session.HasReadyPeers) is { } pill
-        && NewProducts.Create(pill, quantity, quality) is { } item && GameApi.TryGiveItem(item) && _base.Give(PillFormula.BasePerCycle);
+        && NewProducts.Create(pill, quantity, quality) is { } item && GameApi.TryGiveItem(item) && _base.Give(PillFormula.BasePerCycle, grade);
 }

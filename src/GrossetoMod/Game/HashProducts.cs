@@ -144,7 +144,7 @@ internal sealed class HashProducts
 
     /// <summary>Also the mixes, that S1API names after our mod.</summary>
     public static bool IsHash(string productId) =>
-        productId.StartsWith(HashId.Kind + "/", StringComparison.OrdinalIgnoreCase) || productId.StartsWith(Owner + ":mix/", StringComparison.OrdinalIgnoreCase);
+        productId.StartsWith(HashId.Kind + "/", StringComparison.OrdinalIgnoreCase) || Core.Pills.HeroinId.IsMix(productId) && !HeroinProducts.IsHeroin(productId);
 
     /// <summary>Runs on every PC: only from what is the same on all of them, so not from the settings.</summary>
     private static ProductMixingOutputDefinition Mixed(ProductMixingOutput mix)

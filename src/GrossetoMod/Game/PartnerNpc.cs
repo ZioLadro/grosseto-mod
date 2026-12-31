@@ -125,7 +125,7 @@ internal static class PartnerPatches
     internal static Partnership? Rules { get; set; }
 
     /// <summary>Client of the town, units: on the host, for every sale the game completes.</summary>
-    internal static Action<string, int>? UnitsSold;
+    internal static Action<string, int, bool>? UnitsSold;
 
     private static bool IsPartner(Dealer? dealer) => dealer != null && dealer.ID == PartnerNpc.SaveId;
 
@@ -199,9 +199,14 @@ internal static class PartnerPatches
         {
             if (UnitsSold == null || __2 <= 0f || __0 == null || !OfTown(__instance)) return;
             var units = 0;
+            var heroin = false;
             foreach (var item in __0)
-                if (item?.TryCast<ProductItemInstance>() is { } product) units += product.Quantity * Math.Max(1, product.Amount);
-            if (units > 0) UnitsSold(__instance.NPC.ID[ClientLook.Prefix.Length..], units);
+            {
+                if (item?.TryCast<ProductItemInstance>() is not { } product) continue;
+                units += product.Quantity * Math.Max(1, product.Amount);
+                heroin |= HeroinProducts.IsHeroin(product.ID);
+            }
+            if (units > 0) UnitsSold(__instance.NPC.ID[ClientLook.Prefix.Length..], units, heroin);
         }
     }
 
