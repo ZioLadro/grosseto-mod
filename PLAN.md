@@ -1433,7 +1433,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Denaro, grado e spo
 
 Pesca scartata. Prima di riprendere con ambiente, estero e autista si fanno tre versioni.
 
-### 23.1 Versione 0.49.0 (S1): porte, proprietà, scala
+### 23.1 Versione 0.49.0 (S1): porte, proprietà, scala: fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
 - **Porte.** Difetto visto dall'utente: un membro della banda è passato attraverso una porta. Causa: i personaggi seguono il NavMesh e non toccano i collider; la nostra anta si apriva da sola solo per i dipendenti. Come nel gioco (`DoorController`), si apre a ogni personaggio che passa e si richiude. Chi non deve entrare non deve avere un percorso che attraversa la casa. Si controllano tutte le porte che si aprono.
 - **Proprietà come le vanilla.** Mancano: rubinetto, interruttori della luce, area dove i pulitori portano i sacchi; nell'appartamento anche dipendenti e consegne. Si usano i pezzi del gioco.
