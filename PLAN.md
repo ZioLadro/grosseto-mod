@@ -1409,7 +1409,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Parte di merce, rif
 - [ ] pulsanti di categoria del negozio di vestiti: le borse si sono viste nell'elenco completo
 - [ ] co-op
 
-### 22.12 Versione 0.48.0, mitraglietta (O2): fatta il 31 dicembre 2026, da approvare
+### 22.12 Versione 0.48.0, mitraglietta (O2): fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
 - Prova fatta per prima, come da tabella: la raffica con il codice dell'arma del gioco. 25 colpi in meno di 4 secondi sulla pistola, nessun errore, fotogramma più lento 41 ms. Regge, quindi si tiene.
 - Del gioco: la pistola M1911 con mani, gesti, mira, ricarica, fiammata, bossoli, suoni, colpi, danni, reati, caricatore e salvataggio; il lucchetto del grado nel negozio.
