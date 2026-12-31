@@ -115,6 +115,20 @@ internal sealed class TownModels
     /// <param name="prefab">Never shown by the game itself, so what is switched off there stays out. In the map whole shops are switched off from afar.</param>
     private List<Part> Read(Transform root, bool prefab)
     {
+        var found = Pieces(root, prefab);
+        if (found.Count == 0) return new List<Part>();
+        // Measured from the root, then moved so that it stands on the ground in the middle.
+        var box = Box(root, found);
+        var turn = Quaternion.Inverse(Quaternion.Euler(0f, root.eulerAngles.y, 0f));
+        var middle = new Vector3(box.center.x, box.min.y, box.center.z);
+        return found.Select(f => new Part(f.Filter.sharedMesh, f.Renderer.sharedMaterials.Select(Copy).ToArray(), turn * (f.Filter.transform.position - root.position) - middle, turn * f.Filter.transform.rotation, f.Filter.transform.lossyScale)).ToList();
+    }
+
+    /// <summary>The space of something in the map, from where it stands and turned as it is. Null if it is not whole.</summary>
+    public static Bounds? Measure(Transform root) => Pieces(root, false) is { Count: > 0 } found ? Box(root, found) : null;
+
+    private static List<(MeshFilter Filter, MeshRenderer Renderer)> Pieces(Transform root, bool prefab)
+    {
         var found = new List<(MeshFilter Filter, MeshRenderer Renderer)>();
         foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
         {
@@ -128,26 +142,29 @@ internal sealed class TownModels
             // The arrow on the ground that shows the front of an item while one places it.
             if (prefab && filter.sharedMesh.name == "Quad" && renderer.bounds.size.y < 0.01f && Mathf.Abs(filter.transform.position.y - root.position.y) < 0.03f) continue;
             // Merged with its surroundings: another one of the same kind may still be whole.
-            if (filter.sharedMesh.name.StartsWith("Combined Mesh")) return new List<Part>();
+            if (filter.sharedMesh.name.StartsWith("Combined Mesh")) return new();
             found.Add((filter, renderer));
         }
-        if (found.Count == 0) return new List<Part>();
+        return found;
+    }
 
-        // Measured from the root, then moved so that it stands on the ground in the middle.
+    private static Bounds Box(Transform root, List<(MeshFilter Filter, MeshRenderer Renderer)> found)
+    {
         var turn = Quaternion.Inverse(Quaternion.Euler(0f, root.eulerAngles.y, 0f));
         Vector3 Local(Vector3 p) => turn * (p - root.position);
         Vector3 low = Vector3.one * 1e6f, high = -low;
         foreach (var (filter, _) in found)
         {
-            var box = filter.sharedMesh.bounds;
+            var shape = filter.sharedMesh.bounds;
             for (var i = 0; i < 8; i++)
             {
-                var corner = Local(filter.transform.TransformPoint(box.center + Vector3.Scale(box.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1))));
+                var corner = Local(filter.transform.TransformPoint(shape.center + Vector3.Scale(shape.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1))));
                 (low, high) = (Vector3.Min(low, corner), Vector3.Max(high, corner));
             }
         }
-        var middle = new Vector3((low.x + high.x) / 2f, low.y, (low.z + high.z) / 2f);
-        return found.Select(f => new Part(f.Filter.sharedMesh, f.Renderer.sharedMaterials.Select(Copy).ToArray(), Local(f.Filter.transform.position) - middle, turn * f.Filter.transform.rotation, f.Filter.transform.lossyScale)).ToList();
+        var box = new Bounds();
+        box.SetMinMax(low, high);
+        return box;
     }
 
     private Material Copy(Material original)

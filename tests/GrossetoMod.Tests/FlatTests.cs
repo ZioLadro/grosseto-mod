@@ -55,4 +55,20 @@ public static class FlatTests
             Check.True(!FlatNews.TryDecode(System.Text.Encoding.UTF8.GetBytes(text), out _), $"accepted: {text}");
         Check.True(!FlatRequest.TryDecode(new byte[] { 1, 2, 3 }, out _), "accepted rubbish");
     }
+
+    public static void ADoorOpensForWhoeverWalksThroughIt()
+    {
+        var door = new Doorway(0f, 1.1f);
+        Check.True(door.Needed(new(0f, -1.2f), new(0f, 1.6f)), "shut in front of somebody who comes in");
+        Check.True(door.Needed(new(0.2f, 1.2f), new(0f, -1.6f)), "shut in front of somebody who goes out");
+        Check.True(door.Needed(new(0f, -5f), new(0f, 6.5f)), "shut in front of somebody who runs");
+        Check.True(door.Needed(new(0f, 0.3f), new(0.1f, 0.4f)), "shut on somebody who stands in it");
+        Check.True(!door.Needed(new(-2f, -1.2f), new(1.6f, 0f)), "opens for whoever passes along the street");
+        Check.True(door.Needed(new(0f, 0.45f), new(0f, 0f)), "shuts on somebody who stopped in it");
+        Check.True(!door.Needed(new(0f, -0.7f), new(0f, 0f)), "stays open for whoever waits in front of it");
+        Check.True(!door.Needed(new(0f, -1.2f), new(1.6f, 0.1f)), "opens for whoever only brushes the wall");
+        Check.True(!door.Needed(new(0f, -0.8f), new(1.3f, 0f)), "opens for whoever walks close to the wall");
+        Check.True(!door.Needed(new(0f, -1.2f), new(0f, -1.6f)), "opens for whoever walks away");
+        Check.True(!door.Needed(new(3f, -1f), new(0f, 1.6f)), "opens for whoever walks into the wall next to it");
+    }
 }

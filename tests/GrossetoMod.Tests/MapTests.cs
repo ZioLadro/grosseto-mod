@@ -198,6 +198,57 @@ public static class MapTests
         }
     }
 
+    /// <summary>Where the walls do not meet at a right angle, a slit was left next to the street wall.</summary>
+    public static void TheCornersOfTheRoomsAreClosed()
+    {
+        foreach (var place in Estates.All(Plan))
+        {
+            var near = new List<Vector3>();
+            for (var i = 0; i < Town.Solid.Count; i += 3)
+                if (Enumerable.Range(i, 3).Any(k => Vector3.Distance(Town.Solid[k], place.Middle) < 60f)) for (var k = i; k < i + 3; k++) near.Add(Town.Solid[k]);
+            var tiles = place.Tiles.Select(t => place.Tile(t.X, t.Y)).ToList();
+            var front = -place.Front.Out;
+            // From the squares that are the furthest to the left, to the right, and in the middle.
+            foreach (var from in new[] { tiles.MinBy(t => Vector3.Dot(t, place.Front.Right)), tiles.MaxBy(t => Vector3.Dot(t, place.Front.Right)), tiles[tiles.Count / 2] })
+                for (var i = 0; i < 720; i++)
+                {
+                    var way = Towards(i, 720);
+                    var eye = from + Vector3.UnitY * 0.35f;
+                    var far = Hit(eye, way, near);
+                    if (far < 45f && far > 0f && Vector3.Dot(eye + way * far - place.Front.Origin, place.Front.Out) < 0.05f) continue;
+                    var x = Vector3.Dot(eye - place.Front.Origin, place.Front.Right) + Vector3.Dot(way, place.Front.Right) * Vector3.Dot(eye - place.Front.Origin, front) / Vector3.Dot(way, place.Front.Out);
+                    if (Vector3.Dot(way, place.Front.Out) > 0f && MathF.Abs(x - place.Door.X) < place.Door.Y / 2f + 0.05f) continue;
+                    throw new Exception($"{place.Deed.Code}: a slit at {i / 2f} degrees from {from}, {far:0.0} m, x {x:0.00}");
+                }
+        }
+    }
+
+    /// <summary>Water, light switches and a dumpster, as in the places of Hyland Point, where one can get at them.</summary>
+    public static void HomesHaveWhatThoseOfHylandPointHave()
+    {
+        foreach (var home in Estates.All(Plan).Where(e => e.Deed.Trade == Trade.None))
+        {
+            var name = home.Deed.Code;
+            Check.True(home.Tap is { } tap && Hit(tap.At(0f, 1.3f, 0.2f), tap.Out) > 1f, $"{name}: no way to the tap");
+            Check.Equal(string.Join(",", Enumerable.Range(0, home.Lamps.Count())), string.Join(",", home.Switches.SelectMany(s => s.Lamps).OrderBy(i => i)));
+            foreach (var (at, _) in home.Switches)
+            {
+                Check.True(Hit(at.At(0f, 0f, 0.1f), at.Out) > 0.8f, $"{name}: no way to the switch");
+                Check.True(Hit(at.At(0f, 0f, 0.1f), -at.Out) < 0.12f, $"{name}: a switch without a wall");
+                foreach (var m in Town.Models) Check.True((m.At + Vector3.UnitY * m.Model.Space.Y / 2f - at.Origin).Length() > 0.2f + m.Model.Space.X / 2f || Math.Abs(m.At.Y + m.Model.Space.Y / 2f - at.Origin.Y) > m.Model.Space.Y / 2f + 0.1f, $"{name}: {m.Model.Source} on the switch");
+            }
+            var bin = home.Dumpster ?? throw new Exception($"{name}: no dumpster");
+            var x = Vector3.Dot(bin.Origin - home.Front.Origin, home.Front.Right);
+            Check.True(Math.Abs(x - home.Door.X) > home.Door.Y / 2f + Estates.DumpsterWide / 2f + 0.3f, $"{name}: the dumpster in front of the door");
+            foreach (var dock in home.Docks) Check.True(Math.Abs(x - Vector3.Dot(dock - home.Front.Origin, home.Front.Right)) > 1.5f + Estates.DumpsterWide / 2f, $"{name}: the dumpster where the van stands");
+            foreach (var side in new[] { -1f, 0f, 1f })
+            {
+                Check.True(Hit(bin.At(side * Estates.DumpsterWide / 2f, 0.7f, 0.12f), bin.Out) > Estates.DumpsterDeep + 1.4f, $"{name}: no room for the dumpster");
+                Check.True(Hit(bin.At(side * Estates.DumpsterWide / 2f, 0.7f, 0.5f), -bin.Out) < 0.6f, $"{name}: no wall behind the dumpster at {side}: {string.Join(" ", new[] { 0.3f, 0.7f, 1.2f }.Select(y => Hit(bin.At(side * Estates.DumpsterWide / 2f, y, 0.5f), -bin.Out).ToString("0.00")))}");
+            }
+        }
+    }
+
     /// <summary>The station takes four squares by two, and whoever uses it stands on the ones in front.</summary>
     public static void EveryBusinessHasRoomForItsStation()
     {
@@ -214,12 +265,14 @@ public static class MapTests
     private static Vector3 Towards(int i, int count) => new(MathF.Cos(i * MathF.Tau / count), 0f, MathF.Sin(i * MathF.Tau / count));
 
     /// <summary>Distance to the first solid face looking at the ray, as the game sees them.</summary>
-    private static float Hit(Vector3 from, Vector3 towards)
+    private static float Hit(Vector3 from, Vector3 towards) => Hit(from, towards, Town.Solid);
+
+    private static float Hit(Vector3 from, Vector3 towards, IReadOnlyList<Vector3> solid)
     {
         var best = float.PositiveInfinity;
-        for (var i = 0; i < Town.Solid.Count; i += 3)
+        for (var i = 0; i < solid.Count; i += 3)
         {
-            Vector3 a = Town.Solid[i], ab = Town.Solid[i + 1] - a, ac = Town.Solid[i + 2] - a;
+            Vector3 a = solid[i], ab = solid[i + 1] - a, ac = solid[i + 2] - a;
             var normal = Vector3.Cross(ab, ac);
             var facing = Vector3.Dot(normal, towards);
             if (facing >= 0f) continue;

@@ -83,7 +83,7 @@ internal sealed class GangCrew
         for (var i = 0; i < 48 && found.Count < count; i++)
         {
             var wanted = at + Quaternion.Euler(0f, turn + i * 137.5f, 0f) * Vector3.forward * Mathf.Lerp(near, far, i / 47f);
-            if (!NavMesh.SamplePosition(wanted, out var hit, 1.5f, filter) || Mathf.Abs(hit.position.y - at.y) > 1.5f) continue;
+            if (!NavMesh.SamplePosition(wanted, out var hit, 1.5f, filter) || Mathf.Abs(hit.position.y - at.y) > 1.5f || EstateProperty.Indoors(hit.position)) continue;
             if (Seen(hit.position) || found.Any(p => Vector3.Distance(p, hit.position) < 1.2f)) continue;
             var path = new NavMeshPath();
             // A long way round would be an ambush that arrives late.

@@ -16,11 +16,15 @@ internal sealed class EstateDoor
     private readonly GameObject _root;
     private readonly Transform _hinge;
     private readonly BoxCollider _leaf;
+    /// <summary>As in the game's doors: while it is open for somebody else, the player stays out of what is not theirs.</summary>
+    private readonly BoxCollider _keepOut;
     private readonly List<UsePrompt> _prompts = new();
     private readonly bool _rolling;
     private readonly float _lampsWithin;
     private readonly List<Light> _lamps = new();
     private readonly List<float> _powers = new();
+    private readonly List<float> _on = new();
+    private readonly HashSet<int> _dark = new();
     private readonly GameObject? _samples;
     private readonly List<Material> _materials = new();
     private readonly Vector3 _middle;
@@ -81,6 +85,12 @@ internal sealed class EstateDoor
         _leaf = body.AddComponent<BoxCollider>();
         _leaf.center = center;
         _leaf.size = new Vector3(width, height, Thickness);
+        var blocker = new GameObject("PlayerBlocker");
+        blocker.transform.SetParent(_root.transform, false);
+        _keepOut = blocker.AddComponent<BoxCollider>();
+        _keepOut.center = new Vector3(plan.Door.X, plan.Door.Z / 2f, 0.28f);
+        _keepOut.size = new Vector3(plan.Door.Y, plan.Door.Z, Thickness);
+        _keepOut.enabled = false;
         var label = new GameObject("Label").transform;
         label.SetParent(_hinge, false);
         label.localPosition = _rolling ? new Vector3(center.x, 1.4f - plan.Door.Z, 0f) : new Vector3(0.95f, 1.25f, 0f);
@@ -112,6 +122,7 @@ internal sealed class EstateDoor
             lamp.enabled = false;
             _lamps.Add(lamp);
             _powers.Add(0f);
+            _on.Add(1f);
             SetLamp(_lamps.Count - 1, plan.White, 1f);
         }
         if (plan.Samples is { } board)
@@ -155,10 +166,21 @@ internal sealed class EstateDoor
 
     public int LampCount => _lamps.Count;
 
-    /// <param name="staffPassing">Somebody who works here is on the way in or out: it opens and closes by itself.</param>
-    public void Update(Vector3 player, bool staffPassing)
+    /// <summary>What the switch on the wall says.</summary>
+    public void Light(int index, bool on)
     {
-        var wanted = !Open && !staffPassing ? 0f : _rolling ? 1f - Rolled : OpenDegrees;
+        if (on) _dark.Remove(index);
+        else _dark.Add(index);
+    }
+
+    /// <param name="passing">Somebody is on the way in or out: it opens and closes by itself.</param>
+    /// <param name="welcome">Whether the player may go in.</param>
+    public void Update(Vector3 player, bool passing, bool welcome)
+    {
+        var wanted = !Open && !passing ? 0f : _rolling ? 1f - Rolled : OpenDegrees;
+        // Before the leaf gives way.
+        var shut = !welcome && (_angle != 0f || wanted != 0f);
+        if (_keepOut.enabled != shut) _keepOut.enabled = shut;
         var moving = Mathf.Abs(_angle - wanted) > (_rolling ? 0.002f : 0.1f);
         if (moving)
         {
@@ -169,12 +191,13 @@ internal sealed class EstateDoor
         // Nobody gets pushed through a wall by the moving leaf.
         if (_leaf.isTrigger != moving) _leaf.isTrigger = moving;
         // The lamps have no shadows and would shine on the street through the walls: they are only lit for whoever can look in.
-        var near = (player - _middle).sqrMagnitude < _lampsWithin * _lampsWithin && (_angle > 0f || _inside.Contains(_root.transform.InverseTransformPoint(player)));
+        var near = (player - _middle).sqrMagnitude < _lampsWithin * _lampsWithin && (_angle != 0f || _inside.Contains(_root.transform.InverseTransformPoint(player)));
         _power = Mathf.MoveTowards(_power, near ? 1f : 0f, LampSpeed * Time.deltaTime);
         for (var i = 0; i < _lamps.Count; i++)
         {
-            var (lamp, power) = (_lamps[i], _power * _powers[i]);
-            var on = _power > 0f;
+            _on[i] = Mathf.MoveTowards(_on[i], _dark.Contains(i) ? 0f : 1f, 8f * Time.deltaTime);
+            var (lamp, power) = (_lamps[i], _power * _powers[i] * _on[i]);
+            var on = power > 0f;
             if (lamp.enabled != on) lamp.enabled = on;
             if (on && lamp.intensity != power) lamp.intensity = power;
         }

@@ -11,6 +11,7 @@ using Il2CppScheduleOne.Property;
 using Il2CppScheduleOne.Delivery;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Employees;
+using Il2CppScheduleOne.NPCs;
 using Il2CppScheduleOne.ObjectScripts;
 using Il2CppScheduleOne.Tiles;
 using MelonLoader;
@@ -28,7 +29,8 @@ namespace GrossetoMod.Game;
 internal sealed class EstateProperty
 {
     private const int TileLayer = 7, InvisibleLayer = 19;
-    private const float StaffWithin = 3.2f;
+    /// <summary>Metres: nobody sees a door from further away, and it need not move. How often it looks for people, in seconds.</summary>
+    private const float DoorSeenWithin = 60f, LookEvery = 0.1f, PeopleWithin = 7f;
 
     private static readonly Dictionary<string, EstateProperty> Ours = new();
 
@@ -67,6 +69,13 @@ internal sealed class EstateProperty
 
     /// <summary>Somebody asked the game for it: the estate agent, or a save being loaded.</summary>
     public event Action? Bought;
+
+    /// <summary>A player pressed a light switch.</summary>
+    public event Action<int>? Pressed;
+
+    private Fittings? _fittings;
+    public int Lights => _fittings?.Lights ?? 0;
+    public void SetLight(int index, bool on) => _fittings?.Set(index, on);
 
     /// <summary>A player hired somebody to work here and paid.</summary>
     public event Action<int>? Hired;
@@ -107,14 +116,44 @@ internal sealed class EstateProperty
         return NetworkSingleton<BuildManager>.Instance.CreateGridItem(item.GetDefaultInstance(1), _business.Grids[0], new Vector2(counter.X, counter.Y), counter.Degrees) != null;
     }
 
-    /// <summary>Somebody who works here is walking through the door.</summary>
-    public bool StaffAtDoor()
+    private float _nextLook, _passingUntil;
+
+    /// <summary>Somebody is walking through the door, or is about to: staff, visitors, officers, the gang.</summary>
+    public bool SomebodyAtDoor(Vector3 player)
     {
-        if (!Owned) return false;
-        var door = TownWorld.ToWorld(Plan.Front.At(Plan.Door.X, 0.2f));
-        var staff = _property!.Employees;
-        for (var i = 0; i < staff.Count; i++)
-            if (staff[i] != null && staff[i].Movement.IsMoving && (staff[i].transform.position - door).sqrMagnitude < StaffWithin * StaffWithin) return true;
+        var now = Time.time;
+        if (now < _nextLook) return now < _passingUntil;
+        _nextLook = now + LookEvery;
+        var door = TownWorld.ToWorld(Plan.Front.At(Plan.Door.X, 0f));
+        if ((player - door).sqrMagnitude > DoorSeenWithin * DoorSeenWithin) return false;
+        var (right, into) = (V(Plan.Front.Right), -V(Plan.Front.Out));
+        var way = new Core.Homes.Doorway(0f, Plan.Door.Y);
+        var people = NPCManager.NPCRegistry;
+        for (var i = 0; i < people.Count; i++)
+        {
+            var npc = people[i];
+            if (npc == null) continue;
+            var from = npc.transform.position - door;
+            if (from.sqrMagnitude > PeopleWithin * PeopleWithin || Mathf.Abs(from.y) > 2f || npc.isInBuilding) continue;
+            // Also right on the PCs of guests, where nobody has a path.
+            var speed = npc.Movement.Velocity;
+            if (!way.Needed(new(Vector3.Dot(from, right), Vector3.Dot(from, into)), new(Vector3.Dot(speed, right), Vector3.Dot(speed, into)))) continue;
+            _passingUntil = now + Core.Homes.Doorway.Lingers;
+            break;
+        }
+        return now < _passingUntil;
+    }
+
+    /// <summary>Whether this spot is in one of the places for sale: nobody lies in wait or loiters there.</summary>
+    public static bool Indoors(Vector3 at)
+    {
+        foreach (var place in Ours.Values)
+        {
+            var plan = place.Plan;
+            var from = at - TownWorld.ToWorld(plan.Front.At(0f, 0f));
+            float x = Vector3.Dot(from, V(plan.Front.Right)), z = -Vector3.Dot(from, V(plan.Front.Out));
+            if (z > -0.2f && z < plan.Depth + 0.3f && x > plan.Left - 0.3f && x < plan.Right + 0.3f && Mathf.Abs(from.y) < plan.Height) return true;
+        }
         return false;
     }
 
@@ -178,6 +217,7 @@ internal sealed class EstateProperty
             property.BoundingBox = AddVolume(model.BoundingBox, root.transform, plan);
             property.Grids ??= new();
             var grid = AddGrid(root.transform, property, plan);
+            _fittings = new Fittings(_log, property, plan, index => Pressed?.Invoke(index));
 
             root.SetActive(true);
             // The grid adds itself when it starts.
@@ -236,6 +276,8 @@ internal sealed class EstateProperty
     public void Forget()
     {
         _root = null;
+        _fittings?.Forget();
+        _fittings = null;
         _property = null;
         _business = null;
     }

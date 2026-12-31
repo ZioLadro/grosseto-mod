@@ -1439,6 +1439,27 @@ Pesca scartata. Prima di riprendere con ambiente, estero e autista si fanno tre 
 - **Proprietà come le vanilla.** Mancano: rubinetto, interruttori della luce, area dove i pulitori portano i sacchi; nell'appartamento anche dipendenti e consegne. Si usano i pezzi del gioco.
 - **Scala.** Misure di porte, soffitti, banchi, mobili e arredi messe a confronto con le stesse del gioco e con l'altezza del giocatore; si corregge ciò che è fuori misura.
 
+Fatta il 31 dicembre 2026.
+
+- Porte (`Core/Homes/Doorway.cs`): si aprono a chi le attraversa, non a chi passa lungo il muro, e restano aperte se qualcuno è fermo sulla soglia. In un locale non tuo un blocco ferma solo te. Le imboscate della banda non nascono più dentro le case.
+- Del gioco, copiati a partita avviata (`Game/Fittings.cs`): rubinetto o lavello con il riempimento dell'annaffiatoio, interruttore, cassonetto, `PropertyDisposalArea`. Lo stato delle luci sta nel salvataggio del gioco, tra gli interruttori della proprietà.
+- Nostro, perché le copie non hanno un oggetto di rete: due correzioni al rubinetto e una all'interruttore, e il messaggio che porta le luci agli altri giocatori. Il cassonetto delle proprietà si svuota ogni notte, come quelli delle proprietà del gioco.
+- Appartamento: due dipendenti. Senza banchina, come stanza del motel e sweatshop.
+- Scala: soffitti di laboratorio, lavanderia e bar da 3,2 a 2,9 m (nel gioco da 2,5 a 2,85). In misura naturale jukebox, casellario, condizionatori, lavatrici, orologio del capannone e pensili della cucina. Porte 1,1 × 2,2 m contro 1,05 × 2,10: restano.
+- Trovati e corretti durante la prova: una fessura tra il muro sulla strada e quello di fianco nel laboratorio, dove l'angolo non è retto; le lampade spente per chi guardava dentro da una porta aperta.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Proprietà, dipendente, sacchi e spostamenti dati con comandi di prova; rubinetto, interruttore e spinta contro la porta con le mani:
+- [x] un addetto alle pulizie dell'appartamento entra, prende il sacco, esce e lo butta nel cassonetto; la porta si apre prima di lui e si richiude
+- [x] un'abitante entra ed esce da un locale in vendita; spingendo per 7 secondi contro la porta aperta non si entra
+- [x] lavello: annaffiatoio riempito; interruttore: spegne solo la sua stanza
+- [x] salvataggio con una luce spenta e ricaricamento; un salvataggio vecchio parte con le luci accese
+- [x] i quattro cassonetti si svuotano di notte
+- [x] guardati gli interni di tutte le proprietà e di bar e lavanderia
+- [x] la stessa partita caricata senza la mod
+- [ ] un membro della banda durante un'imboscata vera
+- [ ] rubinetti di laboratorio, officina e capannone usati con le mani (sono la stessa copia, vista al suo posto)
+- [ ] co-op
+
 ### 23.2 Versione 0.50.0 (S2): eroina dai papaveri
 
 Scelte dell'utente, una domanda alla volta:

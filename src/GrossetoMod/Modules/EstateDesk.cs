@@ -50,6 +50,7 @@ internal sealed class EstateDesk
         _estate = new EstateProperty(log, plan, _price);
         _estate.Bought += OnBought;
         _estate.Hired += OnHired;
+        _estate.Pressed += OnPressed;
         _estate.Laundered += OnLaundered;
         session.Received += Receive;
     }
@@ -108,10 +109,13 @@ internal sealed class EstateDesk
         if (_offered != _onSale()) _estate.Offer(_offered = !_offered);
         _door!.SetText(!_estate.Owned && !_offered ? _texts.Get("flat.closed") : _estate.Owned ? _texts.Get(_door.Open ? "flat.close" : "flat.open")
             : _texts.Get(_sale.Asking(Time.unscaledTime) ? "flat.confirm" : "flat.buy", Amount(_estate.Price), _named));
+        for (var i = 0; i < _estate.Plan.Switches.Count; i++)
+            // Whoever looks at a place for sale finds the lights on.
+            foreach (var lamp in _estate.Plan.Switches[i].Lamps) _door.Light(lamp, !_estate.Owned || (_estate.Lights >> i & 1) == 1);
         _door.OfferSamples(_estate.Owned && _works());
         if (_catalogue.IsOpen && !_works()) _catalogue.Close();
         _catalogue.Update();
-        _door.Update(GameApi.PlayerPosition, _estate.StaffAtDoor());
+        _door.Update(GameApi.PlayerPosition, _estate.SomebodyAtDoor(GameApi.PlayerPosition), _estate.Owned);
     }
 
     public void Stop()
@@ -144,6 +148,7 @@ internal sealed class EstateDesk
         {
             if (!paid) GameApi.PayFromBank(_estate.Name, _estate.Price);
             _estate.Own();
+            for (var i = 0; i < _estate.Plan.Switches.Count; i++) _estate.SetLight(i, true);
             _session.SendToAll(MessageType.FlatNews, News().Encode());
         }
         // Two players at two counters: the second gets the money back.
@@ -162,6 +167,20 @@ internal sealed class EstateDesk
         }
         else if (Guest) Ask(new FlatRequest { Code = _estate.Code, Buy = true, Paid = true });
         else if (!_estate.Owned) Tell(Sell(true));
+    }
+
+    private void OnPressed(int index)
+    {
+        if (Guest) Ask(new FlatRequest { Code = _estate.Code, Switch = index });
+        else Press(index);
+    }
+
+    /// <summary>Host only.</summary>
+    private void Press(int index)
+    {
+        if (index < 0 || index >= _estate.Plan.Switches.Count) return;
+        _estate.SetLight(index, (_estate.Lights >> index & 1) == 0);
+        _session.SendToAll(MessageType.FlatNews, News().Encode());
     }
 
     private void OnHired(int kind)
@@ -246,7 +265,7 @@ internal sealed class EstateDesk
         _catalogue.Refresh();
     }
 
-    private FlatNews News(SaleAnswer? answer = null) => new() { Code = _estate.Code, Owned = _estate.Owned, Price = _estate.Price, Capacity = _estate.Capacity, Washes = _estate.Washes(), Answer = answer, WorkPercent = _percent, Looks = _rooms.SelectMany(r => RoomLooks.Of(RoomsSave.Looks, r)).ToDictionary(p => p.Key, p => p.Value) };
+    private FlatNews News(SaleAnswer? answer = null) => new() { Code = _estate.Code, Owned = _estate.Owned, Price = _estate.Price, Capacity = _estate.Capacity, Washes = _estate.Washes(), Answer = answer, Lights = _estate.Lights, WorkPercent = _percent, Looks = _rooms.SelectMany(r => RoomLooks.Of(RoomsSave.Looks, r)).ToDictionary(p => p.Key, p => p.Value) };
 
     private void Ask(FlatRequest request) => _session.Send(_session.HostId, MessageType.FlatAsk, request.Encode());
 
@@ -256,6 +275,7 @@ internal sealed class EstateDesk
         if (type == MessageType.FlatAsk && !Guest && FlatRequest.TryDecode(payload, out var request) && request.Code == _estate.Code)
         {
             if (request.Hire is { } kind) Employ(kind);
+            else if (request.Switch is { } pressed) Press(pressed);
             else if (request.Room != null)
             {
                 var (work, price) = Renovate(request.Room, request.Finish);
@@ -281,6 +301,7 @@ internal sealed class EstateDesk
             foreach (var wash in Laundry.Missing(_estate.Washes(), news.Washes)) _estate.Launder(wash);
             if (news.Refund > 0f) GameApi.GiveCash((int)news.Refund);
             if (news.Answer is { } answer) Tell(answer);
+            for (var i = 0; i < _estate.Plan.Switches.Count; i++) _estate.SetLight(i, (news.Lights >> i & 1) == 1);
             _percent = news.WorkPercent;
             foreach (var room in _rooms) RoomLooks.Copy(news.Looks, RoomsSave.Looks, room);
             ShowRooms();

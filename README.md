@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.48.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.49.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -55,12 +55,12 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 
   | Proprietà | Prezzo | Caselle | Dipendenti | Banchine |
   |---|---|---|---|---|
-  | Appartamento, Via Galilei | $15.000 | 210 | 0 | 0 |
+  | Appartamento, Via Galilei | $15.000 | 210 | 2 | 0 |
   | Laboratorio, Strada Corsini | $25.000 | 303 | 3 | 0 |
   | Officina, Via Colombo | $45.000 | 499 | 6 | 1 |
   | Capannone, Via Mazzini | $80.000 | 1150 | 12 | 2 |
 
-  Le banchine ricevono le consegne dell'app Deliveries. Le saracinesche si alzano da sole quando passa un dipendente.
+  Le banchine ricevono le consegne dell'app Deliveries. Porte e saracinesche si aprono da sole per chiunque le attraversi e si richiudono dopo; in un locale che non è tuo tu non entri. In ogni proprietà ci sono un rubinetto per l'annaffiatoio (nell'appartamento è il lavello della cucina), gli interruttori della luce e, in strada, un cassonetto dove gli addetti alle pulizie portano i sacchi: si svuota ogni notte.
 - **Ristrutturazione.** Nelle quattro proprietà, accanto alla porta o tra le finestre, c'è un campionario: premi E e scegli pareti, pavimento e luci di ogni stanza, nella schermata del barbiere del gioco. Quello che scegli si vede subito; se non lo compri, la stanza torna com'era. Da $200 a $2.000 a scelta, secondo il materiale e la grandezza, dal conto in banca.
 - **Chirurgo.** Allo Studio Narciso, in Via Manin, dalle 9 alle 17, il dottor Ferri cambia bocca, pelle, palpebre, sopracciglia e corporatura, nella schermata del barbiere del gioco. Il risultato si vede prima di pagare; se non compri, resti come sei. Da $500 a $2.500 a intervento, dal conto in banca. Tre bocche non si possono scegliere quando si crea il personaggio. Il nuovo aspetto è nel salvataggio del gioco: resta anche senza la mod.
 - **Attività di copertura.** Tre locali da comprare allo stesso modo, alla porta o dall'agenzia. Dentro c'è già la stazione di riciclaggio del gioco: ci metti contanti, e dopo un giorno di gioco, anche mentre dormi, arrivano sul conto.
@@ -202,7 +202,8 @@ Dalla 0.21.0 la pressa automatica non si vende più in ferramenta, ma al Sottoba
 - Con Dude assunto, a ogni caricamento S1API scrive nel log un avviso `Dealer_Load_Prefix failed`: è innocuo, la mod completa il caricamento da sola.
 - Se carichi una partita con `EnableMap` o `EnableClients` spento, gli appuntamenti già fissati a Grosseto scadono.
 - Non si entra negli edifici di Grosseto, tranne le proprietà in vendita, la Fortezza e il chiostro di San Francesco.
-- L'appartamento non ha dipendenti né consegne. Nessuna proprietà di Grosseto ha un rubinetto.
+- L'appartamento e il laboratorio non hanno un posto per le consegne, come la stanza del motel e lo sweatshop del gioco. Le attività (lavanderia, bar, autolavaggio) non hanno rubinetto, interruttore né cassonetto.
+- I cassonetti delle proprietà di Grosseto sono sempre aperti: non ci si può frugare dentro.
 - Le volanti di Grosseto seguono un percorso fisso: davanti a un ostacolo si fermano e aspettano, e chi guida insegue solo a piedi. Nella stazione non si entra.
 - Appuntamenti, clienti in visita e gatti non compaiono sulla mappa del telefono.
 - Al posto di controllo passano senza fermarsi gli abitanti e i clienti: si controllano solo i giocatori.

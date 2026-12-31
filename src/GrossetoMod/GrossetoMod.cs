@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.48.0";
+    public const string Version = "0.49.0";
 }
 
 public sealed class GrossetoMelon : MelonMod

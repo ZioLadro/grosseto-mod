@@ -21,6 +21,8 @@ public sealed class Flat : IEstate
     private const float WallThickness = 0.35f, SideThickness = 0.2f;
     private const float WindowWidth = 1.6f, WindowBottom = 1f, WindowTop = 2.35f;
     private const float PartitionAt = 5.6f, PartitionThickness = 0.14f, ArchWidth = 1.6f;
+    /// <summary>The kitchen bench of the game, and how far its back goes into the wall, so that it does not reach the squares.</summary>
+    public const float BenchScale = 0.97f, BenchSunk = 0.03f;
     private const float CounterFrom = 1.3f, CounterTo = 3.7f, CounterDepth = 0.6f;
     /// <summary>The first column of tiles: the side walls lean outwards.</summary>
     private const float TilesFrom = -1.5f;
@@ -47,7 +49,7 @@ public sealed class Flat : IEstate
         (Left, Right) = (_inner.Min(p => Vector2.Dot(p - _corner, _along)), _inner.Max(p => Vector2.Dot(p - _corner, _along)));
     }
 
-    public Deed Deed { get; } = new("grossetomod_flat", "Appartamento Via Galilei", "6f1b1a52-7c1e-4d0b-9a35-47524f534554", 0, Array.Empty<(string, string)>());
+    public Deed Deed { get; } = new("grossetomod_flat", "Appartamento Via Galilei", "6f1b1a52-7c1e-4d0b-9a35-47524f534554", 2, Array.Empty<(string, string)>());
     public float Height => Ceiling;
     public Vector3 Door => new(DoorAt, DoorWidth, DoorHeight);
     public bool Rolling => false;
@@ -58,7 +60,16 @@ public sealed class Flat : IEstate
     public (int X, int Y, int Degrees)? Counter => null;
     public float LampRange => 7.5f;
     public bool White => false;
-    public IReadOnlyList<Vector3> Idle => Array.Empty<Vector3>();
+    /// <summary>Outside, next to the door: the rooms are small.</summary>
+    public IReadOnlyList<Vector3> Idle => new[] { Front.At(0.25f, 0.03f, 0.7f), Front.At(1f, 0.03f, 0.7f) };
+    public Frame? Tap => RightWall.Moved((CounterFrom + CounterTo) / 2f, Floor);
+    public bool TapInBench => true;
+    public IReadOnlyList<(Frame, IReadOnlyList<int>)> Switches => new (Frame, IReadOnlyList<int>)[]
+    {
+        (new Frame(Front.At(DoorAt + DoorWidth / 2f + 0.3f, Floor + 1.2f, -WallThickness - 0.006f), Front.Right, Vector3.UnitY, -Front.Out), new[] { 0 }),
+        (RightWall.Moved(PartitionAt + 0.25f, Floor + 1.2f), new[] { 1 }),
+    };
+    public Frame? Dumpster => Front.Moved(6.8f, 0f);
     public IReadOnlyList<Vector3> Docks => Array.Empty<Vector3>();
 
     /// <summary>The street wall: x to the right along the street, z out of the house.</summary>
@@ -92,6 +103,8 @@ public sealed class Flat : IEstate
         Facade street = Facade.Over(mesh, _outline, 0), yard = Facade.Over(mesh, _outline, 2);
         Outside(street, style, door, Paint.RoomWall, Living, Window(5.4f));
         Outside(yard, style, null, Paint.FloralPaper, Bedroom, Window(yard.Width / 2f));
+        Corners(street, _inner[0], _inner[1], style.GroundHeight, Paint.RoomWall, Living);
+        Corners(yard, _inner[2], _inner[3], style.GroundHeight, Paint.FloralPaper, Bedroom);
         street.Band(Arch.Flat, DoorAt, 0f, Floor + DoorHeight, DoorWidth, 0.16f, 0.08f, style.Trim);
         street.Slab(door.X0 - 0.1f, 0f, door.X1 + 0.1f, Floor, 0.12f, Paint.Shade(style.Trim, 0.9f));
         mesh.At(Detail.Far, () => street.Rect(door.X0, 0f, door.X1, door.Y1, 0.02f, Paint.Wood));
@@ -112,6 +125,17 @@ public sealed class Flat : IEstate
     }
 
     private static Hole Window(float center) => new(center - WindowWidth / 2f, WindowBottom, center + WindowWidth / 2f, WindowTop);
+
+    /// <summary>The wall ends square: where the next one leans outwards, a slit would stay open between the two.</summary>
+    /// <param name="a">The corners of the room at the ends of the wall.</param>
+    internal static void Corners(Facade wall, Vector2 a, Vector2 b, float top, uint inside, int mark)
+    {
+        var f = wall.Frame;
+        float Along(Vector2 p) => Vector3.Dot(Ground(p) - f.Origin, f.Right);
+        foreach (var (from, to) in new[] { (Along(a), 0.02f), (wall.Width - 0.02f, Along(b)) })
+            if (to - from > 0.02f)
+                wall.Mesh.Marked(mark, () => wall.Mesh.Face(-f.Out, inside, true, Surface.Plain, f.At(from, 0f, -WallThickness - 0.003f), f.At(to, 0f, -WallThickness - 0.003f), f.At(to, top, -WallThickness - 0.003f), f.At(from, top, -WallThickness - 0.003f)));
+    }
 
     /// <summary>A wall one can see through, drawn on both sides.</summary>
     /// <param name="mark">Of the inner side, see <see cref="MapMesh.Mark"/>.</param>
@@ -237,12 +261,10 @@ public sealed class Flat : IEstate
     {
         const float middle = (CounterFrom + CounterTo) / 2f, wide = CounterTo - CounterFrom;
         var f = RightWall.Moved(0f, Floor);
-        var bench = Models.KitchenBench.Times(0.97f);
-        // A finger into the wall, so that it does not reach the squares.
-        mesh.Put(f, middle, 0f, bench.Space.Z / 2f - 0.03f, bench);
+        var bench = Models.KitchenBench.Times(BenchScale);
+        mesh.Put(f, middle, 0f, bench.Space.Z / 2f - BenchSunk, bench);
         mesh.BlockBox(f, CounterFrom, 0f, 0f, CounterTo, bench.Space.Y, CounterDepth);
-        var cabinets = Models.KitchenCabinets.Times(0.75f);
-        foreach (var side in new[] { -1f, 1f }) mesh.Put(f, middle + side * cabinets.Space.X / 2f, 1.6f, cabinets.Space.Z / 2f, cabinets, hung: true);
+        mesh.Put(f, middle, 1.6f, Models.KitchenCabinets.Space.Z / 2f - 0.2f, Models.KitchenCabinets, hung: true);
         mesh.Put(f, CounterFrom + 0.3f, bench.Space.Y, 0.26f, Models.Mug, 40f);
         mesh.Put(f, CounterTo - 0.3f, bench.Space.Y, 0.24f, Models.Jar);
         mesh.Put(f, CounterTo - 0.5f, bench.Space.Y, 0.22f, Models.Cleaner);
@@ -256,7 +278,6 @@ public sealed class Flat : IEstate
         // Seen from the room, a wall looks the other way.
         var street = new Frame(Front.At(0f, Floor, -WallThickness - 0.006f), Front.Right, Vector3.UnitY, -Front.Out);
         Curtains(street, 5.4f);
-        mesh.Put(street, DoorAt + DoorWidth / 2f + 0.3f, 1.2f, 0.035f, Models.LightSwitch, hung: true);
         mesh.Put(street, 3.55f, 1.75f, 0.02f, Models.WallClock, hung: true);
         var depth = Vector2.Dot(new Vector2(yardWindow.X, yardWindow.Z) - _corner, _inwards);
         var along = Vector2.Dot(new Vector2(yardWindow.X, yardWindow.Z) - _corner, _along);

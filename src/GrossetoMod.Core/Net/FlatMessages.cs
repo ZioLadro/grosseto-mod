@@ -19,6 +19,8 @@ public sealed class FlatNews
     public float Refund { get; set; }
     /// <summary>The answer to a player who wanted to buy.</summary>
     public SaleAnswer? Answer { get; set; }
+    /// <summary>Which of its light switches are on, one bit each.</summary>
+    public int Lights { get; set; }
     /// <summary>How its rooms look, see <see cref="RoomLooks"/>.</summary>
     public Dictionary<string, string> Looks { get; set; } = new();
     /// <summary>Price of the works, out of 100.</summary>
@@ -51,6 +53,8 @@ public sealed class FlatRequest
     public int? Hire { get; set; }
     /// <summary>Launder this much cash, already taken from the player.</summary>
     public float? Launder { get; set; }
+    /// <summary>Press this light switch, see <see cref="Map.IEstate.Switches"/>.</summary>
+    public int? Switch { get; set; }
     /// <summary>Do this room again, see <see cref="Rooms"/>, with this finish.</summary>
     public string? Room { get; set; }
     public string? Finish { get; set; }

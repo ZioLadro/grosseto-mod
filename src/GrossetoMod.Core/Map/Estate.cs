@@ -42,6 +42,14 @@ public interface IEstate
     Frame? Samples { get; }
     /// <summary>From where a room is seen best, at the height of the eyes, looking along Out. See <see cref="Homes.Rooms"/>.</summary>
     Frame View(string room);
+    /// <summary>Water, as in the places of Hyland Point: at the foot of a wall, looking into the room.</summary>
+    Frame? Tap { get; }
+    /// <summary>The tap is that of a kitchen bench instead of a pipe: <see cref="Tap"/> is the middle of the back of the bench.</summary>
+    bool TapInBench { get; }
+    /// <summary>On the wall, looking into the room, and the lamps each of them turns on, in the order of <see cref="Lamps"/>. Their order is part of the save.</summary>
+    IReadOnlyList<(Frame At, IReadOnlyList<int> Lamps)> Switches { get; }
+    /// <summary>Where the dumpster stands in the street, with its back to the wall. Cleaners take the bags there. Null where nobody works.</summary>
+    Frame? Dumpster { get; }
     /// <summary>Where employees wait for work.</summary>
     IReadOnlyList<Vector3> Idle { get; }
     /// <summary>The wall end of every loading dock. The van stands from there outwards.</summary>
@@ -53,6 +61,8 @@ public static class Estates
 {
     /// <summary>Half the size of the board with the samples.</summary>
     public const float SamplesWide = 0.27f, SamplesHigh = 0.2f;
+    /// <summary>The dumpster of the game: along the wall, and from the wall outwards.</summary>
+    public const float DumpsterWide = 2.25f, DumpsterDeep = 1.3f;
 
     /// <summary>The upper side of a ceiling. Nobody sees it, but the sun does: without it, what comes through the joints of the walls upstairs draws lines of light in the room.</summary>
     internal static void CloseCeiling(MapMesh mesh, IReadOnlyList<Vector2> outline, float height) => TownHouse.Cap(mesh, outline, height + 0.04f, Paint.RoomCeiling, true);
