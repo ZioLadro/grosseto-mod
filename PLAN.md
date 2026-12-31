@@ -1389,7 +1389,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Merce, ore e assegn
 - [ ] retata provocata dall'eroina; posto di controllo con eroina addosso
 - [ ] co-op
 
-### 22.11 Versione 0.47.0, borse e aspirapolvere (O1): fatta il 31 dicembre 2026, da approvare
+### 22.11 Versione 0.47.0, borse e aspirapolvere (O1): fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
 - Del gioco: negozio di vestiti con scelta del colore, pagina Personaggio, finestra dei contenitori, perquisizione, sequestro e verbale d'arresto, salvataggio dell'inventario, macchina delle immagini, raccoglirifiuti con i suoi gesti.
 - Nostro, perché il gioco non ha borse: i tre modelli (`Game/BagModels.cs`, `Game/Shapes.cs`), la casella in più sul personaggio (`Game/BagItems.cs`), le caselle della borsa (`Game/BagSlots.cs`), le immagini scattate nel gioco (`Game/ItemPhotos.cs`), l'aspirapolvere (`Game/VacuumItem.cs`), `Modules/BagsModule.cs` e `Modules/VacuumModule.cs`.
