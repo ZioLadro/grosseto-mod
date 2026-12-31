@@ -1237,7 +1237,7 @@ In coda, solo se li vuoi:
 3. Autista e agente in borghese sono personaggi nostri, non dipendenti o agenti di Hyland Point.
 4. App Prodotti e skateboard restano fuori finché non dici di sì.
 
-### 22.5 Versione 0.41.0, Ristrutturazione (L1): fatta il 31 dicembre 2026, da approvare
+### 22.5 Versione 0.41.0, Ristrutturazione (L1): fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
 - `Core/Homes/Rooms.cs`: cinque stanze (due nell'appartamento), otto pareti, sette pavimenti, tre luci, prezzi e regole d'acquisto. Anche tornare all'aspetto di partenza si paga.
 - `MapMesh.Mark`: ogni parete, pavimento e zoccolo ha un segno, così `TownWorld.Paint` cambia solo il materiale di quel pezzo, senza ricostruire la città.
