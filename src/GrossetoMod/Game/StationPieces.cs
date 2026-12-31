@@ -26,7 +26,7 @@ internal static class StationPieces
         return Known[key] = copy;
     }
 
-    private static Material Painted(Material source, Color color)
+    public static Material Painted(Material source, Color color)
     {
         var material = new Material(source) { hideFlags = HideFlags.HideAndDontSave };
         material.SetTexture("_BaseMap", null);
@@ -34,7 +34,10 @@ internal static class StationPieces
         return material;
     }
 
-    private static void Paint(GameObject copy, Func<string, Color?> color)
+    /// <summary>Any other object of the game, changed once.</summary>
+    public static GameObject Remade(string key, GameObject source, Action<GameObject> change) => Copy(key, source, change);
+
+    public static void Paint(GameObject copy, Func<string, Color?> color)
     {
         foreach (var renderer in copy.GetComponentsInChildren<MeshRenderer>(true))
             if (renderer.sharedMaterial != null && color(renderer.name) is { } paint) renderer.sharedMaterial = Painted(renderer.sharedMaterial, paint);

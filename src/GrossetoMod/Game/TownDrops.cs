@@ -26,7 +26,7 @@ internal static class TownDrops
     private static GameObject? _shelf;
     private static Mesh? _frame, _plate;
 
-    private static IEnumerable<DropSpot> Boxes => DeadDrops.All.Append(DeadDrops.Stash).Append(DeadDrops.Tribute);
+    private static IEnumerable<DropSpot> Boxes => DeadDrops.Everything;
 
     /// <summary>On every PC and before anybody appears, after the officers: same order everywhere, so the numbers match.</summary>
     public static void Prepare(MelonLogger.Instance log, Localizer texts)
@@ -48,7 +48,7 @@ internal static class TownDrops
             var model = Object.Instantiate(from.gameObject, _shelf.transform);
             model.name = "GrossetoMod_Drop_" + box.Key;
             model.SetActive(true);
-            Dress(model, box, box == DeadDrops.Stash ? texts.Get("supplier.sign") : box == DeadDrops.Tribute ? texts.Get("gang.sign") : null);
+            Dress(model, box, box == DeadDrops.Tribute ? texts.Get("gang.sign") : TownSupplier.Cards.Values.FirstOrDefault(c => c.Money == box) is { } card ? texts.Get(card.Texts + ".sign") : null);
             var drop = model.GetComponent<DeadDrop>();
             drop._deadDropId = box.Id;
             drop.BakedGUID = box.Guid;
@@ -110,10 +110,15 @@ internal static class TownDrops
         label.GetComponent<MeshRenderer>().enabled = true;
         var letters = label.GetComponent<Il2CppTMPro.TextMeshPro>();
         letters.text = name;
+        // The door is as wide as the names of the game's own suppliers.
+        const int Fits = 7;
+        if (name.Length > Fits)
+        {
+            letters.enableAutoSizing = false;
+            letters.fontSize *= 0.82f * Mathf.Min(1f, 8f / name.Length);
+        }
         if (box != DeadDrops.Tribute) return;
-        // Longer than the names of the suppliers, and to be read in the shade.
-        letters.enableAutoSizing = false;
-        letters.fontSize *= 0.72f;
+        // To be read in the shade.
         letters.color = new Color(0.93f, 0.88f, 0.76f);
 
         void Add(string part, Mesh mesh, Material material, Vector3 at, Vector3 scale)
@@ -187,13 +192,13 @@ internal static class TownDrops
             if (quests[i] is { } quest && quest != null && quest.Drop is { } drop && drop != null && DeadDrops.IsOurs(drop.DeadDropId)) yield return drop.transform.position;
     }
 
-    /// <summary>Set while the supplier of Grosseto fills a box.</summary>
+    /// <summary>Set while a supplier of Grosseto fills a box.</summary>
     private static bool _ours;
 
     [HarmonyPatch(typeof(Supplier), nameof(Supplier.CompleteDeaddrop))]
     private static class FillPatch
     {
-        private static void Prefix(Supplier __instance) => _ours = __instance.ID == FattoreNpc.SaveId;
+        private static void Prefix(Supplier __instance) => _ours = TownSupplier.Cards.ContainsKey(__instance.ID);
 
         private static void Finalizer() => _ours = false;
     }
@@ -211,7 +216,7 @@ internal static class TownDrops
             var empty = new List<DeadDrop>();
             var all = DeadDrop.DeadDrops;
             for (var i = 0; i < all.Count; i++)
-                if (all[i] is { } drop && drop != null && drop.Storage.ItemCount == 0 && DeadDrops.IsOurs(drop.DeadDropId) == _ours && drop.DeadDropId != DeadDrops.Stash.Id && drop.DeadDropId != DeadDrops.Tribute.Id) empty.Add(drop);
+                if (all[i] is { } drop && drop != null && drop.Storage.ItemCount == 0 && (_ours ? DeadDrops.ForGoods(drop.DeadDropId) : !DeadDrops.IsOurs(drop.DeadDropId))) empty.Add(drop);
             var near = empty.OrderBy(d => Vector3.Distance(d.transform.position, __0)).ToList();
             var choice = _ours ? DeadDrops.OurCandidates(near.Count) : DeadDrops.Candidates(near.Count);
             __result = choice.Count == 0 ? null : near[choice[UnityEngine.Random.Range(0, choice.Count)]];

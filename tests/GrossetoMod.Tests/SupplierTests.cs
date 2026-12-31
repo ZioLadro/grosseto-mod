@@ -7,7 +7,7 @@ namespace GrossetoMod.Tests;
 
 public static class SupplierTests
 {
-    private static IEnumerable<DropSpot> Boxes => DeadDrops.All.Append(DeadDrops.Stash).Append(DeadDrops.Tribute);
+    private static IEnumerable<DropSpot> Boxes => DeadDrops.Everything;
 
     public static void EveryBoxHangsOnAnEmptyWallAndCanBeReached()
     {
@@ -76,14 +76,24 @@ public static class SupplierTests
 
     public static void GoodsFitInABox()
     {
-        Check.Equal(FarmGoods.Ids.Count, FarmGoods.Ids.Distinct().Count());
-        Check.True(FarmGoods.Ids.Count <= DeadDrops.Slots, "one of each does not fit");
+        foreach (var goods in new[] { FarmGoods.Ids, HerbGoods.Ids })
+        {
+            Check.Equal(goods.Count, goods.Distinct().Count());
+            Check.True(goods.Count <= DeadDrops.Slots, "one of each does not fit");
+        }
+    }
+
+    public static void GoodsAreLeftOnlyInTheCommonBoxes()
+    {
+        foreach (var box in DeadDrops.All) Check.True(DeadDrops.ForGoods(box.Id), box.Key);
+        foreach (var box in new[] { DeadDrops.Stash, DeadDrops.HerbStash, DeadDrops.Tribute }) Check.True(!DeadDrops.ForGoods(box.Id), box.Key);
+        Check.True(!DeadDrops.ForGoods("behind_bank") && !DeadDrops.ForGoods(null), "a box of the game");
     }
 
     public static void HisFriendsAreClients()
     {
         var clients = ClientProfile.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "clients.json"))).Select(c => c.Id).ToHashSet();
-        foreach (var friend in FarmGoods.Friends) Check.True(clients.Contains(friend), friend);
+        foreach (var friend in FarmGoods.Friends.Concat(HerbGoods.Friends)) Check.True(clients.Contains(friend), friend);
     }
 
     public static void EveryBoxHasItsTexts()
@@ -101,9 +111,10 @@ public static class SupplierTests
         foreach (var language in new[] { "it", "en" })
         {
             var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Localization", language + ".json")))!;
+            foreach (var who in new[] { "supplier", "herbalist" })
             foreach (var (key, slot) in FarmGoods.Lines)
             {
-                Check.True(texts.TryGetValue("supplier.say." + key, out var line), $"{language}: {key}");
+                Check.True(texts.TryGetValue($"{who}.say.{key}", out var line), $"{language}: {who} {key}");
                 Check.Equal(slot, string.Concat(System.Text.RegularExpressions.Regex.Matches(line!, @"\{.*?\}").Select(m => m.Value)));
             }
         }

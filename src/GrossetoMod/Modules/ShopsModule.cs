@@ -76,7 +76,6 @@ internal sealed class ShopsModule : IGameModule
             StationItems.AutoPressId or StationItems.PressId or StationItems.SieveId or WeedScraps.Id => on.HasFlag(ModuleId.Hash),
             StationItems.PillPressId => on.HasFlag(ModuleId.Pills),
             _ when Core.Pills.BaseGrade.Of(DrugBase.Pills, id) != null => on.HasFlag(ModuleId.Pills),
-            _ when Core.Pills.BaseGrade.Of(Core.Pills.HeroinId.Base, id) != null => on.HasFlag(ModuleId.Heroin),
             Core.Gear.Suction.Id => on.HasFlag(ModuleId.Vacuum),
             LaptopItem.Id => on.HasFlag(ModuleId.VideoPoker),
             PetItems.FoodId or PetItems.BowlId => on.HasFlag(ModuleId.Pets),

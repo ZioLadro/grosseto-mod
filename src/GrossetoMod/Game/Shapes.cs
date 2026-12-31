@@ -53,6 +53,24 @@ internal sealed class Shapes
         return this;
     }
 
+    /// <summary>Round, and wider at one end than at the other.</summary>
+    public Shapes Cone(Vector3 from, Vector3 to, float halfFrom, float halfTo, int sides)
+    {
+        var way = (to - from).normalized;
+        var a = Vector3.Cross(way, Mathf.Abs(way.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+        var b = Vector3.Cross(way, a);
+        Vector3[] Ring(Vector3 at, float half) => Enumerable.Range(0, sides).Select(k => at + (a * Mathf.Cos(k * 2f * Mathf.PI / sides) + b * Mathf.Sin(k * 2f * Mathf.PI / sides)) * half).ToArray();
+        Stack(new[] { (from, Ring(from, halfFrom)), (to, Ring(to, halfTo)) }, false);
+        return this;
+    }
+
+    /// <summary>A thin leaf with four corners, one after the other, seen from both sides. The only piece that is not closed.</summary>
+    public Shapes Sheet(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    {
+        _corners.AddRange(new[] { a, b, c, a, c, d, a, c, b, a, d, c });
+        return this;
+    }
+
     public Shapes Box(Vector3 center, Vector3 size) => Loft(1, 0f, (center - Vector3.up * size.y / 2f, size.z / 2f, size.x / 2f), (center + Vector3.up * size.y / 2f, size.z / 2f, size.x / 2f));
 
     public Mesh Build(string name)

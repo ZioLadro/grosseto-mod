@@ -325,7 +325,7 @@ internal sealed class PhoneMap
             if (old != null) Object.Destroy(old);
         _drops.Clear();
         var spots = TownDrops.Waiting().Select(at => (At: at, Text: _texts.Get("map.drop"))).ToList();
-        if (Modules.SupplierModule.Box is { } box) spots.Add((box, _texts.Get("supplier.stash")));
+        spots.AddRange(Modules.SupplierModule.Boxes.Select(b => (b.At, _texts.Get(b.Text))));
         spots.AddRange(Modules.GangModule.Marks.Select(m => (m.At, _texts.Get(m.Text))));
         spots.AddRange(Modules.GraffitiModule.Marks(false).Select(w => (w.At, _texts.Get(w.Gang ? "map.writing" : "map.wall"))));
         if (Modules.GraffitiModule.Order is { } order) spots.Add((order.At, _texts.Get("map.mural", _texts.Get(new Core.Graffiti.ColorName(order.Color).TextKey))));

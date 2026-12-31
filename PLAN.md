@@ -1460,7 +1460,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Proprietà, dipende
 - [ ] rubinetti di laboratorio, officina e capannone usati con le mani (sono la stessa copia, vista al suo posto)
 - [ ] co-op
 
-### 23.2 Versione 0.50.0 (S2): eroina dai papaveri
+### 23.2 Versione 0.50.0 (S2): eroina dai papaveri: fatta il 31 dicembre 2026, da approvare
 
 Scelte dell'utente, una domanda alla volta:
 1. Si parte da papaveri coltivati nei vasi del gioco.
@@ -1473,6 +1473,32 @@ Scelte dell'utente, una domanda alla volta:
 8. La base di oggi non si vende più; quella già nelle partite resta e si può finire. Gli id salvati non cambiano.
 
 Passaggi di fantasia, come nel gioco.
+
+Fatta il 31 dicembre 2026.
+
+- **Del gioco, usati così come sono:** vasi, semina, annaffiatura, raccolta, additivi, essiccatoio, calderone, forno, martello, appunti di gestione, botanici e chimici; per la Speziala messaggi, credito, nascondigli, incontri e consegne dei fornitori.
+- **Nostro, perché il gioco non ce l'ha:** seme, capsula e base come oggetti (copie di quelli della coca, con altri id), la pianta e le capsule modellate in `Game/PoppyModels.cs`, lo scialle.
+- **Correzioni al gioco, e perché:** il calderone conosce solo la foglia di coca, quindi accetta anche le capsule, una sostanza alla volta, e ricorda cosa cuoce (`Game/PoppyWorks.cs`); l'essiccatoio accetta le capsule; due scritte che parlavano di foglie.
+- **Salvataggio:** cosa cuoce nel calderone e le capsule appese stanno in un file nostro (`grossetomod_poppy`): senza la mod il gioco si bloccherebbe su un essiccatoio con un oggetto sconosciuto.
+- **Numeri:** 12 capsule per pianta, 20 capsule per 10 basi, seme a 180 $, eroina a 202 $ contro i 150 della cocaina.
+- **Vecchia base:** tolta dal Sottobanco; la sua ricetta si vede solo se ne resta in tasca, in un contenitore o in una stazione di chimica.
+- **Speziala:** Fattore e Speziala dividono lo stesso codice (`Game/TownSupplier.cs`). La presentano B8 e ZLadro. Lavora solo con l'eroina accesa.
+- Trovati e corretti durante la prova: il seme scelto negli appunti si perdeva, perché il gioco lo trasmette con il nome interno, e il botanico non riseminava; i vasi già piazzati non offrivano il papavero; un paio di occhiali inesistente; il petto che bucava lo scialle.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Tempo, crescita e merci dati con comandi di prova; raccolta (una capsula su 12) e calderone (tutto) con le mani:
+- [x] fasi della pianta, fiori, capsule mature, raccolta con le forbici e la sua scritta
+- [x] essiccatoio: capsule appese, qualità salita fino a Premium
+- [x] calderone a mano: 20 capsule e benzina nella pentola, avvio; le 10 basi viste uscire da altre cotture
+- [x] botanico: annaffia, raccoglie, porta all'essiccatoio, prende il seme e semina; chimico: calderone, forno, eroina finita portata sullo scaffale
+- [x] Speziala: aspetto, sblocco, ordine di semi arrivato nel nascondiglio, incontro, conto, cassetta
+- [x] salvataggio e ricaricamento con piante, essiccatoio e due calderoni al lavoro
+- [x] eroina spenta e riaccesa: niente si perde; la ricetta vecchia sparisce senza base e torna con la base
+- [x] la stessa partita caricata senza la mod, con papaveri, essiccatoio e calderone anche in una proprietà di Hyland Point: si carica e si gioca, i vasi restano vuoti; nel log due errori attesi per i semi sconosciuti
+- [ ] il numero della Speziala dato da B8 o ZLadro in una conversazione vera (provato con un comando)
+- [ ] il banco del Sottobanco guardato senza la base (coperto dai test automatici)
+- [ ] forno e martello usati con le mani sulla base di papavero
+- [ ] la qualità Premium seguita fino al pezzo finito
+- [ ] co-op
 
 ### 23.3 Versione 0.51.0 (S3): tutorial
 

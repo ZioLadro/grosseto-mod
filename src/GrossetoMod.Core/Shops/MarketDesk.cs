@@ -50,7 +50,6 @@ public sealed class MarketDesk
         new("grossetomod:autopress", 1, Always: true),
         new("grossetomod:weedscraps", 40, Always: true),
         new("grossetomod:pillbase", 40, Always: true), new("grossetomod:pillbaselow", 40, Always: true), new("grossetomod:pillbasehigh", 20, Always: true),
-        new("grossetomod:heroinbase", 10, 4, Always: true), new("grossetomod:heroinbaselow", 10, 4, Always: true), new("grossetomod:heroinbasehigh", 5, 4, Always: true),
         new("artworkbeachday", 1), new("antiquewalllamp", 2), new("metalsign", 2), new("fryingpan", 1), new("lightweightskateboard", 1), new("artworkmenace", 1),
         new("chateaulapeepee", 1, 1), new("oldmanjimmys", 1, 1), new("persianrug", 1, 1), new("garbagethrone", 1, 1), new("silverwatch", 1, 1),
         new("brutdugloop", 1, 2), new("offroadskateboard", 1, 2), new("artworklines", 1, 2), new("silverchain", 1, 2), new("artworkoffer", 1, 2),
@@ -70,6 +69,8 @@ public sealed class MarketDesk
         _rules = rules;
         _random = random;
         _exists = exists;
+        // What an older version sold and this one does not.
+        state.Goods.RemoveAll(g => Offers.All(o => o.Id != g.Id));
     }
 
     public MarketState State { get; }

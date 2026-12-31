@@ -1,9 +1,10 @@
 using System.Reflection;
 
-// Every public static void method of a *Tests class is a test.
+// Every public static void method of a *Tests class is a test. With a word after the command, only those with it in the name.
 var tests = Assembly.GetExecutingAssembly().GetTypes()
     .Where(t => t.Name.EndsWith("Tests"))
     .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+    .Where(m => args.Length == 0 || args.Any(a => $"{m.DeclaringType!.Name}.{m.Name}".Contains(a, StringComparison.OrdinalIgnoreCase)))
     .ToList();
 var failed = 0;
 // Half of the processors: the computer stays usable meanwhile.

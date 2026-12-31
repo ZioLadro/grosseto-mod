@@ -36,7 +36,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<float> _fannyPackPrice, _backpackPrice, _duffelPrice, _vacuumPrice, _vacuumReach, _smgPrice, _smgMagazinePrice, _smgDamage;
     private readonly MelonPreferences_Entry<int> _vacuumCapacity, _smgPerMinute;
     private readonly MelonPreferences_Entry<int> _pillCookMinutes, _heroinCookMinutes;
-    private readonly MelonPreferences_Entry<float> _heroinBasePrice, _heroinPrice, _heroinAddiction;
+    private readonly MelonPreferences_Entry<float> _heroinBasePrice, _poppySeedPrice, _heroinPrice, _heroinAddiction;
     private readonly MelonPreferences_Entry<float> _pillBasePrice, _pillPressPrice, _pillPrice, _pillShare, _pillBonus;
     private readonly MelonPreferences_Entry<float> _hashPrice, _hashShare, _hashBonus, _sievePrice, _pressPrice, _autoPressPrice;
     private readonly MelonPreferences_Entry<int> _pressSeconds, _sieveSwings, _autoPressMinutes, _autoPressQueue;
@@ -44,7 +44,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<int> _minimapZoom, _minimapSize;
     private readonly MelonPreferences_Entry<bool> _minimapTurns, _minimapPeople;
     private readonly MelonPreferences_Entry<Key> _marketKey, _policeKey;
-    private readonly MelonPreferences_Entry<int> _townOfficers, _curfewGuards, _townCars, _raidLongestSeconds, _supplierLeast, _supplierMost;
+    private readonly MelonPreferences_Entry<int> _townOfficers, _curfewGuards, _townCars, _raidLongestSeconds, _supplierLeast, _supplierMost, _herbalistLeast, _herbalistMost;
     private readonly MelonPreferences_Entry<int> _marketSurcharge, _marketNights, _marketShutMinutes, _marketPatrolMeters;
     private readonly MelonPreferences_Entry<float> _marketTip, _marketScrapPrice;
     private readonly MelonPreferences_Entry<int> _dealerUnits, _dealerFee, _dealerCut, _dealerLate;
@@ -155,7 +155,8 @@ internal sealed class ModConfig
         _hashPrice = category.CreateEntry("HashPriceMultiplier", 2f, description: "Value of a piece of hash compared with its weed. Kinds already made keep their price");
         _pillBasePrice = category.CreateEntry("PillBasePrice", 45f, description: "One dose of the base for pills, before the surcharge of the black market. Five make ten pills. The low and the high grade follow it");
         _pillCookMinutes = category.CreateEntry("PillCookMinutes", 480, description: "Game minutes for ten pills at the chemistry station, for a chemist too. In co-op the same number for everybody");
-        _heroinBasePrice = category.CreateEntry("HeroinBasePrice", 400f, description: "One dose of the base for heroin, before the surcharge of the black market. It makes ten pieces. The low and the high grade follow it");
+        _heroinBasePrice = category.CreateEntry("HeroinBasePrice", 400f, description: "Value of one dose of the old base for heroin, no longer on sale: it counts only for those who still have some");
+        _poppySeedPrice = category.CreateEntry("PoppySeedPrice", 180f, description: "One poppy seed from Speziala. A plant gives twelve pods, twenty pods make ten pieces");
         _heroinPrice = category.CreateEntry("HeroinValue", 160f, description: "Value of a piece of heroin before its effects are counted. In co-op the same number for everybody");
         _heroinAddiction = category.CreateEntry("HeroinAddictiveness", 0.9f, description: "0 to 1. Of the game's own, meth has the most: 0.6");
         _heroinCookMinutes = category.CreateEntry("HeroinCookMinutes", 600, description: "Game minutes at the chemistry station. In co-op the same number for everybody");
@@ -186,6 +187,8 @@ internal sealed class ModConfig
         _undercoverPercent = category.CreateEntry("UndercoverPercent", 40, description: "Strangers out of 100 who are officers in plain clothes");
         _supplierLeast = category.CreateEntry("SupplierLeastCredit", 150, description: "Dollars of goods that Fattore gives on credit to who has just met him");
         _supplierMost = category.CreateEntry("SupplierMostCredit", 1000, description: "The same at the best relationship");
+        _herbalistLeast = category.CreateEntry("HerbalistLeastCredit", 400, description: "Dollars of goods that Speziala gives on credit to who has just met her");
+        _herbalistMost = category.CreateEntry("HerbalistMostCredit", 3000, description: "The same at the best relationship");
         _townOfficers = category.CreateEntry("TownOfficers", 4, description: "Officers on foot in Grosseto, from 0 to 4. In co-op the host decides");
         _marketScrapPrice = category.CreateEntry("MarketScrapPrice", 4f, description: "Price of low quality weed scraps, before the surcharge");
         _dealerUnits = category.CreateEntry("DealerUnits", 40, description: "Units to sell to Dude before he offers to work for you");
@@ -270,6 +273,7 @@ internal sealed class ModConfig
     public float PillBasePrice => Math.Max(1f, _pillBasePrice.Value);
     public int PillCookMinutes => Math.Clamp(_pillCookMinutes.Value, 1, 10_000);
     public float HeroinBasePrice => Math.Max(1f, _heroinBasePrice.Value);
+    public float PoppySeedPrice => Math.Clamp(_poppySeedPrice.Value, 1f, 10_000f);
     public float HeroinValue => Math.Clamp(_heroinPrice.Value, 1f, 500f);
     public float HeroinAddictiveness => Math.Clamp(_heroinAddiction.Value, 0f, 1f);
     public int HeroinCookMinutes => Math.Clamp(_heroinCookMinutes.Value, 1, 10_000);
@@ -314,7 +318,10 @@ internal sealed class ModConfig
         }
     }
     public Core.Clients.Partnership Partner => new(Math.Max(0, _dealerUnits.Value), Math.Clamp(_dealerRelation.Value, 0f, 5f), Math.Max(1, _dealerFee.Value), Math.Clamp(_dealerLate.Value, 0, 1440));
-    public (float Least, float Most) SupplierCredit => (Math.Clamp(_supplierLeast.Value, 0, 100000), Math.Clamp(_supplierMost.Value, Math.Max(1, _supplierLeast.Value), 100000));
+    public (float Least, float Most) SupplierCredit => Credit(_supplierLeast.Value, _supplierMost.Value);
+    public (float Least, float Most) HerbalistCredit => Credit(_herbalistLeast.Value, _herbalistMost.Value);
+
+    private static (float, float) Credit(int least, int most) => (Math.Clamp(least, 0, 100000), Math.Clamp(most, Math.Clamp(least, 1, 100000), 100000));
     public float PartnerCut => Math.Clamp(_dealerCut.Value, 0, 100) / 100f;
     public int CatsSalesPercent => Math.Clamp(_catsSales.Value, 0, Core.Pets.Luck.Most);
     public int AttentionPercent => Math.Clamp(_attentionPercent.Value, 0, 500);

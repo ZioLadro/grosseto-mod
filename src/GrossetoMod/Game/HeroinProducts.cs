@@ -55,7 +55,26 @@ internal sealed class HeroinProducts
 
     /// <summary>After the base is there. Before the save is read: a station that is at work looks for its recipe at once.</summary>
     public void Teach() => StationRecipes.Want(new StationRecipeSpec(HeroinId.Liquid, 1, _cookMinutes, Liquid,
-        Extras.Select(e => (new[] { e }, 1)).Prepend((BaseGrade.Ids(HeroinId.Base), 1)).ToArray(), () => Open));
+        Extras.Select(e => (new[] { e }, 1)).Prepend((BaseGrade.Ids(HeroinId.Base), 1)).ToArray(), () => Open && BaseLeft));
+
+    /// <summary>The base is no longer sold: its recipe is shown only to those who still have some.</summary>
+    public bool BaseLeft { get; private set; }
+
+    public void LookForBase()
+    {
+        if (BaseLeft) return;
+        bool In(Il2CppSystem.Collections.Generic.List<ItemSlot>? slots)
+        {
+            for (var i = 0; slots != null && i < slots.Count; i++)
+                if (slots[i].ItemInstance is { } item && BaseGrade.Of(HeroinId.Base, item.ID) != null) return true;
+            return false;
+        }
+        BaseLeft = PlayerSingleton<Il2CppScheduleOne.PlayerScripts.PlayerInventory>.InstanceExists && BaseGrade.Ids(HeroinId.Base).Any(id => PlayerSingleton<Il2CppScheduleOne.PlayerScripts.PlayerInventory>.Instance.GetAmountOfItem(id) > 0)
+            || UnityEngine.Object.FindObjectsOfType<Il2CppScheduleOne.Storage.StorageEntity>().Any(s => In(s.ItemSlots))
+            || UnityEngine.Object.FindObjectsOfType<Il2CppScheduleOne.ObjectScripts.ChemistryStation>().Any(s => In(s.ItemSlots));
+    }
+
+    public void ForgetBase() => BaseLeft = false;
 
     /// <summary>Also the mixes, that S1API names after our mod as those of the hash.</summary>
     public static bool IsHeroin(string productId) => HeroinId.IsPlain(productId)
@@ -164,6 +183,7 @@ internal sealed class HeroinProducts
         var plain = Native<ProductDefinition>(HeroinId.Plain);
         NewProducts.SetLegalStatus(plain);
         if (Oven(Native<StorableItemDefinition>(HeroinId.Liquid).StationItem) is { } oven) oven.Product = plain;
+        PoppyItems.Bake(plain);
     }
 
     /// <summary>It appears in the products app when somebody has it in their pocket.</summary>

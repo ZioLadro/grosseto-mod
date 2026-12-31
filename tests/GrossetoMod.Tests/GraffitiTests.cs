@@ -29,7 +29,7 @@ public static class GraffitiTests
             Check.True(ground - tall is > 0.4f and < 0.9f, $"{wall.Key}: {ground - tall:0.00} m above the ground");
             Check.True(SupplierTests.Hit(visible, wall.Middle + wall.Out * 1.2f, Vector3.UnitY) > 30f, $"{wall.Key}: under a roof");
             Check.True(town.Pictures.All(p => Vector3.Distance((p.A + p.C) / 2f, wall.Middle) > half + 0.8f), $"{wall.Key}: on a poster");
-            Check.True(DeadDrops.All.Append(DeadDrops.Stash).Append(DeadDrops.Tribute).All(b => Vector3.Distance(b.Wall, wall.Middle) > half + 1f), $"{wall.Key}: on a box");
+            Check.True(DeadDrops.Everything.All(b => Vector3.Distance(b.Wall, wall.Middle) > half + 1f), $"{wall.Key}: on a box");
             Check.True(Inside(town.Outer, new Vector2(wall.Stand.X, wall.Stand.Z)), $"{wall.Key}: outside the walls");
             Check.Equal(1, town.Places.Count(p => p.Name == wall.Place));
         }
@@ -45,7 +45,7 @@ public static class GraffitiTests
             Check.True(Guid.TryParse(wall.Guid, out _) && PaintWalls.Find(wall.Guid.ToUpperInvariant()) == wall, wall.Key);
             Check.True(PaintWalls.All.All(o => o == wall || Vector3.Distance(o.Middle, wall.Middle) > 18f), $"{wall.Key} is next to another");
         }
-        var boxes = DeadDrops.All.Append(DeadDrops.Stash).Append(DeadDrops.Tribute).SelectMany(b => new[] { b.Guid, b.ContentsGuid });
+        var boxes = DeadDrops.Everything.SelectMany(b => new[] { b.Guid, b.ContentsGuid });
         Check.True(!boxes.Any(b => PaintWalls.Find(b) != null) && PaintWalls.Find(null) == null, "ids");
     }
 

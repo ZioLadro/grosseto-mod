@@ -1,6 +1,7 @@
 using System.Reflection;
 using GrossetoMod.Core.Localization;
 using GrossetoMod.Core.Modules;
+using GrossetoMod.Core.Net;
 using GrossetoMod.Debugging;
 using GrossetoMod.Game;
 using GrossetoMod.Modules;
@@ -17,7 +18,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.49.0";
+    public const string Version = "0.50.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -95,6 +96,11 @@ public sealed class GrossetoMelon : MelonMod
         _heroin = new HeroinModule(LoggerInstance, texts, _config);
         _modules.Register(_heroin);
         GameLifecycle.OnPreLoad += () => _heroin.RegisterItems("pre-load");
+        // With the module off too: what hangs and boils in a save must not be lost.
+        GameLifecycle.OnPreLoad += PoppySave.Reset;
+        GameLifecycle.OnPreLoad += PoppyWorks.Forget;
+        GameLifecycle.OnLoadComplete += () => { if (GameApi.Role != SessionRole.Client) PoppyWorks.Restore(LoggerInstance); };
+        GameLifecycle.OnSaveStart += () => { if (GameApi.Role != SessionRole.Client) PoppyWorks.Keep(); };
         _bags = new BagsModule(LoggerInstance, texts, _config);
         _modules.Register(_bags);
         GameLifecycle.OnPreLoad += BagSlots.Forget;
@@ -117,7 +123,7 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(_police, needs: ModuleId.Map);
         _dealer = new DealerModule(LoggerInstance, texts, _config, _clients, _phone);
         _modules.Register(_dealer, needs: ModuleId.Clients);
-        _supplier = new SupplierModule(LoggerInstance, texts, _config);
+        _supplier = new SupplierModule(LoggerInstance, texts, _config, () => _modules.Running);
         _modules.Register(_supplier, needs: ModuleId.Map);
         _business = new BusinessModule(LoggerInstance);
         _modules.Register(_business, needs: ModuleId.Map);

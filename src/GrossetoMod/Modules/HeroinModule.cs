@@ -15,6 +15,7 @@ internal sealed class HeroinModule : IGameModule
     private readonly MelonLogger.Instance _log;
     private readonly DrugBase _base;
     private readonly HeroinProducts _products;
+    private readonly PoppyItems _poppy;
     private int _refreshes;
     private float _nextTick, _nextRefresh;
 
@@ -23,6 +24,7 @@ internal sealed class HeroinModule : IGameModule
         _log = log;
         _base = new DrugBase(log, texts, HeroinId.Base, "heroinbase", config.HeroinBasePrice, new Color(0.62f, 0.45f, 0.3f), new Color(0.2f, 0.2f, 0.22f));
         _products = new HeroinProducts(log, texts, config, new NewProducts(log));
+        _poppy = new PoppyItems(log, texts, config.PoppySeedPrice);
     }
 
     public ModuleId Id => ModuleId.Heroin;
@@ -32,13 +34,16 @@ internal sealed class HeroinModule : IGameModule
         _products.Prepare(moment);
         _base.Register(moment);
         _products.Teach();
+        _poppy.Register(moment);
     }
 
     public void OnStart()
     {
         if (!_base.Registered) _base.Register("late, saved base may be missing");
-        _products.Open = true;
+        _products.Open = PoppyWorks.Open = true;
+        PoppyItems.Offer();
         _products.Create();
+        _products.LookForBase();
         StationRecipes.Update();
         NewProducts.SetLegalStatuses();
         _refreshes = 4;
@@ -56,11 +61,14 @@ internal sealed class HeroinModule : IGameModule
         _refreshes--;
         _nextRefresh = Time.unscaledTime + RefreshSeconds;
         NewProducts.RefreshIcons();
+        // On a guest the shelves fill up a moment later.
+        _products.LookForBase();
     }
 
     public void OnStop()
     {
-        _products.Open = false;
+        _products.Open = PoppyWorks.Open = false;
+        _products.ForgetBase();
         StationRecipes.Update();
         _log.Msg("Module Heroin: stopped");
     }
