@@ -215,7 +215,7 @@ public static class AerialView
                 for (var i = 0; i < 3; i++) to.Box(f, -x, 0f, -z + i * z * 0.67f + 0.04f, x, 0.5f, -z + (i + 1) * z * 0.67f - 0.04f, 0x8A6A48u);
                 break;
             default:
-                to.Box(f, -x, 0f, -z, x, y, z, kind switch { Prop.Dumpster => 0x4C6B52u, Prop.TrashCan => 0x3E4A44u, Prop.Crate => 0x8E7350u, _ => 0x2A2C2Eu });
+                to.Box(f, -x, 0f, -z, x, y, z, kind switch { Prop.Dumpster => 0x4C6B52u, Prop.TrashCan => 0x3E4A44u, Prop.Crate => 0x8E7350u, Prop.Hydrant => 0xA8392Eu, _ => 0x2A2C2Eu });
                 break;
         }
     }

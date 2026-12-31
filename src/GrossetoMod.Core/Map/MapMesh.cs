@@ -15,7 +15,7 @@ public enum Surface
 }
 
 /// <summary>Things of Hyland Point that the town uses as they are.</summary>
-public enum Prop { Dumpster, TrashCan, Bench, Suv, Sedan, Crate, GarbageBag, PoliceCar, PoliceBarrier, Cone }
+public enum Prop { Dumpster, TrashCan, Bench, Suv, Sedan, Crate, GarbageBag, PoliceCar, PoliceBarrier, Cone, Hydrant, Chair }
 
 /// <summary>Plants of Hyland Point, stretched to the size wanted: a bush, which also makes the crowns of the trees, and the same with darker leaves for the cypresses.</summary>
 public enum Plant { Leaves, Cypress }
@@ -74,6 +74,15 @@ public sealed class MapMesh
 
     /// <summary>Things that the game already has, standing on the ground and looking towards an angle (0 = north, clockwise).</summary>
     public List<(Prop Kind, Vector3 At, float Degrees)> Props { get; } = new();
+    /// <summary>Which of <see cref="Props"/> do not belong to the ground: whoever hits or drags them moves them.</summary>
+    public HashSet<int> Loose { get; } = new();
+
+    /// <summary>The first corner in <see cref="Solid"/> of what is loose, and how many there are. People walk round its place, but the ground must not keep its shape.</summary>
+    public List<(int From, int Count)> LooseSolid { get; } = new();
+
+    /// <summary>The glass of the shop windows, in the order in which it was drawn.</summary>
+    public List<Pane> Panes { get; } = new();
+
     /// <summary>One for each gate; only that of the day is there.</summary>
     public List<Police.Checkpoint> Checkpoints { get; } = new();
 
@@ -133,17 +142,21 @@ public sealed class MapMesh
     public static Vector3 SizeOf(Prop kind) => kind switch
     {
         Prop.Dumpster => new(2.2f, 1.5f, 1.25f), Prop.TrashCan => new(0.6f, 0.9f, 0.6f), Prop.Bench => new(1.8f, 0.95f, 0.7f),
-        Prop.Suv or Prop.PoliceCar => new(2.1f, 1.8f, 4.7f), Prop.Sedan => new(1.85f, 1.5f, 4.8f), Prop.Crate => new(0.7f, 0.7f, 0.7f), _ => new(0.6f, 0.8f, 0.6f),
+        Prop.Suv or Prop.PoliceCar => new(2.1f, 1.8f, 4.7f), Prop.Sedan => new(1.85f, 1.5f, 4.8f), Prop.Crate => new(0.7f, 0.7f, 0.7f), Prop.Hydrant => new(0.4f, 0.95f, 0.4f), Prop.Chair => new(0.62f, 1.05f, 0.7f), _ => new(0.6f, 0.8f, 0.6f),
     };
 
     /// <summary>One of the game's own things, with the space it takes.</summary>
-    public void Place(Prop kind, Vector3 at, float degrees)
+    /// <param name="loose">It can be moved.</param>
+    public void Place(Prop kind, Vector3 at, float degrees, bool loose = false)
     {
+        if (loose) Loose.Add(Props.Count);
         Props.Add((kind, at + Vector3.UnitY * Rise, degrees));
         // Its place is empty while the car is out on patrol.
         if (kind == Prop.PoliceCar) return;
         var size = SizeOf(kind);
+        var before = Solid.Count;
         BlockBox(Frame.Standing(at, degrees), -size.X / 2f, 0f, -size.Z / 2f, size.X / 2f, size.Y, size.Z / 2f);
+        if (loose) LooseSolid.Add((before, Solid.Count - before));
     }
 
     /// <summary>Things of the game in rooms and on counters. Whatever is not hung stands on something.</summary>
@@ -237,6 +250,9 @@ public sealed class MapMesh
         Solid.Add(c + up);
     }
 }
+
+/// <summary>A sheet of glass on a wall, with the lower left corner in the origin of its frame as seen from the street.</summary>
+public readonly record struct Pane(Frame Frame, float Width, float Height);
 
 /// <summary>A place and three directions: drawing in here is like drawing on a sheet hung anywhere.</summary>
 public readonly record struct Frame(Vector3 Origin, Vector3 Right, Vector3 Up, Vector3 Out)

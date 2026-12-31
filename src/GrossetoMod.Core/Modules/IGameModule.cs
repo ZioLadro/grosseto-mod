@@ -30,6 +30,7 @@ public enum ModuleId : uint
     Vacuum = 2097152,
     Smg = 4194304,
     Tutorials = 8388608,
+    Streets = 16777216,
 }
 
 public interface IGameModule

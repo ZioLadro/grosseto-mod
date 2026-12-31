@@ -63,10 +63,16 @@ internal sealed class TownWorld
         public int? Car;
         /// <summary>Only while the checkpoint is at this gate.</summary>
         public string? Gate { get; init; }
+        /// <summary>It may be elsewhere by now.</summary>
+        public bool Loose { get; init; }
         public float Within { get; init; } = PropsWithin;
         public float ShadowWithin { get; init; } = PropShadowWithin;
     }
 
+    /// <summary>Something that can leave its place, with the place.</summary>
+    internal sealed record Movable(int Index, Prop Kind, GameObject Holder, Vector3 Home, Quaternion Turn);
+
+    private readonly List<Movable> _movables = new();
     private readonly List<Thing> _props = new();
     /// <summary>The faces of the rooms that can be changed, and the colours chosen for them. Those outlive the town.</summary>
     private readonly Dictionary<int, List<MeshRenderer>> _marked = new();
@@ -83,7 +89,7 @@ internal sealed class TownWorld
     private bool _shown = true;
     private float _refreshAt;
     private GameObject? _ground;
-    private Mesh? _solid;
+    private Mesh? _solid, _loose;
 
     /// <summary>Known spots, relative to the town.</summary>
     public IReadOnlyList<(string Name, System.Numerics.Vector3 At, float Degrees)> Places { get; private set; } = Array.Empty<(string, System.Numerics.Vector3, float)>();
@@ -92,6 +98,11 @@ internal sealed class TownWorld
     public TownWorld(MelonLogger.Instance log, byte[] sheet) => (_log, _sheet) = (log, sheet);
 
     public bool Built => _root != null;
+
+    public Transform? Root => _root == null ? null : _root.transform;
+
+    /// <summary>In the order of the plan, the same for every player.</summary>
+    public IReadOnlyList<Movable> Movables => _movables;
 
     /// <summary>Gives a colour to a part of a room, now or as soon as the town is there. See <see cref="Core.Homes.Rooms.Mark"/>.</summary>
     public void Paint(int mark, uint color)
@@ -114,13 +125,17 @@ internal sealed class TownWorld
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var map = TownPlan.Map;
         var drawn = clock.ElapsedMilliseconds;
-        _solid = ToMesh(map.Solid.Select(p => new Vector3(p.X, p.Y, p.Z)).ToList(), "GrossetoSolid");
+        // What can be moved has its own shape: here it would leave an invisible one behind.
+        var loose = map.LooseSolid.SelectMany(l => Enumerable.Range(l.From, l.Count)).ToHashSet();
+        _solid = ToMesh(map.Solid.Where((_, i) => !loose.Contains(i)).Select(p => new Vector3(p.X, p.Y, p.Z)).ToList(), "GrossetoSolid");
+        _loose = ToMesh(map.Solid.Where((_, i) => loose.Contains(i)).Select(p => new Vector3(p.X, p.Y, p.Z)).ToList(), "GrossetoLoose");
         _owned.Remove(_solid);
+        _owned.Remove(_loose);
         _ground = new GameObject("GrossetoMod_Ground");
         _ground.transform.position = Origin;
         _ground.AddComponent<MeshCollider>().sharedMesh = _solid;
         TownPhysics.Widen();
-        Bake(_solid);
+        Bake(_solid, _loose);
         _log.Msg($"Town: ground ready, {map.Solid.Count / 3} triangles, waited {drawn} ms for the shapes, {clock.ElapsedMilliseconds - drawn} ms for the rest");
     }
 
@@ -133,8 +148,9 @@ internal sealed class TownWorld
         TownPhysics.Restore();
         if (_ground != null) Object.Destroy(_ground);
         if (_solid != null) Object.Destroy(_solid);
+        if (_loose != null) Object.Destroy(_loose);
         _ground = null;
-        _solid = null;
+        _solid = _loose = null;
     }
 
     public void Build()
@@ -211,7 +227,7 @@ internal sealed class TownWorld
         }
         foreach (var thing in _props)
         {
-            var away = (thing.At - player).sqrMagnitude;
+            var away = ((thing.Loose ? thing.Holder.transform.localPosition : thing.At) - player).sqrMagnitude;
             bool on = _shown && away < Square(thing.Within) && (thing.Car is not { } car || TownCars.Find(car) == null) && (thing.Gate == null || thing.Gate == TownOfficers.CheckedGate), shaded = away < Square(thing.ShadowWithin + (thing.Shaded == true ? ShadowMargin : 0f));
             if (thing.On != on) thing.Holder.SetActive(on);
             if (thing.Shaded != shaded)
@@ -260,6 +276,7 @@ internal sealed class TownWorld
         _owned.Clear();
         _lights.Clear();
         _props.Clear();
+        _movables.Clear();
         _marked.Clear();
         _skin = null;
         _wild = null;
@@ -415,12 +432,20 @@ internal sealed class TownWorld
                 var hole = thing.Holder.AddComponent<UnityEngine.AI.NavMeshObstacle>();
                 (hole.center, hole.size, hole.carving) = (Vector3.up * 0.55f, size, true);
             }
-        foreach (var (kind, at, degrees) in map.Props)
+        for (var i = 0; i < map.Props.Count; i++)
         {
+            var (kind, at, degrees) = map.Props[i];
             var place = new Vector3(at.X, at.Y, at.Z);
             if (props.Place(_root!.transform, kind, place, degrees) is not { } thing) continue;
-            var made = new Thing(thing.Holder, thing.Parts, place);
+            var made = new Thing(thing.Holder, thing.Parts, place) { Loose = map.Loose.Contains(i) };
             _props.Add(made);
+            if (made.Loose)
+            {
+                var room = MapMesh.SizeOf(kind);
+                var shape = thing.Holder.AddComponent<BoxCollider>();
+                (shape.center, shape.size) = (Vector3.up * room.Y / 2f, new Vector3(room.X, room.Y, room.Z));
+                _movables.Add(new Movable(i, kind, thing.Holder, place, thing.Holder.transform.localRotation));
+            }
             if (kind != Prop.PoliceCar) continue;
             made.Car = cars++;
             var box = thing.Holder.AddComponent<BoxCollider>();
@@ -461,12 +486,12 @@ internal sealed class TownWorld
         }
     }
 
-    private void Bake(Mesh solid)
+    private void Bake(Mesh solid, Mesh loose)
     {
         var walkers = GameApi.WalkerTypes();
         if (walkers.Count == 0) throw new InvalidOperationException("the game has no kinds of walkers");
         var sources = new Il2CppSystem.Collections.Generic.List<NavMeshBuildSource>();
-        sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = solid, transform = Matrix4x4.TRS(Origin, Quaternion.identity, Vector3.one), area = 0 });
+        foreach (var part in new[] { solid, loose }) sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = part, transform = Matrix4x4.TRS(Origin, Quaternion.identity, Vector3.one), area = 0 });
         // Up to the walk on the walls. Roofs are not solid, so nobody will try to walk on them.
         const float size = OldTown.Reach * 2f;
         foreach (var (name, type) in walkers)

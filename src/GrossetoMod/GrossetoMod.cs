@@ -18,7 +18,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.51.1";
+    public const string Version = "0.52.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -38,6 +38,7 @@ public sealed class GrossetoMelon : MelonMod
     private BagsModule _bags = null!;
     private VacuumModule _vacuum = null!;
     private SmgModule _smg = null!;
+    private StreetsModule _streets = null!;
     private PhoneBook _phone = null!;
     private ShopsModule _shops = null!;
     private ServicesModule _services = null!;
@@ -141,6 +142,8 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(_undercover, needs: ModuleId.Map | ModuleId.Police);
         _videoPoker.Attention = () => _attention.News;
         _modules.Register(new TutorialModule(LoggerInstance, texts, _config, _session, () => _modules.Running));
+        _streets = new StreetsModule(LoggerInstance, _config, _session, _map);
+        _modules.Register(_streets, needs: ModuleId.Map);
         _map.BusinessesOpen = () => _business.Open;
         _map.StationOpen = () => _police.Open;
         _probe = new NavMeshProbe(LoggerInstance, texts);

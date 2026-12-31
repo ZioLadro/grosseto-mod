@@ -1542,3 +1542,25 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] il citofono si vede nelle altre tre proprietà
 - [ ] salvare da laboratorio, officina e capannone (stesso oggetto)
 - [ ] co-op: a chi non è host il citofono deve dire che può farlo solo l'host
+
+### 23.5 Versione 0.52.0 (Q): ambiente: fatta il 31 dicembre 2026, da approvare
+
+Le strade di Grosseto sentono i colpi, e la mattina dopo sono come nuove.
+
+- **Del gioco, usati così come sono:** panchine, bidoni, sedie, casse e sacchi diventano oggetti trascinabili come i fusti e le sedie di Hyland Point («Pick up», trascinare, lanciare, urti, rumori, invio agli altri giocatori). Idrante e sedia sono i modelli del gioco; il foro è quello dei suoi bancomat rotti; acqua e suono sono quelli dei suoi rubinetti.
+- **Stesse regole dei bancomat e dei distributori:** si rompe con un proiettile o con un colpo di forza 150 (mazza carica), è vandalismo se un agente vede, si ripara quando tutti dormono, e non entra nel salvataggio.
+- **Nostro, perché il gioco non ce l'ha:** vetrine che si frantumano (buco, bordo e schegge, uguali per tutti i giocatori), l'idrante che salta via, e i fori sui muri (`Core/Damage`, `Game/StreetGlass.cs`, `BurstHydrants.cs`, `BulletMarks.cs`, `LooseThings.cs`).
+- **Quantità:** 687 vetri, 14 idranti contro i muri e lontani fra loro, 138 oggetti che si spostano. Fori: al massimo 80, poi spariscono i più vecchi. Spostare le cose non è reato, come nel gioco.
+- **Resta fermo:** cassonetti, auto, tabelloni, casse delle bancarelle, perché altre cose ci stanno sopra o ci passano accanto.
+- Trovato e corretto durante la prova: panchine contro sedie, sacchi troppo vicini, sedie sul gradino della pedana e sacchi dentro il sagrato saltavano da soli appena liberi. Ora un test controlla che niente parta dentro qualcos'altro.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] vetrina rotta con il revolver, idrante rotto con il revolver e con la mazza, foro su un muro
+- [x] panchina presa e trascinata; niente si muove da solo al caricamento
+- [x] un agente che guarda arresta, e il verbale riporta «Vandalism» (agente messo lì e colpo dato con comandi di prova)
+- [x] riparazione dopo una notte intera (addormentati con il comando del gioco `forcesleep`, non dal letto)
+- [x] parte spenta e riaccesa; stesso tempo per fotogramma, 18,0 ms, in Piazza Dante a cose ferme
+- [x] la stessa partita, salvata con vetrina e idrante rotti, caricata senza la mod: parte; il gioco scrive nel suo log che non trova i dipendenti delle nostre proprietà
+- [x] la DLL del pacchetto caricata in gioco
+- [x] un personaggio mandato contro una sedia e una panchina spostate: non si blocca, ci passa attraverso, perché il suo percorso è calcolato con le cose al loro posto
+- [ ] co-op

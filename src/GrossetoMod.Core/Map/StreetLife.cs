@@ -44,11 +44,28 @@ public static class StreetLife
                     if (Vector2.Distance(at, stop) < half + 4f || placed.Any(p => Vector2.Distance(p.at, at) < p.room + half + 1.8f) || mesh.Places.Any(p => Vector2.Distance(new(p.At.X, p.At.Z), at) < half + 2f)) continue;
                     placed.Add((at, half));
                     var passes = Enumerable.Range(-2, 5).Any(k => driven(at + along * half * k / 2f));
-                    Put(passes ? new MapMesh() : mesh, thing, at, MathF.Atan2(away.X, away.Y) * 180f / MathF.PI, along, random);
+                    // On the steps of a church they would sink in.
+                    var raised = Enumerable.Range(-2, 5).Any(k => new[] { -0.4f, 0f, 0.4f }.Any(d => Raised(mesh, at + along * half * k / 2f + away * d)));
+                    Put(passes || raised ? new MapMesh() : mesh, thing, at, MathF.Atan2(away.X, away.Y) * 180f / MathF.PI, along, random);
                     turn++;
                     break;
                 }
             }
+    }
+
+    /// <summary>Whether something to stand on is higher than the street here.</summary>
+    private static bool Raised(MapMesh mesh, Vector2 p)
+    {
+        for (var i = 0; i + 2 < mesh.Solid.Count; i += 3)
+        {
+            Vector3 a = mesh.Solid[i], b = mesh.Solid[i + 1], c = mesh.Solid[i + 2];
+            if (MathF.Abs(a.X - p.X) > 60f || MathF.Abs(a.Z - p.Y) > 60f) continue;
+            float Side(Vector3 u, Vector3 v) => (v.X - u.X) * (p.Y - u.Z) - (v.Z - u.Z) * (p.X - u.X);
+            float ab = Side(a, b), bc = Side(b, c), ca = Side(c, a), all = ab + bc + ca;
+            if (MathF.Abs(all) < 1e-5f || !(ab >= 0f && bc >= 0f && ca >= 0f || ab <= 0f && bc <= 0f && ca <= 0f)) continue;
+            if ((a.Y * bc + b.Y * ca + c.Y * ab) / all is > 0.06f and < 2f) return true;
+        }
+        return false;
     }
 
     /// <summary>Large adverts for who arrives by road, before each gate.</summary>
@@ -89,15 +106,15 @@ public static class StreetLife
             case Thing.Dumpster: mesh.Place(Prop.Dumpster, ground, degrees + random.Next(-3, 4)); break;
             case Thing.Board: Board(mesh, Frame.Standing(ground, degrees), random); break;
             case Thing.Bags:
-                mesh.Place(Prop.GarbageBag, Beside(-0.35f), random.Next(360));
-                mesh.Place(Prop.GarbageBag, Beside(0.35f), random.Next(360));
+                mesh.Place(Prop.GarbageBag, Beside(-0.44f), random.Next(360), true);
+                mesh.Place(Prop.GarbageBag, Beside(0.44f), random.Next(360), true);
                 break;
             case Thing.Crates:
-                mesh.Place(Prop.Crate, Beside(-0.4f), degrees + 4f);
-                mesh.Place(Prop.Crate, Beside(0.4f), degrees - 9f);
-                mesh.Place(Prop.Crate, Beside(-0.3f, 0.7f), degrees + 20f);
+                mesh.Place(Prop.Crate, Beside(-0.4f), degrees + 4f, true);
+                mesh.Place(Prop.Crate, Beside(0.4f), degrees - 9f, true);
+                mesh.Place(Prop.Crate, Beside(-0.3f, 0.7f), degrees + 20f, true);
                 break;
-            default: mesh.Place(Prop.TrashCan, ground, degrees); break;
+            default: mesh.Place(Prop.TrashCan, ground, degrees, true); break;
         }
     }
 

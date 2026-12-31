@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **\*** del tastie
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.51.1».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.52.0».
 2. L'host preme * del tastierino, poi F7: Fedem chiede di venire a casa vostra. Il messaggio arriva sui telefoni di entrambi, con le tre risposte del gioco.
 3. **Chi non è host** accetta e sceglie la fascia oraria: l'appuntamento «A casa: ...» compare nel diario di entrambi, una volta sola.
 4. All'ora scelta Fedem cammina fino alla porta: entrambi lo vedete nello stesso punto, vestito allo stesso modo.
@@ -113,6 +113,7 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 74. **Chi non è host** mette 20 capsule e la benzina nel calderone e lo avvia: ne escono 10 basi di papavero, non di cocaina, e tutti e due vedono la stessa cosa. Provate anche con l'host che avvia e l'altro che ritira. Salvate, uscite e ricaricate a metà cottura.
 75. **Chi non è host** ordina semi alla Speziala e paga nella sua cassetta: il conto scende per entrambi.
 76. In una partita dove non avete mai fatto hashish, **chi non è host** raccoglie la prima weed, o si tiene in tasca uno scarto: la missione «Non si butta niente» compare nel Diario di entrambi. Poi compra lui il setaccio: il passo si spunta su tutti e due i PC. Alla fine i 100 XP arrivano una volta sola. Uno dei due la toglie dallo schermo: all'altro resta.
+77. **Chi non è host** rompe una vetrina e un idrante: l'altro vede lo stesso buco, le schegge e l'acqua. Poi sposta una panchina e ci spara contro: sta nello stesso punto su entrambi i PC. Chi entra a partita iniziata trova vetrina rotta e panchina spostata. Dopo aver dormito è tutto a posto per entrambi.
 
 ## Dopo
 

@@ -152,6 +152,17 @@ public static class PiazzaDante
 
     private static void Furnish(MapMesh mesh, MapLayout layout, Func<Vector2, Side> looksOnto)
     {
+        // Tables in front of the arcades, where the real cafes are.
+        var cafes = new List<(Frame At, uint Canvas)>();
+        foreach (var (id, along, color) in new[] { (485237101L, 0.35f, Paint.Canvas), (485237101L, 0.62f, Paint.Canvas), (485241663L, 0.25f, 0xC9D8DDu), (485241656L, 0.62f, Paint.Canvas) })
+        {
+            var outline = layout.Buildings.First(b => b.Id == id).Outline;
+            var edge = Enumerable.Range(0, outline.Count).Where(i => looksOnto((outline[i] + outline[(i + 1) % outline.Count]) / 2f + Outline.OutOf(outline, i) * 0.5f) == Side.Square)
+                .OrderByDescending(i => (outline[(i + 1) % outline.Count] - outline[i]).Length()).First();
+            Vector2 a = outline[edge], b = outline[(edge + 1) % outline.Count], away = Outline.OutOf(outline, edge);
+            cafes.Add((Frame.Standing(Ground(Vector2.Lerp(a, b, along) + away * 1.9f), MathF.Atan2(away.X, away.Y) * 180f / MathF.PI), color));
+        }
+
         // Bollards around the platform; benches and chains take turns between them.
         const int bollards = 22;
         for (var i = 0; i < bollards; i++)
@@ -163,22 +174,14 @@ public static class PiazzaDante
             if (i % 2 == 0)
             {
                 var middle = (a + b) / 2f;
-                // Whoever gets off the bus needs room.
-                if (Vector3.Distance(Ground(middle), Arrival) > 2.2f) mesh.Place(Prop.Bench, Ground(middle, Curb), MathF.Atan2((middle - PlatformCenter).X, (middle - PlatformCenter).Y) * 180f / MathF.PI + 180f);
+                // Whoever gets off the bus needs room, and so do the tables.
+                if (Vector3.Distance(Ground(middle), Arrival) > 2.2f && cafes.All(k => Vector3.Distance(Ground(middle), k.At.Origin) > 2.9f)) mesh.Place(Prop.Bench, Ground(middle, Curb), MathF.Atan2((middle - PlatformCenter).X, (middle - PlatformCenter).Y) * 180f / MathF.PI + 180f, true);
             }
             // The two gaps on the way to the bus stop and to the cathedral stay open.
             else if (i is not (5 or 11 or 19 or 21)) Chain(mesh, Ground(a, Curb + 0.62f), Ground(b, Curb + 0.62f));
         }
 
-        // Tables in front of the arcades, where the real cafes are.
-        foreach (var (id, along, color) in new[] { (485237101L, 0.35f, Paint.Canvas), (485237101L, 0.62f, Paint.Canvas), (485241663L, 0.25f, 0xC9D8DDu), (485241656L, 0.62f, Paint.Canvas) })
-        {
-            var outline = layout.Buildings.First(b => b.Id == id).Outline;
-            var edge = Enumerable.Range(0, outline.Count).Where(i => looksOnto((outline[i] + outline[(i + 1) % outline.Count]) / 2f + Outline.OutOf(outline, i) * 0.5f) == Side.Square)
-                .OrderByDescending(i => (outline[(i + 1) % outline.Count] - outline[i]).Length()).First();
-            Vector2 a = outline[edge], b = outline[(edge + 1) % outline.Count], away = Outline.OutOf(outline, edge);
-            Cafe(mesh, Frame.Standing(Ground(Vector2.Lerp(a, b, along) + away * 1.9f), MathF.Atan2(away.X, away.Y) * 180f / MathF.PI), color);
-        }
+        foreach (var (at, canvas) in cafes) Cafe(mesh, at, canvas);
 
         BusSign(mesh, Frame.Standing(BusStop, 290f));
         StreetLife.Shelter(mesh, Frame.Standing(BusStop, 290f).Moved(-2.9f, 0f, -0.75f));
@@ -232,20 +235,18 @@ public static class PiazzaDante
             var table = f.Moved(x, 0f, 0.1f);
             mesh.Turned(table, Paint.DarkWood, 8, true, new Ring(0.68f, 0.36f, 0.36f), new Ring(0.72f, 0.36f, 0.36f));
             mesh.Rod(table.At(0f, 0f), table.At(0f, 0.68f), 0.03f, Paint.Iron);
-            foreach (var z in new[] { -0.6f, 0.6f }) Chair(mesh, table.Moved(0f, 0f, z), z > 0f);
+            // The chairs of the game: whoever sits looks at the table.
+            foreach (var z in new[] { -0.74f, 0.74f })
+            {
+                // Four feet on the platform or four on the street: on the edge there is no chair.
+                var room = MapMesh.SizeOf(Prop.Chair) / 2f;
+                var feet = (from sx in new[] { -1f, 0f, 1f } from sz in new[] { -1f, 0f, 1f } select table.At(sx * room.X, 0f, z + sz * room.Z)).Count(p => ((new Vector2(p.X, p.Z) - PlatformCenter) / PlatformSize).Length() < 1f);
+                if (feet is not (0 or 9)) continue;
+                mesh.Place(Prop.Chair, table.At(0f, feet == 0 ? 0f : Curb, z), MathF.Atan2(table.Out.X, table.Out.Z) * 180f / MathF.PI + (z > 0f ? 180f : 0f), true);
+            }
         }
         // Pots with bushes at the two ends.
         foreach (var x in new[] { -1.75f, 1.75f }) Bush(mesh, f.Moved(x, 0f, 0.55f), x > 0f);
-    }
-
-    private static void Chair(MapMesh mesh, Frame f, bool turned)
-    {
-        mesh.Box(f, -0.19f, 0.42f, -0.18f, 0.19f, 0.46f, 0.18f, 0x9A7B52);
-        foreach (var x in new[] { -0.17f, 0.15f })
-        foreach (var z in new[] { -0.16f, 0.14f })
-            mesh.Box(f, x, 0f, z, x + 0.025f, 0.42f, z + 0.025f, Paint.Iron);
-        var back = turned ? 0.15f : -0.18f;
-        mesh.Box(f, -0.19f, 0.46f, back, 0.19f, 0.85f, back + 0.03f, 0x9A7B52);
     }
 
     private static void Bush(MapMesh mesh, Frame f, bool tall)

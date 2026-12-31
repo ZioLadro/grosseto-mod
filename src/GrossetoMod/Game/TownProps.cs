@@ -18,8 +18,11 @@ internal sealed class TownProps
     {
         [Prop.Dumpster] = ("Body_LOD0", "dumpster", false), [Prop.TrashCan] = ("Body", "trash can", false), [Prop.Bench] = ("Chair_Bench_Outdoor_LOD0", "Chair_Bench_Outdoor", false),
         [Prop.Suv] = ("Body", "suv combined", true), [Prop.Sedan] = ("Body", "sedan", true), [Prop.Crate] = ("Cube", "wood crate", false), [Prop.GarbageBag] = ("GarbageBag01", "", false),
-        [Prop.PoliceBarrier] = ("Main", "policebarrier", false), [Prop.Cone] = ("trafficcone", "", false),
+        [Prop.PoliceBarrier] = ("Main", "policebarrier", false), [Prop.Cone] = ("trafficcone", "", false), [Prop.Hydrant] = (Hydrant, "firehydrant", false), [Prop.Chair] = ("outdoor chair", "Outdoor chair Prop", false),
     };
+
+    /// <summary>The game has melted it into its map.</summary>
+    private const string Hydrant = "Hydrant_LOD0";
 
     private readonly Dictionary<Prop, List<Part>> _shapes = new();
     private readonly Func<Object, Object> _own;
@@ -38,7 +41,14 @@ internal sealed class TownProps
             var parentName = parent == null ? "" : Plain(parent.name);
             foreach (var (kind, (piece, of, along)) in Known)
             {
-                if (_shapes.ContainsKey(kind) || piece != name || of != "" && of != parentName || !Usable(filter)) continue;
+                if (_shapes.ContainsKey(kind) || piece != name || of != "" && of != parentName) continue;
+                if (kind == Prop.Hydrant)
+                {
+                    // One of them has fallen over.
+                    if (parent!.up.y > 0.99f && Melted(log, parent) is { Count: > 0 } melted) _shapes[kind] = melted;
+                    continue;
+                }
+                if (!Usable(filter)) continue;
                 var root = of == "" ? filter.transform : parent!;
                 if (along) root = WithWheels(root);
                 if (root == null) continue;
@@ -93,6 +103,25 @@ internal sealed class TownProps
         return renderer != null && renderer.sharedMaterials.All(m => m != null && (police || !m.name.Contains("police")));
     }
 
+    /// <summary>The hydrant and its bolts, read back from the map of the game.</summary>
+    private List<Part> Melted(MelonLogger.Instance log, Transform root)
+    {
+        try
+        {
+            return root.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.gameObject.activeSelf && !r.name.Contains("_LOD") || r.name == Hydrant).Select(r =>
+            {
+                var mesh = MeltedMesh.Copy(r, "Grosseto hydrant");
+                if (r.isPartOfStaticBatch) _own(mesh);
+                return new Part(mesh, r.sharedMaterials.Select(m => (Material)_own(new Material(m) { name = "Grosseto " + m.name })).ToArray(), root.InverseTransformPoint(r.transform.position), Quaternion.Inverse(root.rotation) * r.transform.rotation, r.transform.lossyScale);
+            }).ToList();
+        }
+        catch (Exception e)
+        {
+            log.Error($"Town: no hydrants: {e}");
+            return new List<Part>();
+        }
+    }
+
     private static Transform? WithWheels(Transform body)
     {
         var root = body;
@@ -128,8 +157,8 @@ internal sealed class TownProps
             }
         }
         var middle = new Vector3((low.x + high.x) / 2f, low.y, (low.z + high.z) / 2f);
-        // Cars point ahead, everything else has its long side along the wall.
-        var quarter = high.x - low.x > high.z - low.z == along ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.identity;
+        // Cars point ahead, everything else has its long side along the wall. A chair already looks ahead.
+        var quarter = root.name.Contains("chair") || high.x - low.x > high.z - low.z == !along ? Quaternion.identity : Quaternion.Euler(0f, 90f, 0f);
         var copies = new Dictionary<int, Material>();
         Material Copy(Material m)
         {

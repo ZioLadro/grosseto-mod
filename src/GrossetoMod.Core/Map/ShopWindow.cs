@@ -26,10 +26,15 @@ public sealed record ShopWindow(Facade Wall, float Center, float Half, float Sig
         Wall.Rect(Center - Half + 0.08f, 0.45f, Center + Half - 0.08f, Sign - 0.15f, Front + 0.01f, Paint.Glass, Surface.Window);
         if (named) Wall.Slab(Center - Half + 0.08f, 0.05f, Center - 0.02f, Sign - 0.2f, Front + 0.04f, Paint.Shade(shop.Back, 0.55f));
         else Wall.Rect(Center - 0.03f, 0.05f, Center + 0.03f, Sign - 0.15f, Front + 0.02f, frame);
+        if (!named) Glass(Center - Half + 0.08f, Center - 0.03f);
+        Glass(named ? Center - 0.02f : Center + 0.03f, Center + Half - 0.08f);
         if (!named) return;
         Wall.Slab(Center - Half, Sign, Center + Half, Sign + Tall, 0.1f, shop.Back);
         Wall.Print(RealShops.SignOf(shop.Name), Center - Half, Sign, Center + Half, Sign + Tall, 0.108f, shop.Lit);
     }
+
+    /// <summary>What a stone can break.</summary>
+    private void Glass(float from, float to) => Wall.Mesh.Panes.Add(new Pane(Wall.Frame.Moved(from, 0.45f + Wall.Mesh.Rise, Front + 0.01f), to - from, Sign - 0.6f));
 
     /// <summary>To let: a rolled down shutter, or an empty window.</summary>
     public void DrawEmpty()
@@ -39,7 +44,11 @@ public sealed record ShopWindow(Facade Wall, float Center, float Half, float Sig
         Wall.Mesh.At(Detail.Far, () => Wall.Rect(Center - Half, 0f, Center + Half, Sign - 0.05f, 0.06f, shut ? color : Paint.Glass));
         Wall.Slab(Center - Half, 0f, Center + Half, Sign - 0.05f, Front, shut ? Paint.Shade(color, 0.7f) : Paint.DarkWood);
         Wall.Rect(Center - Half + 0.08f, shut ? 0f : 0.45f, Center + Half - 0.08f, Sign - 0.15f, Front + 0.01f, shut ? color : Paint.Glass);
-        if (!shut) return;
+        if (!shut)
+        {
+            Glass(Center - Half + 0.08f, Center + Half - 0.08f);
+            return;
+        }
         for (var y = 0.3f; y < Sign - 0.3f; y += 0.3f) Wall.Rect(Center - Half + 0.08f, y, Center + Half - 0.08f, y + 0.03f, Front + 0.02f, Paint.Shade(color, 0.75f));
     }
 }

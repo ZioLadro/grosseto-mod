@@ -53,6 +53,9 @@ internal sealed class MapModule : IGameModule
     /// <summary>The bus runs, even if nobody has taken it yet.</summary>
     public bool Open => _running;
 
+    /// <summary>What the town is made of. Null until it is there.</summary>
+    public (Transform Root, IReadOnlyList<TownWorld.Movable> Movables)? Streets => _running && _town.Root is { } root ? (root, _town.Movables) : null;
+
     /// <summary>One of the known places of the town. Null until the town is there.</summary>
     public Vector3? Find(string place)
     {

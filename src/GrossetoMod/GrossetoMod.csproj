@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.51.1</Version>
+    <Version>0.52.0</Version>
     <!-- No symbols: they would carry the path of this folder into the DLL. -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <!-- We build for IL2CPP only, so direct game types are fine. -->
@@ -55,6 +55,7 @@
     <Reference Include="$(Interop)\UnityEngine.UIModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.TextRenderingModule.dll" />
     <Reference Include="$(Interop)\UnityEngine.AudioModule.dll" />
+    <Reference Include="$(Interop)\UnityEngine.ParticleSystemModule.dll" />
     <!-- IL2CPP build from the S1API.Forked 3.3.0 package, the same file players install in Mods. -->
     <Reference Include="$(PkgS1API_Forked)\build\il2cpp\S1API.dll" />
   </ItemGroup>
