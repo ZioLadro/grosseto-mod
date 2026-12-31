@@ -1274,7 +1274,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] senza la mod il viso è stato controllato nel salvataggio, non guardato sul personaggio
 - [ ] co-op
 
-### 22.7 Versione 0.43.0, Attenzione (M1): fatta il 31 dicembre 2026, da approvare
+### 22.7 Versione 0.43.0, Attenzione (M1): fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
 - `Core/Police/Attention.cs`: punti, discesa, soglie 40 e 70, turni degli agenti, decisione della retata una volta al giorno. Nella simulazione, mai due retate in 7 giorni, trappole comprese.
 - `Core/Map/Lookouts.cs`: un posto di guardia davanti a ogni proprietà, fuori dalla strada dei furgoni.
