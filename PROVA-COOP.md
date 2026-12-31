@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **\*** del tastie
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.47.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.48.0».
 2. L'host preme * del tastierino, poi F7: Fedem chiede di venire a casa vostra. Il messaggio arriva sui telefoni di entrambi, con le tre risposte del gioco.
 3. **Chi non è host** accetta e sceglie la fascia oraria: l'appuntamento «A casa: ...» compare nel diario di entrambi, una volta sola.
 4. All'ora scelta Fedem cammina fino alla porta: entrambi lo vedete nello stesso punto, vestito allo stesso modo.
@@ -105,6 +105,8 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 69. **Chi non è host** compra uno zaino colorato e lo indossa: l'altro glielo vede sulla schiena, nello stesso colore. Ci mette della merce, poi un agente lo perquisisce: la trova. Salvate, uscite e ricaricate: zaino e contenuto sono ancora suoi, e l'host ha solo la propria borsa.
 
 70. **Chi non è host** usa l'aspirapolvere su una fila di rifiuti: spariscono per entrambi, e il numero dei pezzi raccolti è giusto. `VacuumCapacity` deve essere uguale sui due PC.
+
+71. **Chi non è host** spara una raffica con la mitraglietta, poi ricarica: l'altro sente tutti i colpi e vede sparare la pistola del gioco. Chi viene colpito perde la stessa salute su entrambi i PC, e nessuno dei due rallenta o si disconnette. `SmgDamage` e `SmgRoundsPerMinute` devono essere uguali sui due PC.
 
 ## Dopo
 

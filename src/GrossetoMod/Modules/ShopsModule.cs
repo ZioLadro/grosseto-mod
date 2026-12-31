@@ -166,9 +166,13 @@ internal sealed class ShopsModule : IGameModule
         _shown = Goods(state);
         // First what comes and goes, then all that the black market of Hyland Point has: Oscar's things and Stan's weapons.
         var today = state.Goods.Select(g => new ShopOffer(g.Id, _config.Market.Price(NormalPrice(g.Id)), g.Stock)).ToList();
-        var usual = new[] { "oscars_store", "arms_dealer" }.SelectMany(code => TownShop.CopyOf(code, _config.Market.Price)).Where(o => today.All(t => t.ItemId != o.ItemId));
+        var usual = new[] { "oscars_store", "arms_dealer" }.SelectMany(code => TownShop.CopyOf(code, _config.Market.Price)).Concat(Ours()).Where(o => today.All(t => t.ItemId != o.ItemId));
         OpenShop(TownShops.Market, "oscars_store", true, today.Concat(usual));
     }
+
+    /// <summary>Among Stan's weapons: always in sight, and locked until the right rank, as his are.</summary>
+    private IEnumerable<ShopOffer> Ours() => new[] { Core.Gear.BurstGun.Id, Core.Gear.BurstGun.MagazineId }
+        .Where(id => _running().HasFlag(ModuleId.Smg) && TownShop.Item(id) != null).Select(id => new ShopOffer(id, _config.Market.Price(NormalPrice(id))));
 
     /// <summary>Scraps cost next to nothing in the game's own list, because no shop sells them.</summary>
     private float NormalPrice(string id) => id == WeedScraps.Id ? _config.MarketScrapPrice : TownShop.Item(id)?.BasePurchasePrice ?? 1f;

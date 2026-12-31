@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.47.0";
+    public const string Version = "0.48.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -36,6 +36,7 @@ public sealed class GrossetoMelon : MelonMod
     private HeroinModule _heroin = null!;
     private BagsModule _bags = null!;
     private VacuumModule _vacuum = null!;
+    private SmgModule _smg = null!;
     private PhoneBook _phone = null!;
     private ShopsModule _shops = null!;
     private ServicesModule _services = null!;
@@ -101,6 +102,9 @@ public sealed class GrossetoMelon : MelonMod
         _vacuum = new VacuumModule(LoggerInstance, texts, _config);
         _modules.Register(_vacuum);
         GameLifecycle.OnPreLoad += () => _vacuum.RegisterItems("pre-load");
+        _smg = new SmgModule(LoggerInstance, texts, _config);
+        _modules.Register(_smg);
+        GameLifecycle.OnPreLoad += () => _smg.RegisterItems("pre-load");
         // The last: its shelves show what the modules above bring.
         _shops = new ShopsModule(LoggerInstance, texts, _config, _session, _clients, () => _modules.Running);
         _modules.Register(_shops, needs: ModuleId.Map);

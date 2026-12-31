@@ -51,13 +51,31 @@ public static class GearTests
         Check.Equal(100, v.Percent(65));
     }
 
+    public static void TheSubmachineGunGoesOnOnlyWhileItIsHeld()
+    {
+        Check.True(BurstGun.Goes(true, true, 1), "held, with rounds");
+        Check.True(!BurstGun.Goes(false, true, 25) && !BurstGun.Goes(true, false, 25) && !BurstGun.Goes(true, true, 0), "let go, a screen is open, empty");
+        Check.True(BurstGun.Starts(5f) && !BurstGun.Starts(new BurstGun(200, 22f).Cooldown), "one burst is one alarm");
+    }
+
+    public static void TheSubmachineGunIsStrongerThanThePistolButNotByRound()
+    {
+        // The game's pistol: 60 a round, 7 rounds, one every 0.4 seconds. People have 100.
+        var gun = new BurstGun(660, 22f);
+        Check.True(gun.Damage < 60f && gun.Damage / gun.Cooldown > 60f / 0.4f, "weaker rounds, more of them");
+        Check.True(gun.Damage / gun.Cooldown < 2f * 60f / 0.4f, "not twice as strong");
+        Check.True(BurstGun.Rounds * gun.Cooldown is > 2f and < 3f, "a magazine lasts between two and three seconds");
+    }
+
     public static void ThePermanentNamesOfTheGearStay()
     {
         Check.Equal(1048576, (int)ModuleId.Bags);
         Check.Equal(2097152, (int)ModuleId.Vacuum);
         Check.Equal("grossetomod:vacuum", Suction.Id);
         Check.Equal(9, Bags.GamePockets);
-        var hello = new Hello("0.47.0", ModuleId.Bags | ModuleId.Vacuum | ModuleId.Map, true);
+        Check.Equal(4194304, (int)ModuleId.Smg);
+        Check.Equal("grossetomod:smg,grossetomod:smgmag,25", $"{BurstGun.Id},{BurstGun.MagazineId},{BurstGun.Rounds}");
+        var hello = new Hello("0.48.0", ModuleId.Bags | ModuleId.Smg | ModuleId.Vacuum | ModuleId.Map, true);
         Check.True(Hello.TryDecode(hello.Encode(), out var back) && back!.Modules == hello.Modules, "the new modules travel");
     }
 }

@@ -65,6 +65,19 @@ internal sealed class Shapes
         return mesh;
     }
 
+    /// <summary>The mesh in one flat color, under something else.</summary>
+    public GameObject Stand(Transform parent, string name, Color color)
+    {
+        var piece = new GameObject("Grosseto " + name);
+        piece.transform.SetParent(parent, false);
+        piece.AddComponent<MeshFilter>().sharedMesh = Build("Grosseto" + name);
+        var paint = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = HideFlags.HideAndDontSave };
+        paint.SetColor("_BaseColor", color);
+        paint.SetFloat("_Smoothness", 0.25f);
+        piece.AddComponent<MeshRenderer>().sharedMaterial = paint;
+        return piece;
+    }
+
     /// <summary>A smooth line through the points.</summary>
     public static List<Vector3> Curve(int steps, params Vector3[] through)
     {

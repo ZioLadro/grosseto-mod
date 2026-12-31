@@ -1408,3 +1408,20 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Parte di merce, rif
 - [ ] tasto destro dell'aspirapolvere premuto a mano: provato solo con un comando di prova
 - [ ] pulsanti di categoria del negozio di vestiti: le borse si sono viste nell'elenco completo
 - [ ] co-op
+
+### 22.12 Versione 0.48.0, mitraglietta (O2): fatta il 31 dicembre 2026, da approvare
+
+- Prova fatta per prima, come da tabella: la raffica con il codice dell'arma del gioco. 25 colpi in meno di 4 secondi sulla pistola, nessun errore, fotogramma più lento 41 ms. Regge, quindi si tiene.
+- Del gioco: la pistola M1911 con mani, gesti, mira, ricarica, fiammata, bossoli, suoni, colpi, danni, reati, caricatore e salvataggio; il lucchetto del grado nel negozio.
+- Nostro, perché il gioco non ha un'arma automatica: il modello e il caricatore da 25 (`Game/SmgItem.cs`), la raffica (`Modules/SmgModule.cs`: finché il tasto è premuto l'arma del gioco riceve un «colpo in coda»), i numeri (`Core/Gear/BurstGun.cs`).
+- Equilibrio: danno al secondo più della pistola ma meno del doppio, colpi deboli, dispersione da 5 a 14 gradi. Prezzo e grado stanno tra la pistola (Enforcer) e il fucile (Block Boss).
+- Rumore: gli spari del gioco si sentono da 25 metri; il primo di ogni raffica da 45.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Denaro, grado e spostamenti dati con comandi di prova; tiro e acquisto con le mani:
+- [x] raffica con il tasto tenuto, si ferma quando lo lasci; caricatore vuoto; ricarica con R, i caricatori si consumano
+- [x] una persona colpita da circa 14 metri perde 22 di salute e scappa; la polizia indaga sugli spari
+- [x] al Sottobanco con il lucchetto prima del grado giusto; poi comprata con due caricatori
+- [x] modulo spento: un colpo per clic
+- [x] la stessa partita caricata senza la mod: si carica, arma e caricatori mancano; rimettendo la mod senza aver salvato tornano, con i colpi rimasti
+- [ ] suono giudicato a orecchio
+- [ ] co-op

@@ -141,16 +141,7 @@ internal sealed class VacuumItem
 
     private static Vector3 V(float x, float y, float z) => new(x, y, z);
 
-    private static void Piece(Transform parent, string name, Color color, Shapes shape)
-    {
-        var piece = new GameObject("Grosseto " + name);
-        piece.transform.SetParent(parent, false);
-        piece.AddComponent<MeshFilter>().sharedMesh = shape.Build("GrossetoVacuum" + name);
-        var paint = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = HideFlags.HideAndDontSave };
-        paint.SetColor("_BaseColor", color);
-        paint.SetFloat("_Smoothness", 0.25f);
-        piece.AddComponent<MeshRenderer>().sharedMaterial = paint;
-    }
+    private static void Piece(Transform parent, string name, Color color, Shapes shape) => shape.Stand(parent, name, color);
 
     [HarmonyPatch(typeof(Equippable_TrashGrabber), nameof(Equippable_TrashGrabber.GetCapacity))]
     private static class CapacityPatch
