@@ -339,6 +339,19 @@ internal sealed class PhoneMap
             Name(_app!, group, text, town - new System.Numerics.Vector2(0f, 4f), 15f);
             _drops.Add(group.gameObject);
         }
+        // More than one can lead to the same shop. Above the star: the name of the shop is below.
+        foreach (var here in TownQuests.Marks().GroupBy(m => Vector3Int.RoundToInt(m.Marker.transform.position)))
+        {
+            var at = here.First().Marker.transform.position;
+            var marker = Copy(here.First().Marker, "Mission");
+            marker.anchoredPosition = OnSheet(at);
+            _drops.Add(marker.gameObject);
+            var label = new GameObject("MissionName").AddComponent<RectTransform>();
+            label.SetParent(_sheet!.transform, false);
+            label.sizeDelta = Vector2.zero;
+            Name(_app!, label, string.Join(", ", here.Select(m => m.Title)), new System.Numerics.Vector2(at.x - TownWorld.Origin.x, at.z - TownWorld.Origin.z + 5f), 15f);
+            _drops.Add(label.gameObject);
+        }
     }
 
     private RectTransform Copy(POI model, string name)
@@ -367,6 +380,7 @@ internal sealed class PhoneMap
             if (!open) return;
             _opened = true;
             _pointed = __instance.SkipFocusPlayer;
+            if (_pointed && TownQuests.Asked() is { } at) Wanted = at;
         }
     }
 }

@@ -1500,6 +1500,28 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Tempo, crescita e m
 - [ ] la qualità Premium seguita fino al pezzo finito
 - [ ] co-op
 
-### 23.3 Versione 0.51.0 (S3): tutorial
+### 23.3 Versione 0.51.0 (S3): tutorial: fatta il 31 dicembre 2026, da approvare
 
 Come quelli del gioco, che insegna la metanfetamina e i funghi con una missione a passi nel diario: una per hashish, MDMA ed eroina. Parte quando hai il fornitore o il primo ingrediente, segna sulla bussola dove andare e avanza quando fai il passo. In partite dove la sostanza è già stata prodotta non parte.
+
+Fatta il 31 dicembre 2026.
+
+- **Del gioco, usati così come sono:** missioni, Diario, elenco a sinistra, tondino con la stella, suoni e animazioni, bussola, «Show on map», XP. I passi hanno lo stesso tono di «We Need To Cook» e «Vibin' on the 'Cybin». Come quelle, aspettano la fine delle prime missioni («On the Grind»), o il secondo grado.
+- **Nostro, perché il gioco non ce l'ha:** il controllo dei passi. Il gioco conta gli acquisti solo per i propri oggetti; il nostro guarda ogni mezzo secondo le tasche e una proprietà alla volta, e smette quando non c'è più niente da imparare (`Core/Tutorials`, `Game/TutorialFacts.cs`).
+- **Passi:** hashish 4 (setaccio, setacciare, pressa, pressare), pasticche 3 (base, pressa, pressare), eroina 8 (semi, semina, raccolta, calderone, benzina, cottura, forno, cottura). Quello che hai già conta subito; un prodotto più avanti spunta i passi prima.
+- **XP:** 100, 150 e 300; il gioco ne dà 150 per la metanfetamina e 300 per i funghi.
+- **Bussola:** ferramenta più vicina o Rigattiere, Oscar, Sottobanco; se sei nell'altra città, la fermata dell'autobus.
+- **Salvataggio:** i passi fatti stanno in un file nostro (`grossetomod_tutorials`); le missioni non entrano mai in quelli del gioco, quindi senza la mod non resta niente.
+- **Co-op:** decide l'host; gli altri gli dicono cosa hanno in tasca, e ognuno ha le proprie pagine nel Diario.
+- Trovato e corretto durante la prova: minimappa e mappa del telefono di Grosseto non segnavano nessuna missione del Diario, perché l'elenco di quelle attive il gioco non lo riempie mai. Ora segnano tutte quelle che segui.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Oggetti e tempo dati con comandi di prova:
+- [x] partita con le tre sostanze già fatte: non parte niente
+- [x] partita all'inizio: con il primo scarto non parte finché durano le prime missioni, poi sì
+- [x] le tre missioni insieme, ogni passo spuntato, fine con animazione e XP giusti
+- [x] bussola, minimappa, mappa, Diario e «Show on map», a Hyland Point e a Grosseto
+- [x] salvataggio e ricaricamento a metà, compresa una missione tolta dallo schermo
+- [x] tutorial spento e riacceso, e anche solo l'hashish: riprendono da dove erano
+- [x] la stessa partita caricata senza la mod
+- [ ] una missione seguita dall'inizio alla fine senza comandi di prova: hashish e pasticche finali li ha creati un comando, non le presse
+- [ ] co-op

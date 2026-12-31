@@ -29,6 +29,7 @@ public enum ModuleId : uint
     Bags = 1048576,
     Vacuum = 2097152,
     Smg = 4194304,
+    Tutorials = 8388608,
 }
 
 public interface IGameModule

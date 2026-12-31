@@ -18,7 +18,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.50.0";
+    public const string Version = "0.51.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -77,6 +77,7 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += RoomsSave.Reset;
         GameLifecycle.OnPreLoad += AttentionSave.Reset;
         GameLifecycle.OnPreLoad += StrangerSave.Reset;
+        GameLifecycle.OnPreLoad += TutorialSave.Reset;
         GameLifecycle.OnPreLoad += PawnDesk.Forget;
         GameLifecycle.OnPreLoad += PaintYard.Forget;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
@@ -139,6 +140,7 @@ public sealed class GrossetoMelon : MelonMod
         _undercover = new UndercoverModule(LoggerInstance, texts, _config, _session);
         _modules.Register(_undercover, needs: ModuleId.Map | ModuleId.Police);
         _videoPoker.Attention = () => _attention.News;
+        _modules.Register(new TutorialModule(LoggerInstance, texts, _config, _session, () => _modules.Running));
         _map.BusinessesOpen = () => _business.Open;
         _map.StationOpen = () => _police.Open;
         _probe = new NavMeshProbe(LoggerInstance, texts);

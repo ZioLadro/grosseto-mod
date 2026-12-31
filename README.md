@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.50.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.51.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -88,6 +88,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 
   L'hashish vale il doppio del suo weed, ne eredita gli effetti, si imballa, si vende e si usa. Mettilo in vendita dall'app Prodotti. I dipendenti non usano queste macchine. Puoi anche lavorarlo nella stazione di miscelazione del gioco: resta hashish, con gli effetti nuovi e il doppio del prezzo di un weed uguale.
 
+- **Tutorial.** Tre missioni nel Diario insegnano a fare hashish, pasticche ed eroina, come quelle del gioco per la metanfetamina e i funghi. Partono con il primo scarto di weed, quando trovi il Sottobanco e quando la Speziala ti dà il numero, ma solo dopo le prime missioni del gioco. Ogni passo si spunta da solo quando compri la macchina o fai il lavoro; la stella sulla bussola, sulla mappa e sulla minimappa indica il negozio, e se sei nell'altra città la fermata dell'autobus. Alla fine danno 100, 150 e 300 XP. Se quella sostanza l'hai già fatta, la missione non parte. Dal Diario puoi toglierla dallo schermo, come le altre.
+
 ## Impostazioni
 
 `UserData\GrossetoMod.cfg`, nella cartella del gioco. Il file nasce al primo avvio con la mod. **Modificalo a gioco chiuso**: uscendo, il gioco lo riscrive. In co-op per clienti, retate, gatti e casa contano i valori dell'host.
@@ -95,7 +97,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation`, `EnableSurgeon`, `EnableAttention`, `EnableUndercover`, `EnablePills`, `EnableHeroin`, `EnableBags`, `EnableVacuum`, `EnableSmg` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation`, `EnableSurgeon`, `EnableAttention`, `EnableUndercover`, `EnablePills`, `EnableHeroin`, `EnableBags`, `EnableVacuum`, `EnableSmg`, `EnableTutorials` | `true` | accende o spegne ogni parte |
+| `HashTutorialXp`, `PillsTutorialXp`, `HeroinTutorialXp` | 100, 150, 300 | XP alla fine di ogni tutorial |
 | `RenovationPercent` | 100 | prezzo della ristrutturazione: 100 vale da $200 a $2.000 (0 = gratis) |
 | `SurgeryPercent` | 100 | prezzo del chirurgo: 100 vale da $500 a $2.500 (0 = gratis) |
 | `AttentionPercent` | 100 | quanto in fretta sale l'attenzione della polizia (0 = mai) |
@@ -166,7 +169,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `MinimapPeople` | `true` | mostra clienti, agenti e uomini della banda |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
-Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, senza posto di controllo, e dopo un arresto esci a Hyland Point. Con `EnableDealer` spento Dude, se già assunto, sparisce con merce e contanti e i suoi clienti aspettano: riaccendendolo ritrovi tutto. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnablePills` spento le pasticche già fatte restano, ma la pressa non si usa e la base sparisce dal Sottobanco al rifornimento successivo. Con `EnableHeroin` spento l'eroina e i papaveri che hai restano, ma non si comincia niente di nuovo e la Speziala non si fa sentire. Con `EnableBags` spento la borsa resta addosso con il suo contenuto, ma non si apre. Con `EnableSmg` spento la mitraglietta spara un colpo per clic, e dal caricamento successivo il Sottobanco non la vende. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
+Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, senza posto di controllo, e dopo un arresto esci a Hyland Point. Con `EnableDealer` spento Dude, se già assunto, sparisce con merce e contanti e i suoi clienti aspettano: riaccendendolo ritrovi tutto. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnablePills` spento le pasticche già fatte restano, ma la pressa non si usa e la base sparisce dal Sottobanco al rifornimento successivo. Con `EnableHeroin` spento l'eroina e i papaveri che hai restano, ma non si comincia niente di nuovo e la Speziala non si fa sentire. Con `EnableBags` spento la borsa resta addosso con il suo contenuto, ma non si apre. Con `EnableSmg` spento la mitraglietta spara un colpo per clic, e dal caricamento successivo il Sottobanco non la vende. Con `EnableTutorials` spento le tre missioni spariscono dal Diario; riaccendendolo riprendono da dove erano. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
 
 ## Togliere la mod
 
@@ -212,7 +215,7 @@ Dalla 0.21.0 la pressa automatica non si vende più in ferramenta, ma al Sottoba
 - L'appartamento e il laboratorio non hanno un posto per le consegne, come la stanza del motel e lo sweatshop del gioco. Le attività (lavanderia, bar, autolavaggio) non hanno rubinetto, interruttore né cassonetto.
 - I cassonetti delle proprietà di Grosseto sono sempre aperti: non ci si può frugare dentro.
 - Le volanti di Grosseto seguono un percorso fisso: davanti a un ostacolo si fermano e aspettano, e chi guida insegue solo a piedi. Nella stazione non si entra.
-- Appuntamenti, clienti in visita e gatti non compaiono sulla mappa del telefono.
+- Clienti in visita e gatti non compaiono sulla mappa del telefono.
 - Al posto di controllo passano senza fermarsi gli abitanti e i clienti: si controllano solo i giocatori.
 - Le pasticche in vendita le possono ordinare anche i clienti di Hyland Point, come ogni prodotto. Vale anche per l'eroina. Non hanno un'opinione su queste due droghe: il gioco non la prevede.
 - In co-op gli altri ti vedono in mano il raccoglirifiuti e la pistola del gioco, non l'aspirapolvere e la mitraglietta.

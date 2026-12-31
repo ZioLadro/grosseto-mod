@@ -36,6 +36,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<float> _fannyPackPrice, _backpackPrice, _duffelPrice, _vacuumPrice, _vacuumReach, _smgPrice, _smgMagazinePrice, _smgDamage;
     private readonly MelonPreferences_Entry<int> _vacuumCapacity, _smgPerMinute;
     private readonly MelonPreferences_Entry<int> _pillCookMinutes, _heroinCookMinutes;
+    private readonly MelonPreferences_Entry<int> _hashTutorialXp, _pillsTutorialXp, _heroinTutorialXp;
     private readonly MelonPreferences_Entry<float> _heroinBasePrice, _poppySeedPrice, _heroinPrice, _heroinAddiction;
     private readonly MelonPreferences_Entry<float> _pillBasePrice, _pillPressPrice, _pillPrice, _pillShare, _pillBonus;
     private readonly MelonPreferences_Entry<float> _hashPrice, _hashShare, _hashBonus, _sievePrice, _pressPrice, _autoPressPrice;
@@ -91,6 +92,9 @@ internal sealed class ModConfig
         _smgPerMinute = category.CreateEntry("SmgRoundsPerMinute", 660, description: "From 200 to 900");
         _smgDamage = category.CreateEntry("SmgDamage", 22f, description: "Of one round. The game's pistol does 60, and people have 100");
         _vacuumReach = category.CreateEntry("VacuumReach", 3f, description: "Metres, from 1 to 6");
+        _hashTutorialXp = category.CreateEntry("HashTutorialXp", 100, description: "XP for completing the mission. The game gives 150 for the meth and 300 for the mushrooms");
+        _pillsTutorialXp = category.CreateEntry("PillsTutorialXp", 150);
+        _heroinTutorialXp = category.CreateEntry("HeroinTutorialXp", 300);
         _debugMode = category.CreateEntry("DebugMode", false, description: "Test commands. Use them on a copy of your save.");
         _navMeshKey = category.CreateEntry("DebugNavMeshKey", Key.F9);
         _laptopKey = category.CreateEntry("DebugLaptopKey", Key.F10, description: "Opens the laptop anywhere");
@@ -232,6 +236,7 @@ internal sealed class ModConfig
     public float PriceOf(Core.Gear.Bag bag) => Math.Max(1f, bag.Slots switch { 2 => _fannyPackPrice.Value, 4 => _backpackPrice.Value, _ => _duffelPrice.Value });
     public float VacuumPrice => Math.Max(1f, _vacuumPrice.Value);
     public Core.Gear.Suction Vacuum => new(Math.Clamp(_vacuumCapacity.Value, 1, 500), Math.Clamp(_vacuumReach.Value, 1f, 6f), 25f);
+    public int TutorialXp(string tutorial) => Math.Max(0, tutorial switch { "hash" => _hashTutorialXp.Value, "pills" => _pillsTutorialXp.Value, _ => _heroinTutorialXp.Value });
     public float SmgPrice => Math.Max(1f, _smgPrice.Value);
     public float SmgMagazinePrice => Math.Max(1f, _smgMagazinePrice.Value);
     public Core.Gear.BurstGun Smg => new(Math.Clamp(_smgPerMinute.Value, 200, 900), Math.Clamp(_smgDamage.Value, 1f, 200f));

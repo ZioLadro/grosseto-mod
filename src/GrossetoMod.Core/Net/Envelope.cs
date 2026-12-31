@@ -29,6 +29,8 @@ public enum MessageType : byte
     Stranger = 24,
     PillAsk = 25,
     PillNews = 26,
+    TutorialAsk = 27,
+    TutorialNews = 28,
 }
 
 /// <summary>Outer frame of every mod message: "GR", protocol version, type, payload.</summary>

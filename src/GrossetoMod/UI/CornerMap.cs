@@ -355,12 +355,7 @@ internal sealed class CornerMap
         foreach (var (at, gang) in Modules.GraffitiModule.Marks(true)) spots.Add((at, gang ? Enemy : Paint, 10f, false, null));
         if (Modules.GraffitiModule.Order is { } order) spots.Add((order.At, Mark, 12f, true, null));
         // Deals agreed, goods to collect: everything that the game sends the player to.
-        var quests = Quest.ActiveQuests;
-        for (var i = 0; quests != null && i < quests.Count; i++)
-        {
-            if (quests[i] is not { } quest || quest == null || !quest.IsTracked || quest.GetFirstActiveEntry() is not { } entry || entry == null || entry.PoI is not { } poi || poi == null) continue;
-            if (TownWorld.IsInside(poi.transform.position) && poi.IconContainer != null) spots.Add((poi.transform.position, Color.white, 0f, true, poi));
-        }
+        foreach (var (marker, _) in TownQuests.Marks()) spots.Add((marker.transform.position, Color.white, 0f, true, marker));
 
         var key = string.Join(";", spots.Select(s => $"{s.At} {s.Color} {s.Model?.GetInstanceID()}"));
         if (key == _placesKey && _places.All(p => p.Rect != null)) return;
