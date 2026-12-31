@@ -38,6 +38,10 @@ public interface IEstate
     Vector3 Door { get; }
     /// <summary>A gate that rolls up instead of a door.</summary>
     bool Rolling { get; }
+    /// <summary>Where the samples of paint and floors hang: the middle of their board on the wall, looking into the room. Null where nothing can be changed.</summary>
+    Frame? Samples { get; }
+    /// <summary>From where a room is seen best, at the height of the eyes, looking along Out. See <see cref="Homes.Rooms"/>.</summary>
+    Frame View(string room);
     /// <summary>Where employees wait for work.</summary>
     IReadOnlyList<Vector3> Idle { get; }
     /// <summary>The wall end of every loading dock. The van stands from there outwards.</summary>
@@ -47,6 +51,24 @@ public interface IEstate
 /// <summary>Everything for sale in the town: homes and places for work from the smallest to the largest, then the businesses.</summary>
 public static class Estates
 {
+    /// <summary>Half the size of the board with the samples.</summary>
+    public const float SamplesWide = 0.27f, SamplesHigh = 0.2f;
+
+    /// <summary>The upper side of a ceiling. Nobody sees it, but the sun does: without it, what comes through the joints of the walls upstairs draws lines of light in the room.</summary>
+    internal static void CloseCeiling(MapMesh mesh, IReadOnlyList<Vector2> outline, float height) => TownHouse.Cap(mesh, outline, height + 0.04f, Paint.RoomCeiling, true);
+
+    /// <summary>Six squares of what the catalogue has, on a wooden board.</summary>
+    internal static void DrawSamples(MapMesh mesh, Frame f) => mesh.At(Detail.Near, () =>
+    {
+        mesh.Box(f, -SamplesWide, -SamplesHigh, 0f, SamplesWide, SamplesHigh, 0.02f, Paint.DarkCounter, back: false);
+        var samples = new[] { Paint.FloralPaper, Paint.GreenDado, Paint.WallSquares, Paint.CounterWood, Paint.PaleCounter, Paint.SheetMetal };
+        for (var i = 0; i < samples.Length; i++)
+        {
+            float x = (i % 3 - 1) * 0.165f, y = i < 3 ? 0.085f : -0.085f;
+            mesh.Box(f, x - 0.07f, y - 0.07f, 0.02f, x + 0.07f, y + 0.07f, 0.032f, samples[i], back: false);
+        }
+    });
+
     public static IReadOnlyList<IEstate> All(MapLayout layout) => new IEstate[] { new Flat(layout) }.Concat(Shed.All(layout)).ToList();
 
     public static IReadOnlyList<IEstate> Read(string layoutJson) => All(OldTown.Plan(layoutJson));

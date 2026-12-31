@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.40.0";
+    public const string Version = "0.41.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -65,6 +65,7 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += GangSave.Reset;
         GameLifecycle.OnPreLoad += MuralSave.Reset;
         GameLifecycle.OnPreLoad += ServicesSave.Reset;
+        GameLifecycle.OnPreLoad += RoomsSave.Reset;
         GameLifecycle.OnPreLoad += PawnDesk.Forget;
         GameLifecycle.OnPreLoad += PaintYard.Forget;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
@@ -92,6 +93,9 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(_supplier, needs: ModuleId.Map);
         _business = new BusinessModule(LoggerInstance);
         _modules.Register(_business, needs: ModuleId.Map);
+        var renovation = new RenovationModule(LoggerInstance);
+        _modules.Register(renovation, needs: ModuleId.Map);
+        _map.RenovationOpen = () => renovation.Open;
         _gang = new GangModule(LoggerInstance, texts, _config, _session, _clients);
         _modules.Register(_gang, needs: ModuleId.Map);
         _modules.Register(new GraffitiModule(LoggerInstance, texts, _config, _session, _clients), needs: ModuleId.Map);

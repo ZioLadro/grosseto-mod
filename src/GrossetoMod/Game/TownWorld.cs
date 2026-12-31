@@ -66,6 +66,9 @@ internal sealed class TownWorld
     }
 
     private readonly List<Thing> _props = new();
+    /// <summary>The faces of the rooms that can be changed, and the colours chosen for them. Those outlive the town.</summary>
+    private readonly Dictionary<int, List<MeshRenderer>> _marked = new();
+    private readonly Dictionary<int, uint> _looks = new();
     private readonly byte[] _sheet;
     private TownSkin? _skin;
     private TownWild? _wild;
@@ -87,6 +90,15 @@ internal sealed class TownWorld
     public TownWorld(MelonLogger.Instance log, byte[] sheet) => (_log, _sheet) = (log, sheet);
 
     public bool Built => _root != null;
+
+    /// <summary>Gives a colour to a part of a room, now or as soon as the town is there. See <see cref="Core.Homes.Rooms.Mark"/>.</summary>
+    public void Paint(int mark, uint color)
+    {
+        if (_looks.TryGetValue(mark, out var before) && before == color) return;
+        _looks[mark] = color;
+        if (_skin == null || !_marked.TryGetValue(mark, out var parts)) return;
+        foreach (var part in parts) part.sharedMaterial = _skin.Dress(color);
+    }
 
     public static Vector3 ToWorld(System.Numerics.Vector3 p) => Origin + new Vector3(p.X, p.Y, p.Z);
 
@@ -246,6 +258,7 @@ internal sealed class TownWorld
         _owned.Clear();
         _lights.Clear();
         _props.Clear();
+        _marked.Clear();
         _skin = null;
         _wild = null;
         _rain = null;
@@ -285,7 +298,7 @@ internal sealed class TownWorld
         {
             var middle = (t.A + t.B + t.C) / 3f;
             var size = t.Detail != Detail.Always ? PieceSize : IsCountry(middle) ? CountryPieceSize : LargePieceSize;
-            return (t.Surface, t.Detail, cover: t.Surface == Surface.Plain && (t.Detail == Detail.Always || Paint.Indoors(Paint.StuffOf(map.Colors[t.Color]))) ? covers[t.Color] : 0u, size, x: (int)MathF.Floor(middle.X / size), z: (int)MathF.Floor(middle.Z / size));
+            return (t.Surface, t.Detail, t.Mark, cover: t.Mark != 0 ? map.Colors[t.Color] : t.Surface == Surface.Plain && (t.Detail == Detail.Always || Core.Map.Paint.Indoors(Core.Map.Paint.StuffOf(map.Colors[t.Color]))) ? covers[t.Color] : 0u, size, x: (int)MathF.Floor(middle.X / size), z: (int)MathF.Floor(middle.Z / size));
         }).ToList();
         foreach (var group in groups)
         {
@@ -293,7 +306,7 @@ internal sealed class TownWorld
             var normals = new List<Vector3>();
             var places = new List<Vector2>();
             var tangents = new List<Vector4>();
-            var (cover, metres) = (group.Key.cover, Cover.Metres(Paint.StuffOf(group.Key.cover)));
+            var (cover, metres) = (group.Key.cover, group.Key.Mark != 0 ? 1f : Cover.Metres(Core.Map.Paint.StuffOf(group.Key.cover)));
             foreach (var t in group)
             {
                 var normal = System.Numerics.Vector3.Normalize(System.Numerics.Vector3.Cross(t.B - t.A, t.C - t.A));
@@ -314,9 +327,14 @@ internal sealed class TownWorld
             mesh.normals = new Il2CppStructArray<Vector3>(normals.ToArray());
             mesh.uv = new Il2CppStructArray<Vector2>(places.ToArray());
             if (cover != 0u) mesh.tangents = new Il2CppStructArray<Vector4>(tangents.ToArray());
-            var material = group.Key.Surface switch { Surface.Window => _windows, Surface.Lamp => _lamps, Surface.Tube => _tubes, _ => cover == 0u ? plain : skin.Of(cover) };
-            var renderer = AddPiece($"{group.Key.Detail} {group.Key.Surface} {Paint.StuffOf(cover)} {group.Key.x} {group.Key.z}", mesh, material);
+            var material = group.Key.Surface switch { Surface.Window => _windows, Surface.Lamp => _lamps, Surface.Tube => _tubes, _ when group.Key.Mark != 0 => skin.Dress(_looks.TryGetValue(group.Key.Mark, out var chosen) ? chosen : cover), _ => cover == 0u ? plain : skin.Of(cover) };
+            var renderer = AddPiece($"{group.Key.Detail} {group.Key.Surface} {Core.Map.Paint.StuffOf(cover)} {group.Key.x} {group.Key.z}", mesh, material);
             renderer.shadowCastingMode = ShadowCastingMode.Off;
+            if (group.Key.Mark != 0)
+            {
+                if (!_marked.TryGetValue(group.Key.Mark, out var parts)) _marked[group.Key.Mark] = parts = new List<MeshRenderer>();
+                parts.Add(renderer);
+            }
             if (group.Key.Detail != Detail.Always) (group.Key.Detail == Detail.Near ? CellAt(group.Key.x, group.Key.z).Near : CellAt(group.Key.x, group.Key.z).Far).Add(renderer);
             // The picture card has its copy: ours would only take memory.
             mesh.UploadMeshData(true);

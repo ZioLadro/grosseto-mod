@@ -19,6 +19,7 @@ public enum ModuleId : ushort
     Gang = 2048,
     Graffiti = 4096,
     Services = 8192,
+    Renovation = 16384,
 }
 
 public interface IGameModule

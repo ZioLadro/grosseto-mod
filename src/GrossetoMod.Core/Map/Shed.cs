@@ -1,4 +1,5 @@
 using System.Numerics;
+using GrossetoMod.Core.Homes;
 using static GrossetoMod.Core.Map.Shapes;
 
 namespace GrossetoMod.Core.Map;
@@ -16,6 +17,8 @@ public sealed class Shed : IEstate
     private sealed record Kind(Deed Deed, long HouseId, Vector2[] Outline, Vector3 Door, bool Rolling, float[] Windows, float[] Docks, float Yard, float Ceiling, int UpperFloors, uint Wall, uint Shutter, float SignAt)
     {
         public bool Hall => UpperFloors == 0;
+        /// <summary>See <see cref="IEstate.Samples"/>: along the street wall.</summary>
+        public float? SamplesAt { get; init; }
         /// <summary>Middle of the sign over a business, along the street wall.</summary>
         public float NameAt { get; init; }
         /// <summary>See <see cref="IEstate.Counter"/>.</summary>
@@ -28,13 +31,13 @@ public sealed class Shed : IEstate
     {
         new(new("grossetomod_workshop", "Laboratorio Strada Corsini", "6f1b1a52-7c1e-4d0b-9a35-47524f534701", 3, Array.Empty<(string, string)>()),
             485420656, new Vector2[] { new(104.3f, 42.4f), new(118.2f, 46.5f), new(121.6f, 49.5f), new(119f, 53.6f), new(102.3f, 48.7f) },
-            new(2f, 1.1f, 2.2f), false, new[] { 5.6f, 8.6f, 11.6f }, Array.Empty<float>(), 0f, 3.2f, 1, Paint.Peach, Paint.BrownShutter, 3.35f),
+            new(2f, 1.1f, 2.2f), false, new[] { 5.6f, 8.6f, 11.6f }, Array.Empty<float>(), 0f, 3.2f, 1, Paint.Peach, Paint.BrownShutter, 3.35f) { SamplesAt = 10.1f },
         new(new("grossetomod_garage", "Officina Via Colombo", "6f1b1a52-7c1e-4d0b-9a35-47524f534702", 6, new[] { ("6f1b1a52-7c1e-4d0b-9a35-47524f534711", "6f1b1a52-7c1e-4d0b-9a35-47524f534721") }),
             6657987, new Vector2[] { new(116.8f, 5.2f), new(104f, 6.2f), new(101.2f, -10f), new(103f, -11.7f), new(118.9f, 2.2f) },
-            new(10.2f, 2.8f, 2.9f), true, new[] { 2.4f, 6.2f }, new[] { 6.2f }, 6.4f, 3.8f, 1, Paint.Ochre, Paint.GreenShutter, 8.25f),
+            new(10.2f, 2.8f, 2.9f), true, new[] { 2.4f, 6.2f }, new[] { 6.2f }, 6.4f, 3.8f, 1, Paint.Ochre, Paint.GreenShutter, 8.25f) { SamplesAt = 7.9f },
         new(new("grossetomod_warehouse", "Capannone Via Mazzini", "6f1b1a52-7c1e-4d0b-9a35-47524f534703", 12, new[] { ("6f1b1a52-7c1e-4d0b-9a35-47524f534712", "6f1b1a52-7c1e-4d0b-9a35-47524f534722"), ("6f1b1a52-7c1e-4d0b-9a35-47524f534713", "6f1b1a52-7c1e-4d0b-9a35-47524f534723") }),
             448654782, new Vector2[] { new(-95f, 103.3f), new(-95f, 129.4f), new(-108.5f, 129.4f), new(-108.5f, 103.3f) },
-            new(13.05f, 4f, 3.6f), true, new[] { 2.5f, 5.8f, 9.1f, 17f, 20.3f, 23.6f }, new[] { 5.4f, 20.7f }, 6.4f, 5.4f, 0, Paint.Brick, 0, 10.4f),
+            new(13.05f, 4f, 3.6f), true, new[] { 2.5f, 5.8f, 9.1f, 17f, 20.3f, 23.6f }, new[] { 5.4f, 20.7f }, 6.4f, 5.4f, 0, Paint.Brick, 0, 10.4f) { SamplesAt = 10.4f },
         new(new("grossetomod_laundry", "Lavanderia Strada Vinzaglio", "6f1b1a52-7c1e-4d0b-9a35-47524f534704", 0, Array.Empty<(string, string)>(), Trade.Laundry),
             485442668, new Vector2[] { new(7.4f, 91.5f), new(8.3f, 97.4f), new(-0.7f, 96.4f), new(-0.4f, 90.4f) },
             new(1.1f, 1.1f, 2.2f), false, new[] { 4.1f }, Array.Empty<float>(), 0f, 3.2f, 2, Paint.PaleYellow, Paint.GreenShutter, 2.25f)
@@ -101,6 +104,11 @@ public sealed class Shed : IEstate
     public IReadOnlyList<Vector3> Idle { get; }
     public Vector3 Door => _kind.Door;
     public bool Rolling => _kind.Rolling;
+    public Frame? Samples => _kind.SamplesAt is { } x ? Street.Moved(x, 1.45f) : null;
+    public Frame View(string room) => new(At(_kind.SamplesAt ?? Door.X, FrontWall + 0.4f, 1.9f), Front.Right, Vector3.UnitY, -Front.Out);
+    /// <summary>Its only room, for those that can be changed.</summary>
+    private Room? Renewed => Rooms.Of(Deed.Code).FirstOrDefault();
+    private int Mark(bool floor = false, bool dado = false) => Renewed is { } room ? Rooms.Mark(room.Key, floor, dado) : 0;
     public Vector3 Doorstep => Front.At(Door.X, 0.1f, 1.5f);
     public Vector3 Inside => At(Door.X, 2f, 0.1f);
     public Vector3 Middle => At((Left + Right) / 2f, Depth / 2f);
@@ -202,7 +210,7 @@ public sealed class Shed : IEstate
         var street = Facade.Over(mesh, _outline, 0);
         var door = new Flat.Hole(Door.X - Door.Y / 2f, 0f, Door.X + Door.Y / 2f, Flat.Floor + Door.Z);
         var shop = Deed.Trade != Trade.None;
-        Flat.Outside(street, style with { Wall = style.Base ?? style.Wall, Shutter = shop ? 0 : style.Shutter }, door, InnerWall, _kind.Windows.Select(x => shop ? new Flat.Hole(x - 1.05f, 0.75f, x + 1.05f, 2.5f) : _kind.Hall ? new Flat.Hole(x - 1f, 3.9f, x + 1f, 4.9f) : new Flat.Hole(x - 0.8f, 1.15f, x + 0.8f, 2.5f)).ToArray());
+        Flat.Outside(street, style with { Wall = style.Base ?? style.Wall, Shutter = shop ? 0 : style.Shutter }, door, InnerWall, Mark(), _kind.Windows.Select(x => shop ? new Flat.Hole(x - 1.05f, 0.75f, x + 1.05f, 2.5f) : _kind.Hall ? new Flat.Hole(x - 1f, 3.9f, x + 1f, 4.9f) : new Flat.Hole(x - 0.8f, 1.15f, x + 0.8f, 2.5f)).ToArray());
         street.Band(Arch.Flat, Door.X, 0f, Flat.Floor + Door.Z, Door.Y, 0.18f, 0.08f, Rolling ? Paint.Iron : style.Trim);
         street.Slab(door.X0 - 0.1f, 0f, door.X1 + 0.1f, Flat.Floor, 0.12f, Paint.Shade(style.Trim, 0.9f));
         mesh.At(Detail.Far, () => street.Rect(door.X0, 0f, door.X1, door.Y1, 0.02f, Rolling ? Paint.DarkStone : Paint.Wood));
@@ -212,11 +220,13 @@ public sealed class Shed : IEstate
         if (shop) Name(street, ground);
 
         mesh.Along = Front.Right;
-        TownHouse.Cap(mesh, _outline, Flat.Floor, Deed.Trade is Trade.Laundry or Trade.Bar ? Paint.FloorSquares : Paint.WorkFloor, true, true);
+        mesh.Marked(Mark(floor: true), () => TownHouse.Cap(mesh, _outline, Flat.Floor, Deed.Trade is Trade.Laundry or Trade.Bar ? Paint.FloorSquares : Paint.WorkFloor, true, true));
         mesh.Along = default;
+        Estates.CloseCeiling(mesh, _outline, Height);
         mesh.At(Detail.Near, () => Room(mesh));
         Equip(mesh);
         Furnish(mesh);
+        if (Samples is { } samples) Estates.DrawSamples(mesh, samples);
         if (_kind.Docks.Length > 0) Yard(mesh);
     }
 
@@ -416,10 +426,10 @@ public sealed class Shed : IEstate
         {
             Vector2 a = _inner[i], b = _inner[(i + 1) % _inner.Count];
             var into = Ground(-Outline.OutOf(_inner, i));
-            mesh.Face(into, InnerWall, true, Surface.Plain, Ground(a), Ground(b), Ground(b, Height), Ground(a, Height));
+            mesh.Marked(Mark(), () => mesh.Face(into, InnerWall, true, Surface.Plain, Ground(a), Ground(b), Ground(b, Height), Ground(a, Height)));
             // The lower part is painted, against dirt.
             Vector2 near = -Outline.OutOf(_inner, i) * 0.006f;
-            mesh.Face(into, dado, Ground(a + near, Flat.Floor), Ground(b + near, Flat.Floor), Ground(b + near, 1.2f), Ground(a + near, 1.2f));
+            mesh.Marked(Mark(dado: true), () => mesh.Face(into, dado, Ground(a + near, Flat.Floor), Ground(b + near, Flat.Floor), Ground(b + near, 1.2f), Ground(a + near, 1.2f)));
             Flat.Skirt(mesh, a, b, into);
         }
         TownHouse.Cap(mesh, _inner, Height, _kind.Hall ? Paint.SheetMetal : Paint.RoomCeiling, false, true);

@@ -4,6 +4,7 @@ using GrossetoMod.Core.Map;
 using GrossetoMod.Core.Net;
 using GrossetoMod.Core.Shops;
 using GrossetoMod.Game;
+using GrossetoMod.UI;
 using MelonLoader;
 using UnityEngine;
 
@@ -26,8 +27,19 @@ internal sealed class EstateDesk
     private bool _running, _told, _offered;
     private float _nextAsk;
 
-    public EstateDesk(MelonLogger.Instance log, Localizer texts, IEstate plan, float price, float capacity, Func<bool> onSale, Session session)
+    private readonly IReadOnlyList<Room> _rooms;
+    private readonly Func<bool> _works;
+    private readonly Action<int, uint> _paint;
+    private readonly RenovationScreen _catalogue;
+    /// <summary>Out of 100. The host's.</summary>
+    private readonly int _ownPercent;
+    private int _percent;
+
+    public EstateDesk(MelonLogger.Instance log, Localizer texts, IEstate plan, float price, float capacity, Func<bool> onSale, Session session, int workPercent, Func<bool> works, Action<int, uint> paint)
     {
+        _rooms = Rooms.Of(plan.Deed.Code).ToList();
+        (_ownPercent, _works, _paint) = (_percent = workPercent, works, paint);
+        _catalogue = new RenovationScreen(log, texts);
         _log = log;
         _texts = texts;
         _session = session;
@@ -79,7 +91,9 @@ internal sealed class EstateDesk
         _nextAsk = 0f;
         _estate.Offer(_offered = _onSale());
         if (!Guest && _estate.FitOut()) _log.Msg($"{_estate.Name}: the laundering station is in place");
-        _door = new EstateDoor(_estate.Plan, UseDoor);
+        _door = new EstateDoor(_estate.Plan, UseDoor, _texts.Get("room.catalogue"), OpenCatalogue);
+        _percent = _ownPercent;
+        ShowRooms();
         _log.Msg($"{_estate.Name}: owned {_estate.Owned}");
     }
 
@@ -94,12 +108,16 @@ internal sealed class EstateDesk
         if (_offered != _onSale()) _estate.Offer(_offered = !_offered);
         _door!.SetText(!_estate.Owned && !_offered ? _texts.Get("flat.closed") : _estate.Owned ? _texts.Get(_door.Open ? "flat.close" : "flat.open")
             : _texts.Get(_sale.Asking(Time.unscaledTime) ? "flat.confirm" : "flat.buy", Amount(_estate.Price), _named));
+        _door.OfferSamples(_estate.Owned && _works());
+        if (_catalogue.IsOpen && !_works()) _catalogue.Close();
+        _catalogue.Update();
         _door.Update(GameApi.PlayerPosition, _estate.StaffAtDoor());
     }
 
     public void Stop()
     {
         _running = false;
+        _catalogue.Close();
         EstateProperty.OutOfReach = true;
         _door?.Discard();
         _door = null;
@@ -173,7 +191,62 @@ internal sealed class EstateDesk
         return true;
     }
 
-    private FlatNews News(SaleAnswer? answer = null) => new() { Code = _estate.Code, Owned = _estate.Owned, Price = _estate.Price, Capacity = _estate.Capacity, Washes = _estate.Washes(), Answer = answer };
+    private void OpenCatalogue() => _catalogue.Open(_texts.Get("room.title"), _rooms, room => _estate.Plan.View(room.Key), (room, kind) => RoomLooks.Now(RoomsSave.Looks, room, kind),
+        (room, finish) => Rooms.PriceOf(room, finish, _percent), Show, Order);
+
+    /// <summary>On this PC only.</summary>
+    private void Show(Room room, Finish finish)
+    {
+        foreach (var (mark, color) in Rooms.Paints(room, finish)) _paint(mark, color);
+        if (finish.Kind != Covering.Lamps || _door == null) return;
+        // One lamp for each room, or all of them in the only one.
+        for (var i = 0; i < _door.LampCount; i++)
+            if (_rooms.Count == 1 || _rooms[i % _rooms.Count] == room) _door.SetLamp(i, finish.White, finish.Power);
+    }
+
+    private void ShowRooms()
+    {
+        foreach (var room in _rooms)
+        foreach (var kind in Enum.GetValues<Covering>()) Show(room, RoomLooks.Now(RoomsSave.Looks, room, kind));
+        // Whoever is choosing goes on seeing what they are trying.
+        _catalogue.Refresh();
+    }
+
+    private void Order(Room room, Finish finish)
+    {
+        if (Guest) Ask(new FlatRequest { Code = _estate.Code, Room = room.Key, Finish = finish.Id });
+        else
+        {
+            var (answer, price) = Renovate(room.Key, finish.Id);
+            TellWork(answer, price);
+        }
+    }
+
+    /// <summary>Host only.</summary>
+    private (WorkAnswer, int Price) Renovate(string? key, string? finish)
+    {
+        var room = _rooms.FirstOrDefault(r => r.Key == key);
+        var answer = !_works() ? WorkAnswer.NoSuchThing : RoomLooks.Decide(RoomsSave.Looks, _estate.Owned, GameApi.BankBalance, _percent, room, finish, out var wanted) is var said && wanted == null ? WorkAnswer.NoSuchThing : said;
+        var price = 0;
+        if (room != null && Rooms.Catalogue.FirstOrDefault(f => f.Id == finish) is { } known) price = Rooms.PriceOf(room, known, _percent);
+        if (answer == WorkAnswer.Done)
+        {
+            GameApi.PayFromBank(_estate.Name, price);
+            RoomLooks.Set(RoomsSave.Looks, room!, Rooms.Catalogue.First(f => f.Id == finish));
+            _session.SendToAll(MessageType.FlatNews, News().Encode());
+            ShowRooms();
+        }
+        _log.Msg($"{_estate.Name}: {key} {finish}, {answer}, ${price}");
+        return (answer, price);
+    }
+
+    private void TellWork(WorkAnswer answer, int price)
+    {
+        if (answer is WorkAnswer.Done or WorkAnswer.NoMoney) GameApi.Notify(_texts.Get("room." + answer, price));
+        _catalogue.Refresh();
+    }
+
+    private FlatNews News(SaleAnswer? answer = null) => new() { Code = _estate.Code, Owned = _estate.Owned, Price = _estate.Price, Capacity = _estate.Capacity, Washes = _estate.Washes(), Answer = answer, WorkPercent = _percent, Looks = _rooms.SelectMany(r => RoomLooks.Of(RoomsSave.Looks, r)).ToDictionary(p => p.Key, p => p.Value) };
 
     private void Ask(FlatRequest request) => _session.Send(_session.HostId, MessageType.FlatAsk, request.Encode());
 
@@ -183,6 +256,13 @@ internal sealed class EstateDesk
         if (type == MessageType.FlatAsk && !Guest && FlatRequest.TryDecode(payload, out var request) && request.Code == _estate.Code)
         {
             if (request.Hire is { } kind) Employ(kind);
+            else if (request.Room != null)
+            {
+                var (work, price) = Renovate(request.Room, request.Finish);
+                var told = News();
+                (told.Work, told.WorkPrice) = (work, price);
+                _session.Send(sender, MessageType.FlatNews, told.Encode());
+            }
             else if (request.Launder is { } amount)
             {
                 if (TryLaunder(amount)) return;
@@ -201,6 +281,10 @@ internal sealed class EstateDesk
             foreach (var wash in Laundry.Missing(_estate.Washes(), news.Washes)) _estate.Launder(wash);
             if (news.Refund > 0f) GameApi.GiveCash((int)news.Refund);
             if (news.Answer is { } answer) Tell(answer);
+            _percent = news.WorkPercent;
+            foreach (var room in _rooms) RoomLooks.Copy(news.Looks, RoomsSave.Looks, room);
+            ShowRooms();
+            if (news.Work is { } work) TellWork(work, news.WorkPrice);
         }
     }
 

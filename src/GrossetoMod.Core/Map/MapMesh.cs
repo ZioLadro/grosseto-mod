@@ -40,6 +40,8 @@ public sealed class MapMesh
     {
         /// <summary>See <see cref="MapMesh.Along"/>.</summary>
         public Vector3 Along { get; init; }
+        /// <summary>See <see cref="MapMesh.Mark"/>.</summary>
+        public int Mark { get; init; }
     }
 
     private readonly Dictionary<uint, int> _palette = new();
@@ -54,6 +56,9 @@ public sealed class MapMesh
 
     /// <summary>The way the boards and tiles of the floors run from now on: along the walls of their room. Zero follows the map.</summary>
     public Vector3 Along { get; set; }
+
+    /// <summary>The room and the part of it that the faces added from now on belong to: those can change colour while the game runs. Zero never does. See <see cref="Homes.Rooms.Mark"/>.</summary>
+    public int Mark { get; set; }
 
     /// <summary>Height added to everything from now on: the ground of what stands on the walls.</summary>
     public float Rise { get; set; }
@@ -180,6 +185,15 @@ public sealed class MapMesh
         Detail = before;
     }
 
+    /// <summary>Draws something that belongs to a room.</summary>
+    public void Marked(int mark, Action draw)
+    {
+        var before = Mark;
+        Mark = mark;
+        draw();
+        Mark = before;
+    }
+
     /// <summary>White, and on by day as well.</summary>
     public List<Vector3> WorkLights { get; } = new();
 
@@ -209,7 +223,7 @@ public sealed class MapMesh
         }
         if (solid) Block(a, b, c);
         var up = Vector3.UnitY * Rise;
-        Triangles.Add(new Triangle(a + up, b + up, c + up, index, surface, Detail) { Along = Along });
+        Triangles.Add(new Triangle(a + up, b + up, c + up, index, surface, Detail) { Along = Along, Mark = Mark });
     }
 
     /// <summary>Stops the player without being seen.</summary>

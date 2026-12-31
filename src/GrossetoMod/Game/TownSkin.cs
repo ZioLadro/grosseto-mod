@@ -47,6 +47,7 @@ internal sealed class TownSkin
     private readonly byte[] _sheet;
     private readonly Dictionary<string, Texture> _pictures = new();
     private readonly Dictionary<uint, Material> _materials = new();
+    private readonly Dictionary<uint, Material> _dresses = new();
     private readonly Dictionary<string, Material?> _prints = new();
     private readonly List<string> _missing = new();
     private Texture2D? _tiles, _ads;
@@ -114,6 +115,26 @@ internal sealed class TownSkin
             material.SetColor("_BaseColor", new Color(wanted.r / mean, wanted.g / mean, wanted.b / mean).gamma);
         }
         return _materials[color] = material;
+    }
+
+    /// <summary>For the rooms that can be changed: their faces are measured in metres, so that any picture fits.</summary>
+    public Material Dress(uint color)
+    {
+        if (_dresses.TryGetValue(color, out var known)) return known;
+        Material material;
+        if (Covers(color))
+        {
+            material = Own(new Material(Of(color)));
+            var scale = Vector2.one / Cover.Metres(Paint.StuffOf(color));
+            material.SetTextureScale("_BaseMap", scale);
+            material.SetTextureScale("_BumpMap", scale);
+        }
+        else
+        {
+            material = New("GrossetoRoom");
+            material.SetColor("_BaseColor", Tone(color));
+        }
+        return _dresses[color] = material;
     }
 
     /// <summary>A flat colour as it must appear in the game.</summary>

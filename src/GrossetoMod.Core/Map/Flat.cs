@@ -1,4 +1,5 @@
 using System.Numerics;
+using GrossetoMod.Core.Homes;
 using static GrossetoMod.Core.Map.Shapes;
 
 namespace GrossetoMod.Core.Map;
@@ -26,6 +27,7 @@ public sealed class Flat : IEstate
 
     private readonly IReadOnlyList<Vector2> _outline, _inner;
     private readonly Vector2 _corner, _along, _inwards;
+    private static readonly int Living = Homes.Rooms.Mark("living"), Bedroom = Homes.Rooms.Mark("bedroom");
 
     internal readonly record struct Hole(float X0, float Y0, float X1, float Y1);
 
@@ -49,6 +51,9 @@ public sealed class Flat : IEstate
     public float Height => Ceiling;
     public Vector3 Door => new(DoorAt, DoorWidth, DoorHeight);
     public bool Rolling => false;
+    /// <summary>Between the door and the window, or from the arch.</summary>
+    public Frame View(string room) => new(room == "bedroom" ? At(3.4f, PartitionAt + 0.35f, 1.75f) : At(3f, 0.75f, 1.75f), Front.Right, Vector3.UnitY, -Front.Out);
+    public Frame? Samples => new Frame(Front.At(3.55f, Floor + 1.4f, -WallThickness - 0.006f), Front.Right, Vector3.UnitY, -Front.Out);
     public Vector3 Middle => At(3.5f, 4.4f);
     public (int X, int Y, int Degrees)? Counter => null;
     public float LampRange => 7.5f;
@@ -85,30 +90,36 @@ public sealed class Flat : IEstate
 
         var door = new Hole(DoorAt - DoorWidth / 2f, 0f, DoorAt + DoorWidth / 2f, Floor + DoorHeight);
         Facade street = Facade.Over(mesh, _outline, 0), yard = Facade.Over(mesh, _outline, 2);
-        Outside(street, style, door, Paint.RoomWall, Window(5.4f));
-        Outside(yard, style, null, Paint.FloralPaper, Window(yard.Width / 2f));
+        Outside(street, style, door, Paint.RoomWall, Living, Window(5.4f));
+        Outside(yard, style, null, Paint.FloralPaper, Bedroom, Window(yard.Width / 2f));
         street.Band(Arch.Flat, DoorAt, 0f, Floor + DoorHeight, DoorWidth, 0.16f, 0.08f, style.Trim);
         street.Slab(door.X0 - 0.1f, 0f, door.X1 + 0.1f, Floor, 0.12f, Paint.Shade(style.Trim, 0.9f));
         mesh.At(Detail.Far, () => street.Rect(door.X0, 0f, door.X1, door.Y1, 0.02f, Paint.Wood));
         mesh.At(Detail.Near, () => TownHouse.Lantern(street, 3.35f, 2.35f));
 
         mesh.Along = Front.Right;
-        TownHouse.Cap(mesh, _outline, Floor, Paint.FloorBoards, true, true);
+        // Each room has its own floor. The border is under the partition.
+        var border = _corner + _inwards * (PartitionAt + PartitionThickness / 2f);
+        foreach (var (way, room) in new[] { (-_along, "living"), (_along, "bedroom") })
+            mesh.Marked(Homes.Rooms.Mark(room, floor: true), () => TownHouse.Cap(mesh, Outline.KeepLeft(_outline, border, way), Floor, Paint.FloorBoards, true, true));
         mesh.Along = default;
         mesh.At(Detail.Near, () => Rooms(mesh));
+        Estates.CloseCeiling(mesh, _outline, Ceiling);
         Partition(mesh);
         Kitchen(mesh);
         Furnish(mesh, yard.Frame.At(yard.Width / 2f, 0f));
+        Estates.DrawSamples(mesh, Samples!.Value);
     }
 
     private static Hole Window(float center) => new(center - WindowWidth / 2f, WindowBottom, center + WindowWidth / 2f, WindowTop);
 
     /// <summary>A wall one can see through, drawn on both sides.</summary>
-    internal static void Outside(Facade wall, HouseStyle style, Hole? door, uint inside, params Hole[] windows)
+    /// <param name="mark">Of the inner side, see <see cref="MapMesh.Mark"/>.</param>
+    internal static void Outside(Facade wall, HouseStyle style, Hole? door, uint inside, int mark, params Hole[] windows)
     {
         var mesh = wall.Mesh;
         var holes = door is { } d ? windows.Append(d).ToArray() : windows;
-        Pierced(mesh, wall.Frame, 0f, wall.Width, style.GroundHeight, WallThickness, style.Wall, inside, holes);
+        Pierced(mesh, wall.Frame, 0f, wall.Width, style.GroundHeight, WallThickness, style.Wall, inside, 0, mark, holes);
         wall.Slab(0f, style.GroundHeight - 0.08f, wall.Width, style.GroundHeight + 0.06f, 0.07f, style.Trim);
         // The plinth stops at the door.
         var x = 0f;
@@ -151,13 +162,13 @@ public sealed class Flat : IEstate
     }
 
     /// <summary>A solid wall with rectangular holes, next to each other. Its back has another colour.</summary>
-    private static void Pierced(MapMesh mesh, Frame f, float x0, float x1, float top, float thick, uint front, uint back, params Hole[] holes)
+    private static void Pierced(MapMesh mesh, Frame f, float x0, float x1, float top, float thick, uint front, uint back, int frontMark, int backMark, params Hole[] holes)
     {
         void Piece(float a, float bottom, float b, float up)
         {
             if (b - a < 0.01f || up - bottom < 0.01f) return;
-            mesh.Box(f, a, bottom, -thick, b, up, 0f, front, true);
-            mesh.Face(-f.Out, back, f.At(a, bottom, -thick - 0.004f), f.At(b, bottom, -thick - 0.004f), f.At(b, up, -thick - 0.004f), f.At(a, up, -thick - 0.004f));
+            mesh.Marked(frontMark, () => mesh.Box(f, a, bottom, -thick, b, up, 0f, front, true));
+            mesh.Marked(backMark, () => mesh.Face(-f.Out, back, f.At(a, bottom, -thick - 0.004f), f.At(b, bottom, -thick - 0.004f), f.At(b, up, -thick - 0.004f), f.At(a, up, -thick - 0.004f)));
         }
         var x = x0;
         foreach (var hole in holes.OrderBy(h => h.X0))
@@ -181,7 +192,8 @@ public sealed class Flat : IEstate
             foreach (var (from, to) in new[] { (a, split), (split, b) })
             {
                 var into = Ground(-Outline.OutOf(_inner, side));
-                mesh.Face(into, Depth((from + to) / 2f) < PartitionAt ? Paint.RoomWall : Paint.FloralPaper, true, Surface.Plain, Ground(from), Ground(to), Ground(to, Ceiling), Ground(from, Ceiling));
+                var living = Depth((from + to) / 2f) < PartitionAt;
+                mesh.Marked(living ? Living : Bedroom, () => mesh.Face(into, living ? Paint.RoomWall : Paint.FloralPaper, true, Surface.Plain, Ground(from), Ground(to), Ground(to, Ceiling), Ground(from, Ceiling)));
                 Skirt(mesh, from, to, into);
             }
         }
@@ -212,7 +224,7 @@ public sealed class Flat : IEstate
     {
         var (left, right) = Span(PartitionAt);
         var middle = (left + right) / 2f;
-        Pierced(mesh, Front.Moved(0f, 0f, -PartitionAt), left - 0.1f, right + 0.1f, Ceiling, PartitionThickness, Paint.RoomWall, Paint.FloralPaper, new Hole(middle - ArchWidth / 2f, 0f, middle + ArchWidth / 2f, 2.4f));
+        Pierced(mesh, Front.Moved(0f, 0f, -PartitionAt), left - 0.1f, right + 0.1f, Ceiling, PartitionThickness, Paint.RoomWall, Paint.FloralPaper, Living, Bedroom, new Hole(middle - ArchWidth / 2f, 0f, middle + ArchWidth / 2f, 2.4f));
         mesh.At(Detail.Near, () =>
         {
             foreach (var side in new[] { middle - ArchWidth / 2f - 0.1f, middle + ArchWidth / 2f }) mesh.Box(Front, side, Floor, -PartitionAt - PartitionThickness - 0.03f, side + 0.1f, 2.4f, -PartitionAt + 0.03f, Paint.RoomBeam);

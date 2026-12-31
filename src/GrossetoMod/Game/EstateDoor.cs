@@ -20,14 +20,16 @@ internal sealed class EstateDoor
     private readonly bool _rolling;
     private readonly float _lampsWithin;
     private readonly List<Light> _lamps = new();
+    private readonly List<float> _powers = new();
+    private readonly GameObject? _samples;
     private readonly List<Material> _materials = new();
     private readonly Vector3 _middle;
     private Bounds _inside;
     private float _angle, _power;
-    private readonly float _lampPower;
     private string _text = "";
 
-    public EstateDoor(IEstate plan, Action onUsed)
+    /// <param name="catalogue">What the board with the samples says, and what happens when it is used.</param>
+    public EstateDoor(IEstate plan, Action onUsed, string catalogue, Action onSamples)
     {
         _root = new GameObject("GrossetoMod_Door_" + plan.Deed.Code);
         var front = plan.Front;
@@ -99,18 +101,26 @@ internal sealed class EstateDoor
                 _prompts.Add(ReachBox.Add(_root.transform, at.localPosition, new Vector3(0.3f, 0.4f, 0.24f), " ", 2.8f, at, onUsed).Item1);
             }
 
-        _lampPower = plan.White ? WhitePower : WarmPower;
         foreach (var at in plan.Lamps)
         {
             var lamp = new GameObject("Lamp").AddComponent<Light>();
             lamp.transform.SetParent(_root.transform, false);
             lamp.transform.position = TownWorld.ToWorld(at) - Vector3.up * 0.15f;
             lamp.type = LightType.Point;
-            lamp.color = plan.White ? new Color(0.95f, 0.98f, 1f) : new Color(1f, 0.86f, 0.66f);
             lamp.range = plan.LampRange;
             lamp.shadows = LightShadows.None;
             lamp.enabled = false;
             _lamps.Add(lamp);
+            _powers.Add(0f);
+            SetLamp(_lamps.Count - 1, plan.White, 1f);
+        }
+        if (plan.Samples is { } board)
+        {
+            _samples = new GameObject("Samples");
+            _samples.transform.SetParent(_root.transform, false);
+            _samples.transform.SetPositionAndRotation(TownWorld.ToWorld(board.Origin), Quaternion.LookRotation(new Vector3(board.Out.X, 0f, board.Out.Z), Vector3.up));
+            ReachBox.Add(_samples.transform, Vector3.zero, new Vector3(Estates.SamplesWide * 2f, Estates.SamplesHigh * 2f, 0.12f), catalogue, 2.8f, null, onSamples);
+            _samples.SetActive(false);
         }
         _middle = TownWorld.ToWorld(plan.Middle);
         _inside.SetMinMax(new Vector3(plan.Left, -1f, 0f), new Vector3(plan.Right, plan.Height + 0.5f, plan.Depth));
@@ -129,6 +139,22 @@ internal sealed class EstateDoor
 
     public void Toggle() => Open = !Open;
 
+    /// <summary>Whether the board with the samples can be used.</summary>
+    public void OfferSamples(bool offered)
+    {
+        if (_samples != null && _samples.activeSelf != offered) _samples.SetActive(offered);
+    }
+
+    /// <param name="index">In the order of <see cref="IEstate.Lamps"/>.</param>
+    /// <param name="part">Of the usual power.</param>
+    public void SetLamp(int index, bool white, float part)
+    {
+        _lamps[index].color = white ? new Color(0.95f, 0.98f, 1f) : new Color(1f, 0.86f, 0.66f);
+        _powers[index] = (white ? WhitePower : WarmPower) * part;
+    }
+
+    public int LampCount => _lamps.Count;
+
     /// <param name="staffPassing">Somebody who works here is on the way in or out: it opens and closes by itself.</param>
     public void Update(Vector3 player, bool staffPassing)
     {
@@ -144,12 +170,13 @@ internal sealed class EstateDoor
         if (_leaf.isTrigger != moving) _leaf.isTrigger = moving;
         // The lamps have no shadows and would shine on the street through the walls: they are only lit for whoever can look in.
         var near = (player - _middle).sqrMagnitude < _lampsWithin * _lampsWithin && (_angle > 0f || _inside.Contains(_root.transform.InverseTransformPoint(player)));
-        _power = Mathf.MoveTowards(_power, near ? _lampPower : 0f, _lampPower * LampSpeed * Time.deltaTime);
-        foreach (var lamp in _lamps)
+        _power = Mathf.MoveTowards(_power, near ? 1f : 0f, LampSpeed * Time.deltaTime);
+        for (var i = 0; i < _lamps.Count; i++)
         {
+            var (lamp, power) = (_lamps[i], _power * _powers[i]);
             var on = _power > 0f;
             if (lamp.enabled != on) lamp.enabled = on;
-            if (on && lamp.intensity != _power) lamp.intensity = _power;
+            if (on && lamp.intensity != power) lamp.intensity = power;
         }
     }
 

@@ -91,6 +91,7 @@ Misure prese nelle stanze di Hyland Point. Le tinte sono quelle del gioco e si u
 - Luce bianca al neon nei posti di lavoro, calda nelle case.
 - Niente sulle caselle dei mobili, davanti alle porte o dove aspettano i dipendenti: lo controllano i test.
 - Disegnati a mano solo dove il gioco non ha nulla: palo del barbiere, specchio, tavola dei tatuaggi, vassoio di anelli, macchina del caffè, vetrinetta, spazzole dell'autolavaggio.
+- Ristrutturazione: il catalogo (`Core/Homes/Rooms.cs`) usa solo questi materiali. Le piastrelle per terra hanno la tinta al 76%: sotto i neon di una stanza grande sarebbero tutte bianche.
 
 ## Cielo e ora
 

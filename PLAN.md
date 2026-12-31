@@ -1162,3 +1162,94 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] la stessa partita caricata senza la mod
 - [ ] un punto non si raggiunge a piedi, il muro da dipingere di via Galilei, almeno per i personaggi del gioco: succedeva già con la 0.39.0
 - [ ] co-op
+
+## 22. Funzioni dalla roadmap del gioco, richiesta del 31 dicembre 2026, ordine approvato il 31 dicembre 2026
+
+Fonte: bacheca Trello "Schedule I Roadmap", letta il 31 dicembre 2026. Fuori dal piano, su richiesta: Linux/Steam Deck e le due espansioni della mappa. Restano 17 schede. Le schede hanno quasi solo il titolo: i dettagli qui sotto sono proposte nostre, non quello che faranno gli autori.
+
+[A] = visto nel codice del gioco 0.4.9f5, [D] = documentato da S1API 3.3.0, [N] = nome trovato nei file del gioco, modello ancora da guardare, [?] = da provare per primo.
+
+### 22.1 Giudizio
+
+| Scheda | Giudizio | Base | A Grosseto |
+|---|---|---|---|
+| Property customisation/renovation | **Fattibile** | Materiali per interni della 0.40.0, stanze disegnate da noi | Pareti, pavimenti e luci a scelta nelle quattro proprietà |
+| Plastic surgeon | **Fattibile** | Stesse schermate di barbiere e tatuatore, divise in categorie [A] | Studio con lineamenti e occhi |
+| Property heat and raids | **Fattibile** | Retate, sirene e sequestri sono già nostri | Un livello di attenzione per ogni proprietà |
+| More police abilities | **Fattibile in parte** | Agenti nostri; taser e manganello già nel gioco [A] | Posti di controllo alle porte, rinforzi, appostamenti |
+| Police expansion | **Fattibile in parte** | Otto agenti e due volanti già nostri | Agente in borghese; non aumentano gli agenti di Hyland Point |
+| MDMA | **Fattibile, rischio medio** | Come l'hashish: `ProductKindBuilder` [D]. Il tipo esiste nell'elenco del gioco, ma senza mappa degli effetti, quindi non si mescola [A] | Pasticche, con pressa e minigioco |
+| Heroin | **Fattibile, rischio medio** | Come sopra: tipo presente, resto assente [A] | Dopo l'MDMA, sulla stessa base |
+| Backpacks, duffel bags, fannypacks | **Fattibile, rischio medio** | La barra è fissa a 8 caselle [A]: la borsa sarà un contenitore da aprire, non caselle in più | Marsupio, zaino, borsone |
+| Vacuum cleaner | **Fattibile** | Raccoglirifiuti del gioco [A] | Aspira i rifiuti davanti a sé |
+| Fishing | **Fattibile, rischio medio** | Nel gioco non c'è nulla [A]; Grosseto non ha acqua | Un tratto di fossato ai piedi delle mura |
+| Offshore sales | **Fattibile** | Messaggi, casse e pagamenti già usati da fornitore e nascondigli | Carichi all'ingrosso per il porto, pagati giorni dopo |
+| Hireable drivers | **Fattibile in forma ridotta** | I tipi di dipendente sono un elenco chiuso di quattro [A]; le auto seguono già tracciati nostri | Un autista nostro con furgone, non un dipendente del gioco |
+| Environmental destruction | **Fattibile in parte** | Oggetti fisici e danni esistono [A]; idrante e foro di proiettile [N] | Vedi 22.3 |
+| Machine pistol | **Fattibile, rischio medio-alto** | Caricatore, cadenza e dispersione sono campi dell'arma [A]; il fuoco a raffica no [?] | Venduta al Sottobanco |
+| Product manager search/filter/sort | **Fattibile, ma non è Grosseto** | L'app crea le voci in un punto solo [A] | Cambia il telefono in tutta la partita: serve il tuo sì |
+| Skateboarding improvements | **Rischio alto** | Fisica scritta a mano, 924 righe [A]; nessuna base per i grind | Al massimo grind su pochi bordi segnati; comandi e telecamera no |
+| Visual upgrade | **Non pianificabile** | In lavorazione, contenuto non descritto | I materiali sono copiati a partita aperta: quelli nuovi dovrebbero arrivare da soli |
+
+### 22.2 Regole per tutte
+
+- **Grafica:** prima il modello o il materiale del gioco, copiato a partita aperta; si disegna solo ciò che manca, a tinte piatte e pochi poligoni come il resto (`STYLE.md`). Schermate: copie di quelle del gioco. Nessun file estratto nella repo o nel pacchetto.
+- **Prima di disegnare** si cerca nella mappa un modello adatto. Dai nomi non risultano zaini, borsoni, pesci né mitragliette: probabilmente questi saranno nostri. "Vacuum" esiste [N], forse la colonnina dell'autolavaggio.
+- **Solo Grosseto:** negozi, macchine e regole stanno qui. Gli oggetti comprati si possono usare anche a Hyland Point, come già l'hashish.
+- **Doppioni:** ogni funzione è un modulo che si spegne. Quando il gioco avrà la sua, spegniamo la nostra e decidiamo che cosa tenere.
+- **Salvataggi:** la partita si carica anche senza la mod. Merce nelle borse, prodotti nuovi e scelte di arredo si perdono se si salva senza.
+- **Droghe:** ingredienti e passaggi di fantasia, come nel gioco; nessun procedimento reale.
+- Numeri in configurazione, testi it/en, in co-op decide l'host, test per la logica. I numeri qui sotto sono punti di partenza.
+
+### 22.3 Versioni
+
+| Versione | Contenuto | Grafica | Prova da fare per prima |
+|---|---|---|---|
+| **0.41.0** L1 | **Ristrutturazione.** Nelle quattro proprietà un catalogo di pareti, pavimenti e luci, $200-2.000 a stanza; si vede subito, si paga dal conto | Solo tinte e materiali già in `Paint.Indoors` | Cambiare una stanza senza ricostruire la città |
+| **0.42.0** L2 | **Chirurgo.** Studio in centro, 9:00-17:00, circa $1.000 a intervento | Banco e interni come gli altri negozi; schermata del barbiere | Quali lineamenti il gioco salva davvero |
+| **0.43.0** M1 | **Attenzione.** Da 0 a 100 per proprietà: sale con visite, clienti notturni, spari e agenti che vedono; scende ogni giorno. Sotto 40 niente, da 40 appostamenti, da 70 retata possibile. Si vede sul portatile | Pagina nuova con lo stile del portatile | Simulazione: non più di una retata a settimana in tutto, comprese le trappole |
+| **0.44.0** M2 | **Polizia.** Posto di controllo a una porta, che cambia ogni giorno; rinforzi via radio; un agente in borghese che compra per incastrarti, riconoscibile da un indizio | Coni e barriere del gioco; abiti del gioco | Perquisizione al posto di controllo senza bloccare i nostri clienti |
+| **0.45.0** N1 | **MDMA.** Base dal Fattore o dal Sottobanco, pressa per pasticche con minigioco, colore e stampo a scelta, clienti con gusto proprio | Pressa sulla linea di quelle dell'hashish; pasticca del gioco, se adatta [N] | Prodotto creato, imballato, venduto e ricaricato |
+| **0.46.0** N2 | **Eroina.** Prezzo alto, dipendenza alta, multa massima, più attenzione sulla proprietà; pochi clienti la vogliono | Stazione e bustine sulla base delle precedenti | Miscela e sequestro |
+| **0.47.0** O1 | **Borse e aspirapolvere.** Marsupio 2 caselle, zaino 4, borsone 6; una sola alla volta. Gli agenti ci guardano dentro | Modelli nostri a tinte piatte, visibili addosso | Contenuto salvato, e perquisizione che lo trova |
+| **0.48.0** O2 | **Mitraglietta.** 25 colpi, poca precisione, molto rumore | Modello nostro; mani e animazioni della pistola del gioco | Raffica con il codice dell'arma del gioco; se non regge, si scarta |
+| **0.49.0** P | **Pesca.** Canna, esche, minigioco di tensione, sei pesci; si vendono al Mercato Coperto. Di notte può abboccare un pacco | Acqua, canna e pesci nostri; canne e tamerici attorno | Aspetto dell'acqua con le luci del gioco |
+| **0.50.0** Q | **Ambiente.** Fori di proiettile, panchine, bidoni e sedie che si spostano, idranti che si rompono con lo spruzzo, vetrine che si frantumano. Tutto torna a posto il giorno dopo. È vandalismo se un agente vede | Idrante e foro del gioco [N]; schegge nostre | Fluidità, e città ancora percorribile dai personaggi |
+| **0.51.0** R1 | **Vendite all'estero.** Un contatto al porto chiede 40-200 pezzi: si consegna in cassa, paga dopo 2-4 giorni il 70-85% del valore, con il rischio che il carico sia sequestrato | Casse e pallet del gioco | Conti: non deve rendere più dei clienti |
+| **0.52.0** R2 | **Autista.** $200 al giorno: porta merce fra le tue proprietà di Grosseto e quelle di Hyland Point, e i carichi al porto. Il furgone si vede a Grosseto; il resto del viaggio è simulato, perché non c'è una strada | Furgone del gioco | Merce mai persa né raddoppiata, anche salvando a metà viaggio |
+
+Parti che restano fuori dalla scheda "ambiente": semafori e cabine, che a Grosseto non ci sono; lampioni e recinzioni abbattibili, perché fanno parte dei blocchi unici della città. Si rivedono solo se la 0.50.0 va bene.
+
+In coda, solo se li vuoi:
+- **0.53.0** ricerca, filtri e ordine nell'app Prodotti: utile, ma vale anche a Hyland Point.
+- **Grind** su pochi bordi in centro: esperimento breve, con diritto di scartarlo.
+
+### 22.4 Ordine e rischi
+
+- L viene prima perché usa cose appena fatte. M prima delle droghe nuove, così l'eroina ha già le sue conseguenze. R2 dopo R1, perché l'autista serve i carichi.
+- I rischi maggiori sono raffica, autista e acqua: ognuno comincia con un esperimento piccolo. Se fallisce si riduce o si scarta, e lo scrivo qui.
+- Aggiornamenti del gioco: il codice va ricontrollato a ogni versione, e la bacheca riletta prima di ogni fase.
+- Ogni versione: codice, test, prova in gioco e senza la mod, documenti, pacchetto, commit, poi la tua conferma.
+
+**Scelte proposte, da confermare:**
+1. Ordine delle versioni come in tabella.
+2. Le borse si aprono come un contenitore; non aggiungono caselle alla barra.
+3. Autista e agente in borghese sono personaggi nostri, non dipendenti o agenti di Hyland Point.
+4. App Prodotti e skateboard restano fuori finché non dici di sì.
+
+### 22.5 Versione 0.41.0, Ristrutturazione (L1): fatta il 31 dicembre 2026, da approvare
+
+- `Core/Homes/Rooms.cs`: cinque stanze (due nell'appartamento), otto pareti, sette pavimenti, tre luci, prezzi e regole d'acquisto. Anche tornare all'aspetto di partenza si paga.
+- `MapMesh.Mark`: ogni parete, pavimento e zoccolo ha un segno, così `TownWorld.Paint` cambia solo il materiale di quel pezzo, senza ricostruire la città.
+- `UI/RenovationScreen.cs`: pezzi della schermata del barbiere del gioco, copiati a partita aperta. `Game/RoomsSave.cs`: scelte salvate.
+- Modulo `EnableRenovation`: spento, il campionario non c'è e le stanze già pagate restano come sono.
+- Corretto un difetto di prima: negli angoli dell'appartamento il sole passava dal soffitto e disegnava una riga di luce.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] anteprima subito, e la stanza torna com'era se non si compra
+- [x] acquisti in camera, laboratorio e officina; soldi scalati dal conto; se non bastano, prezzo rosso e tasto spento
+- [x] salvataggio e ricaricamento: le stanze restano come pagate
+- [x] fluidità nell'appartamento: 60 fotogrammi al secondo con la città, 67 senza
+- [x] modulo spento, e la stessa partita caricata senza la mod
+- [x] tutte le finiture guardate almeno in una stanza; luce soffusa comprata nel capannone
+- [ ] co-op
