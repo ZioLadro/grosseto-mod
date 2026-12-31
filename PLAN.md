@@ -1388,3 +1388,23 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Merce, ore e assegn
 - [x] moduli Pasticche ed Eroina spenti
 - [ ] retata provocata dall'eroina; posto di controllo con eroina addosso
 - [ ] co-op
+
+### 22.11 Versione 0.47.0, borse e aspirapolvere (O1): fatta il 31 dicembre 2026, da approvare
+
+- Del gioco: negozio di vestiti con scelta del colore, pagina Personaggio, finestra dei contenitori, perquisizione, sequestro e verbale d'arresto, salvataggio dell'inventario, macchina delle immagini, raccoglirifiuti con i suoi gesti.
+- Nostro, perché il gioco non ha borse: i tre modelli (`Game/BagModels.cs`, `Game/Shapes.cs`), la casella in più sul personaggio (`Game/BagItems.cs`), le caselle della borsa (`Game/BagSlots.cs`), le immagini scattate nel gioco (`Game/ItemPhotos.cs`), l'aspirapolvere (`Game/VacuumItem.cs`), `Modules/BagsModule.cs` e `Modules/VacuumModule.cs`.
+- Il contenuto sta in coda all'inventario del giocatore, nelle caselle da 10 a 15: si salva con il resto. Senza la mod il gioco scarta quelle caselle.
+- Una borsa piena non si toglie. I contanti non ci entrano.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Parte di merce, rifiuti e spostamenti data con comandi di prova:
+- [x] acquisto del marsupio colorato al negozio, indossato a mano; le tre borse viste addosso
+- [x] oggetti dentro e fuori, contanti rifiutati, borsa piena che non si toglie
+- [x] borsa e serbatoio ritrovati dopo salvataggio e riavvio del gioco
+- [x] perquisizione di una pattuglia con merce solo nella borsa: la trova; al posto di controllo la schermata mostra la borsa; arresto con sequestro e multa
+- [x] aspirapolvere: aspira, si ferma a 60, si svuota
+- [x] moduli spenti e riaccesi: borsa e contenuto restano, B non apre
+- [x] la stessa partita caricata senza la mod: si carica; borsa, contenuto e aspirapolvere mancano; tornano rimettendo la mod se non si è salvato
+- [x] acquisto dell'aspirapolvere dal Rigattiere
+- [ ] tasto destro dell'aspirapolvere premuto a mano: provato solo con un comando di prova
+- [ ] pulsanti di categoria del negozio di vestiti: le borse si sono viste nell'elenco completo
+- [ ] co-op

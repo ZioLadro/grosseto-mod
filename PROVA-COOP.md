@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **\*** del tastie
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.46.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.47.0».
 2. L'host preme * del tastierino, poi F7: Fedem chiede di venire a casa vostra. Il messaggio arriva sui telefoni di entrambi, con le tre risposte del gioco.
 3. **Chi non è host** accetta e sceglie la fascia oraria: l'appuntamento «A casa: ...» compare nel diario di entrambi, una volta sola.
 4. All'ora scelta Fedem cammina fino alla porta: entrambi lo vedete nello stesso punto, vestito allo stesso modo.
@@ -101,6 +101,10 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 67. **Chi non è host** pressa una pasticca mai fatta: su entrambi i PC compare tra le ricette della stazione di chimica e negli appunti. Chi non è host la sceglie per la stazione di un chimico, che la fa con una base pregiata: la qualità è la stessa per tutti e due.
 
 68. **Chi non è host** fa l'eroina alla stazione di chimica e al forno, poi la miscela: la miscela compare a entrambi con lo stesso nome. Salvate, uscite e ricaricate con una cottura in corso: riprende da dove era. I valori `PillCookMinutes`, `HeroinCookMinutes`, `HeroinValue` e `PillValue` devono essere uguali sui due PC.
+
+69. **Chi non è host** compra uno zaino colorato e lo indossa: l'altro glielo vede sulla schiena, nello stesso colore. Ci mette della merce, poi un agente lo perquisisce: la trova. Salvate, uscite e ricaricate: zaino e contenuto sono ancora suoi, e l'host ha solo la propria borsa.
+
+70. **Chi non è host** usa l'aspirapolvere su una fila di rifiuti: spariscono per entrambi, e il numero dei pezzi raccolti è giusto. `VacuumCapacity` deve essere uguale sui due PC.
 
 ## Dopo
 

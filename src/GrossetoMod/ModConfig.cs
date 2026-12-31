@@ -32,6 +32,9 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _tourKey;
     private readonly MelonPreferences_Entry<Key> _measureKey;
     private readonly MelonPreferences_Entry<Key> _hashKey;
+    private readonly MelonPreferences_Entry<Key> _bagKey;
+    private readonly MelonPreferences_Entry<float> _fannyPackPrice, _backpackPrice, _duffelPrice, _vacuumPrice, _vacuumReach;
+    private readonly MelonPreferences_Entry<int> _vacuumCapacity;
     private readonly MelonPreferences_Entry<int> _pillCookMinutes, _heroinCookMinutes;
     private readonly MelonPreferences_Entry<float> _heroinBasePrice, _heroinPrice, _heroinAddiction;
     private readonly MelonPreferences_Entry<float> _pillBasePrice, _pillPressPrice, _pillPrice, _pillShare, _pillBonus;
@@ -77,6 +80,13 @@ internal sealed class ModConfig
         _minimapSize = category.CreateEntry("MinimapSize", 280, description: "Side of the small map, from 160 to 480. The screen is 1080 high");
         _minimapTurns = category.CreateEntry("MinimapTurns", true, description: "The small map turns with you. If false, north is always up");
         _minimapPeople = category.CreateEntry("MinimapPeople", true, description: "The small map shows clients, and officers and thugs near you");
+        _bagKey = category.CreateEntry("BagKey", Key.B, description: "Opens the bag you are wearing, and closes it");
+        _fannyPackPrice = category.CreateEntry("FannyPackPrice", 75f, description: "2 slots");
+        _backpackPrice = category.CreateEntry("BackpackPrice", 300f, description: "4 slots");
+        _duffelPrice = category.CreateEntry("DuffelBagPrice", 750f, description: "6 slots");
+        _vacuumPrice = category.CreateEntry("VacuumPrice", 400f);
+        _vacuumCapacity = category.CreateEntry("VacuumCapacity", 60, description: "Pieces of litter that the vacuum cleaner holds. The game's trash grabber holds 20");
+        _vacuumReach = category.CreateEntry("VacuumReach", 3f, description: "Metres, from 1 to 6");
         _debugMode = category.CreateEntry("DebugMode", false, description: "Test commands. Use them on a copy of your save.");
         _navMeshKey = category.CreateEntry("DebugNavMeshKey", Key.F9);
         _laptopKey = category.CreateEntry("DebugLaptopKey", Key.F10, description: "Opens the laptop anywhere");
@@ -211,6 +221,10 @@ internal sealed class ModConfig
     public float MinimapSize => Math.Clamp(_minimapSize.Value, 160, 480);
     public bool MinimapTurns => _minimapTurns.Value;
     public bool MinimapPeople => _minimapPeople.Value;
+    public Key BagKey => _bagKey.Value;
+    public float PriceOf(Core.Gear.Bag bag) => Math.Max(1f, bag.Slots switch { 2 => _fannyPackPrice.Value, 4 => _backpackPrice.Value, _ => _duffelPrice.Value });
+    public float VacuumPrice => Math.Max(1f, _vacuumPrice.Value);
+    public Core.Gear.Suction Vacuum => new(Math.Clamp(_vacuumCapacity.Value, 1, 500), Math.Clamp(_vacuumReach.Value, 1f, 6f), 25f);
     public Key NavMeshKey => _navMeshKey.Value;
     public Key LaptopKey => _laptopKey.Value;
     public Key GiveKey => _giveKey.Value;

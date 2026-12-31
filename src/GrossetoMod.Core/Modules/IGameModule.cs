@@ -26,6 +26,8 @@ public enum ModuleId : uint
     Undercover = 131072,
     Pills = 262144,
     Heroin = 524288,
+    Bags = 1048576,
+    Vacuum = 2097152,
 }
 
 public interface IGameModule

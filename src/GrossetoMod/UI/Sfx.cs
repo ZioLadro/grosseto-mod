@@ -143,6 +143,21 @@ internal sealed class Sfx
         return Clip("hiss", 0.7f, t => ((float)noise.NextDouble() * 2f - 1f) * 0.3f * Fade(t, 0.7f) * Math.Min(1f, t / 0.05f));
     }
 
+    /// <summary>The motor of a vacuum cleaner, seamless when repeated. The caller frees it.</summary>
+    public static AudioClip Motor()
+    {
+        const float length = 1f, join = 0.1f;
+        var noise = new System.Random(13);
+        var air = Enumerable.Range(0, (int)(Rate * (length + join)) + 1).Select(_ => (float)noise.NextDouble() * 2f - 1f).ToArray();
+        return Clip("motor", length, t =>
+        {
+            var i = (int)(t * Rate);
+            // The end of the noise fades into its beginning. The notes have whole cycles.
+            var blow = t < join ? air[i] * (t / join) + air[i + (int)(Rate * length)] * (1f - t / join) : air[i];
+            return 0.12f * blow + 0.2f * (float)Math.Sin(2.0 * Math.PI * 118.0 * t) + 0.12f * (float)Math.Sin(2.0 * Math.PI * 236.0 * t) + 0.05f * (float)Math.Sin(2.0 * Math.PI * 590.0 * t);
+        });
+    }
+
     public void Card() => Play(_card);
     public void Hold() => Play(_hold);
     public void Win() => Play(_win);

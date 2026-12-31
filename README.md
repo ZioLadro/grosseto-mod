@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.46.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.47.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -75,6 +75,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Mappa.** La città è anche sulla mappa del telefono.
 - **Minimappa.** A Grosseto, in alto a destra: la città vista dall'alto com'è costruita davvero, con tetti, alberi, auto parcheggiate e tavolini. Scrive piazze, monumenti, vie e, da vicino, i nomi dei negozi; sotto c'è il nome del posto in cui sei. Segna fermata, bancomat, negozi, stazione, le tue proprietà, appuntamenti, ritiri, tributo e spacciatore dei Maremmani. In verde i clienti che ti conoscono; entro 35 m anche agenti e volanti (blu) e uomini della banda (rosso). Con **N** passi da vicina a più larga, intera e spenta. Si nasconde con telefono e menu, e a Hyland Point non c'è.
 - **Pasticche.** La base si compra al Sottobanco, la pressa per pasticche in ferramenta e dal Rigattiere. Con 5 dosi di base fai 10 pasticche; puoi aggiungere un ingrediente del gioco, che dà il suo effetto. Scegli il colore (sei) e lo stampo (sei), versa la base nella tramoggia, poi tieni giù la leva e lasciala quando la pressione è nel verde, cinque volte: una pressata perfetta alza di uno la qualità della base, una scarsa la abbassa. Ogni colore, stampo e ingrediente è un prodotto a sé, nella sezione MDMA dell'app Prodotti, e si imballa, si vende e si usa come gli altri. Non passano dalla stazione di miscelazione. Sei clienti di Grosseto le prendono volentieri e ognuno ha la sua preferita: chiedigliela, perché per quel colore paga il 10% in più, e un altro 10% per quello stampo. Per la polizia le pasticche sono droga pesante, e anche la base viene sequestrata.
+- **Borse.** Marsupio (2 caselle, $75), zaino (4, $300) e borsone (6, $750) sono in fondo all'elenco del Centro Confezioni Poli, nel colore che vuoi. Si indossano dalla pagina Personaggio, nella casella in più accanto alla giacca, una alla volta, e si vedono addosso. Con **B** apri e chiudi quella che indossi, come un contenitore del gioco. Non aggiungono caselle alla barra e non tengono contanti. Per toglierla, prima svuotala. La polizia ci guarda dentro: nelle perquisizioni, ai posti di controllo e quando ti arresta.
+- **Aspirapolvere da strada.** Dal Rigattiere, $400. È il raccoglirifiuti del gioco con il serbatoio più grande, 60 pezzi invece di 20: tieni premuto il **tasto destro** e aspira i rifiuti davanti a te, fino a 3 metri. Con il sinistro lo svuoti, come l'originale.
 - **Eroina.** La base si compra al Sottobanco dal grado Bagman ed è cara. Si lavora con le macchine del gioco: alla stazione di chimica una dose di base, un Chili e un Flu Medicine danno l'eroina liquida; il forno da laboratorio e il martello ne fanno 10 pezzi. Si imballa, si miscela e si vende come le altre. È la più cara e la più pesante: dà forte dipendenza, per la polizia è droga pesante, e venderla in casa attira molta più attenzione sulla proprietà. A Grosseto la vogliono solo tre clienti.
 - **Chimici.** I chimici del gioco fanno da soli pasticche ed eroina, alla stazione di chimica. Ogni pasticca pressata una volta a mano diventa una ricetta della stazione e degli appunti di gestione: scegli la ricetta, dai la stazione al chimico e tienila rifornita di basi. Per l'eroina assegnagli anche il forno, come destinazione della stazione. **La qualità la decide la base**: scadente, normale o pregiata al Sottobanco. Come nel gioco, il chimico cambia solo i tempi, mai la qualità.
 - **Hashish.** Ogni cima di weed raccolta lascia anche uno scarto, della stessa qualità. Quelli dei botanici finiscono nel contenitore di destinazione del vaso, o in quello delle provviste, se c'è posto. Setaccio e pressa manuale sono in ferramenta e dal Rigattiere, la pressa automatica solo al Sottobanco:
@@ -91,7 +93,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation`, `EnableSurgeon`, `EnableAttention`, `EnableUndercover`, `EnablePills`, `EnableHeroin` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation`, `EnableSurgeon`, `EnableAttention`, `EnableUndercover`, `EnablePills`, `EnableHeroin`, `EnableBags`, `EnableVacuum` | `true` | accende o spegne ogni parte |
 | `RenovationPercent` | 100 | prezzo della ristrutturazione: 100 vale da $200 a $2.000 (0 = gratis) |
 | `SurgeryPercent` | 100 | prezzo del chirurgo: 100 vale da $500 a $2.500 (0 = gratis) |
 | `AttentionPercent` | 100 | quanto in fretta sale l'attenzione della polizia (0 = mai) |
@@ -128,6 +130,10 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `PillCookMinutes`, `HeroinCookMinutes` | 480, 600 | minuti di gioco alla stazione di chimica; in co-op lo stesso numero per tutti |
 | `HeroinBasePrice`, `HeroinValue` | 400, 160 | prezzo di una dose di base, prima del rincaro, e valore di un pezzo prima degli effetti |
 | `HeroinAddictiveness` | 0.9 | dipendenza che dà, da 0 a 1 |
+| `BagKey` | `B` | tasto che apre la borsa |
+| `FannyPackPrice`, `BackpackPrice`, `DuffelBagPrice` | 75, 300, 750 | prezzi delle borse |
+| `VacuumPrice` | 400 | prezzo dell'aspirapolvere |
+| `VacuumCapacity`, `VacuumReach` | 60, 3 | pezzi che tiene, e metri a cui arriva, da 1 a 6 |
 | `MarketSurchargePercent`, `MarketNights` | 25, 3 | mercato nero: quanto costa in più ogni 100, e notti con la stessa merce |
 | `MarketShutMinutes`, `MarketPatrolMeters` | 60, 25 | per quanto chiude dopo una pattuglia, e da quanto vicino |
 | `MarketTipRelation`, `MarketScrapPrice` | 2, 4 | relazione a cui Blackmouth te ne parla, e prezzo degli scarti prima del rincaro |
@@ -154,13 +160,15 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `MinimapPeople` | `true` | mostra clienti, agenti e uomini della banda |
 | `DebugMode` | `false` | tasti di prova: usali solo su una copia della partita |
 
-Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, senza posto di controllo, e dopo un arresto esci a Hyland Point. Con `EnableDealer` spento Dude, se già assunto, sparisce con merce e contanti e i suoi clienti aspettano: riaccendendolo ritrovi tutto. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnablePills` spento le pasticche già fatte restano, ma la pressa non si usa e la base sparisce dal Sottobanco al rifornimento successivo. Con `EnableHeroin` spento vale lo stesso per l'eroina. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
+Spegnere una parte non cancella i suoi dati: riaccendendola li ritrovi. Clienti, negozi e agenti stanno in città: con `EnableMap` spento si spengono anche loro. Con `EnablePolice` spento la stazione resta, ma vuota, senza posto di controllo, e dopo un arresto esci a Hyland Point. Con `EnableDealer` spento Dude, se già assunto, sparisce con merce e contanti e i suoi clienti aspettano: riaccendendolo ritrovi tutto. Con `EnableShops` spento la pressa automatica torna in ferramenta. Con `EnablePills` spento le pasticche già fatte restano, ma la pressa non si usa e la base sparisce dal Sottobanco al rifornimento successivo. Con `EnableHeroin` spento vale lo stesso per l'eroina. Con `EnableBags` spento la borsa resta addosso con il suo contenuto, ma non si apre. Con `EnableMap` spento l'appartamento resta tuo con i suoi mobili, ma non ci puoi andare; i gatti che vivevano lì si spostano nella tua prima proprietà.
 
 ## Togliere la mod
 
 **Se hai un'auto a Grosseto, prima falla riportare a Hyland Point da Nedo:** senza la mod resta dove nessuno la può raggiungere.
 
 **Se hai comprato proprietà a Grosseto, prima svuotale.** La partita si carica anche senza la mod, ma appena la salvi le proprietà di Grosseto, i mobili e i dipendenti al loro interno vanno persi, insieme a tutto quello che è della mod: progressi con i clienti, gatti, hashish, pasticche, eroina e macchine. Rimettendola, si ricomincia da capo a Grosseto; il resto della partita non cambia. Fai prima una copia dei salvataggi.
+
+**Svuota la borsa e toglila**: senza la mod la borsa, il suo contenuto e l'aspirapolvere si perdono.
 
 Se Dude lavora per te, ritira prima merce e contanti: senza la mod si perdono al primo salvataggio.
 
@@ -196,6 +204,7 @@ Dalla 0.21.0 la pressa automatica non si vende più in ferramenta, ma al Sottoba
 - Appuntamenti, clienti in visita e gatti non compaiono sulla mappa del telefono.
 - Al posto di controllo passano senza fermarsi gli abitanti e i clienti: si controllano solo i giocatori.
 - Le pasticche in vendita le possono ordinare anche i clienti di Hyland Point, come ogni prodotto. Vale anche per l'eroina. Non hanno un'opinione su queste due droghe: il gioco non la prevede.
+- In co-op gli altri ti vedono in mano il raccoglirifiuti del gioco, non l'aspirapolvere.
 - Negli appunti di gestione, se la stazione di chimica ha già una ricetta, il clic non riapre l'elenco. Succede anche con la ricetta della metanfetamina del gioco.
 - Con il controller il pulsante per cambiare mappa non si può premere.
 - Se la centrale è vuota, gli agenti della retata vengono presi dalle pattuglie a piedi che nessun giocatore vede, e alla fine riprendono il giro. Se non ci sono neanche quelle, alla porta arrivano meno di tre agenti o nessuno; sirene e sequestro ci sono comunque.

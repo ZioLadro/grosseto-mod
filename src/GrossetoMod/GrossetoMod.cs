@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.46.0";
+    public const string Version = "0.47.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -34,6 +34,8 @@ public sealed class GrossetoMelon : MelonMod
     private HashModule _hash = null!;
     private PillsModule _pills = null!;
     private HeroinModule _heroin = null!;
+    private BagsModule _bags = null!;
+    private VacuumModule _vacuum = null!;
     private PhoneBook _phone = null!;
     private ShopsModule _shops = null!;
     private ServicesModule _services = null!;
@@ -92,10 +94,17 @@ public sealed class GrossetoMelon : MelonMod
         _heroin = new HeroinModule(LoggerInstance, texts, _config);
         _modules.Register(_heroin);
         GameLifecycle.OnPreLoad += () => _heroin.RegisterItems("pre-load");
+        _bags = new BagsModule(LoggerInstance, texts, _config);
+        _modules.Register(_bags);
+        GameLifecycle.OnPreLoad += BagSlots.Forget;
+        GameLifecycle.OnPreLoad += () => _bags.RegisterItems("pre-load");
+        _vacuum = new VacuumModule(LoggerInstance, texts, _config);
+        _modules.Register(_vacuum);
+        GameLifecycle.OnPreLoad += () => _vacuum.RegisterItems("pre-load");
         // The last: its shelves show what the modules above bring.
         _shops = new ShopsModule(LoggerInstance, texts, _config, _session, _clients, () => _modules.Running);
         _modules.Register(_shops, needs: ModuleId.Map);
-        _services = new ServicesModule(LoggerInstance, texts);
+        _services = new ServicesModule(LoggerInstance, texts, () => _modules.Running);
         _modules.Register(_services, needs: ModuleId.Map);
         _surgeon = new SurgeonModule(LoggerInstance, texts, _config);
         _modules.Register(_surgeon, needs: ModuleId.Map);
@@ -160,6 +169,7 @@ public sealed class GrossetoMelon : MelonMod
         _gang.Dress();
         _undercover.Dress();
         _phone.Update();
+        ItemPhotos.Update();
 
         if (!_config.DebugMode) return;
         if (GameApi.KeyPressed(_config.NavMeshKey)) _probe.Toggle();

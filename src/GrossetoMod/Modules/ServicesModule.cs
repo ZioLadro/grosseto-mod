@@ -22,14 +22,16 @@ internal sealed class ServicesModule : IGameModule
     private readonly Localizer _texts;
     private readonly ClerkWardrobe _wardrobe;
     private readonly Dictionary<string, ShopCounter> _counters = new();
+    private readonly Func<ModuleId> _running;
     private TownShop? _clothes;
     private float _nextTick;
     private (string Shop, string Text, float At)? _line;
 
-    public ServicesModule(MelonLogger.Instance log, Localizer texts)
+    public ServicesModule(MelonLogger.Instance log, Localizer texts, Func<ModuleId> running)
     {
         _log = log;
         _texts = texts;
+        _running = running;
         _wardrobe = new ClerkWardrobe(log, TownShops.Services);
     }
 
@@ -39,7 +41,7 @@ internal sealed class ServicesModule : IGameModule
 
     public void OnStart()
     {
-        _clothes = TownShop.Open(TownShops.Clothes, _texts.Get("shop.clothes.name"), Boutique, null, TownShop.CopyOf(Boutique, price => price));
+        _clothes = TownShop.Open(TownShops.Clothes, _texts.Get("shop.clothes.name"), Boutique, null, TownShop.CopyOf(Boutique, price => price).Concat(_running().HasFlag(ModuleId.Bags) ? Core.Gear.Bags.All.Select(b => new ShopOffer(b.Id)) : Array.Empty<ShopOffer>()));
         Add(TownShops.Barber, "shop.barber.ask", () => Look(LooksScreen.OpenBarber()));
         Add(TownShops.Clothes, "shop.buy", () => _clothes?.Show());
         Add(TownShops.Tattoo, "shop.tattoo.ask", () => Look(LooksScreen.OpenTattoos()));
