@@ -1356,7 +1356,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] pressa automatica dell'hashish, anche lei toccata dalla parte in comune
 - [ ] co-op
 
-### 22.10 Versione 0.46.0, eroina (N2) e chimici: fatta il 31 dicembre 2026, da approvare
+### 22.10 Versione 0.46.0, eroina (N2) e chimici: fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
 - Del gioco: tipo di prodotto Eroina, stazione di chimica con la sua finestra e le sue mani, forno e martello, chimico con appunti e tempi, stazione di miscelazione, bustine, barattoli e mattoni, ordini, reato di droga pesante, multa e sequestro.
 - Nostro: base in tre qualità (`Core/Pills/BaseGrade.cs`, `Game/DrugBase.cs`), ricette aggiunte alla stazione (`Game/StationRecipes.cs`), copie ridipinte dei recipienti (`Game/StationPieces.cs`), prodotto e miscele (`Game/HeroinProducts.cs`), `Modules/HeroinModule.cs`, attenzione (`Core/Police/Attention.cs`), scritte degli appunti (`Game/ClipboardPaper.cs`).
