@@ -1330,7 +1330,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] salvataggi delle versioni più vecchie, oltre allo slot di prova
 - [ ] co-op
 
-### 22.9 Versione 0.45.0, MDMA (N1): fatta il 31 dicembre 2026, da approvare
+### 22.9 Versione 0.45.0, MDMA (N1): fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
 - Del gioco: tipo di prodotto MDMA, sezione nell'app Prodotti, effetti e loro prezzo, bustine, barattoli e mattoni, stazione di imballaggio, ordini, consegna, dipendenza, reato di droga pesante, sequestro.
 - Nostro: base (`Game/PillBase.cs`), pressa con minigioco (`Core/Pills/PillGame.cs`, `Game/PillTask.cs`, `UI/PillJob.cs`), 36 aspetti (`Core/Pills/PillLook.cs`, `Game/PillModels.cs`), prodotti (`Game/PillProducts.cs`), gusti di sei clienti (`Core/Clients/PillTaste.cs`, `Data/clients.json`), `Modules/PillsModule.cs`.
