@@ -1,19 +1,12 @@
-using System.Reflection;
 using GrossetoMod.Core.Hash;
 using GrossetoMod.Core.Localization;
 using GrossetoMod.UI;
 using HarmonyLib;
-using Il2CppScheduleOne.Storage;
-using Il2CppScheduleOne.Packaging;
 using Il2CppScheduleOne.Product;
-using Il2CppScheduleOne.UI;
-using Il2CppScheduleOne.UI.Phone.ProductManagerApp;
-using Il2CppTMPro;
 using MelonLoader;
 using S1API.Items;
 using S1API.Products;
 using UnityEngine;
-using UnityEngine.Localization.Components;
 using Object = UnityEngine.Object;
 using ProductDefinition = Il2CppScheduleOne.Product.ProductDefinition;
 using ProductManager = Il2CppScheduleOne.Product.ProductManager;
@@ -43,12 +36,12 @@ internal sealed class HashProducts
     private GameObject? _piece;
     private Material? _material;
     private Sprite? _icon;
-    private static string _title = "";
-    private readonly List<(string id, float at)> _undiscovered = new();
+    private readonly NewProducts _births;
 
-    public HashProducts(MelonLogger.Instance log, Localizer texts, double multiplier)
+    public HashProducts(MelonLogger.Instance log, Localizer texts, double multiplier, NewProducts births)
     {
         _log = log;
+        _births = births;
         _texts = texts;
         _multiplier = multiplier;
     }
@@ -62,9 +55,10 @@ internal sealed class HashProducts
             if (_dressed) return;
             _dressed = true;
             _icon = Portrait.Hash();
-            _title = _texts.Get("hash.kind");
+            var title = _texts.Get("hash.kind");
+            NewProducts.Title(HashId.Kind, title, Color);
             new ProductKindMetadataBuilder(_kind)
-                .WithDisplayName(_title)
+                .WithDisplayName(title)
                 .WithColor(Color)
                 .WithIcon(_icon)
                 .WithSortOrder(100)
@@ -132,13 +126,11 @@ internal sealed class HashProducts
                 .WithValidPackaging(Packagings.Select(p => ProductPopulator.GetPackaging(p) ?? throw new InvalidOperationException($"no packaging {p}")).ToArray())
                 .WithRepresentationsFrom(ItemManager.GetDefinition(Template) as S1API.Products.ProductDefinition ?? throw new InvalidOperationException($"no {Template}"))
                 .Build();
-            KeepInThisSave(id, hostPrice != null);
-            // The host's discovery reaches everybody, but the game ignores products it does not know yet.
+            _births.KeepInThisSave(id, hostPrice != null);
             if (hostPrice == null)
             {
                 Made?.Invoke(weed.ID, (int)product.MarketValue);
-                if (othersToo) _undiscovered.Add((id, Time.unscaledTime + 3f));
-                else product.Discover();
+                _births.Discover(product, othersToo);
             }
             _log.Msg($"New product: {product.Name} ({id}), ${product.MarketValue} from weed at ${weed.MarketValue}, effects: {string.Join(", ", effects)}");
             return product.ToS1();
@@ -148,53 +140,6 @@ internal sealed class HashProducts
             _log.Error($"No hash from {weedId}: {e}");
             return null;
         }
-    }
-
-    public void Forget() => _undiscovered.Clear();
-
-    public void Update()
-    {
-        for (var i = _undiscovered.Count - 1; i >= 0; i--)
-        {
-            if (Time.unscaledTime < _undiscovered[i].at) continue;
-            Il2CppScheduleOne.DevUtilities.NetworkSingleton<Il2CppScheduleOne.Product.ProductManager>.Instance.DiscoverProduct(_undiscovered[i].id);
-            _undiscovered.RemoveAt(i);
-        }
-    }
-
-    public static ProductItemInstance? Create(ProductDefinition hash, int quantity, int quality)
-    {
-        var item = hash.GetDefaultInstance(quantity)?.TryCast<ProductItemInstance>();
-        item?.SetQuality((Il2CppScheduleOne.ItemFramework.EQuality)quality);
-        return item;
-    }
-
-    /// <summary>
-    /// S1API treats a product made by a mod as part of every save: loading another one afterwards would write it
-    /// there too. It has the right mark for products of one save, but not for mods.
-    /// </summary>
-    private void KeepInThisSave(string id, bool guest)
-    {
-        var registry = typeof(CustomProductItemCreator).Assembly.GetType("S1API.Internal.Products.CustomProductDefinitionRegistry");
-        var scope = typeof(CustomProductItemCreator).Assembly.GetType("S1API.Internal.Products.CustomProductRegistrationScope");
-        var set = registry?.GetMethod("TrySetScope", BindingFlags.Static | BindingFlags.NonPublic);
-        try
-        {
-            if (set != null && scope != null && set.Invoke(null, new[] { id, Enum.Parse(scope, guest ? "NetworkSession" : "Save") }) is true) return;
-            _log.Warning($"{id} may also appear in other saves loaded before the game is restarted.");
-        }
-        catch (Exception e)
-        {
-            _log.Warning($"{id} may also appear in other saves loaded before the game is restarted: {e.Message}");
-        }
-    }
-
-    /// <summary>The icons of the packages are drawn during the loading, after the inventory has asked for them.</summary>
-    public static void RefreshIcons()
-    {
-        foreach (var slot in Object.FindObjectsOfType<ItemSlotUI>(true))
-            if (slot.assignedSlot?.ItemInstance?.TryCast<ProductItemInstance>() is { } product && product.AppliedPackaging != null && IsHash(product.ID))
-                slot.UpdateUI();
     }
 
     /// <summary>Also the mixes, that S1API names after our mod.</summary>
@@ -291,36 +236,5 @@ internal sealed class HashProducts
     private void Brown(GameObject copy)
     {
         foreach (var renderer in copy.GetComponentsInChildren<Renderer>(true)) renderer.sharedMaterial = Paste();
-    }
-
-    /// <summary>S1API fills the packages in the hand and in the icons, but its patch is not reached for those on a shelf.</summary>
-    [HarmonyPatch(typeof(FilledPackaging_StoredItem), nameof(FilledPackaging_StoredItem.InitializeStoredItem))]
-    private static class ShelfPatch
-    {
-        private static void Postfix(FilledPackaging_StoredItem __instance, StorableItemInstance _item)
-        {
-            if (__instance.Visuals != null && _item?.TryCast<ProductItemInstance>() is { } product && IsHash(product.ID))
-                __instance.Visuals.ApplyVisuals(product);
-        }
-    }
-
-    /// <summary>
-    /// The section of the products app is a copy of the weed's, and the game writes "Weed" over the title S1API gave it.
-    /// </summary>
-    [HarmonyPatch(typeof(ProductTypeContainer), nameof(ProductTypeContainer.Start))]
-    private static class TitlePatch
-    {
-        private static void Postfix(ProductTypeContainer __instance)
-        {
-            if (_title.Length == 0 || !__instance.gameObject.name.EndsWith(HashId.Kind, StringComparison.OrdinalIgnoreCase)) return;
-            foreach (var text in __instance.GetComponentsInChildren<TMP_Text>(true))
-            {
-                if (text.gameObject.name != "Title") continue;
-                // Or the next change of language would write "Weed" again.
-                if (text.GetComponent<LocalizeStringEvent>() is { } translation) translation.enabled = false;
-                text.text = _title;
-                text.color = Color;
-            }
-        }
     }
 }

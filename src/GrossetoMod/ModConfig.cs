@@ -32,6 +32,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<Key> _tourKey;
     private readonly MelonPreferences_Entry<Key> _measureKey;
     private readonly MelonPreferences_Entry<Key> _hashKey;
+    private readonly MelonPreferences_Entry<float> _pillBasePrice, _pillPressPrice, _pillPrice, _pillShare, _pillBonus;
     private readonly MelonPreferences_Entry<float> _hashPrice, _hashShare, _hashBonus, _sievePrice, _pressPrice, _autoPressPrice;
     private readonly MelonPreferences_Entry<int> _pressSeconds, _sieveSwings, _autoPressMinutes, _autoPressQueue;
     private readonly MelonPreferences_Entry<Key> _minimapKey;
@@ -136,6 +137,11 @@ internal sealed class ModConfig
         _hashShare = category.CreateEntry("ClientsHashShare", 0.7f, description: "How many orders of the clients of Grosseto are for hash, 0 to 1, when you sell both hash and something else");
         _hashBonus = category.CreateEntry("ClientsHashBonus", 0.15f, description: "How much more than its value the clients of Grosseto pay for hash: 0.15 is 15% more");
         _hashPrice = category.CreateEntry("HashPriceMultiplier", 2f, description: "Value of a piece of hash compared with its weed. Kinds already made keep their price");
+        _pillBasePrice = category.CreateEntry("PillBasePrice", 45f, description: "One dose of the base for pills, before the surcharge of the black market. Five make ten pills");
+        _pillPressPrice = category.CreateEntry("PillPressPrice", 1200f);
+        _pillPrice = category.CreateEntry("PillValue", 60f, description: "Value of a pill before its effects are counted. Kinds already made keep their price");
+        _pillShare = category.CreateEntry("ClientsPillShare", 0.5f, description: "How many orders of the clients who take pills are for pills, 0 to 1, when you also sell something else");
+        _pillBonus = category.CreateEntry("ClientsPillBonus", 0.1f, description: "How much more those clients pay for their favorite color, and again for their favorite stamp: 0.1 is 10% more");
         _sievePrice = category.CreateEntry("SievePrice", 150f);
         _pressPrice = category.CreateEntry("ManualPressPrice", 800f);
         _pressSeconds = category.CreateEntry("ManualPressSeconds", 12, description: "How long heat and pressure must be held in the green");
@@ -232,6 +238,10 @@ internal sealed class ModConfig
     public Key TourKey => _tourKey.Value;
     public Key HashKey => _hashKey.Value;
     public Core.Clients.HashTaste HashTaste => new(Math.Clamp(_hashShare.Value, 0f, 1f), Math.Clamp(_hashBonus.Value, 0f, 5f));
+    public Core.Clients.PillTaste PillTaste => new(Math.Clamp(_pillShare.Value, 0f, 1f), Math.Clamp(_pillBonus.Value, 0f, 2f));
+    public float PillBasePrice => Math.Max(1f, _pillBasePrice.Value);
+    public float PillPressPrice => Math.Max(1f, _pillPressPrice.Value);
+    public float PillValue => Math.Clamp(_pillPrice.Value, 1f, 500f);
     public double HashPriceMultiplier => Math.Clamp(_hashPrice.Value, 0.1f, 20f);
     public float SievePrice => Math.Max(1f, _sievePrice.Value);
     public float PressPrice => Math.Max(1f, _pressPrice.Value);

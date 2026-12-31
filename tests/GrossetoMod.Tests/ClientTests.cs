@@ -11,7 +11,7 @@ public static class ClientTests
     private static readonly Place Rv = new("rv", "RV");
     private static readonly Place Motel = new("motelroom", "Motel");
 
-    private static List<ClientProfile> Profiles() =>
+    internal static List<ClientProfile> Profiles() =>
         ClientProfile.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "clients.json")));
 
     private static ClientProfile Fedem => Profiles().First(p => p.Id == "fedem");

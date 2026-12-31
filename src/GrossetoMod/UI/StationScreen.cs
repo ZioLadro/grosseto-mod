@@ -1,67 +1,45 @@
-using GrossetoMod.Core.Hash;
 using GrossetoMod.Core.Localization;
 using GrossetoMod.Game;
-using Il2CppScheduleOne.ItemFramework;
 using MelonLoader;
 using UnityEngine;
 
 namespace GrossetoMod.UI;
 
-/// <summary>Using the sieve or the press: first the slots, then the task done by hand, then the slots again with the result.</summary>
+/// <summary>Using one of our stations: first the slots, then the task done by hand, then the slots again with the result.</summary>
 internal sealed class StationScreen
 {
-    private static readonly Vector3 SieveFrom = new(0f, 1.95f, 1f), SieveTo = new(0f, 0.95f, 0f), PressFrom = new(0f, 1.95f, 1.35f), PressTo = new(0f, 1.2f, 0f);
     private const float PatienceSeconds = 8f;
 
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
     private readonly PlayerControl _control;
     private readonly Workbench _bench = new();
-    private readonly WeedScraps _scraps;
-    private readonly HashProducts _products;
-    private readonly Action<string> _prepare;
-    private readonly int _pressSeconds, _sieveSwings;
     private readonly Debts _debts = new();
+    private StationJob? _job;
     private StationSlots? _slots;
     private StationTask? _task;
     private Transform? _model;
-    private string _kind = "", _instruction = "";
+    private string _instruction = "";
     private string? _awaited;
     private float _awaitedUntil;
     private bool _closeRequested, _beginRequested;
 
-    /// <param name="prepare">Makes sure that the hash of a weed exists, now or after the host's answer.</param>
-    public StationScreen(MelonLogger.Instance log, Localizer texts, WeedScraps scraps, HashProducts products, int pressSeconds, int sieveSwings, Action<string> prepare)
+    public StationScreen(MelonLogger.Instance log, Localizer texts)
     {
         _log = log;
         _texts = texts;
-        _scraps = scraps;
-        _products = products;
-        _pressSeconds = pressSeconds;
-        _sieveSwings = sieveSwings;
-        _prepare = prepare;
         _control = new PlayerControl(() => _closeRequested = true);
     }
 
     public bool IsOpen => _slots != null;
-    private bool IsSieve => _kind == StationItems.SieveId;
 
-    public void Open(string kind, Transform model)
+    public void Open(StationJob job, Transform model)
     {
         if (_slots != null || GameApi.PlayerIncapacitated || !_control.TryTake()) return;
-        (_kind, _model, _closeRequested, _beginRequested, _awaited) = (kind, model, false, false, null);
+        (_job, _model, _closeRequested, _beginRequested, _awaited) = (job, model, false, false, null);
         try
         {
-            void Begin() => _beginRequested = true;
-            _slots = IsSieve
-                ? new StationSlots(_texts.Get("sieve.name"), _texts.Get("sieve.scraps"), null, _texts.Get("station.output"), _texts.Get("sieve.begin"), Begin)
-                : new StationSlots(_texts.Get("press.name"), _texts.Get("press.weed"), _texts.Get("press.scraps"), _texts.Get("station.output"), _texts.Get("press.begin"), Begin);
-            if (IsSieve) GameApi.AcceptOnly(_slots.First, WeedScraps.Id);
-            else
-            {
-                GameApi.AcceptLooseWeed(_slots.First);
-                GameApi.AcceptOnly(_slots.Second, WeedScraps.SiftedId);
-            }
+            _slots = job.Open(() => _beginRequested = true);
             ShowSlots();
         }
         catch (Exception e)
@@ -111,11 +89,11 @@ internal sealed class StationScreen
             else GameApi.Notify(_texts.Get("station.pockets"));
             return;
         }
-        var (hint, ready) = Check();
+        var (hint, ready) = _job!.Check(_slots!);
         if (_awaited != null)
         {
-            if (!ready) _awaited = null;
-            else if (_products.Known(_awaited) != null)
+            if (!ready || _job.Needs(_slots!) != _awaited) _awaited = null;
+            else if (_job.Exists(_slots!))
             {
                 _awaited = null;
                 BeginTask();
@@ -132,56 +110,26 @@ internal sealed class StationScreen
         if (!_beginRequested) return;
         _beginRequested = false;
         if (!ready || _awaited != null) return;
-        if (IsSieve)
+        _awaited = _job.Needs(_slots);
+        if (_awaited == null)
         {
             BeginTask();
             return;
         }
-        _awaited = _slots.First.ItemInstance.ID;
         _awaitedUntil = Time.unscaledTime + PatienceSeconds;
-        _prepare(_awaited);
-    }
-
-    private (string hint, bool ready) Check()
-    {
-        var (first, second, output) = (_slots!.First, _slots.Second, _slots.Output);
-        if (IsSieve)
-        {
-            if (first.ItemInstance == null) return (_texts.Get("sieve.hint"), false);
-            return Room(output, Sifted(), SieveGame.MaxPerRun) ? (_texts.Get("station.ready"), true) : (_texts.Get("station.outputFull"), false);
-        }
-        if (first.ItemInstance == null || second.ItemInstance == null) return (_texts.Get("press.hint"), false);
-        if (first.Quantity < HashFormula.WeedPerCycle || second.Quantity < HashFormula.ScrapsPerCycle)
-            return (_texts.Get("press.need", HashFormula.WeedPerCycle, HashFormula.ScrapsPerCycle), false);
-        var quality = PressQuality();
-        var known = _products.Known(first.ItemInstance.ID);
-        var example = known == null ? null : HashProducts.Create(known, 1, quality);
-        return output.ItemInstance == null || example != null && Room(output, example, HashFormula.Pieces(quality, PressResult.Perfect))
-            ? (_texts.Get("station.ready"), true)
-            : (_texts.Get("station.outputFull"), false);
-    }
-
-    private static bool Room(ItemSlot output, ItemInstance? item, int quantity) =>
-        item != null && (output.ItemInstance == null || output.ItemInstance.CanStackWith(item, false) && output.Quantity + quantity <= item.StackLimit);
-
-    private ItemInstance? Sifted() => _scraps.Create(WeedScraps.SiftedId, 1, GameApi.QualityOf(_slots!.First.ItemInstance));
-
-    private int PressQuality()
-    {
-        static int[] Pieces(ItemSlot slot, int count) => Enumerable.Repeat(GameApi.QualityOf(slot.ItemInstance), count).ToArray();
-        return HashFormula.Quality(Pieces(_slots!.First, HashFormula.WeedPerCycle), Pieces(_slots.Second, HashFormula.ScrapsPerCycle));
+        _job.Prepare(_slots);
     }
 
     private void ShowSlots()
     {
-        _bench.MoveCamera(_model!, IsSieve ? SieveFrom : PressFrom, IsSieve ? SieveTo : PressTo);
+        _bench.MoveCamera(_model!, _job!.View.From, _job.View.To);
         _slots!.Show();
     }
 
     private void BeginTask()
     {
         _slots!.Hide();
-        _task = IsSieve ? new SieveTask(_model!, _texts, _sieveSwings) : new PressTask(_model!, _texts, _pressSeconds, PressQuality());
+        _task = _job!.Begin(_model!, _slots);
         var (from, to) = _task.View;
         _bench.MoveCamera(_model!, from, to);
         _bench.BeginTask(_instruction = _task.Instruction);
@@ -200,37 +148,9 @@ internal sealed class StationScreen
         _task!.Update();
         if (_task.Instruction != _instruction) Workbench.Instruct(_instruction = _task.Instruction);
         if (!_task.Finished) return;
-        Complete(_task);
+        _job!.Complete(_task, _slots!);
         EndTask();
         ShowSlots();
-    }
-
-    private void Complete(StationTask task)
-    {
-        var slots = _slots!;
-        if (task is PressTask press)
-        {
-            var quality = PressQuality();
-            var hash = _products.Known(slots.First.ItemInstance.ID);
-            var pieces = HashFormula.Pieces(quality, press.Result);
-            var item = hash == null ? null : HashProducts.Create(hash, pieces, quality);
-            if (item == null)
-            {
-                GameApi.Notify(_texts.Get("press.failed"));
-                return;
-            }
-            StationSlots.Take(slots.First, HashFormula.WeedPerCycle);
-            StationSlots.Take(slots.Second, HashFormula.ScrapsPerCycle);
-            slots.Put(item);
-            _log.Msg($"Pressed {pieces} x {hash!.Name}, quality {quality}, {press.Result}");
-            return;
-        }
-        var count = Math.Min(SieveGame.MaxPerRun, slots.First.Quantity);
-        var sifted = _scraps.Create(WeedScraps.SiftedId, count, GameApi.QualityOf(slots.First.ItemInstance));
-        if (sifted == null) return;
-        StationSlots.Take(slots.First, count);
-        slots.Put(sifted);
-        _log.Msg($"Sifted {count} scraps");
     }
 
     private void EndTask()

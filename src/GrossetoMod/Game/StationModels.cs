@@ -19,11 +19,14 @@ internal static class StationModels
     public const string SieveFrame = "GrossetoSieveFrame", SieveScraps = "GrossetoSieveScraps", SievePowder = "GrossetoSievePowder",
         PressPlate = "GrossetoPressPlate", PressLever = "GrossetoPressLever", PressDial = "GrossetoPressDial", PressPacket = "GrossetoPressPacket", PressCake = "GrossetoPressCake",
         HeatMark = "GrossetoHeatMark", PressureMark = "GrossetoPressureMark", HotPlate = "GrossetoHotPlate",
-        AutoHead = "GrossetoAutoHead", AutoCake = "GrossetoAutoCake", AutoLight = "GrossetoAutoLight", AutoScreen = "GrossetoAutoScreen";
+        AutoHead = "GrossetoAutoHead", AutoCake = "GrossetoAutoCake", AutoLight = "GrossetoAutoLight", AutoScreen = "GrossetoAutoScreen",
+        PillPlate = "GrossetoPillPlate", PillLever = "GrossetoPillLever", PillJar = "GrossetoPillJar", PillHeap = "GrossetoPillHeap", PillTray = "GrossetoPillTray", PillZone = "GrossetoPillZone", PillMark = "GrossetoPillMark";
 
     /// <summary>Where things are, in the model's own space.</summary>
     public static readonly Vector3 PacketStart = new(-0.27f, 1.04f, 0.16f), PacketEnd = new(0f, 1.06f, 0.05f);
     public const float GaugeBottom = -0.02f, GaugeHeight = 0.17f, FrameSwing = 0.13f, TableTop = 0.97f;
+    /// <summary>The bag of base on the table, and over the hopper of the pill press.</summary>
+    public static readonly Vector3 JarStart = new(-0.36f, 1.05f, 0.3f), JarEnd = new(-0.3f, 1.55f, 0.06f);
     /// <summary>How far down the head of the automatic press goes.</summary>
     public const float AutoTravel = 0.31f;
     /// <summary>How far down the press and its lever go; read from the game's brick press.</summary>
@@ -81,22 +84,7 @@ internal static class StationModels
     public static GameObject Press()
     {
         var root = Root("GrossetoPressModel");
-        var prefab = Prefab("brickpress");
-        const string Parts = "Brick press/brick press/";
-        Copy(prefab, Parts + "Main", root.transform, Vector3.zero);
-
-        var game = prefab.GetComponent<BrickPress>();
-        var plateFrom = prefab.InverseTransformPoint(game.PressTransform_Raised.position);
-        PlateTravel = plateFrom.y - prefab.InverseTransformPoint(game.PressTransform_Lowered.position).y;
-        var lever = game.Handle;
-        LeverTravel = prefab.InverseTransformPoint(lever.LoweredTransform.position) - prefab.InverseTransformPoint(lever.RaisedTransform.position);
-        LeverTurn = lever.LoweredTransform.rotation * Quaternion.Inverse(lever.RaisedTransform.rotation);
-
-        var plate = Pivot(root.transform, PressPlate, plateFrom);
-        Copy(prefab, Parts + "Press", plate, plateFrom, prefab.InverseTransformPoint(game.PressTransform.position) - plateFrom);
-        Copy(prefab, Parts + "Press/Spring", plate, plateFrom, prefab.InverseTransformPoint(game.PressTransform.position) - plateFrom);
-        var leverAt = prefab.InverseTransformPoint(lever.RaisedTransform.position);
-        Copy(prefab, Parts + "HandleContainer/Handle (1)", Pivot(root.transform, PressLever, leverAt), leverAt);
+        Frame(root.transform, PressPlate, PressLever);
 
         var steel = Plain(new Color(0.42f, 0.44f, 0.47f), 0.55f);
         Boxes(root.transform, HotPlate, steel, (new Vector3(0f, 1.015f, 0.05f), new Vector3(0.34f, 0.05f, 0.24f)));
@@ -109,6 +97,65 @@ internal static class StationModels
         packet.gameObject.SetActive(false);
         cake.gameObject.SetActive(false);
         return root;
+    }
+
+    /// <summary>The same frame with a hopper, a block with the dies, and a tray for the pills in front.</summary>
+    public static GameObject PillPress()
+    {
+        var root = Root("GrossetoPillPressModel");
+        Frame(root.transform, PillPlate, PillLever);
+        var steel = Plain(new Color(0.42f, 0.44f, 0.47f), 0.55f);
+        var dark = Plain(new Color(0.12f, 0.13f, 0.14f), 0.4f);
+        Boxes(root.transform, "Block", steel, (new Vector3(0f, 1.015f, 0.03f), new Vector3(0.36f, 0.05f, 0.2f)));
+        Boxes(root.transform, "Dies", dark, Enumerable.Range(0, 10).Select(i => (new Vector3(-0.13f + i % 5 * 0.065f, 1.0405f, -0.005f + i / 5 * 0.07f), new Vector3(0.03f, 0.002f, 0.03f))).ToArray());
+
+        // The hopper stands beside the plate and feeds the block through a pipe.
+        var hopper = Pivot(root.transform, "Hopper", new Vector3(JarEnd.x, 1.2f, JarEnd.z));
+        Loft(hopper, "Funnel", steel, new Ring(0f, 0f, 0.025f, 0.025f), new Ring(0.06f, 0f, 0.03f, 0.03f), new Ring(0.2f, 0f, 0.1f, 0.1f), new Ring(0.22f, 0f, 0.1f, 0.1f));
+        Loft(hopper, "Mouth", dark, new Ring(0.2195f, 0f, 0.088f, 0.088f), new Ring(0.221f, 0f, 0.088f, 0.088f));
+        Boxes(hopper, "Pipe", steel, (new Vector3(0f, -0.09f, 0f), new Vector3(0.04f, 0.2f, 0.04f)), (new Vector3(0.07f, -0.17f, 0f), new Vector3(0.16f, 0.035f, 0.035f)));
+        Loft(Pivot(hopper, PillHeap, new Vector3(0f, 0.2205f, 0f)), "Heap", Plain(new Color(0.95f, 0.9f, 0.92f), 0f), new Ring(0f, 0f, 0.086f, 0.086f), new Ring(0.014f, 0f, 0.05f, 0.05f), new Ring(0.02f, 0f, 0.015f, 0.015f));
+
+        var tray = Pivot(root.transform, PillTray, new Vector3(0f, 1f, 0.27f));
+        Boxes(tray, "Tray", steel, (new Vector3(0f, 0f, 0f), new Vector3(0.36f, 0.008f, 0.16f)), (new Vector3(0f, 0.012f, 0.08f), new Vector3(0.36f, 0.03f, 0.008f)), (new Vector3(0f, 0.012f, -0.08f), new Vector3(0.36f, 0.03f, 0.008f)),
+            (new Vector3(0.18f, 0.012f, 0f), new Vector3(0.008f, 0.03f, 0.168f)), (new Vector3(-0.18f, 0.012f, 0f), new Vector3(0.008f, 0.03f, 0.168f)));
+
+        var panel = Pivot(root.transform, "Panel", new Vector3(0.3f, 1.2f, 0.02f));
+        Boxes(panel, "Box", steel, (new Vector3(0f, 0.06f, 0f), new Vector3(0.14f, 0.28f, 0.08f)), (new Vector3(0f, -0.13f, 0f), new Vector3(0.05f, 0.12f, 0.05f)));
+        Boxes(panel, "Face", dark, (new Vector3(0f, 0.065f, 0.041f), new Vector3(0.12f, 0.25f, 0.006f)));
+        Boxes(panel, "Slot", Glow(new Color(0.03f, 0.03f, 0.035f)), (new Vector3(0f, GaugeBottom + GaugeHeight / 2f, 0.046f), new Vector3(0.06f, GaugeHeight + 0.01f, 0.004f)));
+        // One high: the task gives it its height.
+        Boxes(Pivot(panel, PillZone, new Vector3(0f, GaugeBottom, 0.047f)), "Green", Glow(new Color(0.16f, 0.6f, 0.25f)), (new Vector3(0f, 0.5f, 0f), new Vector3(0.056f, 1f, 0.004f)));
+        Boxes(Pivot(panel, PillMark, new Vector3(0f, GaugeBottom, 0.05f)), "Bar", Glow(new Color(0.45f, 0.75f, 1f)), (Vector3.zero, new Vector3(0.074f, 0.008f, 0.004f)));
+        root.GetComponentsInChildren<Transform>(true).First(t => t.name == PillZone).localScale = new Vector3(1f, GaugeHeight * 0.2f, 1f);
+
+        var bag = Pivot(root.transform, PillJar, JarStart);
+        Loft(bag, "Tub", Plain(new Color(0.93f, 0.94f, 0.95f), 0.4f), new Ring(-0.055f, 0f, 0.045f, 0.045f), new Ring(0.035f, 0f, 0.045f, 0.045f), new Ring(0.045f, 0f, 0.038f, 0.038f));
+        Loft(bag, "Label", Plain(new Color(0.85f, 0.3f, 0.45f), 0.3f), new Ring(-0.03f, 0f, 0.0465f, 0.0465f), new Ring(0.015f, 0f, 0.0465f, 0.0465f));
+        root.GetComponentsInChildren<Transform>(true).First(t => t.name == PillHeap).gameObject.SetActive(false);
+        bag.gameObject.SetActive(false);
+        return root;
+    }
+
+    /// <summary>The body, the plate and the lever of the game's brick press.</summary>
+    private static void Frame(Transform root, string plateName, string leverName)
+    {
+        var prefab = Prefab("brickpress");
+        const string Parts = "Brick press/brick press/";
+        Copy(prefab, Parts + "Main", root, Vector3.zero);
+
+        var game = prefab.GetComponent<BrickPress>();
+        var plateFrom = prefab.InverseTransformPoint(game.PressTransform_Raised.position);
+        PlateTravel = plateFrom.y - prefab.InverseTransformPoint(game.PressTransform_Lowered.position).y;
+        var lever = game.Handle;
+        LeverTravel = prefab.InverseTransformPoint(lever.LoweredTransform.position) - prefab.InverseTransformPoint(lever.RaisedTransform.position);
+        LeverTurn = lever.LoweredTransform.rotation * Quaternion.Inverse(lever.RaisedTransform.rotation);
+
+        var plate = Pivot(root, plateName, plateFrom);
+        Copy(prefab, Parts + "Press", plate, plateFrom, prefab.InverseTransformPoint(game.PressTransform.position) - plateFrom);
+        Copy(prefab, Parts + "Press/Spring", plate, plateFrom, prefab.InverseTransformPoint(game.PressTransform.position) - plateFrom);
+        var leverAt = prefab.InverseTransformPoint(lever.RaisedTransform.position);
+        Copy(prefab, Parts + "HandleContainer/Handle (1)", Pivot(root, leverName, leverAt), leverAt);
     }
 
     /// <summary>The advanced mixing station with a press in place of its bowl.</summary>

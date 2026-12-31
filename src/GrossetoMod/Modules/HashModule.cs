@@ -23,6 +23,7 @@ internal sealed class HashModule : IGameModule
     private readonly WeedScraps _scraps;
     private readonly HashProducts _products;
     private readonly StationItems _stations;
+    private readonly NewProducts _births;
     private readonly StationScreen _screen;
     private readonly AutoPressing _autoPressing;
     private readonly Session _session;
@@ -36,13 +37,19 @@ internal sealed class HashModule : IGameModule
     {
         _log = log;
         _scraps = new WeedScraps(log, texts);
-        _products = new HashProducts(log, texts, config.HashPriceMultiplier);
-        _screen = new StationScreen(log, texts, _scraps, _products, config.PressSeconds, config.SieveSwings, Prepare);
-        _stations = new StationItems(log, texts, config.SievePrice, config.PressPrice, config.AutoPressPrice, (kind, model) =>
+        _births = new NewProducts(log);
+        _products = new HashProducts(log, texts, config.HashPriceMultiplier, _births);
+        _screen = new StationScreen(log, texts);
+        var sieve = new SieveJob(log, texts, _scraps, config.SieveSwings);
+        var press = new PressJob(log, texts, _products, config.PressSeconds, Prepare);
+        _stations = new StationItems(log, texts, (kind, model) =>
         {
-            if (_running) _screen.Open(kind, model);
+            if (_running) _screen.Open(kind == StationItems.SieveId ? sieve : press, model);
             else GameApi.Notify(texts.Get("station.unavailable"));
-        });
+        },
+            new StationKind(StationItems.SieveId, "sieve", config.SievePrice, StationModels.Sieve, (StationModels.SieveFrame, new Vector3(0f, 0.57f, 0f), new Vector3(0.99f, 1.14f, 0.99f))),
+            new StationKind(StationItems.PressId, "press", config.PressPrice, StationModels.Press, (StationModels.PressPlate, new Vector3(0f, 1.15f, -0.02f), new Vector3(0.95f, 2.3f, 0.9f))),
+            new StationKind(StationItems.AutoPressId, "autopress", config.AutoPressPrice, StationModels.AutoPress, null, 4, StationItems.AutoPressRank, true));
         _session = session;
         _config = config;
         _autoPressing = new AutoPressing(log, texts, config, session, _products, Prepare);
@@ -86,11 +93,11 @@ internal sealed class HashModule : IGameModule
         _stations.Update();
         _screen.Update();
         _autoPressing.Update();
-        _products.Update();
+        _births.Update();
         if (_refreshes == 0 || Time.unscaledTime < _nextRefresh) return;
         _refreshes--;
         _nextRefresh = Time.unscaledTime + RefreshSeconds;
-        HashProducts.RefreshIcons();
+        NewProducts.RefreshIcons();
     }
 
     public void OnStop()
@@ -99,7 +106,7 @@ internal sealed class HashModule : IGameModule
         _autoPressing.Stop();
         _screen.Close();
         _screen.Forget();
-        _products.Forget();
+        _births.Forget();
         _scraps.Stop();
         _log.Msg("Module Hash: stopped");
     }
@@ -138,7 +145,7 @@ internal sealed class HashModule : IGameModule
         var quality = _debugQuality;
         _debugQuality = (_debugQuality + 1) % 5;
         var hash = _products.For(GameApi.WeedInHand() ?? DefaultWeed, othersToo: _session.HasReadyPeers);
-        var item = hash == null ? null : HashProducts.Create(hash, DebugPieces, quality);
+        var item = hash == null ? null : NewProducts.Create(hash, DebugPieces, quality);
         var given = item != null && GameApi.TryGiveItem(item);
         _log.Msg($"Debug hash: {(given ? $"{DebugPieces} x {hash!.Name}" : "no hash")}, {(_scraps.Give(DebugScraps, quality) ? $"{DebugScraps} scraps" : "no scraps")}, quality {quality}");
     }

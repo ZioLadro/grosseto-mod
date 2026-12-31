@@ -57,8 +57,12 @@ internal abstract class StationTask
         return plane.Raycast(ray, out var distance) && distance < 5f ? Model.InverseTransformPoint(ray.GetPoint(distance)) : null;
     }
 
+    /// <summary>What the task has added to the model goes away with it.</summary>
+    protected virtual void Clear() { }
+
     public void End()
     {
+        Clear();
         if (Model != null)
         {
             Grips.Clear();

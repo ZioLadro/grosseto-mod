@@ -94,6 +94,9 @@ internal sealed class StationSlots
         }
     }
 
+    /// <summary>For what a station adds to the window: hidden and shown with it.</summary>
+    public Transform Panel => _container.transform;
+
     public bool Visible => _container.activeSelf;
 
     public void Show()

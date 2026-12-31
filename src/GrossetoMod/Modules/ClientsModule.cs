@@ -160,6 +160,9 @@ internal sealed class ClientsModule : IGameModule
         HomeDeals.Arrange = Arrange;
         ClientNpc.MayAsk = MayAsk;
         ClientNpc.Taste = _config.HashTaste;
+        ClientNpc.PillTaste = _config.PillTaste;
+        foreach (var profile in _profiles)
+            if (profile.Pill != null) ClientNpc.Find(profile.Id)?.LearnToLike(Il2CppScheduleOne.Product.EDrugType.MDMA, profile.Affinity("MDMA"));
         _log.Msg("Module Clients: started");
     }
 
@@ -222,6 +225,7 @@ internal sealed class ClientsModule : IGameModule
         HomeDeals.Texts = null;
         ClientNpc.MayAsk = null;
         ClientNpc.Taste = HashTaste.None;
+        ClientNpc.PillTaste = PillTaste.None;
         Told = null;
         _mail.Clear();
         _watchers.Clear();

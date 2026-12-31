@@ -128,13 +128,13 @@ internal static class Townsfolk
     }
 
     /// <summary>One more thing to say to them, hidden for now. On every PC.</summary>
-    public static DialogueController.DialogueChoice? AddChoice(NPC who, string text, Action onChosen)
+    public static DialogueController.DialogueChoice? AddChoice(NPC who, string text, Action onChosen, int priority = 10)
     {
         var controller = who.gameObject.GetComponentInChildren<DialogueController>(true);
         if (controller == null) return null;
         var choice = new DialogueController.DialogueChoice { Enabled = false, _choiceText = Plain(text), onChoosen = new UnityEvent() };
         choice.onChoosen.AddListener((UnityAction)onChosen);
-        controller.AddDialogueChoice(choice, 10);
+        controller.AddDialogueChoice(choice, priority);
         return choice;
     }
 

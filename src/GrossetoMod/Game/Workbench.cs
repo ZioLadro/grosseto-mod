@@ -1,10 +1,10 @@
+using Il2CppScheduleOne;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.PlayerScripts;
 using Il2CppScheduleOne.PlayerTasks;
 using Il2CppScheduleOne.UI;
 using Il2CppScheduleOne.UI.Input;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using Object = UnityEngine.Object;
 
 namespace GrossetoMod.Game;
@@ -81,15 +81,18 @@ internal sealed class Workbench
 
     public static void PlayDone() => Singleton<TaskManager>.Instance.PlayTaskCompleteSound();
 
-    public static Ray MouseRay => PlayerSingleton<PlayerCamera>.Instance.Camera.ScreenPointToRay(Mouse.current.position.ReadValue());
-    public static bool MousePressed => Mouse.current.leftButton.wasPressedThisFrame;
-    public static bool MouseHeld => Mouse.current.leftButton.isPressed;
+    public static Ray MouseRay => PlayerSingleton<PlayerCamera>.Instance.Camera.ScreenPointToRay(GameInput.GetPointerPosition());
+    /// <summary>As the game reads it: with a gamepad connected there is a second, virtual mouse.</summary>
+    public static bool MouseHeld => GameInput.GetButton(GameInput.ButtonCode.PrimaryClick);
 }
 
 /// <summary>Parts that the mouse can take hold of, one at a time.</summary>
 internal sealed class Grips
 {
     private readonly List<(string name, BoxCollider box)> _grips = new();
+
+    /// <summary>A button already down when the task begins takes nothing.</summary>
+    private bool _wasDown = true;
 
     public string? Held { get; private set; }
 
@@ -105,9 +108,12 @@ internal sealed class Grips
     /// <returns>True in the frame in which something is taken.</returns>
     public bool Update()
     {
+        var isDown = Workbench.MouseHeld;
+        var pressed = isDown && !_wasDown;
+        _wasDown = isDown;
         if (Held != null)
         {
-            if (!Workbench.MouseHeld) Held = null;
+            if (!isDown) Held = null;
             else return false;
         }
         var ray = Workbench.MouseRay;
@@ -119,7 +125,7 @@ internal sealed class Grips
                 nearest = hit.distance;
                 over = name;
             }
-        if (over != null && Workbench.MousePressed) Held = over;
+        if (over != null && pressed) Held = over;
         Workbench.Cursor(Held != null ? CursorManager.ECursorType.Grab : over != null ? CursorManager.ECursorType.OpenHand : CursorManager.ECursorType.Default);
         return Held != null;
     }

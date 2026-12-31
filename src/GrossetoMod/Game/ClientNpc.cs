@@ -1,4 +1,5 @@
 using GrossetoMod.Core.Clients;
+using GrossetoMod.Core.Pills;
 using GrossetoMod.UI;
 using Il2CppScheduleOne.Avatar;
 using Il2CppScheduleOne.Core.Avatar;
@@ -37,6 +38,17 @@ public abstract class ClientNpc : NPC
 
     /// <summary>What the clients of the town think of hash, while the module runs.</summary>
     internal static HashTaste Taste { get; set; } = HashTaste.None;
+
+    /// <summary>The same for pills, for those who take them.</summary>
+    internal static PillTaste PillTaste { get; set; } = PillTaste.None;
+
+    /// <summary>The game saves the tastes of every customer: a new one of theirs would not be seen in the saves that already have them.</summary>
+    internal void LearnToLike(Il2CppScheduleOne.Product.EDrugType drug, float least)
+    {
+        if (AsCustomer?.currentAffinityData?.ProductAffinities is not { } tastes) return;
+        for (var i = 0; i < tastes.Count; i++)
+            if (tastes[i].DrugType == drug && tastes[i].Affinity < 0f) tastes[i].Affinity = least;
+    }
 
     internal static ClientNpc? Find(string clientId) => All.OfType<ClientNpc>()
         .FirstOrDefault(npc => npc.Look.ClientId == clientId && npc.gameObject != null);
@@ -267,16 +279,36 @@ internal static class ClientRequestsPatch
 
     /// <summary>Hash or not is decided first, then the game chooses with its own rules among what is left. GetWeightedRandomProduct itself cannot be patched: its out parameters break the call for every customer.</summary>
     [HarmonyPatch(nameof(Customer.GetOrderableProductsWithQuantities)), HarmonyPostfix]
-    private static void Orderable(Il2CppSystem.Collections.Generic.List<Il2CppSystem.Tuple<Il2CppScheduleOne.Product.ProductDefinition, int>> __result)
+    private static void Orderable(Customer __instance, Il2CppSystem.Collections.Generic.List<Il2CppSystem.Tuple<Il2CppScheduleOne.Product.ProductDefinition, int>> __result)
     {
-        if (_roll is not { } roll || __result == null) return;
+        if (_roll is not { } roll || __result == null || IdOf(__instance) is not { } id) return;
+        var likes = ClientBook.Of(id).Pill;
+        var pills = 0;
+        for (var i = 0; i < __result.Count; i++)
+            if (PillId.IsPill(__result[i].Item1.ID)) pills++;
+        // Whoever does not take them buys something else, if there is anything else.
+        var pill = likes == null ? pills > 0 && pills < __result.Count ? false : (bool?)null : ClientNpc.PillTaste.Choose(pills > 0, pills < __result.Count, ref roll);
+        if (pill != null) Keep(__result, p => PillId.IsPill(p) == pill);
+        if (pill == true || pills > 0 && __result.Count == pills)
+        {
+            // Of those on sale, the ones most like the favourite.
+            var best = 0;
+            for (var i = 0; i < __result.Count; i++) best = Math.Max(best, PillTaste.Match(likes, PillId.LookOf(__result[i].Item1.ID)));
+            if (best > 0) Keep(__result, p => PillTaste.Match(likes, PillId.LookOf(p)) == best);
+            return;
+        }
         bool hash = false, others = false;
         for (var i = 0; i < __result.Count; i++)
             if (HashProducts.IsHash(__result[i].Item1.ID)) hash = true;
             else others = true;
         if (ClientNpc.Taste.Choose(hash, others, roll) is not { } wanted) return;
-        for (var i = __result.Count - 1; i >= 0; i--)
-            if (HashProducts.IsHash(__result[i].Item1.ID) != wanted) __result.RemoveAt(i);
+        Keep(__result, p => HashProducts.IsHash(p) == wanted);
+    }
+
+    private static void Keep(Il2CppSystem.Collections.Generic.List<Il2CppSystem.Tuple<Il2CppScheduleOne.Product.ProductDefinition, int>> products, Func<string, bool> wanted)
+    {
+        for (var i = products.Count - 1; i >= 0; i--)
+            if (!wanted(products[i].Item1.ID)) products.RemoveAt(i);
     }
 
     /// <summary>The one place where the bonus is added: what is agreed here is what the client pays, to the player or to a dealer.</summary>
@@ -284,7 +316,9 @@ internal static class ClientRequestsPatch
     private static void Priced(Customer __instance, Dealer dealer, ref Il2CppScheduleOne.Quests.ContractInfo __result)
     {
         if (__result?.Products == null || __result.Products.entries.Count == 0 || IdOf(__instance) is not { } id) return;
-        __result.Payment = ClientNpc.Taste.Payment(__result.Payment, HashProducts.IsHash(__result.Products.entries[0].ProductID));
+        var product = __result.Products.entries[0].ProductID;
+        __result.Payment = ClientNpc.Taste.Payment(__result.Payment, HashProducts.IsHash(product));
+        __result.Payment = ClientNpc.PillTaste.Payment(__result.Payment, PillTaste.Match(ClientBook.Of(id).Pill, PillId.LookOf(product)));
         if (dealer == null && HomeDeals.Arrange?.Invoke(id, __result) == false) __result = null!;
     }
 

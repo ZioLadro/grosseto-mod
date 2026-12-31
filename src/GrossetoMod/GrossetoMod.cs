@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.44.0";
+    public const string Version = "0.45.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -32,6 +32,7 @@ public sealed class GrossetoMelon : MelonMod
     private PetsModule _pets = null!;
     private MapModule _map = null!;
     private HashModule _hash = null!;
+    private PillsModule _pills = null!;
     private PhoneBook _phone = null!;
     private ShopsModule _shops = null!;
     private ServicesModule _services = null!;
@@ -84,6 +85,9 @@ public sealed class GrossetoMelon : MelonMod
         _hash = new HashModule(LoggerInstance, texts, _config, _session);
         _modules.Register(_hash);
         GameLifecycle.OnPreLoad += () => _hash.RegisterItems("pre-load");
+        _pills = new PillsModule(LoggerInstance, texts, _config, _session, () => _modules.Running);
+        _modules.Register(_pills);
+        GameLifecycle.OnPreLoad += () => _pills.RegisterItems("pre-load");
         // The last: its shelves show what the modules above bring.
         _shops = new ShopsModule(LoggerInstance, texts, _config, _session, _clients, () => _modules.Running);
         _modules.Register(_shops, needs: ModuleId.Map);
@@ -198,6 +202,7 @@ public sealed class GrossetoMelon : MelonMod
         _videoPoker.ForgetPlacedItems();
         _pets.ForgetPlacedItems();
         _hash.ForgetPlacedItems();
+        _pills.ForgetPlacedItems();
         _map.ForgetWorld();
         _phone.Forget();
         _dealer.Forget();

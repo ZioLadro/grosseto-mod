@@ -74,6 +74,7 @@ internal sealed class ShopsModule : IGameModule
         bool Sellable(string id) => TownShop.Item(id) != null && id switch
         {
             StationItems.AutoPressId or StationItems.PressId or StationItems.SieveId or WeedScraps.Id => on.HasFlag(ModuleId.Hash),
+            StationItems.PillPressId or PillBase.Id => on.HasFlag(ModuleId.Pills),
             LaptopItem.Id => on.HasFlag(ModuleId.VideoPoker),
             PetItems.FoodId or PetItems.BowlId => on.HasFlag(ModuleId.Pets),
             _ => true,
@@ -84,7 +85,7 @@ internal sealed class ShopsModule : IGameModule
             .Concat(new[] { PetItems.FoodId, PetItems.BowlId }).Distinct().Where(Sellable);
         var furniture = TownShop.SoldBy("handy_hanks", i => i.Category is EItemCategory.Furniture or EItemCategory.Storage or EItemCategory.Decoration or EItemCategory.Lighting)
             .Where(id => !id.StartsWith("grossetomod:"))
-            .Concat(new[] { LaptopItem.Id, StationItems.SieveId, StationItems.PressId }).Distinct().Where(Sellable);
+            .Concat(new[] { LaptopItem.Id, StationItems.SieveId, StationItems.PressId, StationItems.PillPressId }).Distinct().Where(Sellable);
         OpenShop(TownShops.Grocery, "gas_mart_west", false, food.Select(id => new ShopOffer(id)));
         OpenShop(TownShops.Furniture, "handy_hanks", false, furniture.Select(id => new ShopOffer(id)).Concat(new[] { new ShopOffer(GraffitiModule.CanId, null, CansPerDay, Daily: true), new ShopOffer(GraffitiModule.CleanerId) }.Where(o => (_config.EnabledModules & ModuleId.Graffiti) != 0)));
         if (!Guest) _desk = new MarketDesk(MarketSave.State, _config.Market, new System.Random(), Sellable);

@@ -1210,7 +1210,7 @@ Fonte: bacheca Trello "Schedule I Roadmap", letta il 31 dicembre 2026. Fuori dal
 | **0.42.0** L2 | **Chirurgo.** Studio in centro, 9:00-17:00, circa $1.000 a intervento | Banco e interni come gli altri negozi; schermata del barbiere | Quali lineamenti il gioco salva davvero |
 | **0.43.0** M1 | **Attenzione.** Da 0 a 100 per proprietà: sale con visite, clienti notturni, spari e agenti che vedono; scende ogni giorno. Sotto 40 niente, da 40 appostamenti, da 70 retata possibile. Si vede sul portatile | Pagina nuova con lo stile del portatile | Simulazione: non più di una retata a settimana in tutto, comprese le trappole |
 | **0.44.0** M2 | **Clienti a casa** come appuntamenti del gioco. **Polizia.** Posto di controllo a una porta, che cambia ogni giorno; rinforzi via radio; un agente in borghese che compra per incastrarti, riconoscibile da un indizio | Coni e barriere del gioco; abiti del gioco | Perquisizione al posto di controllo senza bloccare i nostri clienti |
-| **0.45.0** N1 | **MDMA.** Base dal Fattore o dal Sottobanco, pressa per pasticche con minigioco, colore e stampo a scelta, clienti con gusto proprio | Pressa sulla linea di quelle dell'hashish; pasticca del gioco, se adatta [N] | Prodotto creato, imballato, venduto e ricaricato |
+| **0.45.0** N1 | **MDMA.** Base dal Sottobanco, pressa per pasticche con minigioco, colore e stampo a scelta, clienti con gusto proprio | Pressa sulla linea di quelle dell'hashish; pasticca del gioco, se adatta [N] | Prodotto creato, imballato, venduto e ricaricato |
 | **0.46.0** N2 | **Eroina.** Prezzo alto, dipendenza alta, multa massima, più attenzione sulla proprietà; pochi clienti la vogliono | Stazione e bustine sulla base delle precedenti | Miscela e sequestro |
 | **0.47.0** O1 | **Borse e aspirapolvere.** Marsupio 2 caselle, zaino 4, borsone 6; una sola alla volta. Gli agenti ci guardano dentro | Modelli nostri a tinte piatte, visibili addosso | Contenuto salvato, e perquisizione che lo trova |
 | **0.48.0** O2 | **Mitraglietta.** 25 colpi, poca precisione, molto rumore | Modello nostro; mani e animazioni della pistola del gioco | Raffica con il codice dell'arma del gioco; se non regge, si scarta |
@@ -1328,4 +1328,30 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] sconosciuto onesto; agente in borghese, con chiamata riuscita e interrotta
 - [x] moduli Clienti e Polizia spenti; la stessa partita, con un appuntamento a casa aperto, caricata senza la mod
 - [ ] salvataggi delle versioni più vecchie, oltre allo slot di prova
+- [ ] co-op
+
+### 22.9 Versione 0.45.0, MDMA (N1): fatta il 31 dicembre 2026, da approvare
+
+- Del gioco: tipo di prodotto MDMA, sezione nell'app Prodotti, effetti e loro prezzo, bustine, barattoli e mattoni, stazione di imballaggio, ordini, consegna, dipendenza, reato di droga pesante, sequestro.
+- Nostro: base (`Game/PillBase.cs`), pressa con minigioco (`Core/Pills/PillGame.cs`, `Game/PillTask.cs`, `UI/PillJob.cs`), 36 aspetti (`Core/Pills/PillLook.cs`, `Game/PillModels.cs`), prodotti (`Game/PillProducts.cs`), gusti di sei clienti (`Core/Clients/PillTaste.cs`, `Data/clients.json`), `Modules/PillsModule.cs`.
+- Finestra e lavoro delle macchine sono ora in comune con l'hashish (`UI/StationJob.cs`). Il mouse si legge dagli ingressi del gioco.
+- La base si vende solo al Sottobanco, non dal Fattore. Passaggi e ingredienti di fantasia.
+- Un colore, uno stampo e un ingrediente fanno un prodotto: `grossetomod:mdma/<colore>-<stampo>[-ingrediente]`. Niente miscelazione: il gioco non ha una mappa per l'MDMA.
+
+Difetti trovati e corretti:
+- Il caricamento durava fino a 90 secondi: S1API disegnava l'icona di ogni pasticca possibile. Ora si registrano solo quelle esistenti.
+- Dopo un ricaricamento tutte le pasticche sembravano stelle rosa: i prodotti salvati nascono per un'altra strada di S1API.
+- I clienti di Hyland Point non hanno un'opinione sull'MDMA: cambiarla dava un errore del gioco che chiudeva la connessione, anche in giocatore singolo. **Vale anche per l'eroina (N2).**
+- La nostra domanda a un cliente prendeva il tasto 1 a quelle del gioco: ora sta in fondo.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] acquisto della base al Sottobanco e della pressa dal Rigattiere; base e pasticche sequestrate dalla polizia
+- [x] minigioco perfetto e sbagliato, con e senza ingrediente; uscita a metà senza perdere la base
+- [x] prodotto creato, in mano, usato, imballato in bustina, barattolo e mattone; rifiutato dalla stazione di miscelazione
+- [x] su 200 ordini a testa: B8 e Gyallus circa metà pasticche, Fedem nessuna; B8 paga di più la sua «Fulmine blu»
+- [x] consegna vera a B8 e a un cliente di Hyland Point; domanda sulla pasticca preferita
+- [x] aspetto, vendita e macchine ritrovati dopo salvataggio e ricaricamento, anche due volte nella stessa sessione
+- [x] setaccio e pressa manuale dell'hashish, dopo la parte in comune
+- [x] modulo spento; la stessa partita caricata senza la mod: le pasticche in tasca restano, con un'icona sbagliata
+- [x] pressa automatica dell'hashish, anche lei toccata dalla parte in comune
 - [ ] co-op

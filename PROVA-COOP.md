@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **\*** del tastie
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.44.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.45.0».
 2. L'host preme * del tastierino, poi F7: Fedem chiede di venire a casa vostra. Il messaggio arriva sui telefoni di entrambi, con le tre risposte del gioco.
 3. **Chi non è host** accetta e sceglie la fascia oraria: l'appuntamento «A casa: ...» compare nel diario di entrambi, una volta sola.
 4. All'ora scelta Fedem cammina fino alla porta: entrambi lo vedete nello stesso punto, vestito allo stesso modo.
@@ -93,6 +93,10 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 63. **Chi non è host** si fa inseguire a piedi per più di 10 secondi: entrambi vedete l'agente fermarsi con la radio e poi arrivare altri due.
 
 64. Tutti e due dallo stesso sconosciuto: ha gli stessi vestiti e la stessa cintura, e chiede la stessa merce. **Chi non è host** gli vende: la merce e i soldi sono suoi, e per l'host lo sconosciuto ha già comprato.
+
+65. **Chi non è host** usa la pressa per pasticche, con un colore e uno stampo mai fatti: il prodotto compare nell'app Prodotti di entrambi, con lo stesso aspetto. Mentre lavora, l'altro non può usare quella pressa. Ne passa una all'altro, che la imballa. Poi chi non è host vende a B8 delle «Fulmine blu», e nessuno dei due si disconnette.
+
+66. L'host salva con pasticche in tasca a tutti e due, uscite e ricaricate: colore e stampo sono quelli di prima su entrambi i PC.
 
 ## Dopo
 

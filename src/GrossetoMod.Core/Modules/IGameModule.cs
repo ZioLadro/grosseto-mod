@@ -24,6 +24,7 @@ public enum ModuleId : uint
     // From here on in the second half of Net.Hello.
     Attention = 65536,
     Undercover = 131072,
+    Pills = 262144,
 }
 
 public interface IGameModule

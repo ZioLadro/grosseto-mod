@@ -183,11 +183,11 @@ internal sealed class AutoPressScreen
             _prepare(state.Weed);
             return;
         }
-        var item = HashProducts.Create(hash, 1, state.Quality);
+        var item = NewProducts.Create(hash, 1, state.Quality);
         if (item == null) return;
         var more = Math.Min(left, item.StackLimit) - _shown;
         if (more <= 0) return;
-        _slots!.Put(HashProducts.Create(hash, more, state.Quality)!);
+        _slots!.Put(NewProducts.Create(hash, more, state.Quality)!);
         _shown += more;
     }
 

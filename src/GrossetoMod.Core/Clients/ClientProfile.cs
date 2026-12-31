@@ -23,6 +23,8 @@ public sealed class ClientProfile
     public int MinQuality { get; set; }
     /// <summary>Preferred first. Anything else is only asked for when none of these is on sale.</summary>
     public string[] Drugs { get; set; } = Array.Empty<string>();
+    /// <summary>The favourite pill of those who have MDMA among their drugs. Nobody else has one.</summary>
+    public Pills.PillLook? Pill { get; set; }
     /// <summary>What a friend adds to the orders in town.</summary>
     public int VisitsPerWeek { get; set; } = 2;
 
@@ -66,6 +68,7 @@ public sealed class ClientProfile
                 || p.OrdersPerWeekMin <= 0 || p.OrdersPerWeekMax < p.OrdersPerWeekMin || p.OrdersPerWeekMax > 7
                 || p.Home.Length == 0 || p.Stops.Length == 0 || p.Stops[0].From != p.LeavesHome
                 || p.Number.Length != 3 || !p.Number.All(c => c is >= '0' and <= '9') || profiles.Count(q => q.Number == p.Number) != 1
+                || p.Drugs.Contains("MDMA") != (p.Pill is { Exists: true })
                 || p.IntroducedBy.Length > 0 && profiles.All(q => q.Id != p.IntroducedBy))
                 throw new FormatException($"clients.json: invalid values for '{p.Id}'");
         return profiles;

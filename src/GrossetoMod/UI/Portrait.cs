@@ -108,6 +108,28 @@ internal static class Portrait
         return x < 0f ? new Color(0.42f, 0.26f, 0.12f) : new Color(0.3f, 0.18f, 0.08f);
     });
 
+    public static Sprite Pill(Core.Pills.PillLook look) => Draw((x, y) =>
+    {
+        // From above, a little from the front: the edge shows below.
+        const float Top = 0.8f, Edge = 0.16f;
+        var (r, g, b) = Core.Pills.PillLook.Paint(look.Color);
+        float px = x / Top, py = (y - Edge / 2f) / Top;
+        var light = px * px + py * py <= 1f ? Core.Pills.PillLook.Light(look.Stamp, px, py)
+            : Math.Abs(px) <= 1f && y < 0f && (px * px + (y + Edge / 2f) / Top * ((y + Edge / 2f) / Top) <= 1f || y > -Edge / 2f) ? 0.7f : 0f;
+        return light == 0f ? new Color(0f, 0f, 0f, 0f) : new Color(Math.Min(1f, r * light), Math.Min(1f, g * light), Math.Min(1f, b * light));
+    });
+
+    /// <summary>A clear bag of pale powder, closed at the top.</summary>
+    public static Sprite PillBase() => Draw((x, y) =>
+    {
+        if (Math.Abs(x) > 0.6f || y < -0.8f || y > 0.8f) return new Color(0f, 0f, 0f, 0f);
+        if (y > 0.62f) return new Color(0.85f, 0.3f, 0.45f);
+        if (y > 0.2f + 0.08f * Mathf.Sin(x * 5f)) return new Color(0.82f, 0.87f, 0.92f, 0.55f);
+        var grain = Mathf.Sin(x * 67f + y * 41f) * Mathf.Sin(y * 79f - x * 31f);
+        var light = 0.9f + 0.08f * (y + 0.8f) - (grain > 0.6f ? 0.1f : 0f);
+        return new Color(0.98f * light, 0.92f * light, 0.94f * light);
+    });
+
     /// <param name="paint">The color at a point; both coordinates go from -1 to 1.</param>
     private static Sprite Draw(Func<float, float, Color> paint)
     {
