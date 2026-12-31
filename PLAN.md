@@ -1500,7 +1500,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Tempo, crescita e m
 - [ ] la qualità Premium seguita fino al pezzo finito
 - [ ] co-op
 
-### 23.3 Versione 0.51.0 (S3): tutorial: fatta il 31 dicembre 2026, da approvare
+### 23.3 Versione 0.51.0 (S3): tutorial: fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
 Come quelli del gioco, che insegna la metanfetamina e i funghi con una missione a passi nel diario: una per hashish, MDMA ed eroina. Parte quando hai il fornitore o il primo ingrediente, segna sulla bussola dove andare e avanza quando fai il passo. In partite dove la sostanza è già stata prodotta non parte.
 
