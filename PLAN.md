@@ -1300,7 +1300,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] app aggiunte da altre mod
 - [ ] co-op
 
-### 22.8 Versione 0.44.0, Clienti a casa e Polizia (M2): fatta il 31 dicembre 2026, da approvare
+### 22.8 Versione 0.44.0, Clienti a casa e Polizia (M2): fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
 **Clienti a casa.** Erano una nostra copia di qualcosa che il gioco ha già. Ora:
 - del gioco: messaggio, Deal / Counter-offer / No, fascia oraria, diario, bussola, saluto, finestra di consegna, pagamento, relazione, scadenza
