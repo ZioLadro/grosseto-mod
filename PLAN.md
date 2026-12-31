@@ -1254,7 +1254,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] tutte le finiture guardate almeno in una stanza; luce soffusa comprata nel capannone
 - [ ] co-op
 
-### 22.6 Versione 0.42.0, Chirurgo (L2): fatta il 31 dicembre 2026, da approvare
+### 22.6 Versione 0.42.0, Chirurgo (L2): fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
 - Risposta alla domanda di partenza: il gioco salva tutti i lineamenti (`PlayerAppearance`, in `Appearance.json`), quindi il viso resta anche senza la mod.
 - `Core/Looks/Surgery.cs`: 28 interventi in cinque gruppi, solo visi e limiti presenti nel gioco. Niente colore della pelle, sesso e colore degli occhi.
