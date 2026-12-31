@@ -48,6 +48,8 @@ public interface IEstate
     bool TapInBench { get; }
     /// <summary>On the wall, looking into the room, and the lamps each of them turns on, in the order of <see cref="Lamps"/>. Their order is part of the save.</summary>
     IReadOnlyList<(Frame At, IReadOnlyList<int> Lamps)> Switches { get; }
+    /// <summary>The intercom that saves the game, on the wall next to the light switch, looking into the room. Null in the businesses: those of Hyland Point have none either.</summary>
+    Frame? Intercom { get; }
     /// <summary>Where the dumpster stands in the street, with its back to the wall. Cleaners take the bags there. Null where nobody works.</summary>
     Frame? Dumpster { get; }
     /// <summary>Where employees wait for work.</summary>
@@ -66,6 +68,17 @@ public static class Estates
 
     /// <summary>The upper side of a ceiling. Nobody sees it, but the sun does: without it, what comes through the joints of the walls upstairs draws lines of light in the room.</summary>
     internal static void CloseCeiling(MapMesh mesh, IReadOnlyList<Vector2> outline, float height) => TownHouse.Cap(mesh, outline, height + 0.04f, Paint.RoomCeiling, true);
+
+    /// <summary>The boards around a door, seen from the room.</summary>
+    /// <param name="f">The street wall from inside: x along the street, y from the floor.</param>
+    internal static void DoorFrame(MapMesh mesh, Frame f, Vector3 door, uint color) => mesh.At(Detail.Near, () =>
+    {
+        float left = door.X - door.Y / 2f, right = door.X + door.Y / 2f;
+        foreach (var x in new[] { left - FrameWide, right }) mesh.Box(f, x, 0f, 0f, x + FrameWide, door.Z, 0.03f, color, back: false);
+        mesh.Box(f, left - FrameWide, door.Z, 0f, right + FrameWide, door.Z + FrameWide, 0.03f, color, back: false);
+    });
+
+    internal const float FrameWide = 0.09f;
 
     /// <summary>Six squares of what the catalogue has, on a wooden board.</summary>
     internal static void DrawSamples(MapMesh mesh, Frame f) => mesh.At(Detail.Near, () =>

@@ -21,7 +21,7 @@ public static class Paint
         RoomWall = (uint)Stuff.Wall << 24 | 0xC4BCAB, WorkWall = (uint)Stuff.Wall << 24 | 0xB4B6B0, GreenDado = (uint)Stuff.Wall << 24 | 0x6F7F6C, GreyDado = (uint)Stuff.Wall << 24 | 0x5E6163, RoomCeiling = (uint)Stuff.Wall << 24 | 0xCFCAC0,
         FloralPaper = (uint)Stuff.Wallpaper << 24 | 0xC2B69A, FloorBoards = (uint)Stuff.Boards << 24 | 0x65584E, FloorSquares = (uint)Stuff.Squares << 24 | 0xD4C9B9, WallSquares = (uint)Stuff.Squares << 24 | 0xDAD8D2,
         SheetMetal = (uint)Stuff.Sheet << 24 | 0x8E9496, GreenMetal = (uint)Stuff.Sheet << 24 | 0x748C6F, WorkFloor = (uint)Stuff.Screed << 24 | 0xE2DDD4,
-        RoomBeam = (uint)Stuff.Panels << 24 | 0x57493E, CounterWood = (uint)Stuff.Panels << 24 | 0x8A6848, DarkCounter = (uint)Stuff.Panels << 24 | 0x5A4030, Tray = (uint)Stuff.PaleWood << 24 | 0x7F6850, Skirting = (uint)Stuff.PaleWood << 24 | 0x57493E, PaleCounter = (uint)Stuff.PaleWood << 24 | 0xC9C2B2;
+        RoomBeam = (uint)Stuff.PaleWood << 24 | 0x574A3F, CabinetWhite = (uint)Stuff.Wall << 24 | 0xE7E7E7, CabinetWood = (uint)Stuff.PaleWood << 24 | 0x5E4A3A, DarkPlanks = (uint)Stuff.Panels << 24 | 0x57493E, CounterWood = (uint)Stuff.Panels << 24 | 0x8A6848, DarkCounter = (uint)Stuff.Panels << 24 | 0x5A4030, Tray = (uint)Stuff.PaleWood << 24 | 0x7F6850, Skirting = (uint)Stuff.PaleWood << 24 | 0x57493E, PaleCounter = (uint)Stuff.PaleWood << 24 | 0xC9C2B2;
 
     public static bool Indoors(Stuff stuff) => stuff >= Stuff.Wall;
 

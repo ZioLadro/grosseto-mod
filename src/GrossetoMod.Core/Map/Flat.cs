@@ -23,6 +23,10 @@ public sealed class Flat : IEstate
     private const float PartitionAt = 5.6f, PartitionThickness = 0.14f, ArchWidth = 1.6f;
     /// <summary>The kitchen bench of the game, and how far its back goes into the wall, so that it does not reach the squares.</summary>
     public const float BenchScale = 0.97f, BenchSunk = 0.03f;
+    /// <summary>Of the game's bench: the two ends and the front of what is under it.</summary>
+    private const float BenchLeft = 1.18f, BenchRight = 1.22f, BenchFront = 0.28f;
+    /// <summary>How far the cabinets go into the wall, and their front from their middle.</summary>
+    private const float CabinetsSunk = 0.2f, CabinetsFront = 0.29f;
     private const float CounterFrom = 1.3f, CounterTo = 3.7f, CounterDepth = 0.6f;
     /// <summary>The first column of tiles: the side walls lean outwards.</summary>
     private const float TilesFrom = -1.5f;
@@ -69,6 +73,7 @@ public sealed class Flat : IEstate
         (new Frame(Front.At(DoorAt + DoorWidth / 2f + 0.3f, Floor + 1.2f, -WallThickness - 0.006f), Front.Right, Vector3.UnitY, -Front.Out), new[] { 0 }),
         (RightWall.Moved(PartitionAt + 0.25f, Floor + 1.2f), new[] { 1 }),
     };
+    public Frame? Intercom => new Frame(Front.At(DoorAt + DoorWidth / 2f + 0.54f, Floor + 1.2f, -WallThickness - 0.006f), Front.Right, Vector3.UnitY, -Front.Out);
     public Frame? Dumpster => Front.Moved(6.8f, 0f);
     public IReadOnlyList<Vector3> Docks => Array.Empty<Vector3>();
 
@@ -221,6 +226,20 @@ public sealed class Flat : IEstate
                 Skirt(mesh, from, to, into);
             }
         }
+        // The two walls with windows, the one on the street up to the door, and both sides of the partition up to the arch.
+        Vector2 On(float along, float depth) => _corner + _along * along + _inwards * depth;
+        var (a0, b0) = Span(WallThickness);
+        Skirt(mesh, On(a0, WallThickness), On(DoorAt - DoorWidth / 2f - Estates.FrameWide, WallThickness), Ground(_inwards));
+        Skirt(mesh, On(DoorAt + DoorWidth / 2f + Estates.FrameWide, WallThickness), On(b0, WallThickness), Ground(_inwards));
+        Skirt(mesh, _inner[2], _inner[3], Ground(-Outline.OutOf(_inner, 2)));
+        foreach (var (depth, into) in new[] { (PartitionAt, -_inwards), (PartitionAt + PartitionThickness + 0.004f, _inwards) })
+        {
+            var (from, to) = Span(depth);
+            var arch = Span(PartitionAt);
+            var middle = (arch.Left + arch.Right) / 2f;
+            Skirt(mesh, On(from, depth), On(middle - ArchWidth / 2f - 0.1f, depth), Ground(into));
+            Skirt(mesh, On(middle + ArchWidth / 2f + 0.1f, depth), On(to, depth), Ground(into));
+        }
         TownHouse.Cap(mesh, _inner, Ceiling, Paint.RoomCeiling, false, true);
         for (var v = 1.1f; v < Depth - 0.3f; v += 1.2f)
         {
@@ -263,13 +282,24 @@ public sealed class Flat : IEstate
         var f = RightWall.Moved(0f, Floor);
         var bench = Models.KitchenBench.Times(BenchScale);
         mesh.Put(f, middle, 0f, bench.Space.Z / 2f - BenchSunk, bench);
-        mesh.BlockBox(f, CounterFrom, 0f, 0f, CounterTo, bench.Space.Y, CounterDepth);
-        mesh.Put(f, middle, 1.6f, Models.KitchenCabinets.Space.Z / 2f - 0.2f, Models.KitchenCabinets, hung: true);
-        mesh.Put(f, CounterFrom + 0.3f, bench.Space.Y, 0.26f, Models.Mug, 40f);
-        mesh.Put(f, CounterTo - 0.3f, bench.Space.Y, 0.24f, Models.Jar);
-        mesh.Put(f, CounterTo - 0.5f, bench.Space.Y, 0.22f, Models.Cleaner);
+        const float hang = 1.6f;
+        var top = bench.Top;
+        mesh.BlockBox(f, CounterFrom, 0f, 0f, CounterTo, top, CounterDepth);
+        var cabinets = Models.KitchenCabinets;
+        mesh.Put(f, middle, hang, cabinets.Space.Z / 2f - CabinetsSunk, cabinets, hung: true);
+        mesh.Put(f, CounterFrom + 0.3f, top, 0.26f, Models.Mug, 40f);
+        mesh.Put(f, CounterTo - 0.3f, top, 0.24f, Models.Jar);
+        mesh.Put(f, CounterTo - 0.5f, top, 0.22f, Models.Cleaner);
+        mesh.At(Detail.Near, () =>
+        {
+            // In Hyland Point both stand in a niche, and only their fronts are drawn: here one sees their sides.
+            var deep = bench.Space.Z / 2f - BenchSunk + BenchFront * BenchScale - 0.004f;
+            float left = middle - BenchLeft * BenchScale - 0.003f, right = middle + BenchRight * BenchScale - 0.003f;
+            foreach (var x in new[] { left, right - 0.018f }) mesh.Box(f, x, 0f, 0f, x + 0.018f, 0.675f * BenchScale, deep, Paint.CabinetWood);
+            mesh.Box(f, middle - cabinets.Space.X / 2f, hang, 0f, middle + cabinets.Space.X / 2f, hang + cabinets.Space.Y, cabinets.Space.Z / 2f - CabinetsSunk + CabinetsFront - 0.003f, Paint.CabinetWhite, back: false);
+        });
         // White tiles between the bench and the cabinets.
-        mesh.At(Detail.Near, () => mesh.Box(f, middle - wide / 2f, 0.86f, 0f, middle + wide / 2f, 1.6f, 0.012f, Paint.WallSquares, back: false));
+        mesh.At(Detail.Near, () => mesh.Box(f, middle - wide / 2f, top - 0.02f, 0f, middle + wide / 2f, hang, 0.012f, Paint.WallSquares, back: false));
     }
 
     /// <summary>What hangs on the walls: the floor is left to the player.</summary>
@@ -278,6 +308,7 @@ public sealed class Flat : IEstate
         // Seen from the room, a wall looks the other way.
         var street = new Frame(Front.At(0f, Floor, -WallThickness - 0.006f), Front.Right, Vector3.UnitY, -Front.Out);
         Curtains(street, 5.4f);
+        Estates.DoorFrame(mesh, street, Door, Paint.RoomBeam);
         mesh.Put(street, 3.55f, 1.75f, 0.02f, Models.WallClock, hung: true);
         var depth = Vector2.Dot(new Vector2(yardWindow.X, yardWindow.Z) - _corner, _inwards);
         var along = Vector2.Dot(new Vector2(yardWindow.X, yardWindow.Z) - _corner, _along);
@@ -292,6 +323,8 @@ public sealed class Flat : IEstate
             const float rail = WindowTop + 0.1f - Floor;
             foreach (var side in new[] { -1f, 1f }) mesh.Put(f, x + side * (WindowWidth / 2f - 0.05f), rail - Models.Curtain.Space.Y, 0.06f, Models.Curtain, hung: true);
             mesh.At(Detail.Near, () => mesh.Rod(f.At(x - WindowWidth / 2f - 0.3f, rail, 0.06f), f.At(x + WindowWidth / 2f + 0.3f, rail, 0.06f), 0.015f, Paint.Iron));
+            // What holds the rail.
+            foreach (var side in new[] { -1f, 1f }) mesh.At(Detail.Near, () => mesh.Box(f, x + side * (WindowWidth / 2f + 0.24f) - 0.012f, rail - 0.03f, 0f, x + side * (WindowWidth / 2f + 0.24f) + 0.012f, rail + 0.03f, 0.075f, Paint.Iron));
         }
     }
 

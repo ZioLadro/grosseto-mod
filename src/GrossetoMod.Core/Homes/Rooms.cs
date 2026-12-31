@@ -53,7 +53,7 @@ public static class Rooms
         // Darker than in the bar: under the tubes of a large room they would be all white.
         new("tiles", Covering.Floor, 350, Paint.Shade(Paint.FloorSquares, 0.76f)),
         new("planks", Covering.Floor, 400, Paint.CounterWood),
-        new("dark_planks", Covering.Floor, 400, Paint.RoomBeam),
+        new("dark_planks", Covering.Floor, 400, Paint.DarkPlanks),
         new("pale_wood", Covering.Floor, 450, Paint.PaleCounter),
         new("steel", Covering.Floor, 500, Paint.SheetMetal),
         new("warm", Covering.Lamps, 200),

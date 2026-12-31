@@ -85,8 +85,8 @@ Misure prese nelle stanze di Hyland Point. Le tinte sono quelle del gioco e si u
 | Piastrelle | `Tile Albedo` | 1 | lavanderia, bar, cucina |
 | Cemento | `Concrete_Floor_02` | 1,33 | laboratorio, officina, capannone, autolavaggio |
 | Lamiera | `Aluminum sheet` | 1,33 | soffitto e travi del capannone, banchi di lavoro |
-| Tavole | `Planks_A` | 2,5 | travi, banchi, zoccolo del bar |
-| Legno chiaro | `wood_lighter` | 1 | piani, cassette, battiscopa |
+| Tavole | `Planks_A` | 2,5 | banchi, zoccolo del bar |
+| Legno chiaro | `wood_lighter` | 1 | piani, cassette, battiscopa, travi, telai delle porte |
 
 - Gli oggetti sono copie di quelli del gioco (`Core/Map/Model.cs`): prima gli oggetti dell'inventario e dell'arredo, sempre disponibili, poi i pezzi della mappa. Se uno manca non compare, e il log lo dice.
 - Luce bianca al neon nei posti di lavoro, calda nelle case.

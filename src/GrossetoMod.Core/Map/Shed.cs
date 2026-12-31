@@ -22,6 +22,7 @@ public sealed class Shed : IEstate
         /// <summary>Along the street wall: see <see cref="IEstate.Tap"/>, <see cref="IEstate.Switches"/> and <see cref="IEstate.Dumpster"/>.</summary>
         public float? TapAt { get; init; }
         public float? SwitchAt { get; init; }
+        public float? IntercomAt { get; init; }
         public float? DumpsterAt { get; init; }
         /// <summary>Middle of the sign over a business, along the street wall.</summary>
         public float NameAt { get; init; }
@@ -35,13 +36,13 @@ public sealed class Shed : IEstate
     {
         new(new("grossetomod_workshop", "Laboratorio Strada Corsini", "6f1b1a52-7c1e-4d0b-9a35-47524f534701", 3, Array.Empty<(string, string)>()),
             485420656, new Vector2[] { new(104.3f, 42.4f), new(118.2f, 46.5f), new(121.6f, 49.5f), new(119f, 53.6f), new(102.3f, 48.7f) },
-            new(2f, 1.1f, 2.2f), false, new[] { 5.6f, 8.6f, 11.6f }, Array.Empty<float>(), 0f, 2.9f, 1, Paint.Peach, Paint.BrownShutter, 3.35f) { SamplesAt = 10.1f, TapAt = 7.1f, SwitchAt = 2.86f, DumpsterAt = 13f },
+            new(2f, 1.1f, 2.2f), false, new[] { 5.6f, 8.6f, 11.6f }, Array.Empty<float>(), 0f, 2.9f, 1, Paint.Peach, Paint.BrownShutter, 3.35f) { SamplesAt = 10.1f, TapAt = 7.1f, SwitchAt = 2.86f, IntercomAt = 3.1f, DumpsterAt = 13f },
         new(new("grossetomod_garage", "Officina Via Colombo", "6f1b1a52-7c1e-4d0b-9a35-47524f534702", 6, new[] { ("6f1b1a52-7c1e-4d0b-9a35-47524f534711", "6f1b1a52-7c1e-4d0b-9a35-47524f534721") }),
             6657987, new Vector2[] { new(116.8f, 5.2f), new(104f, 6.2f), new(101.2f, -10f), new(103f, -11.7f), new(118.9f, 2.2f) },
-            new(10.2f, 2.8f, 2.9f), true, new[] { 2.4f, 6.2f }, new[] { 6.2f }, 6.4f, 3.8f, 1, Paint.Ochre, Paint.GreenShutter, 8.25f) { SamplesAt = 7.9f, TapAt = 4.3f, SwitchAt = 8.4f, DumpsterAt = 1.7f },
+            new(10.2f, 2.8f, 2.9f), true, new[] { 2.4f, 6.2f }, new[] { 6.2f }, 6.4f, 3.8f, 1, Paint.Ochre, Paint.GreenShutter, 8.25f) { SamplesAt = 7.74f, TapAt = 4.3f, SwitchAt = 8.42f, IntercomAt = 8.17f, DumpsterAt = 1.7f },
         new(new("grossetomod_warehouse", "Capannone Via Mazzini", "6f1b1a52-7c1e-4d0b-9a35-47524f534703", 12, new[] { ("6f1b1a52-7c1e-4d0b-9a35-47524f534712", "6f1b1a52-7c1e-4d0b-9a35-47524f534722"), ("6f1b1a52-7c1e-4d0b-9a35-47524f534713", "6f1b1a52-7c1e-4d0b-9a35-47524f534723") }),
             448654782, new Vector2[] { new(-95f, 103.3f), new(-95f, 129.4f), new(-108.5f, 129.4f), new(-108.5f, 103.3f) },
-            new(13.05f, 4f, 3.6f), true, new[] { 2.5f, 5.8f, 9.1f, 17f, 20.3f, 23.6f }, new[] { 5.4f, 20.7f }, 6.4f, 5.4f, 0, Paint.Brick, 0, 10.4f) { SamplesAt = 10.4f, TapAt = 23.7f, SwitchAt = 9.9f, DumpsterAt = 8.6f },
+            new(13.05f, 4f, 3.6f), true, new[] { 2.5f, 5.8f, 9.1f, 17f, 20.3f, 23.6f }, new[] { 5.4f, 20.7f }, 6.4f, 5.4f, 0, Paint.Brick, 0, 10.4f) { SamplesAt = 10.4f, TapAt = 23.7f, SwitchAt = 9.9f, IntercomAt = 10.79f, DumpsterAt = 8.6f },
         new(new("grossetomod_laundry", "Lavanderia Strada Vinzaglio", "6f1b1a52-7c1e-4d0b-9a35-47524f534704", 0, Array.Empty<(string, string)>(), Trade.Laundry),
             485442668, new Vector2[] { new(7.4f, 91.5f), new(8.3f, 97.4f), new(-0.7f, 96.4f), new(-0.4f, 90.4f) },
             new(1.1f, 1.1f, 2.2f), false, new[] { 4.1f }, Array.Empty<float>(), 0f, 2.9f, 2, Paint.PaleYellow, Paint.GreenShutter, 2.25f)
@@ -116,6 +117,7 @@ public sealed class Shed : IEstate
     public Frame? Tap => _kind.TapAt is { } x ? Street.Moved(x, 0f) : null;
     public bool TapInBench => false;
     public IReadOnlyList<(Frame, IReadOnlyList<int>)> Switches => _kind.SwitchAt is { } x ? new (Frame, IReadOnlyList<int>)[] { (Street.Moved(x, 1.2f), Enumerable.Range(0, Lamps.Count()).ToList()) } : Array.Empty<(Frame, IReadOnlyList<int>)>();
+    public Frame? Intercom => _kind.IntercomAt is { } x ? Street.Moved(x, 1.2f) : null;
     public Frame? Dumpster => _kind.DumpsterAt is { } x ? Front.Moved(x, 0f) : null;
     public Vector3 Doorstep => Front.At(Door.X, 0.1f, 1.5f);
     public Vector3 Inside => At(Door.X, 2f, 0.1f);
@@ -218,7 +220,7 @@ public sealed class Shed : IEstate
         var street = Facade.Over(mesh, _outline, 0);
         var door = new Flat.Hole(Door.X - Door.Y / 2f, 0f, Door.X + Door.Y / 2f, Flat.Floor + Door.Z);
         var shop = Deed.Trade != Trade.None;
-        Flat.Outside(street, style with { Wall = style.Base ?? style.Wall, Shutter = shop ? 0 : style.Shutter }, door, InnerWall, Mark(), _kind.Windows.Select(x => shop ? new Flat.Hole(x - 1.05f, 0.75f, x + 1.05f, 2.5f) : _kind.Hall ? new Flat.Hole(x - 1f, 3.9f, x + 1f, 4.9f) : new Flat.Hole(x - 0.8f, 1.15f, x + 0.8f, 2.5f)).ToArray());
+        Flat.Outside(street, style with { Wall = style.Base ?? style.Wall, Shutter = shop ? 0 : style.Shutter }, door, InnerWall, Mark(), Windows.ToArray());
         Flat.Corners(street, _inner[0], _inner[1], ground, InnerWall, Mark());
         street.Band(Arch.Flat, Door.X, 0f, Flat.Floor + Door.Z, Door.Y, 0.18f, 0.08f, Rolling ? Paint.Iron : style.Trim);
         street.Slab(door.X0 - 0.1f, 0f, door.X1 + 0.1f, Flat.Floor, 0.12f, Paint.Shade(style.Trim, 0.9f));
@@ -274,12 +276,11 @@ public sealed class Shed : IEstate
         switch (Deed.Code)
         {
             case "grossetomod_workshop":
-                Hang(Models.PigeonHoles, 3.92f, 0.95f);
+                Hang(Models.PigeonHoles, 4.02f, 0.95f);
                 Stand(Models.Drum, 5.3f);
                 Stand(Models.WoodCrate, 6.1f, 4f);
                 mesh.Put(f, 6.1f, Models.WoodCrate.Space.Y, 0.35f, Models.Parcel, 12f);
                 Hang(Models.WallClock, 7.1f, 2f);
-                Hang(Models.AirConditioner, 10.1f, 1.95f);
                 break;
             case "grossetomod_garage":
                 Hang(Models.WallClock, 4.3f, 2.2f);
@@ -287,7 +288,6 @@ public sealed class Shed : IEstate
                 Stand(Models.Wheel.Times(0.72f), 6.35f);
                 Stand(Models.Drum, 7.2f);
                 mesh.Put(f, 7.2f, Models.Drum.Space.Y, 0.33f, Models.MotorOil, 15f);
-                Hang(Models.AirConditioner, 7.9f, 2.6f);
                 break;
             case "grossetomod_warehouse":
                 Stand(Models.ShopRack, 16.7f);
@@ -440,6 +440,7 @@ public sealed class Shed : IEstate
             mesh.Marked(Mark(dado: true), () => mesh.Face(into, dado, Ground(a + near, Flat.Floor), Ground(b + near, Flat.Floor), Ground(b + near, 1.2f), Ground(a + near, 1.2f)));
             Flat.Skirt(mesh, a, b, into);
         }
+        StreetWall(mesh, dado);
         TownHouse.Cap(mesh, _inner, Height, _kind.Hall ? Paint.SheetMetal : Paint.RoomCeiling, false, true);
         // Beams from wall to wall.
         for (var x = Left + 2f; x < Right - 0.5f; x += _kind.Hall ? 3.4f : 2.4f)
@@ -463,6 +464,35 @@ public sealed class Shed : IEstate
             foreach (var z in new[] { -0.045f, 0.015f }) mesh.Box(bar, -0.72f, -0.03f, z, 0.72f, 0f, z + 0.03f, Paint.LampGlass, surface: Surface.Tube);
         }
     }
+
+    /// <summary>The same paint, skirting and door frame on the side of the street, around the door and under the windows.</summary>
+    private void StreetWall(MapMesh mesh, uint dado)
+    {
+        const float high = 1.2f - Flat.Floor;
+        var f = Street;
+        float Along(Vector2 p) => Vector2.Dot(p - _corner, _along);
+        float left = Door.X - Door.Y / 2f - Estates.FrameWide, right = Door.X + Door.Y / 2f + Estates.FrameWide;
+        foreach (var (from, to) in new[] { (Along(_inner[0]), left), (right, Along(_inner[1])) })
+        {
+            if (to - from < 0.02f) continue;
+            Flat.Skirt(mesh, Plan(from, FrontWall + 0.006f), Plan(to, FrontWall + 0.006f), Ground(_inwards));
+            var x = from;
+            void Paint(float end, float top)
+            {
+                if (end - x > 0.005f) mesh.Marked(Mark(dado: true), () => mesh.Face(f.Out, dado, f.At(x, 0f, 0.002f), f.At(end, 0f, 0.002f), f.At(end, top, 0.002f), f.At(x, top, 0.002f)));
+                x = Math.Max(x, end);
+            }
+            foreach (var hole in Windows.Where(h => h.Y0 - Flat.Floor < high).OrderBy(h => h.X0))
+            {
+                Paint(Math.Clamp(hole.X0, from, to), high);
+                Paint(Math.Clamp(hole.X1, from, to), hole.Y0 - Flat.Floor);
+            }
+            Paint(to, high);
+        }
+        Estates.DoorFrame(mesh, f, Door, Rolling ? Core.Map.Paint.Iron : Core.Map.Paint.RoomBeam);
+    }
+
+    private IEnumerable<Flat.Hole> Windows => _kind.Windows.Select(x => Deed.Trade != Trade.None ? new Flat.Hole(x - 1.05f, 0.75f, x + 1.05f, 2.5f) : _kind.Hall ? new Flat.Hole(x - 1f, 3.9f, x + 1f, 4.9f) : new Flat.Hole(x - 0.8f, 1.15f, x + 0.8f, 2.5f));
 
     /// <summary>How far the room goes at a place along the street wall.</summary>
     private float? Reach(float x)

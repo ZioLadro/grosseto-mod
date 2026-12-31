@@ -231,7 +231,11 @@ public static class MapTests
             var name = home.Deed.Code;
             Check.True(home.Tap is { } tap && Hit(tap.At(0f, 1.3f, 0.2f), tap.Out) > 1f, $"{name}: no way to the tap");
             Check.Equal(string.Join(",", Enumerable.Range(0, home.Lamps.Count())), string.Join(",", home.Switches.SelectMany(s => s.Lamps).OrderBy(i => i)));
-            foreach (var (at, _) in home.Switches)
+            var intercom = home.Intercom ?? throw new Exception($"{name}: nowhere to save");
+            Check.True(home.Switches.All(s => (s.At.Origin - intercom.Origin).Length() > 0.2f), $"{name}: the intercom on the switch");
+            Check.True(home.Samples is not { } board || Math.Abs(Vector3.Dot(board.Origin - intercom.Origin, home.Front.Right)) > Estates.SamplesWide + 0.1f, $"{name}: the intercom on the samples");
+            Check.True(Math.Abs(Vector3.Dot(intercom.Origin - home.Front.Origin, home.Front.Right) - home.Door.X) > home.Door.Y / 2f + 0.19f, $"{name}: the intercom on the door");
+            foreach (var at in home.Switches.Select(s => s.At).Append(intercom))
             {
                 Check.True(Hit(at.At(0f, 0f, 0.1f), at.Out) > 0.8f, $"{name}: no way to the switch");
                 Check.True(Hit(at.At(0f, 0f, 0.1f), -at.Out) < 0.12f, $"{name}: a switch without a wall");

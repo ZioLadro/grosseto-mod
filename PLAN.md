@@ -1525,3 +1525,20 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Oggetti e tempo dat
 - [x] la stessa partita caricata senza la mod
 - [ ] una missione seguita dall'inizio alla fine senza comandi di prova: hashish e pasticche finali li ha creati un comando, non le presse
 - [ ] co-op
+
+### 23.4 Versione 0.51.1: interni a confronto con Hyland Point: fatta il 31 dicembre 2026, da approvare
+
+Chiesta da chi gioca: mancava il tastierino per salvare, gli interruttori non si vedevano, in cucina c'erano cose per aria e mobili senza una parte.
+
+- **Del gioco:** il citofono che salva, con il suo suono, la luce, l'attesa di un minuto e il divieto per chi non è host. È accanto all'interruttore, come a Hyland Point, in appartamento, laboratorio, officina e capannone. Le attività del gioco non ce l'hanno, e quindi neanche le nostre.
+- **Interruttori:** c'erano, ma girati verso il muro: si vedeva solo il retro della placca.
+- **Cucina:** l'altezza del bancone comprendeva il rubinetto, e barattolo, spruzzino, tazza e piastrelle stavano 13 cm troppo in alto. Bancone e pensile del gioco hanno solo il davanti, perché stanno in una nicchia: fianchi e fondo sono nostri.
+- **Finiture:** battiscopa e fascia dipinta anche sul muro della strada e sul divisorio, telaio interno alle porte, travi in legno liscio, supporti per le tende. Tolti due condizionatori da esterno appesi dentro.
+- I test ora controllano il citofono come gli interruttori, e l'altezza vera del piano della cucina.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] le sette proprietà fotografate prima e dopo, accanto a motel e bungalow del gioco
+- [x] interruttore della camera spento a mano, e salvataggio dal citofono dell'appartamento
+- [x] il citofono si vede nelle altre tre proprietà
+- [ ] salvare da laboratorio, officina e capannone (stesso oggetto)
+- [ ] co-op: a chi non è host il citofono deve dire che può farlo solo l'host

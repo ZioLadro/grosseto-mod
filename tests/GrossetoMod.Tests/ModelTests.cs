@@ -46,7 +46,7 @@ public static class ModelTests
         foreach (var p in Town.Models.Where(m => !m.Hung))
         {
             var near = flat.Where(t => Math.Abs(t.A.Y - p.At.Y) < 0.025f && Under(p.At, t)).Any()
-                || Town.Models.Any(o => o != p && Math.Abs(o.At.Y + o.Model.Space.Y - p.At.Y) < 0.025f && Vector2.Distance(new(o.At.X, o.At.Z), new(p.At.X, p.At.Z)) < Math.Max(o.Model.Space.X, o.Model.Space.Z) / 2f + 0.03f);
+                || Town.Models.Any(o => o != p && Math.Abs(o.At.Y + o.Model.Top - p.At.Y) < 0.025f && Vector2.Distance(new(o.At.X, o.At.Z), new(p.At.X, p.At.Z)) < Math.Max(o.Model.Space.X, o.Model.Space.Z) / 2f + 0.03f);
             // On the shelves of a rack.
             near = near || Town.Models.Any(o => o.Model == Models.ShopRack && Models.RackShelves.Any(y => Math.Abs(o.At.Y + y - p.At.Y) < 0.01f) && Within(p.At, o));
             Check.True(near, $"nothing under {Name(p)}: {string.Join(" ", flat.Where(t => Under(p.At, t)).Select(t => t.A.Y.ToString("0.000")).Distinct().Take(8))}");
@@ -62,7 +62,7 @@ public static class ModelTests
             if (a.Model == Models.ShopRack || b.Model == Models.ShopRack) continue;
             // Shirts on a rail and fruit in a tray touch each other.
             if (a.Model == b.Model && (a.Model == Models.Shirt || a.Model.Space.Y < 0.1f)) continue;
-            if (Vector3.DistanceSquared(a.At, b.At) > 9f || a.At.Y + a.Model.Space.Y < b.At.Y + 0.01f || b.At.Y + b.Model.Space.Y < a.At.Y + 0.01f) continue;
+            if (Vector3.DistanceSquared(a.At, b.At) > 9f || a.At.Y + a.Model.Top < b.At.Y + 0.01f || b.At.Y + b.Model.Top < a.At.Y + 0.01f) continue;
             var f = Frame.Standing(b.At, b.Degrees);
             // Round things have empty corners.
             Check.True(!Foot(a, 0.75f).Any(p => Math.Abs(Vector3.Dot(p - b.At, f.Right)) < b.Model.Space.X * 0.375f && Math.Abs(Vector3.Dot(p - b.At, f.Out)) < b.Model.Space.Z * 0.375f), $"{Name(a)} is inside {Name(b)}");

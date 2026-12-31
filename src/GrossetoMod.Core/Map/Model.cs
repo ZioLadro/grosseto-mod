@@ -9,6 +9,9 @@ namespace GrossetoMod.Core.Map;
 public sealed record Model(string Source, Vector3 Size, float Turn = 0f, float Scale = 1f)
 {
     public Vector3 Space => Size * Scale;
+    /// <summary>Where other things stand on it, before <see cref="Scale"/>, if something sticks out higher: the tap of a kitchen bench. 0 is its height.</summary>
+    public float Table { get; init; }
+    public float Top => (Table > 0f ? Table : Size.Y) * Scale;
     public Model Times(float scale) => this with { Scale = Scale * scale };
 }
 
@@ -39,9 +42,9 @@ public static class Models
 
     public static readonly Model
         WashingMachine = Scene("Body", "washingmachine", 1.02f, 1.2f, 1.05f, 90f), WaitingBench = Scene("SeatLeg", "Laundromat Chair", 2f, 1.04f, 0.6f), Shirt = Scene("Shirt", "Shirt", 0.02f, 0.52f, 0.63f),
-        BarberChair = Scene("Barber chair", "Barber chair", 0.65f, 1.04f, 0.84f, 90f), Armchair = Scene("Armchair", "Armchair", 1.02f, 0.85f, 0.88f), KitchenBench = Scene("Sink", "Bench", 2.44f, 0.89f, 0.64f, 180f),
+        BarberChair = Scene("Barber chair", "Barber chair", 0.65f, 1.04f, 0.84f, 90f), Armchair = Scene("Armchair", "Armchair", 1.02f, 0.85f, 0.88f), KitchenBench = Scene("Sink", "Bench", 2.44f, 0.89f, 0.64f, 180f) with { Table = 0.76f },
         KitchenCabinets = Scene("Cabinets", "Cabinets", 1.5f, 0.7f, 0.62f, 90f), Tap = Scene("Pipe", "tap", 0.29f, 1.05f, 0.4f), HangingLight = Scene("Main", "industrialhanginglight", 0.79f, 1.65f, 0.79f), Fan = Scene("Fan", "CeilingFan", 2.2f, 0.33f, 2.2f), Radio = Scene("SM_Item_Radio_01", "SM_Item_Radio_01", 0.27f, 0.29f, 0.1f),
-        AirConditioner = Scene("SM_AC", "SM_AC", 0.92f, 0.81f, 0.32f), ShopRack = Scene("shop rack", "Shop Rack", 2f, 1.75f, 0.46f), Cap = Scene("Cap_LOD0", "Cap_LOD0", 0.28f, 0.15f, 0.39f), Mug = Scene("Mug", "mug", 0.18f, 0.14f, 0.13f),
+        ShopRack = Scene("shop rack", "Shop Rack", 2f, 1.75f, 0.46f), Cap = Scene("Cap_LOD0", "Cap_LOD0", 0.28f, 0.15f, 0.39f), Mug = Scene("Mug", "mug", 0.18f, 0.14f, 0.13f),
         PigeonHoles = Scene("Office_Wallcabinet", "Office_Wallcabinet", 1.53f, 1.53f, 0.24f), Wheel = Scene("Tire", "muscle car wheel", 1.01f, 1.02f, 0.25f), TableLamp = Scene("Lamp_LOD0", "Lamp", 0.43f, 0.71f, 0.4f), IceBucket = Scene("IceBucket", "IceBucket", 0.18f, 0.17f, 0.17f), Cup = Scene("Cup", "Cup", 0.08f, 0.12f, 0.08f),
         Curtain = Scene("Curtain single", "Curtain single", 0.37f, 1.36f, 0.06f), LightSwitch = Scene("Cube.001", "modularswitch", 0.2f, 0.2f, 0.07f);
 }

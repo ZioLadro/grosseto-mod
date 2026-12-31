@@ -3,6 +3,7 @@ using HarmonyLib;
 using Il2CppFishNet.Object;
 using Il2CppFishNet.Observing;
 using Il2CppScheduleOne.Misc;
+using Il2CppScheduleOne.Persistence;
 using Il2CppScheduleOne.Persistence.Datas;
 using Il2CppScheduleOne.Property;
 using Il2CppScheduleOne.Trash;
@@ -14,7 +15,7 @@ using Object = UnityEngine.Object;
 namespace GrossetoMod.Game;
 
 /// <summary>
-/// What every place of Hyland Point has: water, light switches, and a dumpster where cleaners take the bags. They are copies of
+/// What every place of Hyland Point has: water, light switches, the intercom that saves, and a dumpster where cleaners take the bags. They are copies of
 /// the game's own, on every PC by itself, so without a network object. Where the game would talk to the others through that, the
 /// patches below do the part that concerns this PC, and <see cref="Modules.EstateDesk"/> tells the others about the lights.
 /// </summary>
@@ -36,6 +37,7 @@ internal sealed class Fittings
         // A piece that this version of the game does not have must not take the whole place with it.
         Try("tap", () => { if (plan.Tap is { } at) AddTap(at, plan.TapInBench); });
         Try("light switch", () => { foreach (var (at, _) in plan.Switches) AddSwitch(at); });
+        Try("intercom", () => { if (plan.Intercom is { } at) AddIntercom(at); });
         Try("dumpster", () => { if (plan.Dumpster is { } at) AddDumpster(at); });
     }
 
@@ -137,8 +139,7 @@ internal sealed class Fittings
     {
         var source = Object.FindObjectsOfType<ModularSwitch>(true).FirstOrDefault(s => s.GetComponent<NetworkObject>() != null && Child(s.transform, "Cube.002") != null) ?? throw new InvalidOperationException("the game has none");
         var copy = Copy(source.gameObject, "ModularSwitch");
-        // Its button looks backwards.
-        copy.transform.SetPositionAndRotation(TownWorld.ToWorld(at.At(0f, 0f, 0.025f)), Facing(at) * Quaternion.Euler(0f, 180f, 0f));
+        copy.transform.SetPositionAndRotation(TownWorld.ToWorld(at.At(0f, 0f, 0.004f)), Facing(at));
         var made = copy.GetComponent<ModularSwitch>();
         made.isOn = false;
         made.LightsToControl = new(0);
@@ -149,6 +150,19 @@ internal sealed class Fittings
         Switches[made.Pointer] = (this, _switches.Count);
         _switches.Add(made);
         _property.Switches.Add(made);
+    }
+
+    /// <summary>All of it is the game's: who may save, how often, sound and light.</summary>
+    private void AddIntercom(Frame at)
+    {
+        SavePoint? source = null;
+        foreach (var point in Object.FindObjectsOfType<SavePoint>(true))
+            // Most of them are melted into the map: a copy would be drawn where the first one hangs.
+            if (Child(point.transform, "Intercom_LOD0") != null && point.GetComponentsInChildren<MeshRenderer>(true).All(r => !r.isPartOfStaticBatch)) { source = point; break; }
+        if (source == null) throw new InvalidOperationException("the game has none");
+        var copy = Copy(source.gameObject, "Intercom Save Point");
+        // Its front is on its left side.
+        copy.transform.SetPositionAndRotation(TownWorld.ToWorld(at.At(0f, 0f, 0.02f)), Facing(at) * Quaternion.Euler(0f, 90f, 0f));
     }
 
     private void AddDumpster(Frame at)
