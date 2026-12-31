@@ -1273,3 +1273,28 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] davanti al banco 53 fotogrammi al secondo
 - [ ] senza la mod il viso è stato controllato nel salvataggio, non guardato sul personaggio
 - [ ] co-op
+
+### 22.7 Versione 0.43.0, Attenzione (M1): fatta il 31 dicembre 2026, da approvare
+
+- `Core/Police/Attention.cs`: punti, discesa, soglie 40 e 70, turni degli agenti, decisione della retata una volta al giorno. Nella simulazione, mai due retate in 7 giorni, trappole comprese.
+- `Core/Map/Lookouts.cs`: un posto di guardia davanti a ogni proprietà, fuori dalla strada dei furgoni.
+- `ModuleId` ora è a 32 bit: c'è posto per altri moduli.
+- Portatile, richiesto durante la versione: desktop con icone, finestre e video poker rifatti con caratteri, colori e carte del gioco; Blackjack, Ride the Bus e Slot Machine con le regole del casinò (`Core/Casino`); app del telefono; sfondi; modello di scrivania e computer composto con pezzi del gioco.
+- App del telefono (`Game/PhoneApps.cs`): il telefono si apre davvero e la sua app viene spostata nella finestra del portatile, poi torna al suo posto. Nessuna copia.
+- Immagini e caratteri si prendono dalla memoria del gioco: nessuno è nel pacchetto.
+- La slot rende circa il 132%, come quella del gioco: scelta di coerenza, da rivedere se sbilancia.
+- Difetto trovato e corretto: con il giocatore davanti alla porta, l'agente non arrivava mai prima della fine del turno. Ora arriva da dietro un angolo vicino.
+- Il resoconto della retata ha lo stesso stile delle altre finestre.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
+- [x] vendite di giorno (+4), di sera e sotto gli occhi dell'agente (+10); spari, inseguimenti e arresto
+- [x] avvisi a 40 e 70, agente davanti alla porta, retata con le cause nel resoconto, livello a 20 dopo
+- [x] nessuna seconda retata subito dopo la prima
+- [x] salvataggio e ricaricamento dei livelli; pagina con i segnali
+- [x] quattro giochi, con vincite a slot, blackjack e primo giro di Ride the Bus; chiusura a metà mano
+- [x] sette app del telefono, controfferta compresa; Esc, X e Tab; poi il telefono normale
+- [x] sfondo scelto, ritrovato dopo il riavvio; portatile appoggiato, usato con E
+- [x] modulo spento, e la stessa partita caricata senza la mod
+- [ ] vincita al video poker e giro completo di Ride the Bus: solo nei test automatici
+- [ ] app aggiunte da altre mod
+- [ ] co-op

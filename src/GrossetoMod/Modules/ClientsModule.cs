@@ -123,6 +123,9 @@ internal sealed class ClientsModule : IGameModule, IVisitOutput
     /// <summary>Goods sold at the player's door: client, units. Host only.</summary>
     public event Action<string, int>? UnitsSold;
 
+    /// <summary>Where a client is expected or being served. Host only.</summary>
+    public string? PlaceOf(string client) => _desk?.VisitOf(client)?.PlaceCode;
+
     /// <summary>What the host says, on the other PCs.</summary>
     public DoorState? Told { get; private set; }
 

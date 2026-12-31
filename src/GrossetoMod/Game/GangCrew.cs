@@ -50,7 +50,7 @@ internal sealed class GangCrew
             foreach (var (name, spot) in GangPlan.Ambushes)
             {
                 if (System.Numerics.Vector2.Distance(here, spot) > GangPlan.Reach || PoliceNear(at)) continue;
-                var points = Hidden(player, UnityEngine.Random.Range(Fewest, Most + 1));
+                var points = Hidden(player.PlayerBasePosition, UnityEngine.Random.Range(Fewest, Most + 1), Near, Far);
                 if (points.Count < Fewest) continue;
                 Attack(player, Call(points), shout, rank);
                 _walking = false;
@@ -72,23 +72,22 @@ internal sealed class GangCrew
         return false;
     }
 
-    /// <summary>Round the corner or behind the player's back, with a way to get there.</summary>
-    private static List<Vector3> Hidden(Player player, int count)
+    /// <summary>Round the corner or behind the players' backs, with a way to get there.</summary>
+    internal static List<Vector3> Hidden(Vector3 at, int count, float near, float far)
     {
         var found = new List<Vector3>();
         if (!GameApi.TryGetNpcAgentType(out var kind)) return found;
         var filter = new NavMeshQueryFilter { agentTypeID = kind, areaMask = NavMesh.AllAreas };
-        var at = player.PlayerBasePosition;
         if (!NavMesh.SamplePosition(at, out var feet, 2f, filter)) return found;
         var turn = UnityEngine.Random.Range(0f, 360f);
         for (var i = 0; i < 48 && found.Count < count; i++)
         {
-            var wanted = at + Quaternion.Euler(0f, turn + i * 137.5f, 0f) * Vector3.forward * Mathf.Lerp(Near, Far, i / 47f);
+            var wanted = at + Quaternion.Euler(0f, turn + i * 137.5f, 0f) * Vector3.forward * Mathf.Lerp(near, far, i / 47f);
             if (!NavMesh.SamplePosition(wanted, out var hit, 1.5f, filter) || Mathf.Abs(hit.position.y - at.y) > 1.5f) continue;
             if (Seen(hit.position) || found.Any(p => Vector3.Distance(p, hit.position) < 1.2f)) continue;
             var path = new NavMeshPath();
             // A long way round would be an ambush that arrives late.
-            if (!NavMesh.CalculatePath(hit.position, feet.position, filter, path) || path.status != NavMeshPathStatus.PathComplete || Length(path) > Far * 2.5f) continue;
+            if (!NavMesh.CalculatePath(hit.position, feet.position, filter, path) || path.status != NavMeshPathStatus.PathComplete || Length(path) > far * 2.5f) continue;
             found.Add(hit.position);
         }
         return found;
@@ -149,7 +148,7 @@ internal sealed class GangCrew
     /// <summary>As many as there are, out of the player's sight.</summary>
     internal static List<CartelGoon> CallAround(Player player, int count)
     {
-        var points = Hidden(player, count);
+        var points = Hidden(player.PlayerBasePosition, count, Near, Far);
         return points.Count == 0 ? new List<CartelGoon>() : Call(points);
     }
 

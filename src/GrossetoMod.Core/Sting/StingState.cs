@@ -1,4 +1,5 @@
 using GrossetoMod.Core.Clients;
+using GrossetoMod.Core.Police;
 
 namespace GrossetoMod.Core.Sting;
 
@@ -27,6 +28,8 @@ public sealed class Raid
     public int Minute { get; set; }
     public List<Clue> Clues { get; set; } = new();
     public List<string> Messages { get; set; } = new();
+    /// <summary>What was noticed about the place, if nobody wrote.</summary>
+    public List<Cause> Causes { get; set; } = new();
 }
 
 public sealed class LostGoods
@@ -44,6 +47,7 @@ public sealed class RaidReport
     public List<LostGoods> Goods { get; set; } = new();
     public List<Clue> Clues { get; set; } = new();
     public List<string> Messages { get; set; } = new();
+    public List<Cause> Causes { get; set; } = new();
 }
 
 /// <summary>A conversation of the phone lent to one new number after the other.</summary>

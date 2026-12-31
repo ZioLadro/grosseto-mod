@@ -34,6 +34,30 @@ internal sealed class Sfx
         }
     }
 
+    /// <summary>A sound of the game, or ours if it is missing.</summary>
+    public void Play(AudioClip? clip, Action? instead = null)
+    {
+        if (clip == null) instead?.Invoke();
+        else if (_source != null) _source.PlayOneShot(clip, 0.5f);
+    }
+
+    public void Loop(AudioClip? clip)
+    {
+        if (_source == null || clip == null) return;
+        _source.clip = clip;
+        _source.loop = true;
+        _source.volume = 0.5f;
+        _source.Play();
+    }
+
+    public void StopLoop()
+    {
+        if (_source == null) return;
+        _source.Stop();
+        _source.loop = false;
+        _source.volume = 1f;
+    }
+
     /// <summary>Three knocks on wood. The caller plays it in the world.</summary>
     public static AudioClip Knock()
     {

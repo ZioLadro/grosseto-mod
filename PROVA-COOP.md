@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **F7** sull'host:
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.42.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.43.0».
 2. L'host preme F7: il messaggio di Fedem arriva sui telefoni di entrambi, con le risposte, da «Numero sconosciuto ...427».
 3. **Chi non è host** risponde «Va bene, ti aspetto»: Fedem conferma, una volta sola, su entrambi i telefoni.
 4. L'host preme ancora F7: Fedem arriva (se non è ancora tuo cliente, prima premi * del tastierino per sbloccarlo). Entrambi lo vedono camminare, vestito allo stesso modo.
@@ -83,6 +83,10 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 58. **Chi non è host** apre il campionario dell'appartamento, prova una carta da parati senza comprarla e poi compra le piastrelle: l'anteprima la vede solo lui, le piastrelle tutti e due, e i soldi escono una volta sola dal conto comune. Esce e rientra: la stanza è come l'ha lasciata.
 
 59. **Chi non è host** va dal dottor Ferri (Via Manin, 9:00-17:00), prova una bocca senza comprarla e poi compra «Sorriso fisso»: l'altro vede solo quella comprata, e i soldi escono una volta sola dal conto comune. Provate ad andarci tutti e due insieme. Uscendo e rientrando, il viso resta.
+
+60. **Chi non è host** apre il portatile e guarda «Attenzione»: deve vedere gli stessi livelli dell'host. Spara un colpo vicino a una vostra proprietà di Grosseto: il livello sale di 15 su tutti e due i PC. Da 40 in su l'avviso arriva a entrambi.
+
+61. Tutti e due aprite un portatile insieme: uno gioca a blackjack, l'altro risponde a un messaggio di un cliente dall'app Messaggi. I soldi in contanti sono di ciascuno; la risposta si vede anche sul telefono dell'altro, come nel gioco. Scegliete due sfondi diversi: ognuno tiene il suo.
 
 ## Dopo
 

@@ -1,4 +1,5 @@
 using GrossetoMod.Core.Clients;
+using GrossetoMod.Core.Police;
 
 namespace GrossetoMod.Core.Sting;
 
@@ -90,11 +91,23 @@ public sealed class StingDesk
         return true;
     }
 
+    /// <summary>Between two raids, if more than the rules say.</summary>
+    public int LeastDays { get; set; }
+
     public bool TrapAllowed(int minute) =>
         _state.Raid == null
         && Friends() >= _rules.Friends
         && _state.FirstMinute is { } first && minute >= first + _rules.QuietDays * GameClock.Day
-        && (_state.LastRaidMinute is not { } last || minute >= last + _rules.DaysBetweenRaids * GameClock.Day);
+        && Rested(minute);
+
+    /// <summary>Whether a raid without a message may be planned. Not while a trap is open: it could bring a second one.</summary>
+    public bool RaidAllowed(int minute) => _state.Raid == null && _state.Contact is not { Police: true } && Rested(minute);
+
+    private bool Rested(int minute) => _state.LastRaidMinute is not { } last || minute >= last + Math.Max(_rules.DaysBetweenRaids, LeastDays) * GameClock.Day;
+
+    /// <summary>A raid nobody warned about: the place has been noticed.</summary>
+    public void PlanRaid(Place place, int minute, IEnumerable<Cause> causes) =>
+        _state.Raid = new Raid { PlaceCode = place.Code, PlaceName = place.Name, Minute = minute, Causes = causes.ToList() };
 
     private bool NewNumberAllowed(string clientId, int minute) =>
         !_state.NewNumbers.TryGetValue(clientId, out var last) || minute >= last + _rules.HonestDays * GameClock.Day;
@@ -155,6 +168,7 @@ public sealed class StingDesk
                 .OrderByDescending(g => g.Units).ToList(),
             Clues = raid.Clues,
             Messages = raid.Messages,
+            Causes = raid.Causes,
         };
     }
 

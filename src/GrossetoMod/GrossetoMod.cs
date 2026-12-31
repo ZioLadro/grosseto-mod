@@ -17,7 +17,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.42.0";
+    public const string Version = "0.43.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -41,6 +41,7 @@ public sealed class GrossetoMelon : MelonMod
     private SupplierModule _supplier = null!;
     private BusinessModule _business = null!;
     private GangModule _gang = null!;
+    private AttentionModule _attention = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -67,6 +68,7 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += MuralSave.Reset;
         GameLifecycle.OnPreLoad += ServicesSave.Reset;
         GameLifecycle.OnPreLoad += RoomsSave.Reset;
+        GameLifecycle.OnPreLoad += AttentionSave.Reset;
         GameLifecycle.OnPreLoad += PawnDesk.Forget;
         GameLifecycle.OnPreLoad += PaintYard.Forget;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
@@ -102,6 +104,9 @@ public sealed class GrossetoMelon : MelonMod
         _gang = new GangModule(LoggerInstance, texts, _config, _session, _clients);
         _modules.Register(_gang, needs: ModuleId.Map);
         _modules.Register(new GraffitiModule(LoggerInstance, texts, _config, _session, _clients), needs: ModuleId.Map);
+        _attention = new AttentionModule(LoggerInstance, texts, _config, _session, _clients, _sting);
+        _modules.Register(_attention, needs: ModuleId.Map | ModuleId.PoliceSting);
+        _videoPoker.Attention = () => _attention.News;
         _map.BusinessesOpen = () => _business.Open;
         _map.StationOpen = () => _police.Open;
         _probe = new NavMeshProbe(LoggerInstance, texts);

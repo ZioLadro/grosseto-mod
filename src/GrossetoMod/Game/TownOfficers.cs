@@ -1,5 +1,6 @@
 using GrossetoMod.Core.Clients;
 using GrossetoMod.Core.Localization;
+using GrossetoMod.Core.Map;
 using GrossetoMod.Core.Police;
 using HarmonyLib;
 using Il2CppFishNet;
@@ -194,11 +195,13 @@ internal sealed class TownOfficers
         }
         // The game does not always have a curfew: without it the gates are free.
         var curfew = NetworkSingleton<CurfewManager>.Instance is { } law && law != null && law.IsEnabled;
+        // By day they stand in front of the places people talk about. By name, so that a new one does not make them swap.
+        var doors = Modules.AttentionModule.Watched(minute).Take(_guards.Count).OrderBy(code => code, StringComparer.Ordinal).ToList();
         for (var i = 0; i < _guards.Count; i++)
-            if (_guards[i] != null && _guards[i].IsSpawned) Guard(_guards[i], curfew ? CurfewPlan.Of(i, minute) : null);
+            if (_guards[i] != null && _guards[i].IsSpawned) Guard(_guards[i], curfew && CurfewPlan.Of(i, minute) is { } gate ? gate : i < doors.Count ? new CurfewPlan.Post(doors[i], new[] { Lookouts.NameOf(doors[i]) }) : null);
     }
 
-    /// <summary>One officer to one gate, the way the game posts its own.</summary>
+    /// <summary>One officer to one gate or door, the way the game posts its own.</summary>
     private void Guard(PoliceOfficer officer, CurfewPlan.Post? post)
     {
         Untie(officer);
@@ -226,7 +229,19 @@ internal sealed class TownOfficers
         if (assigned == null) officer.AssignToSentryLocation(wanted);
         // Some gates are hours of the game away on foot: nobody walks all the way when nobody looks.
         var first = wanted.Routes[0].RoutePoints[0].position;
-        if (Vector3.Distance(officer.Movement.FootPosition, first) > LongWalk && !officer.IsVisibleToAnyPlayer(false) && !IsSeen(first)) officer.Movement.Warp(first);
+        if (Vector3.Distance(officer.Movement.FootPosition, first) <= LongWalk || officer.IsVisibleToAnyPlayer(false)) return;
+        if (!IsSeen(first)) officer.Movement.Warp(first);
+        // With somebody at the door, as whoever sells there: the last stretch, from round a corner.
+        else if (GangCrew.Hidden(first, 1, LongWalk / 2f, LongWalk * 0.9f) is { Count: > 0 } near) officer.Movement.Warp(near[0]);
+    }
+
+    /// <summary>Whether any officer of the town has this under their eyes, as far as the game lets them see.</summary>
+    public static bool Sees(Vector3 at)
+    {
+        var officers = PoliceOfficer.Officers;
+        for (var i = 0; i < officers.Count; i++)
+            if (officers[i] is { } officer && officer != null && IsOurs(officer) && officer.isVisible && officer.IsConscious && officer.Awareness.VisionCone.IsPointWithinSight(at + Vector3.up * 1.4f)) return true;
+        return false;
     }
 
     /// <summary>The game's own rule for its officers, for a place.</summary>

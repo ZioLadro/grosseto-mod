@@ -2,7 +2,7 @@ namespace GrossetoMod.Core.Modules;
 
 /// <summary>Bit flags, sent over the network: never renumber.</summary>
 [Flags]
-public enum ModuleId : ushort
+public enum ModuleId : uint
 {
     None = 0,
     Map = 1,
@@ -20,8 +20,9 @@ public enum ModuleId : ushort
     Graffiti = 4096,
     Services = 8192,
     Renovation = 16384,
-    /// <summary>The last that fits: the next one needs a wider number in <see cref="Net.Hello"/>.</summary>
     Surgeon = 32768,
+    // From here on in the second half of Net.Hello.
+    Attention = 65536,
 }
 
 public interface IGameModule

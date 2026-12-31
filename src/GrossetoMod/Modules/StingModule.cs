@@ -66,6 +66,12 @@ internal sealed class StingModule : IGameModule, IStingOutput
 
     public ModuleId Id => ModuleId.PoliceSting;
 
+    /// <summary>On the host, while the module runs.</summary>
+    public StingDesk? Desk => _desk;
+
+    /// <summary>The police have just been in this place. Host only.</summary>
+    public event Action<string>? Raided;
+
     public void OnStart()
     {
         _guest = GameApi.Role == SessionRole.Client;
@@ -218,6 +224,7 @@ internal sealed class StingModule : IGameModule, IStingOutput
             _log.Error($"The seizure stopped halfway: {e}");
         }
         var report = _desk.RaidDone(cash, goods, GameApi.Minute);
+        Raided?.Invoke(raid.PlaceCode);
         _log.Msg($"Raid on {raid.PlaceCode}: took ${cash} and {string.Join(", ", report.Goods.Select(g => $"{g.Units} x {g.Name}"))}. Left: {Evidence.Describe(property)}");
         _log.Msg($"Officers: {_crew.Describe()}");
         Hush();

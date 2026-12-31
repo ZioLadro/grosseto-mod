@@ -74,7 +74,7 @@ public static class SurgeryTests
         }
     }
 
-    public static void TheLastModuleStillFitsInTheGreeting()
+    public static void TheSixteenthModuleStillFitsInTheGreeting()
     {
         Check.True(Hello.TryDecode(new Hello("0.42.0", ModuleId.Surgeon | ModuleId.Map, true).Encode(), out var read) && read!.Modules == (ModuleId.Surgeon | ModuleId.Map), "the surgeon got lost");
     }

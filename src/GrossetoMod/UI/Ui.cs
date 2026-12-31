@@ -93,7 +93,7 @@ internal static class Ui
         return (box, Label(box.transform, text, size, Color.white, 0f, 0f, width, height, style: FontStyle.Bold));
     }
 
-    public static void MakeClickable(Image box, Action onClick)
+    public static Button MakeClickable(Image box, Action onClick)
     {
         var button = box.gameObject.AddComponent<Button>();
         button.targetGraphic = box;
@@ -104,6 +104,14 @@ internal static class Ui
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             onClick();
         }));
+        return button;
+    }
+
+    public static RectTransform Child(string name, Transform parent, float x, float y, float width, float height)
+    {
+        var rect = Create(name, parent).GetComponent<RectTransform>();
+        Place(rect, x, y, width, height);
+        return rect;
     }
 
     private static GameObject Create(string name, Transform parent)

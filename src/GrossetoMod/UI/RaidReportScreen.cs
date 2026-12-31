@@ -1,13 +1,14 @@
 using GrossetoMod.Core.Localization;
 using GrossetoMod.Core.Sting;
 using GrossetoMod.Game;
+using Il2CppTMPro;
 using MelonLoader;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace GrossetoMod.UI;
 
-/// <summary>What the police took and what was wrong in the message.</summary>
+/// <summary>What the police took, and what was wrong in the message or drew them there.</summary>
 internal sealed class RaidReportScreen
 {
     private const int MaxGoods = 6;
@@ -71,40 +72,43 @@ internal sealed class RaidReportScreen
     private void Build(RaidReport report)
     {
         const float width = 1100f, height = 720f, half = width / 2f;
-        var pale = new Color(0.88f, 0.9f, 0.94f);
-        var red = new Color(1f, 0.55f, 0.5f);
+        Look.Prepare();
         _root = Ui.Canvas("GrossetoRaidReportUI");
         Ui.Fill("Backdrop", _root.transform, new Color(0f, 0f, 0f, 0.6f));
-        var window = Ui.Centered("Window", _root.transform, new Color(0.1f, 0.12f, 0.16f), width, height).transform;
-        Ui.Label(window, _texts.Get("raid.title", report.PlaceName), 34, Color.white, 0f, 20f, width, 50f, style: FontStyle.Bold);
+        var middle = Ui.Centered("Middle", _root.transform, Color.clear, width, height).transform;
+        var window = CasinoWindow.Window(middle, 0f, 0f, _texts.Get("raid.title", report.PlaceName), () => _closeRequested = true, width, height).Inside;
 
         var lost = new List<string>();
         if (report.Cash > 0) lost.Add(_texts.Get("raid.cash", report.Cash));
         lost.AddRange(report.Goods.Take(MaxGoods).Select(g => _texts.Get("raid.goods", g.Units, g.Name)));
         if (report.Goods.Count > MaxGoods) lost.Add(_texts.Get("raid.more", report.Goods.Count - MaxGoods));
-        if (lost.Count == 0) lost.Add(_texts.Get("raid.nothing"));
+        var spared = lost.Count == 0;
+        if (spared) lost.Add(_texts.Get("raid.nothing"));
         var clues = report.Clues.Select(c => _texts.Get("clue." + c)).ToList();
         if (clues.Count == 0) clues.Add(_texts.Get("raid.noClues"));
-        Column(window, _texts.Get("raid.lost"), lost, 40f, half - 60f, red);
-        Column(window, _texts.Get("raid.clues"), clues, half + 20f, half - 60f, pale);
+        Column(window, _texts.Get("raid.lost"), lost, 24f, spared ? Look.Money : Look.Lost);
+        // Nobody wrote: the place had been noticed.
+        if (report.Causes.Count > 0) clues = report.Causes.Select(c => _texts.Get("attention.cause." + c)).ToList();
+        Column(window, _texts.Get(report.Causes.Count > 0 ? "raid.causes" : "raid.clues"), clues, half + 12f, Color.white);
 
         if (report.Messages.Count > 0)
         {
-            var quote = Ui.Label(window, "\"" + string.Join("\"\n\"", report.Messages) + "\"", 19, new Color(0.7f, 0.75f, 0.82f),
-                40f, 440f, width - 80f, 170f, TextAnchor.UpperLeft, FontStyle.Italic);
-            quote.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Look.Box("Messages", window, Look.Line, 24f, 392f, width - 48f, 180f).raycastTarget = false;
             // Long messages get smaller instead of running over the button.
-            quote.verticalOverflow = VerticalWrapMode.Truncate;
-            quote.resizeTextForBestFit = true;
-            quote.resizeTextMinSize = 12;
-            quote.resizeTextMaxSize = 19;
+            var quote = Look.Text(window, "\"" + string.Join("\"\n\"", report.Messages) + "\"", 24f, Look.Pale, 44f, 402f, width - 88f, 160f, TextAlignmentOptions.TopLeft);
+            quote.enableWordWrapping = true;
+            quote.enableAutoSizing = true;
+            quote.fontSizeMin = 13f;
+            quote.fontSizeMax = 24f;
         }
-        Ui.Button(window, _texts.Get("raid.close"), 24, new Color(0.2f, 0.24f, 0.32f), half - 130f, 630f, 260f, 65f, () => _closeRequested = true);
+        Look.Button(window, _texts.Get("raid.close"), 28f, Look.Blue, half - 130f, 592f, 260f, 64f, () => _closeRequested = true);
     }
 
-    private static void Column(Transform window, string title, List<string> rows, float x, float width, Color color)
+    private static void Column(Transform window, string title, List<string> rows, float x, Color color)
     {
-        Ui.Label(window, title, 24, Color.white, x, 95f, width, 36f, TextAnchor.MiddleLeft, FontStyle.Bold);
-        for (var i = 0; i < rows.Count; i++) Ui.Label(window, rows[i], 22, color, x, 140f + i * 34f, width, 32f, TextAnchor.MiddleLeft);
+        const float width = 514f;
+        Look.Box("Column", window, Look.Desk, x, 24f, width, 350f).raycastTarget = false;
+        Look.Text(window, title, 27f, Color.white, x + 20f, 34f, width - 40f, 40f, TextAlignmentOptions.Left, Look.Bold);
+        for (var i = 0; i < rows.Count; i++) Look.Text(window, rows[i], 23f, color, x + 20f, 84f + i * 36f, width - 40f, 34f, TextAlignmentOptions.Left);
     }
 }

@@ -40,6 +40,9 @@ internal sealed class EstateProperty
 
     public static bool IsOurs(string code) => Ours.ContainsKey(code);
 
+    /// <summary>In front of its door, if it is one of the town.</summary>
+    public static Vector3? DoorOf(string code) => Ours.TryGetValue(code, out var place) ? TownWorld.ToWorld(place.Plan.Doorstep) : null;
+
     private readonly MelonLogger.Instance _log;
     private GameObject? _root;
     private Property? _property;

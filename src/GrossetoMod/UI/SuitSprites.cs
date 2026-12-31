@@ -3,13 +3,13 @@ using UnityEngine;
 
 namespace GrossetoMod.UI;
 
-/// <summary>Suit symbols drawn by formula, so no image files or special fonts are needed.</summary>
+/// <summary>Suit and other symbols drawn by formula, so no image files or special fonts are needed.</summary>
 internal static class SuitSprites
 {
     private const int Size = 96;
-    private static readonly Sprite?[] Cache = new Sprite?[4];
+    private static readonly Sprite?[] Cache = new Sprite?[5];
 
-    /// <param name="suit">0 clubs, 1 diamonds, 2 hearts, 3 spades.</param>
+    /// <param name="suit">0 clubs, 1 diamonds, 2 hearts, 3 spades, 4 an eye.</param>
     public static Sprite Get(int suit)
     {
         var cached = Cache[suit];
@@ -42,6 +42,7 @@ internal static class SuitSprites
         0 => Circle(x, y - 0.42f) || Circle(x - 0.42f, y + 0.14f) || Circle(x + 0.42f, y + 0.14f) || Stem(x, y),
         1 => Math.Abs(x) / 0.68f + Math.Abs(y) / 0.95f <= 1f,
         2 => Heart(x * 1.25f, y * 1.25f + 0.1f),
+        4 => x * x + (y + 0.75f) * (y + 0.75f) <= 1.5f && x * x + (y - 0.75f) * (y - 0.75f) <= 1.5f && x * x + y * y is <= 0.045f or >= 0.13f,
         _ => Heart(x * 1.3f, -y * 1.4f + 0.3f) || Stem(x, y),
     };
 

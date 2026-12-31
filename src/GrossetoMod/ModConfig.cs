@@ -11,7 +11,8 @@ internal sealed class ModConfig
 {
     private readonly Dictionary<ModuleId, MelonPreferences_Entry<bool>> _modules = new();
     private readonly MelonPreferences_Entry<string> _language;
-    private readonly MelonPreferences_Entry<int> _renovationPercent, _surgeryPercent;
+    private readonly MelonPreferences_Entry<int> _renovationPercent, _surgeryPercent, _attentionPercent;
+    private readonly MelonPreferences_Entry<string> _laptopWallpaper;
     private readonly MelonPreferences_Entry<bool> _debugMode;
     private readonly MelonPreferences_Entry<Key> _navMeshKey;
     private readonly MelonPreferences_Entry<Key> _laptopKey;
@@ -67,6 +68,7 @@ internal sealed class ModConfig
         _language = category.CreateEntry("Language", "it", description: "it / en");
         foreach (var id in Enum.GetValues<ModuleId>())
             if (id != ModuleId.None) _modules[id] = category.CreateEntry("Enable" + id, true);
+        _laptopWallpaper = category.CreateEntry("LaptopWallpaper", UI.Wallpapers.Default, description: "Background of the laptop's desktop. Chosen on the laptop itself");
         _minimapKey = category.CreateEntry("MinimapKey", Key.N, description: "In Grosseto: the small map from close, wider, whole, off");
         _minimapZoom = category.CreateEntry("MinimapZoom", 1, description: "1 close, 2 wider, 3 widest, 0 no map. The key above changes it");
         _minimapSize = category.CreateEntry("MinimapSize", 280, description: "Side of the small map, from 160 to 480. The screen is 1080 high");
@@ -126,6 +128,7 @@ internal sealed class ModConfig
         _carWashPrice = category.CreateEntry("CarWashPrice", 30000f, description: "The car wash in Strada Colombo");
         _carWashCapacity = category.CreateEntry("CarWashCapacity", 9500f);
         _renovationPercent = category.CreateEntry("RenovationPercent", 100, description: "Price of new walls, floors and lamps: 100 is $200 to $2000 a room. In co-op the host's number counts");
+        _attentionPercent = category.CreateEntry("AttentionPercent", 100, description: "How fast the places in Grosseto draw the attention of the police: 100 is normal, 0 is never. In co-op the host's number counts");
         _surgeryPercent = category.CreateEntry("SurgeryPercent", 100, description: "Price of the surgeon: 100 is $500 to $2500 an operation");
         _bowlPrice = category.CreateEntry("CatBowlPrice", 20f);
         _catFoodPrice = category.CreateEntry("CatFoodPrice", 8f);
@@ -183,6 +186,7 @@ internal sealed class ModConfig
     public string Language => _language.Value;
     public bool DebugMode => _debugMode.Value;
     public Key MinimapKey => _minimapKey.Value;
+    public string LaptopWallpaper { get => _laptopWallpaper.Value; set => _laptopWallpaper.Value = value; }
     public int MinimapZoom { get => _minimapZoom.Value; set => _minimapZoom.Value = value; }
     public float MinimapSize => Math.Clamp(_minimapSize.Value, 160, 480);
     public bool MinimapTurns => _minimapTurns.Value;
@@ -264,6 +268,7 @@ internal sealed class ModConfig
     public (float Least, float Most) SupplierCredit => (Math.Clamp(_supplierLeast.Value, 0, 100000), Math.Clamp(_supplierMost.Value, Math.Max(1, _supplierLeast.Value), 100000));
     public float PartnerCut => Math.Clamp(_dealerCut.Value, 0, 100) / 100f;
     public int CatsSalesPercent => Math.Clamp(_catsSales.Value, 0, Core.Pets.Luck.Most);
+    public int AttentionPercent => Math.Clamp(_attentionPercent.Value, 0, 500);
     public int SurgeryPercent => Math.Clamp(_surgeryPercent.Value, 0, Core.Looks.Surgery.MostPercent);
     public int RenovationPercent => Math.Clamp(_renovationPercent.Value, 0, Core.Homes.Rooms.MostPercent);
     /// <param name="code">See <see cref="Core.Map.Deed"/>.</param>

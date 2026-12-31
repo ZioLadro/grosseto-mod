@@ -1,5 +1,6 @@
 using GrossetoMod.Core.Localization;
 using GrossetoMod.Core.Modules;
+using GrossetoMod.Core.Net;
 using GrossetoMod.Game;
 using GrossetoMod.UI;
 using MelonLoader;
@@ -22,11 +23,14 @@ internal sealed class VideoPokerModule : IGameModule
     {
         _log = log;
         _texts = texts;
-        _screen = new LaptopScreen(log, texts);
+        _screen = new LaptopScreen(log, texts, () => Attention(), () => config.LaptopWallpaper, chosen => config.LaptopWallpaper = chosen);
         _laptop = new LaptopItem(log, texts, config.LaptopPrice, OpenLaptop);
     }
 
     public ModuleId Id => ModuleId.VideoPoker;
+
+    /// <summary>What the page about the police shows. Null leaves the page out.</summary>
+    public Func<AttentionNews?> Attention { get; set; } = () => null;
 
     public void RegisterItems(string moment) => _laptop.Register(moment);
 

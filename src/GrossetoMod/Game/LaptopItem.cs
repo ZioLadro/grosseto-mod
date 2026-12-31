@@ -50,7 +50,7 @@ internal sealed class LaptopItem
                 ItemManager.EnsureItemRegistered(_definition);
                 return;
             }
-            if (_model == null) _model = BuildModel();
+            if (_model == null) _model = BuildFromTheGame() ?? BuildModel();
             _definition = FurnitureCreator.CreateBuilder()
                 .WithBasicInfo(Id, _texts.Get("laptop.name"), _texts.Get("laptop.description"))
                 .WithModel(_model)
@@ -120,10 +120,80 @@ internal sealed class LaptopItem
         ReachBox.RemoveHiddenTemplate(target);
         var screen = target.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == ScreenName);
         // Slightly larger than the model, so it is hit first, and still inside the 1 x 0.5 m footprint.
-        ReachBox.Add(screen != null ? screen.parent : target.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.98f, 1.02f, 0.49f),
+        ReachBox.Add(screen != null ? screen.parent : target.transform, new Vector3(0f, 0.6f, 0f), new Vector3(0.98f, 1.22f, 0.49f),
             _texts.Get("laptop.use"), 3.5f, screen, _onUsed);
     }
 
+    /// <summary>
+    /// A wooden desk of the game, narrowed to the footprint, and a laptop put together from its old computer: the
+    /// keyboard on the flattened case, the thinned screen behind it, the mouse at its side.
+    /// </summary>
+    private GameObject? BuildFromTheGame()
+    {
+        const string table = "built:woodsquaretable", computer = "built:launderingstation/oldcomputer";
+        const float high = 0.77f;
+        var root = new GameObject("GrossetoLaptopModel");
+        Object.DontDestroyOnLoad(root);
+        root.SetActive(false);
+        try
+        {
+            var pieces = new TownModels(new[] { table, computer }, new List<(string, MeshFilter)>(), made =>
+            {
+                made.hideFlags = HideFlags.HideAndDontSave;
+                return made;
+            });
+            if (pieces.Missing.Count > 0) throw new InvalidOperationException("missing " + string.Join(", ", pieces.Missing));
+
+            void Put(string source, string[] names, Vector3 at, Quaternion turn, Vector3 scale)
+            {
+                var group = new GameObject("Group").transform;
+                group.SetParent(root.transform, false);
+                group.localPosition = at;
+                group.localRotation = turn;
+                group.localScale = scale;
+                var found = pieces.Find(source)!.Where(p => names.Any(n => p.Mesh.name == n || p.Mesh.name.StartsWith(n + "."))).ToList();
+                if (found.Count == 0) throw new InvalidOperationException($"no {names[0]} in {source}");
+                foreach (var part in found)
+                {
+                    var piece = new GameObject(part.Mesh.name);
+                    piece.transform.SetParent(group, false);
+                    piece.transform.localPosition = part.At;
+                    piece.transform.localRotation = part.Turn;
+                    piece.transform.localScale = part.Scale;
+                    piece.AddComponent<MeshFilter>().sharedMesh = part.Mesh;
+                    piece.AddComponent<MeshRenderer>().sharedMaterials = part.Materials;
+                }
+            }
+
+            Put(table, new[] { "Leg", "Surface" }, Vector3.zero, Quaternion.identity, new Vector3(0.96f, high / 0.99f, 0.48f));
+            // On the game's computer the front looks along -x and the keyboard lies along z. Here x is turned towards the back of
+            // the desk; positions are written as (depth, height, side) and turned with it.
+            var front = Quaternion.Euler(0f, -90f, 0f);
+            Vector3 On(float depth, float up, float side) => front * new Vector3(depth, up, side) + Vector3.up * high;
+            Put(computer, new[] { "Base" }, On(-0.1185f, 0f, 0.072f), front, new Vector3(0.63f, 0.17f, 0.89f));
+            Put(computer, new[] { "Keyboard", "Keys" }, On(0.185f, 0.022f, -0.09f), front, Vector3.one);
+            var (lid, lean) = (new Vector3(0.049f, -0.121f, 0.07f), Quaternion.Euler(0f, 0f, -12f));
+            Put(computer, new[] { "Frame", "Screen" }, On(lid.x, lid.y, lid.z), front * lean, new Vector3(0.3f, 1f, 1f));
+            // The back of the screen: the case again, upright.
+            var back = lid + lean * new Vector3(0.03f, 0.207f, 0.002f);
+            Put(computer, new[] { "Base" }, On(back.x, back.y, back.z), front * lean * Quaternion.Euler(0f, 0f, 90f), new Vector3(0.9f, 0.1f, 0.89f));
+            Put(computer, new[] { "MousePad", "Mouse", "MouseBase" }, On(0.2f, 0f, -0.06f), front, Vector3.one);
+
+            // Marks where the prompt appears.
+            var screen = new GameObject(ScreenName).transform;
+            screen.SetParent(root.transform, false);
+            screen.localPosition = On(0.08f, 0.2f, 0.085f);
+            return root;
+        }
+        catch (Exception e)
+        {
+            _log.Warning($"The laptop keeps its plain model: {e.Message}");
+            Object.DestroyImmediate(root);
+            return null;
+        }
+    }
+
+    /// <summary>Plain boxes, for when the game's pieces are not found.</summary>
     private static GameObject BuildModel()
     {
         var root = new GameObject("GrossetoLaptopModel");

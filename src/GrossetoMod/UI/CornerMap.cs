@@ -70,7 +70,8 @@ internal sealed class CornerMap
     private RawImage? _photo;
     private Transform? _peopleLayer, _placesLayer;
     private TextMeshProUGUI? _where;
-    private Texture2D? _texture, _disc;
+    private static Texture2D? _texture;
+    private Texture2D? _disc;
     private Sprite? _dot;
     private float _metres, _nextNames, _nextPeople, _nextPlaces;
     private string _placesKey = "";
@@ -200,10 +201,10 @@ internal sealed class CornerMap
         _metres = _nextNames = _nextPeople = _nextPlaces = 0f;
     }
 
-    private void Build()
+    /// <summary>The picture of the town from above. Null in the first minute of the game, while it is being drawn.</summary>
+    public static Texture2D? FromAbove()
     {
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        _names = _naming!.GetAwaiter().GetResult();
+        if (_texture != null || !TownPlan.PictureReady) return _texture;
         var packed = TownPlan.Picture.GetAwaiter().GetResult();
         _texture = new Texture2D(AerialView.Size, AerialView.Size, TextureFormat.DXT1, true) { name = "GrossetoFromAbove", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 1 };
         var pinned = GCHandle.Alloc(packed, GCHandleType.Pinned);
@@ -211,6 +212,13 @@ internal sealed class CornerMap
         finally { pinned.Free(); }
         // The picture card has its copy: ours would only take memory.
         _texture.Apply(false, true);
+        return _texture;
+    }
+
+    private void Build()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        _names = _naming!.GetAwaiter().GetResult();
         MakeDot();
 
         var size = _config.MinimapSize;
@@ -233,7 +241,7 @@ internal sealed class CornerMap
         _picture = photo.AddComponent<RectTransform>();
         _picture.SetParent(_view, false);
         _photo = photo.AddComponent<RawImage>();
-        _photo.texture = _texture;
+        _photo.texture = FromAbove();
         _photo.raycastTarget = false;
         _placesLayer = Layer("Places");
         var words = Layer("Names");

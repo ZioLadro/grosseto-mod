@@ -22,6 +22,8 @@ internal static class TownPlan
     /// <summary>What is for sale, from the smallest. Waits too, but not for the whole town.</summary>
     public static IReadOnlyList<IEstate> ForSale => (_estates ?? throw new InvalidOperationException("the town has no plan")).GetAwaiter().GetResult();
 
+    public static bool PictureReady => _picture is { IsCompletedSuccessfully: true };
+
     /// <summary>The town from above, ready for the picture card. Comes last.</summary>
     public static Task<byte[]> Picture => _picture ?? throw new InvalidOperationException("the town has no plan");
 

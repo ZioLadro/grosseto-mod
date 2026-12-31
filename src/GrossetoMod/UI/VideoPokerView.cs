@@ -1,7 +1,7 @@
-using System.Globalization;
 using GrossetoMod.Core.Localization;
 using GrossetoMod.Core.Poker;
 using GrossetoMod.Game;
+using Il2CppTMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -9,91 +9,72 @@ using UnityEngine.UI;
 namespace GrossetoMod.UI;
 
 /// <summary>The poker window. Rules and money live in <see cref="VideoPokerGame"/>; this only shows them.</summary>
-internal sealed class VideoPokerView
+internal sealed class VideoPokerView : CasinoWindow
 {
-    public const float Width = 1640f;
-    public const float Height = 860f;
-    private const float RevealDelay = 0.14f;
-    private const float RevealStep = 0.09f;
-
-    private static readonly Color Selected = new(0.75f, 0.5f, 0.1f);
-    private static readonly Color Normal = new(0.2f, 0.24f, 0.32f);
-    private static readonly Color Gold = new(1f, 0.85f, 0.25f);
-    private static readonly Color Pale = new(0.88f, 0.9f, 0.94f);
-    private static readonly Color Column = new(0.42f, 0.12f, 0.14f);
+    private const float RevealDelay = 0.14f, RevealStep = 0.09f, CardsX = 352f, CardsStep = 193f, CardsY = 336f;
     private static readonly Key[] HoldKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5 };
     private static readonly HandRank[] Paying = Enum.GetValues<HandRank>().Where(r => r != HandRank.Nothing).Reverse().ToArray();
 
-    private readonly GameObject _root;
-    private readonly Localizer _texts;
-    private readonly Sfx _sfx;
     private readonly VideoPokerGame _game = new(GameApi.TryTakeCash, GameApi.GiveCash);
     private readonly CardView[] _cards = new CardView[5];
+    private readonly TextMeshProUGUI[] _heldLabels = new TextMeshProUGUI[5];
     private readonly Image[] _columns = new Image[PayTable.MaxCoins];
-    private readonly Dictionary<HandRank, Text[]> _rows = new();
-    private readonly Dictionary<int, Image> _valueButtons = new();
-    private readonly Text _message, _cash, _bet, _dealLabel;
+    private readonly Dictionary<HandRank, TextMeshProUGUI[]> _rows = new();
+    private readonly Dictionary<int, Button> _valueButtons = new();
+    private readonly TextMeshProUGUI _message, _bet, _dealLabel;
     private int _coins = 1;
     private int _coinValue = PayTable.CoinValues[0];
     private int _held;
     private int _won;
     private bool _resultPending;
 
-    public VideoPokerView(Transform parent, float x, float y, Localizer texts, Sfx sfx, Action onClose)
+    public VideoPokerView(Transform parent, float x, float y, CasinoPieces pieces, Localizer texts, Sfx sfx, Action onClose)
+        : base(parent, x, y, "poker", pieces, texts, sfx, onClose)
     {
-        _texts = texts;
-        _sfx = sfx;
-        var window = Ui.Box("VideoPoker", parent, new Color(0.05f, 0.09f, 0.2f), x, y, Width, Height);
-        _root = window.gameObject;
-        var t = window.transform;
-
-        var title = Ui.Box("Title", t, new Color(0.12f, 0.14f, 0.19f), 0f, 0f, Width, 44f);
-        Ui.Label(title.transform, texts.Get("poker.title"), 22, Pale, 16f, 0f, 800f, 44f, TextAnchor.MiddleLeft);
-        Ui.Button(title.transform, "X", 22, new Color(0.65f, 0.16f, 0.16f), Width - 56f, 0f, 56f, 44f, onClose);
-
-        const float tableX = 30f, tableY = 60f, rowHeight = 28f, nameWidth = 480f, columnWidth = 220f;
+        const float tableX = 320f, tableY = 20f, tableWide = 1300f, rowHeight = 25f, nameWidth = 400f, columnWidth = 178f;
+        Look.Box("Prizes", Table, new Color(0f, 0f, 0f, 0.63f), tableX, tableY, tableWide, Paying.Length * rowHeight + 11f);
         for (var c = 0; c < _columns.Length; c++)
-            _columns[c] = Ui.Box("Column", t, Column, tableX + nameWidth + c * columnWidth, tableY, columnWidth, Paying.Length * rowHeight);
+            _columns[c] = Look.Box("Column", Table, Look.Red, tableX + nameWidth + c * columnWidth, tableY + 4f, columnWidth - 4f, Paying.Length * rowHeight + 3f, 8f);
         for (var r = 0; r < Paying.Length; r++)
         {
-            var rowY = tableY + r * rowHeight;
-            var row = new Text[PayTable.MaxCoins + 1];
-            row[0] = Ui.Label(t, texts.Get("hand." + Paying[r]), 21, Gold, tableX + 10f, rowY, nameWidth, rowHeight, TextAnchor.MiddleLeft);
+            var rowY = tableY + 5f + r * rowHeight;
+            var row = new TextMeshProUGUI[PayTable.MaxCoins + 1];
+            row[0] = Look.Text(Table, texts.Get("hand." + Paying[r]), 18f, Look.Gold, tableX + 20f, rowY, nameWidth, rowHeight, TextAlignmentOptions.Left);
             for (var c = 1; c <= PayTable.MaxCoins; c++)
-                row[c] = Ui.Label(t, (PayTable.PerCoin(Paying[r], c) * c).ToString(), 21, Gold,
-                    tableX + nameWidth + (c - 1) * columnWidth, rowY, columnWidth - 24f, rowHeight, TextAnchor.MiddleRight);
+                row[c] = Look.Text(Table, (PayTable.PerCoin(Paying[r], c) * c).ToString(), 18f, Look.Gold,
+                    tableX + nameWidth + (c - 1) * columnWidth, rowY, columnWidth - 28f, rowHeight, TextAlignmentOptions.Right);
             _rows[Paying[r]] = row;
         }
 
-        _message = Ui.Label(t, texts.Get("poker.start"), 30, Pale, 0f, 318f, Width, 44f, style: FontStyle.Bold);
         for (var i = 0; i < 5; i++)
         {
             var index = i;
-            _cards[i] = new CardView(t, 260f + i * (CardView.Width + 30f), 402f, texts.Get("poker.held"), () => ToggleHold(index));
+            _heldLabels[i] = Look.Text(Table, texts.Get("poker.held"), 20f, Look.Chosen, CardsX + i * CardsStep, CardsY - 34f, CardView.Width, 30f, font: Look.Slanted);
+            _cards[i] = new CardView(Table, pieces, CardsX + i * CardsStep, CardsY, () => ToggleHold(index));
+            SetHeld(i, false);
         }
+        _message = Look.Outline(Look.Text(Table, texts.Get("poker.start"), 32f, Color.white, 0f, 578f, Width, 50f, font: Look.Slanted));
 
-        const float buttonY = 700f, buttonHeight = 66f;
+        const float panelX = 320f, panelY = 640f, panelWide = 1000f, buttonY = panelY + 62f, buttonHeight = 60f;
+        Look.Shade(Table, panelX, panelY, panelWide, 146f);
+        Look.Box("Panel", Table, new Color(0f, 0f, 0f, 0.78f), panelX, panelY, panelWide, 146f);
+        _bet = Look.Text(Table, "", 24f, Look.Money, panelX, panelY + 10f, panelWide, 44f);
         for (var i = 0; i < PayTable.CoinValues.Count; i++)
         {
             var value = PayTable.CoinValues[i];
-            _valueButtons[value] = Ui.Button(t, "$" + value, 26, Normal, 260f + i * 120f, buttonY, 110f, buttonHeight, () => SetCoinValue(value)).box;
+            _valueButtons[value] = Look.Button(Table, "$" + value, 20f, Look.Dark, panelX + 20f + i * 100f, buttonY, 90f, buttonHeight, () => SetCoinValue(value)).Button;
         }
-        Ui.Button(t, texts.Get("poker.betOne"), 24, Normal, 640f, buttonY, 200f, buttonHeight, () => SetCoins(_coins % PayTable.MaxCoins + 1));
-        Ui.Button(t, texts.Get("poker.betMax"), 24, Normal, 850f, buttonY, 200f, buttonHeight, () => SetCoins(PayTable.MaxCoins));
-        _dealLabel = Ui.Button(t, "", 28, new Color(0.13f, 0.5f, 0.28f), 1080f, buttonY, 300f, buttonHeight, DealOrDraw).label;
-
-        _cash = Ui.Label(t, "", 26, Pale, 260f, 776f, 560f, 36f, TextAnchor.MiddleLeft);
-        _bet = Ui.Label(t, "", 26, Pale, 820f, 776f, 560f, 36f, TextAnchor.MiddleRight);
-        Ui.Label(t, texts.Get("poker.help"), 18, new Color(0.6f, 0.65f, 0.75f), 0f, 818f, Width, 30f);
+        Look.Button(Table, texts.Get("poker.betOne"), 18f, Look.Dark, panelX + 336f, buttonY, 180f, buttonHeight, () => SetCoins(_coins % PayTable.MaxCoins + 1));
+        Look.Button(Table, texts.Get("poker.betMax"), 18f, Look.Dark, panelX + 526f, buttonY, 180f, buttonHeight, () => SetCoins(PayTable.MaxCoins));
+        _dealLabel = Look.Button(Table, "", 20f, Look.Red, panelX + 730f, buttonY, 250f, buttonHeight, DealOrDraw).Label;
         RefreshBet();
     }
 
-    public void Update()
+    public override void Update()
     {
-        var now = Time.unscaledTime;
+        base.Update();
         foreach (var card in _cards)
-            if (card.Update(now)) _sfx.Card();
-        _cash.text = _texts.Get("poker.cash", Dollars(GameApi.Cash));
+            if (card.Update(Time.unscaledTime)) Sfx.Play(Pieces.Flip, Sfx.Card);
 
         if (_cards.Any(c => c.Revealing)) return;
         if (_resultPending) ShowResult();
@@ -103,10 +84,10 @@ internal sealed class VideoPokerView
     }
 
     /// <summary>Leaving during a hand loses the bet, which was already taken.</summary>
-    public void Close()
+    public override void Close()
     {
         _game.Abandon();
-        UnityEngine.Object.Destroy(_root);
+        base.Close();
     }
 
     private void DealOrDraw()
@@ -117,15 +98,15 @@ internal sealed class VideoPokerView
         {
             if (!_game.Deal(_coins, _coinValue))
             {
-                SetMessage(_texts.Get("poker.noMoney"), Gold);
+                SetMessage(Texts.Get("poker.noMoney"), Look.NoMoney);
                 return;
             }
             _held = 0;
             Highlight(HandRank.Nothing);
-            SetMessage(_texts.Get("poker.choose"), Pale);
+            SetMessage(Texts.Get("poker.choose"), Color.white);
             for (var i = 0; i < 5; i++)
             {
-                _cards[i].SetHeld(false);
+                SetHeld(i, false);
                 _cards[i].Show(_game.Hand[i], start + i * RevealStep);
             }
         }
@@ -133,7 +114,7 @@ internal sealed class VideoPokerView
         {
             _won = _game.Draw(_held);
             _resultPending = true;
-            SetMessage("", Pale);
+            SetMessage("", Color.white);
             var changed = 0;
             for (var i = 0; i < 5; i++)
                 if ((_held & (1 << i)) == 0) _cards[i].Show(_game.Hand[i], start + changed++ * RevealStep);
@@ -147,13 +128,13 @@ internal sealed class VideoPokerView
         if (_won > 0)
         {
             Highlight(_game.Rank);
-            SetMessage(_texts.Get("poker.won", _texts.Get("hand." + _game.Rank), Dollars(_won)), Gold);
-            _sfx.Win();
+            SetMessage(Texts.Get("poker.won", Texts.Get("hand." + _game.Rank), Dollars(_won)), Look.Money);
+            Sfx.Play(Pieces.Wins[_game.Rank switch { < HandRank.Straight => 1, < HandRank.FourOfAKind => 2, _ => 3 }], Sfx.Win);
         }
         else
         {
-            SetMessage(_texts.Get("poker.lost"), Pale);
-            _sfx.Lose();
+            SetMessage(Texts.Get("casino.lost"), Color.white);
+            Sfx.Lose();
         }
     }
 
@@ -161,15 +142,21 @@ internal sealed class VideoPokerView
     {
         if (!_game.HandInProgress || _cards.Any(c => c.Revealing)) return;
         _held ^= 1 << index;
-        _cards[index].SetHeld((_held & (1 << index)) != 0);
-        _sfx.Hold();
+        SetHeld(index, (_held & (1 << index)) != 0);
+        Sfx.Hold();
+    }
+
+    private void SetHeld(int index, bool held)
+    {
+        _cards[index].SetHeld(held);
+        _heldLabels[index].enabled = held;
     }
 
     private void SetCoins(int coins)
     {
         if (_game.HandInProgress) return;
         _coins = coins;
-        _sfx.Hold();
+        Sfx.Hold();
         RefreshBet();
     }
 
@@ -177,30 +164,28 @@ internal sealed class VideoPokerView
     {
         if (_game.HandInProgress) return;
         _coinValue = value;
-        _sfx.Hold();
+        Sfx.Hold();
         RefreshBet();
     }
 
     private void RefreshBet()
     {
         for (var c = 0; c < _columns.Length; c++) _columns[c].enabled = c == _coins - 1;
-        foreach (var (value, box) in _valueButtons) box.color = value == _coinValue ? Selected : Normal;
-        _bet.text = _texts.Get("poker.bet", _coins, _coinValue, _coins * _coinValue);
-        _dealLabel.text = _texts.Get(_game.HandInProgress ? "poker.draw" : "poker.deal");
+        foreach (var (value, button) in _valueButtons) Look.Tint(button, value == _coinValue ? Look.Blue : Look.Dark);
+        _bet.text = Texts.Get("poker.bet", _coins, _coinValue, _coins * _coinValue);
+        _dealLabel.text = Texts.Get(_game.HandInProgress ? "poker.draw" : "poker.deal");
     }
 
     private void Highlight(HandRank winner)
     {
         foreach (var (rank, row) in _rows)
         foreach (var cell in row)
-            cell.color = rank == winner ? Color.white : Gold;
+            cell.color = rank == winner ? Color.white : Look.Gold;
     }
 
     private void SetMessage(string text, Color color)
     {
-        _message.text = text;
+        _message.text = text.ToUpperInvariant();
         _message.color = color;
     }
-
-    private static string Dollars(double amount) => Math.Floor(amount).ToString("#,0", CultureInfo.InvariantCulture);
 }

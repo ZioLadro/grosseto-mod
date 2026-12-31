@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.42.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.43.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -41,7 +41,12 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Carrozzeria Due Botte.** Fuori le mura, accanto ad Asphalt Ink, dalle 8:00 alle 18:00: Nedo rivernicia la tua auto per $100, dal conto in banca. A Grosseto non arriva nessuna strada, quindi l'auto te la fa portare lui: l'ultima che hai guidato, gratis. Gratis anche il ritorno, davanti al carrozziere di Hyland Point. In mezzo, puoi guidarla in giro per Grosseto.
 - **Banchi e interni con gli oggetti del gioco.** Sui banchi c'è la merce di Hyland Point (Cuke, ciambelle, bombolette, orologi, pacchi); appartamento, capannoni e attività hanno i suoi pavimenti, le sue pareti, i neon, la cucina, le lavatrici, le bottiglie, gli scaffali. Lo spazio per i tuoi mobili non cambia.
 - **Gatti.** Sono il premio dell'ultima missione (con la banda disattivata ci sono da subito; quelli già adottati restano tuoi). Uno Sphinx e un Siamese randagi aspettano in centro a Grosseto. Si adottano con E. Serve una ciotola (ferramenta o Mercato Coperto) con del cibo (Gas-Mart o Mercato Coperto): un gatto senza cibo per un giorno si indebolisce e poi scappa. Non muore mai: ti aspetta dove è stato visto finché non lo ritrovi. **Finché almeno un gatto è in casa, in una proprietà tua, ogni vendita vale il 15% in più**: ai clienti, tramite i dealer, ai gruppi di visitatori e al banco dei pegni, a Grosseto e a Hyland Point. Con due gatti il bonus non raddoppia, e un gatto che ti segue in giro non conta.
-- **Video poker.** Compra il portatile in ferramenta o dal Rigattiere, posalo e premi E.
+- **Portatile.** Compralo in ferramenta o dal Rigattiere, posalo e premi E. Ha un desktop con le icone:
+  - **Video Poker, Blackjack, Ride the Bus e Slot Machine**, con le regole, le carte e i premi del casinò del gioco. Si gioca in contanti. La slot rende più di quanto prende, come quella del gioco. Se chiudi a metà di una mano di blackjack perdi la puntata; Ride the Bus ti paga quello che hai fino a quel momento.
+  - **Tutte le app del telefono**: messaggi, diario, prodotti, contatti, mappa, spacciatori e consegne, con le notifiche. Sono quelle vere: ciò che fai qui è fatto anche sul telefono.
+  - **Sfondo**: tinte, lo sfondo del telefono, vedute di Hyland Point, Grosseto dall'alto e due quadri del gioco. La scelta resta su quel PC.
+  - **Attenzione della polizia**, spiegata qui sotto.
+- **Attenzione della polizia.** Ogni tua proprietà di Grosseto ha un livello da 0 a 100: sale con i clienti alla porta (4 punti, 7 dalle 19 alle 6), con una vendita sotto gli occhi di un agente (altri 10), con gli spari (15) e gli inseguimenti (12) lì vicino; scende di 8 al giorno. Da 40 un agente sorveglia la porta a turni, di giorno. Da 70 può arrivare una retata anche senza trappola, e il resoconto dice che cosa ha attirato la polizia. Dopo una retata il livello torna a 20. Contando anche le trappole, mai più di una retata ogni 7 giorni.
 - **Grosseto.** Il centro storico dentro le mura, in scala ridotta: si raggiunge con l'autobus, dal cartellone della pensilina vicino al parcheggio di Downtown. Le insegne portano 192 nomi di negozi veri di Grosseto, presi da OpenStreetMap e da elenchi pubblici, ognuna con un carattere e uno stile suo; quelle luminose di sera si accendono. Qualche attività può essersi trasferita o aver chiuso.
 - **Proprietà in vendita.** Si comprano alla porta, premendo E due volte, o dall'agenzia immobiliare del gioco. Si paga dal conto in banca.
 
@@ -80,9 +85,11 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation`, `EnableSurgeon` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation`, `EnableSurgeon`, `EnableAttention` | `true` | accende o spegne ogni parte |
 | `RenovationPercent` | 100 | prezzo della ristrutturazione: 100 vale da $200 a $2.000 (0 = gratis) |
 | `SurgeryPercent` | 100 | prezzo del chirurgo: 100 vale da $500 a $2.500 (0 = gratis) |
+| `AttentionPercent` | 100 | quanto in fretta sale l'attenzione della polizia (0 = mai) |
+| `LaptopWallpaper` | `color:495A6C` | sfondo del portatile; si sceglie dal portatile stesso |
 | `ClientsOpenRequests` | 3 | richieste aperte insieme, tra visite e appuntamenti |
 | `ClientsDailyRequests` | 8 | richieste al giorno, al massimo |
 | `ClientsDailyVisits` | 2 | di queste, visite a casa tua |
@@ -94,7 +101,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `StingPercent` | 10 | messaggi della polizia ogni 100 richieste |
 | `StingMinClients` | 2 | clienti che devono già venire a casa tua perché ci siano trappole |
 | `StingQuietDays` | 5 | giorni iniziali senza trappole |
-| `DaysBetweenRaids` | 4 | giorni minimi tra due retate |
+| `DaysBetweenRaids` | 4 | giorni minimi tra due retate; con `EnableAttention` acceso sono almeno 7 |
 | `RaidWarningSeconds` | 30 | secondi reali dalle sirene al sequestro; a Grosseto è il minimo |
 | `RaidLongestSeconds` | 120 | a Grosseto, quanto si aspettano al massimo gli agenti in viaggio |
 | `RaidGoodsPercent`, `RaidCashPercent` | 70, 50 | quanto viene sequestrato |
@@ -172,6 +179,8 @@ Dalla 0.21.0 la pressa automatica non si vende più in ferramenta, ma al Sottoba
 - Il primo viaggio a Grosseto ferma il gioco per 3-4 secondi. Se possiedi una proprietà a Grosseto succede al caricamento.
 - Per i numeri nuovi ci sono quattro conversazioni: la quinta prende il posto della più vecchia.
 - Le retate non toccano ciò che hai addosso, i vasi e le macchine.
+- Gli agenti che sorvegliano una porta sono gli stessi del coprifuoco: con `CurfewGuards` a 0, o con `EnablePolice` spento, il livello conta lo stesso ma nessuno viene a sorvegliare.
+- La pagina dell'attenzione è sul portatile: con `EnableVideoPoker` spento restano solo gli avvisi.
 
 ## Se qualcosa non va
 
