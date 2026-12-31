@@ -1214,15 +1214,18 @@ Fonte: bacheca Trello "Schedule I Roadmap", letta il 31 dicembre 2026. Fuori dal
 | **0.46.0** N2 | **Eroina.** Prezzo alto, dipendenza alta, multa massima, più attenzione sulla proprietà; pochi clienti la vogliono | Stazione e bustine sulla base delle precedenti | Miscela e sequestro |
 | **0.47.0** O1 | **Borse e aspirapolvere.** Marsupio 2 caselle, zaino 4, borsone 6; una sola alla volta. Gli agenti ci guardano dentro | Modelli nostri a tinte piatte, visibili addosso | Contenuto salvato, e perquisizione che lo trova |
 | **0.48.0** O2 | **Mitraglietta.** 25 colpi, poca precisione, molto rumore | Modello nostro; mani e animazioni della pistola del gioco | Raffica con il codice dell'arma del gioco; se non regge, si scarta |
-| **0.49.0** P | **Pesca.** Canna, esche, minigioco di tensione, sei pesci; si vendono al Mercato Coperto. Di notte può abboccare un pacco | Acqua, canna e pesci nostri; canne e tamerici attorno | Aspetto dell'acqua con le luci del gioco |
-| **0.50.0** Q | **Ambiente.** Fori di proiettile, panchine, bidoni e sedie che si spostano, idranti che si rompono con lo spruzzo, vetrine che si frantumano. Tutto torna a posto il giorno dopo. È vandalismo se un agente vede | Idrante e foro del gioco [N]; schegge nostre | Fluidità, e città ancora percorribile dai personaggi |
-| **0.51.0** R1 | **Vendite all'estero.** Un contatto al porto chiede 40-200 pezzi: si consegna in cassa, paga dopo 2-4 giorni il 70-85% del valore, con il rischio che il carico sia sequestrato | Casse e pallet del gioco | Conti: non deve rendere più dei clienti |
-| **0.52.0** R2 | **Autista.** $200 al giorno: porta merce fra le tue proprietà di Grosseto e quelle di Hyland Point, e i carichi al porto. Il furgone si vede a Grosseto; il resto del viaggio è simulato, perché non c'è una strada | Furgone del gioco | Merce mai persa né raddoppiata, anche salvando a metà viaggio |
+| ~~P~~ | **Pesca: scartata** su richiesta dell'utente, 31 dicembre 2026 | | |
+| **0.49.0** S1 | **Porte, proprietà e scala degli interni.** Vedi 23.1 | Rubinetto, interruttori e cassonetto del gioco | Rubinetto del gioco copiato in una proprietà nostra e usato da un botanico |
+| **0.50.0** S2 | **Eroina dai papaveri**, con la Speziala. Vedi 23.2 | Pianta nostra sugli stadi di quella della coca | Una pianta nuova seminata, salvata e ricaricata |
+| **0.51.0** S3 | **Tutorial delle sostanze.** Vedi 23.3 | Missioni e diario del gioco | Una missione guidata che avanza e si salva |
+| **0.52.0** Q | **Ambiente.** Fori di proiettile, panchine, bidoni e sedie che si spostano, idranti che si rompono con lo spruzzo, vetrine che si frantumano. Tutto torna a posto il giorno dopo. È vandalismo se un agente vede | Idrante e foro del gioco [N]; schegge nostre | Fluidità, e città ancora percorribile dai personaggi |
+| **0.53.0** R1 | **Vendite all'estero.** Un contatto al porto chiede 40-200 pezzi: si consegna in cassa, paga dopo 2-4 giorni il 70-85% del valore, con il rischio che il carico sia sequestrato | Casse e pallet del gioco | Conti: non deve rendere più dei clienti |
+| **0.54.0** R2 | **Autista.** $200 al giorno: porta merce fra le tue proprietà di Grosseto e quelle di Hyland Point, e i carichi al porto. Il furgone si vede a Grosseto; il resto del viaggio è simulato, perché non c'è una strada | Furgone del gioco | Merce mai persa né raddoppiata, anche salvando a metà viaggio |
 
-Parti che restano fuori dalla scheda "ambiente": semafori e cabine, che a Grosseto non ci sono; lampioni e recinzioni abbattibili, perché fanno parte dei blocchi unici della città. Si rivedono solo se la 0.50.0 va bene.
+Parti che restano fuori dalla scheda "ambiente": semafori e cabine, che a Grosseto non ci sono; lampioni e recinzioni abbattibili, perché fanno parte dei blocchi unici della città. Si rivedono solo se la 0.52.0 va bene.
 
 In coda, solo se li vuoi:
-- **0.53.0** ricerca, filtri e ordine nell'app Prodotti: utile, ma vale anche a Hyland Point.
+- **0.55.0** ricerca, filtri e ordine nell'app Prodotti: utile, ma vale anche a Hyland Point.
 - **Grind** su pochi bordi in centro: esperimento breve, con diritto di scartarlo.
 
 ### 22.4 Ordine e rischi
@@ -1425,3 +1428,31 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Denaro, grado e spo
 - [x] la stessa partita caricata senza la mod: si carica, arma e caricatori mancano; rimettendo la mod senza aver salvato tornano, con i colpi rimasti
 - [ ] suono giudicato a orecchio
 - [ ] co-op
+
+## 23. Richieste del 31 dicembre 2026
+
+Pesca scartata. Prima di riprendere con ambiente, estero e autista si fanno tre versioni.
+
+### 23.1 Versione 0.49.0 (S1): porte, proprietà, scala
+
+- **Porte.** Difetto visto dall'utente: un membro della banda è passato attraverso una porta. Causa: i personaggi seguono il NavMesh e non toccano i collider; la nostra anta si apriva da sola solo per i dipendenti. Come nel gioco (`DoorController`), si apre a ogni personaggio che passa e si richiude. Chi non deve entrare non deve avere un percorso che attraversa la casa. Si controllano tutte le porte che si aprono.
+- **Proprietà come le vanilla.** Mancano: rubinetto, interruttori della luce, area dove i pulitori portano i sacchi; nell'appartamento anche dipendenti e consegne. Si usano i pezzi del gioco.
+- **Scala.** Misure di porte, soffitti, banchi, mobili e arredi messe a confronto con le stesse del gioco e con l'altezza del giocatore; si corregge ciò che è fuori misura.
+
+### 23.2 Versione 0.50.0 (S2): eroina dai papaveri
+
+Scelte dell'utente, una domanda alla volta:
+1. Si parte da papaveri coltivati nei vasi del gioco.
+2. Tre lavorazioni: essiccatoio, calderone (base), forno (eroina).
+3. La qualità viene dalla pianta e dall'essiccatoio.
+4. I semi li vende un fornitore nuovo, la **Speziala**: anziana erborista, scialle, capelli grigi raccolti, modi da nonna e lingua tagliente.
+5. Si sblocca con i contatti: due clienti di Grosseto danno il suo numero.
+6. Valore poco sopra la cocaina, circa 200 $; pochi clienti, più attenzione della polizia.
+7. I dipendenti fanno tutta la catena: botanici per piante ed essiccatoio, chimici per calderone e forno.
+8. La base di oggi non si vende più; quella già nelle partite resta e si può finire. Gli id salvati non cambiano.
+
+Passaggi di fantasia, come nel gioco.
+
+### 23.3 Versione 0.51.0 (S3): tutorial
+
+Come quelli del gioco, che insegna la metanfetamina e i funghi con una missione a passi nel diario: una per hashish, MDMA ed eroina. Parte quando hai il fornitore o il primo ingrediente, segna sulla bussola dove andare e avanza quando fai il passo. In partite dove la sostanza è già stata prodotta non parte.
