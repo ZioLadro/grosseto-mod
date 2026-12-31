@@ -1460,7 +1460,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Proprietà, dipende
 - [ ] rubinetti di laboratorio, officina e capannone usati con le mani (sono la stessa copia, vista al suo posto)
 - [ ] co-op
 
-### 23.2 Versione 0.50.0 (S2): eroina dai papaveri: fatta il 31 dicembre 2026, da approvare
+### 23.2 Versione 0.50.0 (S2): eroina dai papaveri: fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
 Scelte dell'utente, una domanda alla volta:
 1. Si parte da papaveri coltivati nei vasi del gioco.
