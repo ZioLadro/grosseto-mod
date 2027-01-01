@@ -35,7 +35,7 @@ internal static class GangPockets
         pockets.Clear();
         var now = GameApi.Minute;
         var (units, cash) = size.At(now, UnityEngine.Random.value);
-        if (Object.FindObjectOfType<CartelDealer>(true) is { } model && model != null && model.RandomProducts is { Length: > 0 } products)
+        if (Found<CartelDealer>.It is { } model && model != null && model.RandomProducts is { Length: > 0 } products)
         {
             // The last slot is for the money.
             var kinds = Math.Min(Math.Min(UnityEngine.Random.Range(FewestKinds, MostKinds + 1), units), pockets.ItemSlots.Count - 1);

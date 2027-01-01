@@ -13,7 +13,7 @@ namespace GrossetoMod.Modules;
 /// <summary>Sells one of the places in the town and tells everybody who owns it. The host decides; the money is the shared bank account.</summary>
 internal sealed class EstateDesk
 {
-    private const float AskEvery = 5f, ArriveSeconds = 3f;
+    private const float AskEvery = 5f, ArriveSeconds = 3f, FarEvery = 0.25f, NearWithin = 90f;
 
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
@@ -24,7 +24,7 @@ internal sealed class EstateDesk
     private readonly Func<bool> _onSale;
     /// <summary>Theirs as soon as a player arrives in town for the first time.</summary>
     private readonly bool _gift;
-    private float _arrivedAt;
+    private float _arrivedAt, _nextFar;
     private readonly string _named;
     private EstateDoor? _door;
     private bool _running, _told, _offered;
@@ -106,6 +106,13 @@ internal sealed class EstateDesk
     public void Update()
     {
         if (!_running) return;
+        var player = GameApi.PlayerPosition;
+        // Who is far away neither sees the door move nor reads what it says.
+        if ((player - Place).sqrMagnitude > NearWithin * NearWithin && !_catalogue.IsOpen)
+        {
+            if (Time.unscaledTime < _nextFar) return;
+            _nextFar = Time.unscaledTime + FarEvery;
+        }
         if (Guest && !_told && Time.unscaledTime >= _nextAsk)
         {
             _nextAsk = Time.unscaledTime + AskEvery;
@@ -127,7 +134,7 @@ internal sealed class EstateDesk
         _door.OfferSamples(_estate.Owned && _works());
         if (_catalogue.IsOpen && !_works()) _catalogue.Close();
         _catalogue.Update();
-        _door.Update(GameApi.PlayerPosition, _estate.SomebodyAtDoor(GameApi.PlayerPosition), _estate.Owned);
+        _door.Update(player, _estate.SomebodyAtDoor(player), _estate.Owned);
     }
 
     public void Stop()

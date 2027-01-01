@@ -22,7 +22,7 @@ internal sealed class TutorialFacts
     /// the very first pot. The rank is for saves whose missions went another way.
     /// </summary>
     public static bool Settled => GameApi.Rank > 0
-        || UnityEngine.Object.FindObjectOfType<Il2CppScheduleOne.Quests.Quest_OnTheGrind>(true) is { State: Il2CppScheduleOne.Quests.EQuestState.Completed };
+        || Found<Il2CppScheduleOne.Quests.Quest_OnTheGrind>.It is { State: Il2CppScheduleOne.Quests.EQuestState.Completed };
 
     /// <summary>What this player carries, the bag included.</summary>
     public static IEnumerable<string> Carried()

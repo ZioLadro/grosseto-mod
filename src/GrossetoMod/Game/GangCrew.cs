@@ -147,7 +147,7 @@ internal sealed class GangCrew
     {
         var guns = rank >= Armed ? UnityEngine.Random.Range(0, 2) : 0;
         var blades = UnityEngine.Random.Range(1, 3);
-        var arms = Object.FindObjectOfType<Ambush>(true);
+        var arms = Found<Ambush>.It;
         foreach (var man in men.Where(m => m.IsConscious))
         {
             var fight = man.Behaviour.CombatBehaviour;

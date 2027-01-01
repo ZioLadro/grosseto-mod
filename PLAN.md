@@ -1741,3 +1741,33 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Orari, spostamenti 
 - [ ] inseguimento e arresto da parte delle coppie nuove
 - [ ] una notte intera senza saltare le ore
 - [ ] co-op
+
+### 23.13 Versione 0.60.0: prestazioni, da approvare
+
+- **Sintomo:** scatti continui nella partita vera dell'utente, appena iniziata, a Hyland Point come a Grosseto.
+- **Causa, nostra:** finché il grado è zero, i tutorial aspettano la fine della missione del gioco «On the Grind» e la cercavano fra tutti gli oggetti del mondo due volte al secondo. Ogni ricerca costa da 84 a 105 ms con il portatile in carica, fino a 170 ms a batteria. Lo slot di prova aveva già un grado più alto, perciò le misure precedenti non lo mostravano.
+- **Rimedio:** `Found<T>` cerca una volta e ricorda. Usato anche per le tasche e le armi dei Maremmani, che facevano una ricerca simile a ogni comparsa.
+- **Porte dei posti in vendita:** oltre i 90 metri si aggiornano 4 volte al secondo e non a ogni fotogramma.
+- **Del gioco:** niente è cambiato. Nessun elemento della città è stato tolto o semplificato.
+- **Fisica:** allargata fino a Grosseto costa circa 0,8 ms a fotogramma a Hyland Point. Resta così: senza, gli oggetti sciolti della città cadrebbero nel vuoto.
+- **Regola per le misure:** provare anche una partita appena iniziata, con grado zero.
+
+Misure sulla 0.4.9f5, copia della partita dell'utente, portatile in carica, profilo «Silent»:
+
+| Dove | Versione | Fotogrammi al secondo | Fotogramma peggiore |
+|---|---|---|---|
+| Piazza Dante | 0.59.0 | 45-47 | 124-141 ms |
+| Piazza Dante | 0.60.0 | 62-65 | 33-49 ms |
+| Hyland Point | 0.60.0 | 45-46 | 33-58 ms |
+| Hyland Point | senza mod | 54-57 | 33-66 ms |
+
+A batteria, con la 0.59.0, erano 20-25 in tutte e due le città.
+
+- [x] ricerca misurata a parte: da 84-105 ms a 0,03-0,07 ms
+- [x] i tutorial partono appena la missione del gioco è completata; modulo spento e riacceso
+- [x] porta dell'appartamento: scritta, apertura, chiusura, lampade, un cliente che entra
+- [x] tasche e armi dei Maremmani riempite come prima
+- [x] coprifuoco alle 22:30 in Piazza Dante: 55-58 fotogrammi al secondo
+- [x] DLL del pacchetto provata senza strumenti di prova: nessun errore nel registro. A Hyland Point la mod costa ancora circa 4 ms a fotogramma rispetto al gioco da solo
+- [ ] la 0.60.0 a batteria
+- [ ] co-op
