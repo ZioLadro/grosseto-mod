@@ -1691,7 +1691,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Merce, spostamenti 
 - [ ] un cliente o un dipendente che consuma da solo
 - [ ] co-op
 
-### 23.11 Versione 0.58.0: nomi, notte dei Maremmani e batteria: fatta il 1 gennaio 2027, da approvare
+### 23.11 Versione 0.58.0: nomi, notte dei Maremmani e batteria: fatta e approvata il 1 gennaio 2027
 
 - **Nomi:** anche le macchine della mod hanno il nome inglese (Laptop, Sieve, Manual Press, Automatic Press, Pill Press, Street Vacuum). Borse, armi e oggetti per i gatti restano in italiano.
 - **Maremmani, regola:** ronde, spacciatore, imboscate, furti e scritte solo tra le 17:00 e le 4:00. L'incontro con Show Bib resta tra le 21:00 e le 3:00.
