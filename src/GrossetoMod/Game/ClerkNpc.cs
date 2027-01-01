@@ -244,6 +244,19 @@ public sealed class SkaterNpc : ClerkNpc
     };
 }
 
+/// <summary>Talks to the plants, and never asks what yours are.</summary>
+public sealed class GardenerNpc : ClerkNpc
+{
+    internal override string Shop => TownShops.Garden;
+    internal override ClientLook Look => new("clerk_garden", "Ersilia")
+    {
+        Gender = 1f, Height = 1f, Weight = 0.45f, Eyebrows = 0.9f,
+        Skin = new Color32(206, 152, 120, 255), Hair = DarkBrown, HairPath = HairStyle.SidePartBob,
+        Face = new[] { (Face.Smile, Color.black), (Eyes.OldPersonWrinkles, new Color(0.45f, 0.28f, 0.22f)) },
+        Clothes = new[] { ("flannelbuttonupshirt", new Color(0.62f, 0.5f, 0.2f)), ("overalls", new Color(0.24f, 0.38f, 0.2f)), ("combatboots", DarkBrown), ("gloves", new Color(0.55f, 0.42f, 0.26f)), ("buckethat", new Color(0.8f, 0.72f, 0.5f)) },
+    };
+}
+
 /// <summary>Can tell the year of a car from its rust.</summary>
 public sealed class PainterNpc : ClerkNpc
 {

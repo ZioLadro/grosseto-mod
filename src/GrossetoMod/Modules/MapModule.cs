@@ -21,6 +21,7 @@ internal sealed class MapModule : IGameModule
     private readonly List<EstateDesk> _estates;
     private readonly PhoneMap _phone;
     private readonly CornerMap _corner;
+    private readonly TownLitter _litter;
     private int _tour;
     private bool _running;
     private float _nextLook;
@@ -29,7 +30,8 @@ internal sealed class MapModule : IGameModule
     {
         _log = log;
         _texts = texts;
-        _town = new TownWorld(log, adverts);
+        _town = new TownWorld(log, adverts, config.GullFlocks);
+        _litter = new TownLitter(log, config.LitterMost);
         _estates = TownPlan.ForSale.Select(plan => new EstateDesk(log, texts, plan, config.PriceOf(plan.Deed.Code), config.CapacityOf(plan.Deed.Trade), plan is Flat && config.FlatGift, () => plan.Deed.Trade == Trade.None || BusinessesOpen(), session, config.RenovationPercent, () => RenovationOpen(), _town.Paint)).ToList();
         _phone = new PhoneMap(log, texts, () => _estates.Select(e => (e.Marker, e.Place)), shop => ShopOpen(shop), () => StationOpen(), () => Potential());
         _corner = new CornerMap(log, texts, config, () => _estates.Select(e => (e.Marker, e.Place)), shop => ShopOpen(shop), () => StationOpen(), () => BusinessesOpen());
@@ -74,6 +76,7 @@ internal sealed class MapModule : IGameModule
         foreach (var estate in _estates) estate.Start();
         _phone.Prepare(TownPlan.Layout);
         _corner.Prepare();
+        _litter.Start();
         _running = true;
         _log.Msg("Module Map: started");
     }
@@ -87,6 +90,7 @@ internal sealed class MapModule : IGameModule
         _phone.Update();
         _corner.Update();
         _meter.Update();
+        _litter.Update();
         foreach (var estate in _estates) estate.Update();
         TownAtm.Show(BusinessesOpen());
         if (!_town.Built && (_estates.Any(e => e.NeedsTown) || SomebodyIsThere())) BuildTown();
@@ -109,6 +113,7 @@ internal sealed class MapModule : IGameModule
     public void OnStop()
     {
         _running = false;
+        _litter.Stop();
         if (GameApi.InGame && TownWorld.IsInside(GameApi.PlayerPosition)) GameApi.TeleportPlayer(TownTravel.HylandArrival);
         foreach (var estate in _estates) estate.Stop();
         _phone.Discard();

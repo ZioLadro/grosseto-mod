@@ -64,6 +64,17 @@ public static class Stalls
         Open(mesh, lots, rampart, TownShops.Surgeon, mesh.Doors.OrderBy(d => Vector3.DistanceSquared(d.At, square)).ToList(), (d, _) => Quiet(d) && Vector3.Distance(d.At, square) > 45f, 4.5f);
     }
 
+    /// <summary>When the whole town is there, so that nothing else moves: near the square, in front of nobody else's window.</summary>
+    /// <param name="driven">Where the police pass.</param>
+    public static void AddGarden(MapMesh mesh, Rampart rampart, Lots lots, Func<Vector2, bool> driven)
+    {
+        var square = PiazzaDante.Arrival;
+        bool Passed(MapMesh.Door d) => new[] { -2.4f, 0f, 2.4f }.Any(x => new[] { 0.5f, Front, 2.6f }.Any(z => new ShopFront(TownShops.Garden, d).Frame.At(x, 0f, z) is var p && driven(new(p.X, p.Z))));
+        bool Alone(MapMesh.Door d) => !Passed(d) && mesh.ShopDoors.Values.All(s => Vector3.Distance(s.At, d.At) > 4f) && mesh.Recyclers.All(r => Vector3.Distance(r.At, d.At) > 5f)
+            && mesh.Ladders.All(l => Vector3.Distance(l.Foot, d.At) > 4f) && mesh.Fronts.All(f => Vector3.Distance(f.Door.At, d.At) > 14f);
+        Open(mesh, lots, rampart, TownShops.Garden, mesh.Doors.OrderBy(d => Vector3.DistanceSquared(d.At, square)).ToList(), (d, _) => Quiet(d) && Alone(d) && Vector3.Distance(d.At, square) > 35f, 4.5f);
+    }
+
     /// <summary>A mural needs room in front of it.</summary>
     private static bool Quiet(MapMesh.Door door) => Graffiti.PaintWalls.All.All(w => Vector3.Distance(w.Stand, door.At) > 6f);
 
@@ -168,6 +179,12 @@ public static class Stalls
                 break;
             // It is a building of its own, see SkateShack.
             case TownShops.Skate:
+                break;
+            case TownShops.Garden:
+                Counter(mesh, f, Paint.CounterWood);
+                Awning(mesh, f, 0x3F6B2E, Paint.White);
+                Sign(mesh, f, front.Shop);
+                Garden(mesh, f);
                 break;
             case TownShops.Surgeon:
                 Counter(mesh, f, Paint.PaleCounter);
@@ -394,6 +411,25 @@ public static class Stalls
             mesh.Box(f, x - 0.035f, 1.12f, z, x + 0.03f, 1.2f, z + 0.004f, ink, back: false);
             mesh.Box(f, x - 0.13f, 1.06f, z, x + 0.12f, 1.12f, z + 0.004f, ink, back: false);
         }
+    }
+
+    /// <summary>Pots, bags of soil and a lamp: what grows is the customer's business.</summary>
+    private static void Garden(MapMesh mesh, Frame f)
+    {
+        // The pots close one end, the way in is on the other side.
+        mesh.Put(f, 1.95f, 0f, 0.5f, Models.MoisturePot, 0f, true);
+        mesh.Put(f, 1.95f, 0f, 1.2f, Models.PlasticPot, 20f, true);
+        mesh.At(Detail.Near, () =>
+        {
+            mesh.Grow(Plant.Leaves, f.At(1.95f, 0.4f, 0.5f), new(0.62f, 0.75f, 0.62f), 15f);
+            mesh.Grow(Plant.Leaves, f.At(1.95f, 0.4f, 1.2f), new(0.5f, 0.5f, 0.5f), 70f);
+        });
+        // It hangs from the awning, as it does over a pot.
+        mesh.Put(f, -0.95f, 2.1f, Back + 0.26f, Models.GrowLight, hung: true);
+        Row(mesh, f, -0.5f, 0.33f, Back + 0.2f, Models.Soil, Models.LongLifeSoil);
+        Row(mesh, f, 0.16f, 0.13f, Back + 0.26f, Models.Fertilizer, Models.SpeedGrow);
+        Row(mesh, f, 0.5f, 0.2f, Back + 0.26f, Models.Jar, Models.Jar);
+        mesh.Put(f, 1.08f, 1f, Back + 0.27f, Models.WateringCan, 90f);
     }
 
     /// <summary>A folding table under a lamp, that can disappear in a minute.</summary>

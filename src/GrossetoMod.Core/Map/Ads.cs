@@ -16,10 +16,10 @@ public static class Ads
     public static readonly IReadOnlyList<string> Writings = new[] { "maremma", "kety", "paga", "dorme" };
 
     /// <summary>The shops of the mod, see <see cref="Stalls"/>: no other wall may have these signs.</summary>
-    public static readonly IReadOnlyList<string> OwnShops = Core.Shops.TownShops.Goods.Select(s => "shop " + s).ToArray();
+    public static readonly IReadOnlyList<string> OwnShops = new[] { Core.Shops.TownShops.Grocery, Core.Shops.TownShops.Furniture, Core.Shops.TownShops.Market }.Select(Stalls.SignOf).ToArray();
 
-    /// <summary>The services that no real shop of the town offers, with invented names. The last of the sheet.</summary>
-    public static readonly IReadOnlyList<string> OwnServices = new[] { Core.Shops.TownShops.Pawn, Core.Shops.TownShops.Paint, Core.Shops.TownShops.Surgeon }.Select(Stalls.SignOf).ToArray();
+    /// <summary>The shops that came later, with invented names. The last of the sheet.</summary>
+    public static readonly IReadOnlyList<string> OwnServices = new[] { Core.Shops.TownShops.Pawn, Core.Shops.TownShops.Paint, Core.Shops.TownShops.Surgeon, Core.Shops.TownShops.Garden }.Select(Stalls.SignOf).ToArray();
 
     /// <summary>The businesses for sale, with invented names.</summary>
     public static readonly IReadOnlyList<string> OwnTrades = new[] { Trade.Laundry, Trade.Bar, Trade.CarWash }.Select(SignOf).ToArray();

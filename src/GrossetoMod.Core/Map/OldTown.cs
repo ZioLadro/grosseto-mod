@@ -109,6 +109,8 @@ public static class OldTown
         foreach (var wall in Graffiti.PaintWalls.All) mesh.Places.Add((wall.Place, wall.Stand, wall.Degrees + 180f));
         Lookouts.Add(mesh, sheds.Prepend<IEstate>(flat));
         Police.CheckpointPlan.Build(mesh);
+        Stalls.AddGarden(mesh, rampart, lots, OnTheWay);
+        Litter.Build(mesh, layout, lots, p => rampart.Covers(p) || monuments.Claims(p, 0.3f) || InAYard(p, 0.3f));
         return mesh;
     }
 

@@ -96,8 +96,11 @@ internal sealed class TownWorld
     /// <summary>Known spots, relative to the town.</summary>
     public IReadOnlyList<(string Name, System.Numerics.Vector3 At, float Degrees)> Places { get; private set; } = Array.Empty<(string, System.Numerics.Vector3, float)>();
 
+    private readonly int _gulls;
+
     /// <param name="sheet">The picture with all the adverts.</param>
-    public TownWorld(MelonLogger.Instance log, byte[] sheet) => (_log, _sheet) = (log, sheet);
+    /// <param name="gulls">How many flocks.</param>
+    public TownWorld(MelonLogger.Instance log, byte[] sheet, int gulls) => (_log, _sheet, _gulls) = (log, sheet, gulls);
 
     public bool Built => _root != null;
 
@@ -182,6 +185,7 @@ internal sealed class TownWorld
             _skin.Report();
             _wild = new TownWild(_log, map, Origin, Own);
             _rain = new TownRain(_log, map, Own);
+            TownGulls.Release(_log, _root.transform, _gulls);
             looked = clock.ElapsedMilliseconds - looked;
             AddLights(map);
             var meshes = clock.ElapsedMilliseconds;

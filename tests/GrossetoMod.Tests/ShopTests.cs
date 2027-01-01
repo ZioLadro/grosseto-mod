@@ -19,7 +19,7 @@ public static class ShopTests
             (TownShops.Grocery, 6, 59, false), (TownShops.Grocery, 7, 0, true), (TownShops.Grocery, 19, 59, true), (TownShops.Grocery, 20, 0, false),
             (TownShops.Furniture, 8, 59, false), (TownShops.Furniture, 9, 0, true), (TownShops.Furniture, 18, 59, true), (TownShops.Furniture, 19, 0, false),
             (TownShops.Market, 21, 59, false), (TownShops.Market, 22, 0, true), (TownShops.Market, 23, 59, true), (TownShops.Market, 0, 0, true), (TownShops.Market, 3, 59, true), (TownShops.Market, 4, 0, false), (TownShops.Market, 12, 0, false),
-            (TownShops.Barber, 8, 59, false), (TownShops.Barber, 9, 0, true), (TownShops.Barber, 19, 0, false), (TownShops.Clothes, 19, 29, true), (TownShops.Clothes, 19, 30, false), (TownShops.Surgeon, 8, 59, false), (TownShops.Surgeon, 9, 0, true), (TownShops.Surgeon, 17, 0, false), (TownShops.Tattoo, 13, 59, false), (TownShops.Tattoo, 14, 0, true), (TownShops.Tattoo, 22, 0, false),
+            (TownShops.Garden, 7, 59, false), (TownShops.Garden, 8, 0, true), (TownShops.Garden, 20, 0, false), (TownShops.Barber, 8, 59, false), (TownShops.Barber, 9, 0, true), (TownShops.Barber, 19, 0, false), (TownShops.Clothes, 19, 29, true), (TownShops.Clothes, 19, 30, false), (TownShops.Surgeon, 8, 59, false), (TownShops.Surgeon, 9, 0, true), (TownShops.Surgeon, 17, 0, false), (TownShops.Tattoo, 13, 59, false), (TownShops.Tattoo, 14, 0, true), (TownShops.Tattoo, 22, 0, false),
         })
             Check.Equal(open, TownShops.HoursOf(shop).IsOpen(At(3, hour, minute)));
     }
@@ -131,6 +131,9 @@ public static class ShopTests
         Check.True(From(Of(TownShops.Skate), "Via Mazzini") < 12f, "the skateboards are not at the end of Via Mazzini");
         Check.True(From(Of(TownShops.Pawn), "Strada Vinzaglio") < 5f, "the pawn shop is not in Strada Vinzaglio");
         Check.True(!Outline.Contains(layout.OuterWall, new(Of(TownShops.Paint).Customer.X, Of(TownShops.Paint).Customer.Z)), "the body shop is inside the walls");
+        var garden = Of(TownShops.Garden);
+        Check.True(Vector3.Distance(garden.Door.At, PiazzaDante.Arrival) is > 35f and < 110f, $"the garden shop is {Vector3.Distance(garden.Door.At, PiazzaDante.Arrival)} m from the square");
+        Check.True(Town.Value.Recyclers.All(r => Vector3.Distance(r.At, garden.Door.At) > 5f) && Town.Value.ShopDoors.Values.All(d => Vector3.Distance(d.At, garden.Door.At) > 4f), "the garden shop hides something");
         foreach (var f in Town.Value.Fronts)
             Check.True(Town.Value.Fronts.All(o => o == f || Vector3.Distance(o.Customer, f.Customer) > 8f), $"{f.Shop} is on top of another shop");
         foreach (var shop in TownShops.Services) Check.True(TownShops.OnTheMap(shop), $"{shop} is not on the map");

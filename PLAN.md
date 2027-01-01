@@ -1771,3 +1771,25 @@ A batteria, con la 0.59.0, erano 20-25 in tutte e due le città.
 - [x] DLL del pacchetto provata senza strumenti di prova: nessun errore nel registro. A Hyland Point la mod costa ancora circa 4 ms a fotogramma rispetto al gioco da solo
 - [ ] la 0.60.0 a batteria
 - [ ] co-op
+
+### 23.14 Versione 0.61.0: negozio di coltivazione, spazzatura e gabbiani: da approvare
+
+- **Il Germoglio, del gioco:** schermata, carrello, pagamenti, gradi, merce e prezzi. L'elenco si legge dai due ferramenta di Hyland Point (coltivazione, confezioni, attrezzi, stazioni), con vasi, lampade e rastrelliere di Oscar. **Nostro:** il banco in Via Aldobrandeschi, l'insegna, la commessa Ersilia, l'orario 8:00-20:00. Gli arredi restano al Rigattiere.
+- **Posto del negozio:** scelto per ultimo, a città finita, lontano dalle strade delle auto della polizia. Nessun cliente ha cambiato casa.
+- **Spazzatura, del gioco:** gli oggetti, le probabilità di ciascuno, la raccolta, l'invio agli altri giocatori, il salvataggio, e la regola di un quinto per notte. **Nostro:** i punti e il momento. Il gioco riempie grandi rettangoli, che qui coprirebbero soprattutto l'interno delle case. Voce `LitterMost`.
+- **Limite del gioco:** oltre 2000 rifiuti ne cancella uno a caso. Noi ci fermiamo a 1900 in tutto.
+- **Collisioni:** il terreno è sottile e alcune sigarette lo attraversavano durante gli scatti del gioco. Dentro Grosseto i rifiuti usano le collisioni continue di Unity.
+- **Gabbiani, del gioco:** stormo, uccelli, volo, versi. **Nostro:** tre copie a 24 metri d'altezza, accese solo quando il giocatore è in città. Voce `GullFlocks`.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Spostamenti, acquisti, pulizia e notte con comandi di prova:
+- [x] Ersilia al banco, insegna, 32 articoli in lista; comprati vasi e una lampada, con i soldi scalati dal conto
+- [x] primo riempimento: 398 pezzi; toltine 150, la notte ne riporta 80
+- [x] salvataggio e ricarica: i rifiuti restano dov'erano e le strade non si riempiono di nuovo
+- [x] 600 pezzi di prova con le collisioni continue: nessuno attraversa il terreno
+- [x] gabbiani sopra Piazza Dante
+- [x] fotogrammi in Piazza Dante con rifiuti e gabbiani: 62-64 al secondo, come nella 0.60.0 (62-65); a Hyland Point 48
+- [x] lo stesso salvataggio si apre senza la mod; gli errori sono solo i dipendenti di Grosseto, come prima
+- [x] con tasti e mouse: dialogo con Ersilia, carrello, ordine rifiutato a tasche piene, bustina comprata
+- [ ] raccogliere i rifiuti con i tasti del gioco
+- [ ] i versi dei gabbiani: non ascoltati
+- [ ] co-op

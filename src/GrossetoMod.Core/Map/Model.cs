@@ -35,12 +35,13 @@ public static class Models
         GoldBar = Stored("goldbar", 0.07f, 0.05f, 0.2f), Sparkling = Stored("brutdugloop", 0.12f, 0.37f, 0.12f), RedWine = Stored("chateaulapeepee", 0.13f, 0.36f, 0.13f),
         Whiskey = Stored("oldmanjimmys", 0.2f, 0.34f, 0.08f), SprayPaint = Stored("spraypaint", 0.1f, 0.24f, 0.1f), SprayBottle = Stored("spraybottle", 0.12f, 0.28f, 0.05f),
         Cleaner = Stored("graffiticleaner", 0.12f, 0.28f, 0.05f), Flashlight = Stored("flashlight", 0.07f, 0.25f, 0.07f), Trimmers = Stored("trimmers", 0.22f, 0.01f, 0.22f),
-        Skateboard = Stored("skateboard", 0.58f, 0.1f, 0.58f), Soil = Stored("soil", 0.3f, 0.4f, 0.15f), Parcel = Stored("brick", 0.24f, 0.24f, 0.24f);
+        Skateboard = Stored("skateboard", 0.58f, 0.1f, 0.58f), Soil = Stored("soil", 0.3f, 0.4f, 0.15f), Parcel = Stored("brick", 0.24f, 0.24f, 0.24f),
+        LongLifeSoil = Stored("longlifesoil", 0.3f, 0.4f, 0.15f), WateringCan = Stored("wateringcan", 0.22f, 0.32f, 0.48f), Fertilizer = Stored("fertilizer", 0.1f, 0.23f, 0.1f), SpeedGrow = Stored("speedgrow", 0.1f, 0.23f, 0.1f);
 
     public static readonly Model
         Computer = Built("launderingstation/oldcomputer", 0.8f, 0.51f, 0.69f, 90f), Television = Built("TV/TV", 1.3f, 0.93f, 0.3f), GrandfatherClock = Built("grandfatherclock/Grandfather clock", 0.66f, 2.55f, 0.41f),
         GasBottle = Built("chemistrystation/Gas Bottle", 0.49f, 0.56f, 0.49f), HazardBin = Built("chemistrystation/Hazards Rectangular Bin", 0.3f, 0.65f, 0.69f), Drum = Built("garbagethrone/liquid drum", 0.6f, 0.9f, 0.6f),
-        WoodCrate = Built("garbagethrone/wood crate", 0.7f, 0.7f, 0.7f), WallClock = Built("wallclock", 0.39f, 0.39f, 0.04f), Jukebox = Built("jukebox", 0.93f, 1.81f, 0.82f), BeachDay = Built("artworkbeachday", 1.81f, 1.31f, 0.08f), Millie = Built("artworkmillie", 1.31f, 1.81f, 0.08f);
+        WoodCrate = Built("garbagethrone/wood crate", 0.7f, 0.7f, 0.7f), WallClock = Built("wallclock", 0.39f, 0.39f, 0.04f), Jukebox = Built("jukebox", 0.93f, 1.81f, 0.82f), PlasticPot = Built("plasticpot", 0.61f, 0.52f, 0.61f), MoisturePot = Built("moisturepreservingpot", 0.61f, 0.52f, 0.61f), GrowLight = Built("halogengrowlight", 0.5f, 0.38f, 0.4f), BeachDay = Built("artworkbeachday", 1.81f, 1.31f, 0.08f), Millie = Built("artworkmillie", 1.31f, 1.81f, 0.08f);
 
     public static readonly Model
         WashingMachine = Scene("Body", "washingmachine", 1.02f, 1.2f, 1.05f, 90f), WaitingBench = Scene("SeatLeg", "Laundromat Chair", 2f, 1.04f, 0.6f), Shirt = Scene("Shirt", "Shirt", 0.02f, 0.52f, 0.63f),

@@ -18,7 +18,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.60.0";
+    public const string Version = "0.61.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -78,6 +78,7 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += MuralSave.Reset;
         GameLifecycle.OnPreLoad += ServicesSave.Reset;
         GameLifecycle.OnPreLoad += RoomsSave.Reset;
+        GameLifecycle.OnPreLoad += LitterSave.Reset;
         GameLifecycle.OnPreLoad += AttentionSave.Reset;
         GameLifecycle.OnPreLoad += StrangerSave.Reset;
         GameLifecycle.OnPreLoad += TutorialSave.Reset;

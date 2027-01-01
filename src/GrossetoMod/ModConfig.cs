@@ -10,6 +10,7 @@ internal sealed class ModConfig
 {
     private readonly Dictionary<ModuleId, MelonPreferences_Entry<bool>> _modules = new();
     private readonly MelonPreferences_Entry<string> _language;
+    private readonly MelonPreferences_Entry<int> _litterMost, _gullFlocks;
     private readonly MelonPreferences_Entry<bool> _flatGift, _drugHighs;
     private readonly MelonPreferences_Entry<float> _mdmaSpeed, _heroinSpeed;
     private readonly MelonPreferences_Entry<int> _renovationPercent, _surgeryPercent, _attentionPercent;
@@ -140,6 +141,8 @@ internal sealed class ModConfig
         _siameseHours = category.CreateEntry("SiameseHungerHours", 36, description: "Game hours from full to empty");
         _runAwayHours = category.CreateEntry("CatRunAwayHours", 24, description: "Game hours without any food before a cat runs away");
         _flatGift = category.CreateEntry("FlatGift", true, description: "The flat in Grosseto belongs to the players from their first arrival in town. If false, it is for sale. In co-op the host decides");
+        _litterMost = category.CreateEntry("LitterMost", 400, description: "Pieces of rubbish on the streets of Grosseto at the most: a fifth of them comes back every night. 0 for none. In co-op the host decides");
+        _gullFlocks = category.CreateEntry("GullFlocks", 3, description: "Flocks of seagulls over Grosseto, 0 to 4");
         _flatPrice = category.CreateEntry("FlatPrice", 15000f, description: "The flat in Grosseto. In co-op the host's price counts");
         _workshopPrice = category.CreateEntry("WorkshopPrice", 25000f, description: "The workshop in Strada Corsini");
         _garagePrice = category.CreateEntry("GaragePrice", 45000f, description: "The garage in Via Colombo, with a loading dock");
@@ -372,6 +375,8 @@ internal sealed class ModConfig
     public int RenovationPercent => Math.Clamp(_renovationPercent.Value, 0, Core.Homes.Rooms.MostPercent);
     /// <param name="code">See <see cref="Core.Map.Deed"/>.</param>
     public bool FlatGift => _flatGift.Value;
+    public int LitterMost => Math.Clamp(_litterMost.Value, 0, 600);
+    public int GullFlocks => Math.Clamp(_gullFlocks.Value, 0, Game.TownGulls.Most);
     public float PriceOf(string code) => Math.Max(1f, code switch
     {
         "grossetomod_workshop" => _workshopPrice.Value,

@@ -89,8 +89,13 @@ internal sealed class ShopsModule : IGameModule
         var furniture = TownShop.SoldBy("handy_hanks", i => i.Category is EItemCategory.Furniture or EItemCategory.Storage or EItemCategory.Decoration or EItemCategory.Lighting)
             .Where(id => !id.StartsWith("grossetomod:"))
             .Concat(new[] { LaptopItem.Id, Core.Gear.Suction.Id, StationItems.SieveId, StationItems.PressId, StationItems.PillPressId }).Distinct().Where(Sellable);
+        // All that the two hardware shops of Hyland Point have and the junk dealer has not, with Oscar's pots and lamps.
+        bool Grows(Il2CppScheduleOne.ItemFramework.StorableItemDefinition i) => i.Category is EItemCategory.Agriculture or EItemCategory.Packaging || i.ID.EndsWith("growlight") || i.ID is "suspensionrack" or "dryingrack";
+        var garden = new[] { "handy_hanks", "dans_hardware" }.SelectMany(code => TownShop.CopyOf(code, p => p).Where(o => TownShop.Item(o.ItemId)!.Category is EItemCategory.Agriculture or EItemCategory.Packaging or EItemCategory.Tools or EItemCategory.Equipment))
+            .Concat(TownShop.CopyOf("oscars_store", p => p).Where(o => Grows(TownShop.Item(o.ItemId)!))).DistinctBy(o => o.ItemId).Select(o => o with { Price = null }).OrderBy(o => TownShop.Item(o.ItemId)!.Name, StringComparer.Ordinal);
         OpenShop(TownShops.Grocery, "gas_mart_west", false, food.Select(id => new ShopOffer(id)));
         OpenShop(TownShops.Furniture, "handy_hanks", false, furniture.Select(id => new ShopOffer(id)).Concat(new[] { new ShopOffer(GraffitiModule.CanId, null, CansPerDay, Daily: true), new ShopOffer(GraffitiModule.CleanerId) }.Where(o => (_config.EnabledModules & ModuleId.Graffiti) != 0)));
+        OpenShop(TownShops.Garden, "handy_hanks", false, garden);
         if (!Guest) _desk = new MarketDesk(MarketSave.State, _config.Market, new System.Random(), Sellable);
         _told = null;
         _shown = "";

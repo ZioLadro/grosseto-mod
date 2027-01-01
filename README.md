@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, retate della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.60.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.61.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -19,9 +19,10 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Visite a domicilio.** Un cliente di Grosseto con relazione da 3 in su a volte chiede di venire a casa tua, in una delle tue proprietà. È un appuntamento del gioco come gli altri: ti scrive, rispondi con Deal, Counter-offer o No, scegli la fascia oraria, e la consegna compare nel diario e sulla bussola. Il posto è la tua porta. Quando arriva gli parli e consegni nella finestra del gioco. Se non ti fai trovare ci resta male, come a Hyland Point. Sotto 2,5 le visite si fermano finché la relazione non torna a 3: te lo scrive lui.
 - **Dude, spacciatore di Grosseto.** Con relazione 5 e 40 unità vendute a lui, Dude ti scrive e si offre di lavorare per te. L'avanzamento è sulla sua scheda nei Contatti. Per assumerlo vai a parlargli e pagalo $2.000 in contanti. Da lì è uno spacciatore come quelli del gioco: gli assegni i clienti dall'app Dealers, gli dai la merce, ritiri i contanti, e lui tiene il 20%. Serve solo clienti di Grosseto. È affidabile ma lento: parte per ogni consegna con 45 minuti di gioco di ritardo. Da quel momento non compra più. La conversazione continua nello stesso contatto.
 - **Retate.** Quando una tua proprietà attira troppo la polizia (vedi «Attenzione della polizia») arriva una retata, con la sirena del gioco. A Grosseto gli agenti partono dalla stazione, in auto o a piedi; a Hyland Point arrivano in 30 secondi. Portano via il 70% della merce e il 50% dei contanti nei contenitori di quella proprietà. **Se sei dentro o davanti alla porta ti arrestano**, con l'arresto, il verbale e la multa del gioco. Puoi andartene prima che arrivino, o scappare: da lì è un inseguimento come gli altri. Se non trovano nulla ti perquisiscono soltanto.
-- **Negozi.** Tre banchi a Grosseto, con la schermata e il carrello del gioco. Quello che puoi comprare dipende dal tuo grado, come a Hyland Point.
+- **Negozi.** Quattro banchi a Grosseto, con la schermata e il carrello del gioco. Quello che puoi comprare dipende dal tuo grado, come a Hyland Point.
   - **Mercato Coperto**, Corso Carducci, 7:00-20:00: ingredienti per le miscele, cibo e ciotole per gatti, powerbank.
   - **Il Rigattiere**, Via Caroli, 9:00-19:00: arredi, contenitori, Laptop, Sieve, Manual Press, Pill Press, Street Vacuum, due bombolette di vernice al giorno e il prodotto per pulire i muri.
+  - **Il Germoglio**, Via Aldobrandeschi, 8:00-20:00: Ersilia vende vasi, terriccio, lampade, concimi, irrigatori, attrezzi, barattoli di vetro, bustine, tavoli per confezionare e miscelare, sacchi e pinza per la spazzatura. Stessi prezzi e stessi gradi di Hyland Point, pagamento dal conto.
   - **Il Sottobanco**, in un vicolo vicino al Cassero, 22:00-4:00: Automatic Press, scarti di bassa qualità, base per pasticche in tre qualità e cinque rarità, scelte secondo il tuo grado, più tutto quello che vendono i mercati neri di Hyland Point (Oscar e Stan): Mixing Station Mk II, attrezzature, ingredienti, armi. Dal grado Hoodlum 5 il Talpa ti trova anche dipendenti, alle condizioni di Manny. Solo contanti, prezzi più alti del 25%, merce nuova ogni 3 notti. Non è sulla mappa: lo trovi da solo o te ne parla Blackmouth a relazione 2. Se passa una pattuglia chiude per un'ora di gioco.
 - **Polizia a Grosseto.** La stazione è a Porta Nuova. Quattro agenti fanno i loro giri a piedi: una coppia di giorno (9:00-13:00 e 15:00-19:00), due dalle 21:00 alle 4:00. Con il coprifuoco attivo, dalle 21:00 alle 5:00 escono altre tre coppie: una nelle strade a nord, due sotto le mura a est e a ovest. Perquisiscono, fanno rispettare il coprifuoco, inseguono e arrestano come quelli di Hyland Point, e una notte su tre passano davanti al Sottobanco. Se ti arrestano a Grosseto, esci davanti a questa stazione. Due volanti girano fuori dalle mura: una di giorno (10:00-12:00 e 16:00-18:00), una dalle 20:30 alle 4:30 e l'altra dalle 22:00 alle 3:30. Se chi guida ti vede e sei ricercato, o in giro durante il coprifuoco, si ferma, scende e ti insegue a piedi. Quando il coprifuoco è attivo, dalle 21:00 alle 5:00 due guardie stanno a due delle tre porte (Porta Vecchia, Porta Corsica, Porta Nuova): la terza è libera, e cambia ogni notte. Il pannello in Piazza Dante dà gli stessi avvisi di quelli di Hyland Point.
   - **Posto di controllo.** Ogni giorno dalle 8:00 alle 20:00 due agenti con barriere e coni stanno a una delle tre porte, mai la stessa del giorno prima. Chi passa a piedi viene perquisito con la schermata del gioco; se passi in auto guardano nel bagagliaio. Le altre due porte sono libere.
@@ -48,6 +49,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 - **Barbiere, vestiti e tatuatore.** Tre negozi con il commesso dietro al banco, sotto insegne vere: Otello all'Antica Barberia di via Aurelio Saffi (9:00-19:00), Loredana al Centro Confezioni Poli di corso Carducci (9:00-19:30) e Ruggine da Asphalt Ink, vicino a Porta Nuova (14:00-22:00). Usano le schermate del gioco, con gli stessi prezzi e gradi di Hyland Point, e si pagano dal conto in banca. Provi un taglio o un tatuaggio prima di comprarlo; i vestiti si scelgono nel colore che vuoi. Sono segnati sulle mappe.
 - **Muretto Skate.** Il container rosso in fondo a via Mazzini, sotto le mura, aperto dalle 6:00 alle 18:00 come quello di Hyland Point: Brando vende le stesse sei tavole, agli stessi prezzi e in contanti. È segnato sulle mappe.
 - **Macchinette per la spazzatura.** Sei in giro per la città, le stesse di Hyland Point: apri lo sportello, butti dentro la spazzatura, premi il pulsante e ritiri i soldi. Contano per lo stesso trofeo.
+- **Spazzatura per le strade.** Gli stessi rifiuti di Hyland Point, in tutte le strade e le piazze dentro le mura: fino a 400 pezzi. Ogni notte ne torna un quinto. Si raccolgono come gli altri e si vendono alle macchinette.
+- **Gabbiani.** Tre stormi del gioco volano sopra i tetti, con i loro versi.
 - **Scalette per i tetti.** Dieci case basse hanno la scala di ferro del gioco: si sale e si cammina sulle tegole. Gli agenti e i passanti non salgono. Se da un tetto cadi in un cortile chiuso, dopo qualche secondo ti ritrovi ai piedi della scala più vicina.
 - **Banco dei Pegni.** In Strada Vinzaglio, dalle 10:00 alle 18:00: Oreste compra gli oggetti legali con la stessa trattativa del gioco e paga in contanti. Se chiedi cifre assurde si arrabbia: ti caccia fino a mezzanotte, e a volte ti mette le mani addosso. Il suo umore e quello di Mick, a Hyland Point, sono separati.
 - **Carrozzeria Due Botte.** Fuori le mura, accanto ad Asphalt Ink, dalle 8:00 alle 18:00: Nedo rivernicia la tua auto per $100, dal conto in banca. A Grosseto non arriva nessuna strada, quindi l'auto te la fa portare lui: l'ultima che hai guidato, gratis. Gratis anche il ritorno, davanti al carrozziere di Hyland Point. In mezzo, puoi guidarla in giro per Grosseto.
@@ -129,6 +132,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `FlatGift` | `true` | l'appartamento di Via Galilei è tuo dal primo arrivo; con `false` si compra a `FlatPrice` |
 | `FlatPrice`, `WorkshopPrice`, `GaragePrice`, `WarehousePrice` | 15000, 25000, 45000, 80000 | prezzi delle proprietà di Grosseto |
 | `LaundryPrice`, `BarPrice`, `CarWashPrice` | 8000, 15000, 30000 | prezzi delle attività di copertura |
+| `LitterMost` | 400 | quanti rifiuti possono esserci al massimo nelle strade di Grosseto; 0 per nessuno. In co-op decide l'host |
+| `GullFlocks` | 3 | stormi di gabbiani sopra Grosseto, da 0 a 4 |
 | `LaundryCapacity`, `BarCapacity`, `CarWashCapacity` | 4000, 6500, 9500 | quanto può riciclare insieme ogni attività |
 | `LaptopPrice`, `CatBowlPrice`, `CatFoodPrice` | 400, 20, 8 | prezzi |
 | `HashPriceMultiplier` | 2 | valore dell'hashish rispetto al suo weed; i tipi già creati tengono il loro prezzo |
@@ -204,6 +209,8 @@ Poi cancella `Mods\GrossetoMod.dll` e, se vuoi, `UserData\GrossetoMod.cfg`.
 ## Aggiornare da una versione precedente
 
 Con la 0.59.0 l'appartamento di Via Galilei diventa tuo alla prima visita a Grosseto, anche in una partita già cominciata; se l'avevi già comprato non cambia niente. Per i tre numeri nuovi vedi `FlatGift`, `CurfewOfficers` e `GangPatrols`.
+
+Con la 0.61.0 le strade di Grosseto si sporcano al primo caricamento, anche in una partita già cominciata. I rifiuti stanno nel salvataggio del gioco: senza la mod cadono nel vuoto e il gioco li cancella da solo.
 
 Con la 0.58.0 il telefono ha una batteria: la prima volta parte carico. Le macchine della mod hanno il nome inglese anche nelle partite già cominciate. Per giocare senza batteria metti `EnableBattery` a `false`.
 

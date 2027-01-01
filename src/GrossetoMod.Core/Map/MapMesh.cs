@@ -98,6 +98,9 @@ public sealed class MapMesh
     /// <summary>The machines that pay for rubbish, looking towards an angle.</summary>
     public List<(Vector3 At, float Degrees)> Recyclers { get; } = new();
 
+    /// <summary>Where rubbish may lie, see <see cref="Map.Litter"/>.</summary>
+    public List<Vector2> Litter { get; } = new();
+
     /// <summary>The glass of the shop windows, in the order in which it was drawn.</summary>
     public List<Pane> Panes { get; } = new();
 
