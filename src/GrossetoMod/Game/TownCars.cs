@@ -563,7 +563,7 @@ internal sealed class TownCars
         [HarmonyPatch(typeof(LandVehicle), nameof(LandVehicle.ShouldBePhysicallySimulated)), HarmonyPrefix]
         private static bool Physics(LandVehicle __instance, ref bool __result)
         {
-            if (!IsOurs(__instance)) return true;
+            if (!IsOurs(__instance) && !TownVan.IsOurs(__instance)) return true;
             __result = false;
             return false;
         }

@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **\*** del tastie
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.53.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.54.0».
 2. L'host preme * del tastierino, poi F7: Fedem chiede di venire a casa vostra. Il messaggio arriva sui telefoni di entrambi, con le tre risposte del gioco.
 3. **Chi non è host** accetta e sceglie la fascia oraria: l'appuntamento «A casa: ...» compare nel diario di entrambi, una volta sola.
 4. All'ora scelta Fedem cammina fino alla porta: entrambi lo vedete nello stesso punto, vestito allo stesso modo.
@@ -115,6 +115,7 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 76. In una partita dove non avete mai fatto hashish, **chi non è host** raccoglie la prima weed, o si tiene in tasca uno scarto: la missione «Non si butta niente» compare nel Diario di entrambi. Poi compra lui il setaccio: il passo si spunta su tutti e due i PC. Alla fine i 100 XP arrivano una volta sola. Uno dei due la toglie dallo schermo: all'altro resta.
 77. **Chi non è host** rompe una vetrina e un idrante: l'altro vede lo stesso buco, le schegge e l'acqua. Poi sposta una panchina e ci spara contro: sta nello stesso punto su entrambi i PC. Chi entra a partita iniziata trova vetrina rotta e panchina spostata. Dopo aver dormito è tutto a posto per entrambi.
 78. Il Nostromo chiede un carico: il messaggio arrivi a tutti e due. **Chi non è host** risponde «Ci sto» e mette le dosi nella cassa fuori Porta Vecchia. Su entrambi i PC il diario passa da «Metti…» ad «Aspetta notizie della nave», poi a «Prendi i soldi dalla cassa», e si chiude quando uno dei due li prende. Chi entra a carico già partito vede la missione al punto giusto.
+79. Con Officina o Capannone comprati, **chi non è host** scrive a Gasolio «Vieni a caricare» e sceglie il posto. Su entrambi i PC il furgone si vede arrivare, e da fermo ha le porte aperte. Ci mette qualcosa uno e qualcosa l'altro; chi non è host scrive «Porta il carico» e sceglie la cassa per il porto. Il furgone riparte su tutti e due gli schermi, si ferma se uno dei due gli sta davanti, e nella cassa c'è tutto, una volta sola.
 
 ## Dopo
 

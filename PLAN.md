@@ -1591,3 +1591,31 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Richieste, arrivo d
 - [x] la DLL del pacchetto caricata in gioco
 - [ ] un carico intero con i tempi veri, senza comandi
 - [ ] co-op
+
+### 23.7 Versione 0.54.0 (R2): autista: fatta il 1 gennaio 2027, da approvare
+
+Gasolio ha un furgone. Gli si scrive dove caricare e dove portare la roba.
+
+- **Del gioco, usati così come sono:** il furgone è il Veeper (16 posti, baule, porte, fari, suoni); si ferma nei posti di carico delle proprietà come i furgoni dei negozi, e i magazzinieri lo riempiono e lo svuotano con le rotte del blocco note; gli ordini usano il pulsante «Send Message» e le risposte dei messaggi; i $200 escono dal conto.
+- **Nostro, perché il gioco non ce l'ha:** il contatto, le regole e i percorsi in città (`Core/Driver`, `Modules/DriverModule.cs`, `Game/TownVan.cs`, `DriverNpc.cs`). Nel gioco nessuno porta la roba da una proprietà all'altra, e i posti di carico permettono solo di togliere la roba da un furgone: mentre il nostro si carica, li usiamo al contrario.
+- **Regole:** dal grado 3 e con Officina o Capannone; si paga al primo ordine di ogni giorno; 60 minuti di gioco nella stessa città, 180 fra le due. Serve un posto per i furgoni: Officina (1) e Capannone (2) a Grosseto; a Hyland Point quelli che hanno già un posto di carico. Laboratorio e appartamento non ne hanno.
+- **In strada si vede solo a Grosseto,** e solo se qualcuno è in città. A Hyland Point compare al suo posto, come i furgoni dei negozi. Entra di muso, esce in retromarcia e aspetta chi gli sta davanti. Chi guida non si vede: il gioco nasconde tutti quelli che salgono su un veicolo.
+- **La roba:** il furgone non è nel salvataggio del gioco, il contenuto sta nel nostro. Con roba a bordo Gasolio non si può mandare via; se la cassa del porto è piena, il resto rimane nel furgone e lo dice. Con la parte spenta la roba aspetta nel salvataggio. Togliendo la mod, quello che è sul furgone in quel momento non c'è più: conviene svuotarlo prima.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore anticipate con comandi di prova, e parte degli ordini e della merce data allo stesso modo:
+- [x] primo messaggio con ritratto; ordini dal telefono con il clic, fino alla cassa del porto
+- [x] arrivo in orario e ripartenza da Officina e Capannone, di giorno e di notte con i fari
+- [x] in retromarcia e in strada si ferma finché ho il passo davanti
+- [x] baule aperto con E e riempito a mano
+- [x] un magazziniere carica il furgone da uno scaffale e poi lo svuota (rotta data con un comando, non dal blocco note)
+- [x] salvato e ricaricato a metà viaggio: nella cassa 10 e 2 pezzi, quelli caricati
+- [x] parte spenta e riaccesa con 27 pezzi a bordo: sempre 27. Trovato qui un errore, corretto: il furgone non veniva tolto
+- [x] viaggio dal Bungalow di Hyland Point al Capannone
+- [x] $200 una volta al giorno; senza soldi non parte e lo scrive
+- [x] posto occupato: avvisa e aspetta; cassa del porto piena: tiene la roba
+- [x] la stessa partita, salvata con roba sul furgone, caricata senza la mod
+- [x] la DLL del pacchetto caricata in gioco
+- [x] posto dei furgoni scelto dal blocco note come destinazione di una rotta. Il gioco lo chiama con un numero in più di quello a terra, anche a Hyland Point
+- [ ] un magazziniere con armadietto e paga che segue da solo quella rotta
+- [ ] gli altri posti di carico di Hyland Point
+- [ ] co-op

@@ -53,6 +53,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<int> _dealerUnits, _dealerFee, _dealerCut, _dealerLate;
     private readonly MelonPreferences_Entry<float> _dealerRelation;
     private readonly MelonPreferences_Entry<int> _exportRank, _exportLeast, _exportMost, _exportSeized, _exportRest;
+    private readonly MelonPreferences_Entry<int> _driverRank, _driverPay, _driverNear, _driverFar;
     private readonly MelonPreferences_Entry<Key> _dealerKey, _gangKey;
     private readonly MelonPreferences_Entry<int> _gangUnits, _tributeLeast, _tributeMost, _tributeDays, _ambushLeast, _ambushMost;
     private readonly MelonPreferences_Entry<int> _catsSales, _bossHealth, _bossPrize, _bossXp;
@@ -218,6 +219,10 @@ internal sealed class ModConfig
         _muralMost = category.CreateEntry("MuralMostDays", 4, description: "The most");
         _muralPayLeast = category.CreateEntry("MuralPayLeast", 150, description: "What they pay a beginner for a drawing");
         _muralPayMost = category.CreateEntry("MuralPayMost", 600, description: "The same at the highest rank");
+        _driverRank = category.CreateEntry("DriverRank", 3, description: "The rank from which the driver writes, from 0 (Street Rat) to 10 (Kingpin). In co-op the host decides about the driver");
+        _driverPay = category.CreateEntry("DriverPay", 200, description: "What he takes from the bank for every day on which he works, in dollars");
+        _driverNear = category.CreateEntry("DriverNearMinutes", 60, description: "Game minutes for a trip inside one town");
+        _driverFar = category.CreateEntry("DriverFarMinutes", 180, description: "Game minutes between Grosseto and Hyland Point");
         _exportRank = category.CreateEntry("ExportRank", 3, description: "The rank from which the port asks for loads, from 0 (Street Rat) to 10 (Kingpin). In co-op the host decides about the port");
         _exportLeast = category.CreateEntry("ExportValueLeast", 4000, description: "What a load for the port is worth at that rank, in dollars. 70 to 85% of it is paid, by quality");
         _exportMost = category.CreateEntry("ExportValueMost", 12000, description: "The same at the highest rank");
@@ -327,6 +332,7 @@ internal sealed class ModConfig
                 Math.Clamp(_writingLeast.Value, 1, 1000), Math.Clamp(_writingMost.Value, Math.Clamp(_writingLeast.Value, 1, 1000), 1000));
         }
     }
+    public Core.Driver.DriverRules Driver => new(Math.Clamp(_driverRank.Value, 0, 10), Math.Clamp(_driverPay.Value, 0, 100000), Math.Clamp(_driverNear.Value, 1, 1440), Math.Clamp(_driverFar.Value, 1, 2880));
     public Core.Export.ExportRules Export
     {
         get

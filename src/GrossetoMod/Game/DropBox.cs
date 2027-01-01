@@ -42,6 +42,24 @@ internal sealed class DropBox
         return false;
     }
 
+    /// <summary>Everything that fits, each thing in a slot of its own: see <see cref="TryPay"/>.</summary>
+    /// <returns>False while somebody has it open.</returns>
+    public bool Fill(Il2CppScheduleOne.Storage.StorageEntity from)
+    {
+        if (Find() is not { } box || box.Storage.CurrentPlayerAccessor != null) return false;
+        foreach (var slot in from.ItemSlots)
+        {
+            if (slot.ItemInstance is not { } item) continue;
+            ItemSlot? free = null;
+            foreach (var place in box.Storage.ItemSlots)
+                if (free == null && place.ItemInstance == null && !place.IsLocked && !place.IsAddLocked) free = place;
+            if (free == null) return true;
+            slot.ClearStoredInstance(false);
+            free.SetStoredItem(item, false);
+        }
+        return true;
+    }
+
     public bool HasCash()
     {
         if (Find() is not { } box) return false;

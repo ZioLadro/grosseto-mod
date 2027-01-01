@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, messaggi della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.53.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.54.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -29,6 +29,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
   - **Rinforzi via radio.** Se un agente a piedi ti insegue per più di 10 secondi si ferma a chiamare: altri due colleghi arrivano dalla stazione. La chiamata dura 4 secondi: se lo stendi prima, non parte. Una sola chiamata per inseguimento.
 - **Strade che sentono i colpi.** A Grosseto i proiettili lasciano il foro, le vetrine si frantumano, gli idranti saltano via con lo spruzzo, e panchine, sedie, bidoni, casse e sacchi si trascinano con E come i fusti di Hyland Point. Per rompere serve un'arma da fuoco o un colpo caricato con la mazza. Se un agente ti vede è vandalismo. Quando dormi torna tutto a posto.
 - **Vendite all'estero.** Dal grado Hustler, se vendi già a qualcuno a Grosseto, il Nostromo ti scrive dal porto e chiede un carico: da 40 a 200 dosi di un prodotto che hai in vendita. Se accetti, hai 4 giorni per riempire la cassa fuori Porta Vecchia, con qualsiasi confezione. Appena è piena la ritirano; da 2 a 4 giorni dopo trovi nella cassa dal 70 all'85% del valore, a seconda della qualità. Un carico su dieci viene sequestrato, e di più se la polizia ti tiene d'occhio. Il carico è nel diario, con il tempo che resta e la cassa sulla mappa.
+- **Autista.** Dal grado Hustler, se hai l'Officina o il Capannone, ti scrive Gasolio, che ha un furgone. Gli dici dal telefono dove caricare e dove portare la roba: le tue proprietà con un posto per i furgoni, a Grosseto e a Hyland Point, o la cassa per il porto. Il furgone ha 16 posti; lo carichi tu, oppure i magazzinieri con una rotta verso il posto dei furgoni. In città lo vedi arrivare e ripartire. Costa $200 dal conto, solo nei giorni in cui lavora.
 - **Sconosciuti.** Circa tre giorni su quattro, tra le 10:00 e le 23:00, qualcuno mai visto aspetta in un punto del centro e ti chiede da 1 a 4 dosi, pagandole il 25% in più. A volte però è un agente in borghese: guarda la cintura, quella della polizia non se la toglie. Se gli vendi chiama i colleghi, e hai pochi secondi per stenderlo o scappare. Puoi sempre dire di no.
 - **Il Fattore, fornitore di Grosseto.** Quando Horseman o Cinghio si fidano abbastanza ti danno il suo numero, come fanno i clienti di Hyland Point con i loro fornitori. Vende a credito semi di weed, terriccio e concimi, secondo il tuo grado. Ordini dai messaggi, lui lascia la merce in uno dei nove nascondigli di Grosseto e ti scrive quale; sulla mappa del telefono c'è il segno "Ritiro". Il conto si paga in contanti nella sua cassetta rossa, sotto l'arco di Porta Corsica. Con più fiducia fa anche incontri di persona, negli stessi quattro posti di Hyland Point degli altri fornitori, e consegne. I fornitori di Hyland Point continuano a usare solo i loro nascondigli.
 - **La Speziala, fornitrice di papaveri.** Un'anziana erborista con lo scialle. Il suo numero te lo danno B8 o ZLadro, quando si fidano abbastanza. Vende a credito semi di papavero a $180 l'uno e, secondo il tuo grado, terriccio di lunga durata e concime. Funziona come il Fattore: ordini dai messaggi, merce nei nascondigli di Grosseto, conto da pagare in contanti nella sua cassetta, in Via Aldobrandeschi vicino a Piazza Dante.
@@ -99,7 +100,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | Voce | Predefinito | Significato |
 |---|---|---|
 | `Language` | `it` | lingua dei testi: `it` o `en` |
-| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation`, `EnableSurgeon`, `EnableAttention`, `EnableUndercover`, `EnablePills`, `EnableHeroin`, `EnableBags`, `EnableVacuum`, `EnableSmg`, `EnableTutorials`, `EnableStreets`, `EnableExport` | `true` | accende o spegne ogni parte |
+| `EnableMap`, `EnableClients`, `EnablePoliceSting`, `EnablePets`, `EnableVideoPoker`, `EnableHash`, `EnableShops`, `EnablePolice`, `EnableDealer`, `EnableSupplier`, `EnableBusiness`, `EnableGang`, `EnableGraffiti`, `EnableServices`, `EnableRenovation`, `EnableSurgeon`, `EnableAttention`, `EnableUndercover`, `EnablePills`, `EnableHeroin`, `EnableBags`, `EnableVacuum`, `EnableSmg`, `EnableTutorials`, `EnableStreets`, `EnableExport`, `EnableDriver` | `true` | accende o spegne ogni parte |
 | `HashTutorialXp`, `PillsTutorialXp`, `HeroinTutorialXp` | 100, 150, 300 | XP alla fine di ogni tutorial |
 | `RenovationPercent` | 100 | prezzo della ristrutturazione: 100 vale da $200 a $2.000 (0 = gratis) |
 | `SurgeryPercent` | 100 | prezzo del chirurgo: 100 vale da $500 a $2.500 (0 = gratis) |
@@ -144,6 +145,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `SmgRoundsPerMinute`, `SmgDamage` | 660, 22 | colpi al minuto, da 200 a 900, e danno di ogni colpo: la pistola del gioco fa 60, le persone hanno 100 |
 | `BulletHoles`, `HydrantSeconds` | 80, 90 | fori di proiettile che restano sui muri, da 0 a 300, e secondi di acqua da un idrante rotto, da 5 a 600 |
 | `ExportRank`, `ExportValueLeast`, `ExportValueMost`, `ExportSeizedPercent`, `ExportRestDays` | 3, 4000, 12000, 10, 3 | carichi per il porto: grado da cui arrivano (0-10), valore del carico a quel grado e a quello massimo, sequestri su cento (0 per non averne), giorni minimi fra un carico e l'altro |
+| `DriverRank`, `DriverPay`, `DriverNearMinutes`, `DriverFarMinutes` | 3, 200, 60, 180 | autista: grado da cui scrive (0-10), costo di un giorno di lavoro, minuti di gioco per un viaggio nella stessa città e fra Grosseto e Hyland Point |
 | `VacuumPrice` | 400 | prezzo dell'aspirapolvere |
 | `VacuumCapacity`, `VacuumReach` | 60, 3 | pezzi che tiene, e metri a cui arriva, da 1 a 6 |
 | `MarketSurchargePercent`, `MarketNights` | 25, 3 | mercato nero: quanto costa in più ogni 100, e notti con la stessa merce |

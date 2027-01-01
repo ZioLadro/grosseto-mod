@@ -64,6 +64,45 @@ public sealed class RoadMap
         return Back(reached.Before, start, end).Select(i => _corners[i]).ToList();
     }
 
+    /// <summary>The ends of the stretch of street that passes closest to a spot.</summary>
+    public (Vector2 One, Vector2 Other) Beside(Vector2 spot)
+    {
+        var best = Enumerable.Range(0, _corners.Count).SelectMany(i => _links[i].Select(l => (From: i, l.To))).MinBy(s => Streets.Distance(spot, new[] { _corners[s.From], _corners[s.To] }));
+        return (_corners[best.From], _corners[best.To]);
+    }
+
+    /// <summary>The ends of the first stretch of street that a straight line from a spot runs into. Streets along the line do not count.</summary>
+    public (Vector2 One, Vector2 Other)? Across(Vector2 spot, Vector2 direction, float within)
+    {
+        var aside = new Vector2(direction.Y, -direction.X);
+        (Vector2, Vector2)? best = null;
+        var nearest = within;
+        for (var i = 0; i < _corners.Count; i++)
+            foreach (var link in _links[i])
+            {
+                Vector2 a = _corners[i] - spot, b = _corners[link.To] - spot;
+                float left = Vector2.Dot(a, aside), right = Vector2.Dot(b, aside);
+                if (left > 0f || right <= 0f || (right - left) / link.Length < 0.5f) continue;
+                var ahead = Vector2.Dot(Vector2.Lerp(a, b, left / (left - right)), direction);
+                if (ahead <= 0f || ahead >= nearest) continue;
+                nearest = ahead;
+                best = (_corners[i], _corners[link.To]);
+            }
+        return best;
+    }
+
+    /// <summary>From a corner to others some way off, those outside the walls first: nobody sees a car begin or end there.</summary>
+    /// <param name="notBack">Not through this one.</param>
+    public IEnumerable<List<Vector2>> Aways(Vector2 from, Vector2 notBack, float metres)
+    {
+        const float more = 160f;
+        var (start, closed) = (Nearest(from, _ => true), Nearest(notBack, _ => true));
+        var (cost, before) = Reach(start, l => l.To == closed ? float.PositiveInfinity : 1f);
+        return Enumerable.Range(0, _corners.Count).Where(i => i != closed && cost[i] >= metres && cost[i] < metres + more)
+            .OrderBy(i => (Outline.Contains(_layout.OuterWall, _corners[i]) ? more : 0f) + cost[i])
+            .Select(end => Back(before, start, end).Select(i => _corners[i]).ToList());
+    }
+
     private List<Vector2> FindRing()
     {
         // A post every few metres of wall would follow every bastion: a handful, well apart, gives the road its sense.
