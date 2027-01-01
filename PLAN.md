@@ -1718,7 +1718,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore, spostamenti e 
 - [ ] una notte intera senza saltare le ore
 - [ ] co-op
 
-### 23.12 Versione 0.59.0: coprifuoco, ronde, alone dei clienti e appartamento in regalo: fatta il 1 gennaio 2027, da approvare
+### 23.12 Versione 0.59.0: coprifuoco, ronde, alone dei clienti e appartamento in regalo: fatta e approvata il 1 gennaio 2027
 
 - **Polizia nel coprifuoco, del gioco:** orario del coprifuoco (21:00-5:00), agenti, giri a piedi, controlli, inseguimento e arresto. **Nostro:** tre coppie in più con tre giri, a nord e sotto le mura a est e a ovest, lontane dal Sottobanco. Escono solo se il coprifuoco è attivo. Voce `CurfewOfficers`.
 - **Maremmani, del gioco:** lo scagnozzo del cartello, il suo aspetto, le tasche, il combattimento. Il gioco ne ha 5 in tutto, usati anche a Hyland Point. **Nostro:** dieci copie solo per le mura, in quattro gruppi da 3 e da 2 uomini, ad almeno 120 metri quando compaiono, tutti nello stesso verso: così non si ammassano. Attacca un gruppo alla volta, e ogni gruppo ha il suo riposo. Voce `GangPatrols`.
