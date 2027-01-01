@@ -1668,7 +1668,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore, spostamenti e 
 
 Il muro da dipingere «galilei» (dalla 0.35.0) era in un cortile chiuso fra quattro case, e a piedi non si raggiungeva: spostato nella 0.57.0.
 
-### 23.10 Versione 0.57.0: effetti, scarti e nomi: fatta il 1 gennaio 2027
+### 23.10 Versione 0.57.0: effetti, scarti e nomi: fatta il 1 gennaio 2027, approvata il 1 gennaio 2027
 
 - **Effetti, del gioco:** i momenti in cui iniziano e finiscono, durata, filtri dell'immagine, palpebre, pupille, espressioni, battito, distorsione della musica, pila delle velocità. **Nostro:** quali valori usare per MDMA, eroina e hashish, la pulsazione a tempo con il battito e le palpebre che calano, perché il gioco ha effetti solo per le sue cinque droghe.
 - **Persone:** occhi ed espressione cambiano con tutte e tre. MDMA: passo ×1,15 e lavoro ×1,1. Eroina: ×0,7 e ×0,75. Hashish: passo ×0,8, come la weed.
