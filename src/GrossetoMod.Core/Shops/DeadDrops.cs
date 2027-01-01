@@ -50,8 +50,17 @@ public static class DeadDrops
     /// <summary>Where the gang wants its tribute: nobody else uses it.</summary>
     public static readonly DropSpot Tribute = new("maremmani", 21, new(-12.81f, 1.1f, 58.96f), 156.9f);
 
+    /// <summary>The crates for the port. They stand on the ground: see <see cref="Map.PortCrates"/>.</summary>
+    public static readonly DropSpot Port = new("porto", 23, new(76.87f, -0.05f, -68.04f), 320f);
+
+    /// <summary>A whole load, even in small packs: the most that the game allows.</summary>
+    public const int PortSlots = 20;
+
+    /// <summary>Those that hang on a wall.</summary>
+    public static IEnumerable<DropSpot> Hung => All.Append(Stash).Append(Tribute).Append(HerbStash);
+
     /// <summary>In the order in which every PC makes them.</summary>
-    public static IEnumerable<DropSpot> Everything => All.Append(Stash).Append(Tribute).Append(HerbStash);
+    public static IEnumerable<DropSpot> Everything => Hung.Append(Port);
 
     /// <summary>Whether a supplier may leave goods in it.</summary>
     public static bool ForGoods(string? id) => All.Any(b => b.Id == id);

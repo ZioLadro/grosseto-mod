@@ -14,7 +14,7 @@ public static class SupplierTests
         var town = PoliceTests.Town.Value;
         // Windows, frames and shop signs cannot be bumped into, but can be seen.
         var seen = town.Triangles.SelectMany(t => new[] { t.A, t.B, t.C }).ToList();
-        foreach (var box in Boxes)
+        foreach (var box in DeadDrops.Hung)
         {
             var along = new Vector3(box.Out.Z, 0f, -box.Out.X);
             foreach (var x in new[] { -0.45f, -0.2f, 0f, 0.2f, 0.45f })

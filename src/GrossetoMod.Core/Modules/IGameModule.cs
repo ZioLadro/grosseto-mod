@@ -31,6 +31,7 @@ public enum ModuleId : uint
     Smg = 4194304,
     Tutorials = 8388608,
     Streets = 16777216,
+    Export = 33554432,
 }
 
 public interface IGameModule

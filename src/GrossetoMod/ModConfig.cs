@@ -52,6 +52,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<float> _marketTip, _marketScrapPrice;
     private readonly MelonPreferences_Entry<int> _dealerUnits, _dealerFee, _dealerCut, _dealerLate;
     private readonly MelonPreferences_Entry<float> _dealerRelation;
+    private readonly MelonPreferences_Entry<int> _exportRank, _exportLeast, _exportMost, _exportSeized, _exportRest;
     private readonly MelonPreferences_Entry<Key> _dealerKey, _gangKey;
     private readonly MelonPreferences_Entry<int> _gangUnits, _tributeLeast, _tributeMost, _tributeDays, _ambushLeast, _ambushMost;
     private readonly MelonPreferences_Entry<int> _catsSales, _bossHealth, _bossPrize, _bossXp;
@@ -217,6 +218,11 @@ internal sealed class ModConfig
         _muralMost = category.CreateEntry("MuralMostDays", 4, description: "The most");
         _muralPayLeast = category.CreateEntry("MuralPayLeast", 150, description: "What they pay a beginner for a drawing");
         _muralPayMost = category.CreateEntry("MuralPayMost", 600, description: "The same at the highest rank");
+        _exportRank = category.CreateEntry("ExportRank", 3, description: "The rank from which the port asks for loads, from 0 (Street Rat) to 10 (Kingpin). In co-op the host decides about the port");
+        _exportLeast = category.CreateEntry("ExportValueLeast", 4000, description: "What a load for the port is worth at that rank, in dollars. 70 to 85% of it is paid, by quality");
+        _exportMost = category.CreateEntry("ExportValueMost", 12000, description: "The same at the highest rank");
+        _exportSeized = category.CreateEntry("ExportSeizedPercent", 10, description: "How often a load is seized, out of 100. Up to 15 more with the attention of the police. 0 for never");
+        _exportRest = category.CreateEntry("ExportRestDays", 3, description: "The fewest game days from the end of a load to the next request");
         _bossHealth = category.CreateEntry("GangBossHealth", 300, description: "How much Show Bib can take in the last mission. Everybody else has 100");
         _bossPrize = category.CreateEntry("GangBossPrize", 5000, description: "Dollars that he leaves in the box when he is beaten");
         _bossXp = category.CreateEntry("GangBossXp", 500, description: "XP for beating him");
@@ -319,6 +325,14 @@ internal sealed class ModConfig
             return new(Math.Max(0, _gangUnits.Value), least, Math.Clamp(_tributeMost.Value, least, 500), Math.Clamp(_tributeDays.Value, 4, 100), hours, Math.Clamp(_ambushMost.Value, hours, 1000),
                 Math.Clamp(_bossHealth.Value, 50, 5000), Math.Clamp(_bossPrize.Value, 0, 1000000), Math.Clamp(_bossXp.Value, 0, 100000),
                 Math.Clamp(_writingLeast.Value, 1, 1000), Math.Clamp(_writingMost.Value, Math.Clamp(_writingLeast.Value, 1, 1000), 1000));
+        }
+    }
+    public Core.Export.ExportRules Export
+    {
+        get
+        {
+            var least = Math.Clamp(_exportLeast.Value, 500, 1000000);
+            return new(Math.Clamp(_exportRank.Value, 0, 10), least, Math.Clamp(_exportMost.Value, least, 1000000), Math.Clamp(_exportSeized.Value, 0, 100), Math.Clamp(_exportRest.Value, 0, 100));
         }
     }
     public Core.Graffiti.MuralRules Murals

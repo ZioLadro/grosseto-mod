@@ -1564,3 +1564,30 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] la DLL del pacchetto caricata in gioco
 - [x] un personaggio mandato contro una sedia e una panchina spostate: non si blocca, ci passa attraverso, perché il suo percorso è calcolato con le cose al loro posto
 - [ ] co-op
+
+### 23.6 Versione 0.53.0 (R1): vendite all'estero: fatta il 1 gennaio 2027, in attesa di approvazione
+
+Il Nostromo, dal porto, compra a casse intere. Si consegna fuori Porta Vecchia e i soldi arrivano con la nave.
+
+- **Del gioco, usati così come sono:** messaggi con risposte; diario, bussola, mappa e tempo che resta, come nelle consegne in blocco del cartello; un nascondiglio del gioco fa da contenitore (20 posti, finestra e salvataggio suoi); pallet e casse di legno sono i suoi modelli; il valore è quello di mercato del gioco, non il prezzo chiesto dal giocatore.
+- **Nostro, perché il gioco non ce l'ha:** il contatto, le regole, il viaggio e il sequestro (`Core/Export`, `Modules/ExportModule.cs`, `Game/PortNpc.cs`, `ExportPage.cs`). Il cartello del gioco paga subito il 65% e vale solo a Hyland Point.
+- **A Grosseto non c'è il porto e Hyland Point non si tocca:** la cassa sta davanti a una saracinesca sulla strada fuori Porta Vecchia, con il posto per il furgone della 0.54.0.
+- **Regole:** dal grado 3 e con almeno un cliente in città; da 40 a 200 dosi, scelte perché il carico valga da $4.000 a $12.000 secondo il grado; 8 ore per rispondere, 4 giorni per riempire, da 2 a 4 di viaggio; paga dal 70% (qualità peggiore) all'85% (migliore); sequestro 10%, fino al 25% con l'attenzione della polizia al massimo; almeno 3 giorni fra un carico e l'altro. Prodotti troppo cari per arrivare a 40 dosi non vengono chiesti. Finché i soldi sono nella cassa non arriva un'altra richiesta.
+- **Conti:** al grado massimo, accettando tutto e consegnando subito, circa $7.600 a settimana, contro circa $12.400 dai clienti di Grosseto. Un test controlla che resti sotto l'80%.
+- **Il sequestro si decide alla partenza** ed è nel salvataggio: ricaricare non lo cambia. Con la parte spenta il tempo non passa.
+- Trovato durante la prova: mettendo in un contenitore una cosa che c'è già, il codice del gioco ne toglie invece di aggiungerne. I soldi vanno quindi sempre in un posto vuoto, qui e nella cassetta dei Maremmani.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Richieste, arrivo della nave, sequestro e scadenza anticipati con comandi di prova, e buona parte delle dosi messa nella cassa allo stesso modo:
+- [x] messaggio con ritratto e risposte; «Ci sto» e «Non stavolta» con il clic
+- [x] missione nel diario con il tempo che resta, sulla bussola e sulla mappa del telefono («Show on map»)
+- [x] 75 dosi su 80 non partono; con 85 ne prendono 80 e una confezione resta
+- [x] carico in mare salvato e ritrovato dopo il riavvio; anche la richiesta senza risposta e la roba nella cassa
+- [x] pagamento di $4.430 nella cassa, e missione chiusa quando li si prende
+- [x] sequestro: solo il messaggio, niente soldi, missione fallita
+- [x] scadenza saltata: missione «Expired» e messaggio
+- [x] parte spenta e riaccesa con un carico accettato
+- [x] spia del nascondiglio accesa di notte quando c'è qualcosa dentro
+- [x] la stessa partita, salvata con roba nella cassa, caricata senza la mod: parte; il gioco scrive nel suo log che non riesce a caricare alcuni oggetti
+- [x] la DLL del pacchetto caricata in gioco
+- [ ] un carico intero con i tempi veri, senza comandi
+- [ ] co-op

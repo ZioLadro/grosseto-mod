@@ -46,5 +46,6 @@ public static class Models
         KitchenCabinets = Scene("Cabinets", "Cabinets", 1.5f, 0.7f, 0.62f, 90f), Tap = Scene("Pipe", "tap", 0.29f, 1.05f, 0.4f), HangingLight = Scene("Main", "industrialhanginglight", 0.79f, 1.65f, 0.79f), Fan = Scene("Fan", "CeilingFan", 2.2f, 0.33f, 2.2f), Radio = Scene("SM_Item_Radio_01", "SM_Item_Radio_01", 0.27f, 0.29f, 0.1f),
         ShopRack = Scene("shop rack", "Shop Rack", 2f, 1.75f, 0.46f), Cap = Scene("Cap_LOD0", "Cap_LOD0", 0.28f, 0.15f, 0.39f), Mug = Scene("Mug", "mug", 0.18f, 0.14f, 0.13f),
         PigeonHoles = Scene("Office_Wallcabinet", "Office_Wallcabinet", 1.53f, 1.53f, 0.24f), Wheel = Scene("Tire", "muscle car wheel", 1.01f, 1.02f, 0.25f), TableLamp = Scene("Lamp_LOD0", "Lamp", 0.43f, 0.71f, 0.4f), IceBucket = Scene("IceBucket", "IceBucket", 0.18f, 0.17f, 0.17f), Cup = Scene("Cup", "Cup", 0.08f, 0.12f, 0.08f),
-        Curtain = Scene("Curtain single", "Curtain single", 0.37f, 1.36f, 0.06f), LightSwitch = Scene("Cube.001", "modularswitch", 0.2f, 0.2f, 0.07f);
+        Curtain = Scene("Curtain single", "Curtain single", 0.37f, 1.36f, 0.06f), LightSwitch = Scene("Cube.001", "modularswitch", 0.2f, 0.2f, 0.07f),
+        Pallet = Scene("BaseBoards", "Pallet Prop", 1.56f, 0.2f, 1.56f);
 }

@@ -48,7 +48,8 @@ internal static class TownDrops
             var model = Object.Instantiate(from.gameObject, _shelf.transform);
             model.name = "GrossetoMod_Drop_" + box.Key;
             model.SetActive(true);
-            Dress(model, box, box == DeadDrops.Tribute ? texts.Get("gang.sign") : TownSupplier.Cards.Values.FirstOrDefault(c => c.Money == box) is { } card ? texts.Get(card.Texts + ".sign") : null);
+            if (box == DeadDrops.Port) Crate(model, texts);
+            else Dress(model, box, box == DeadDrops.Tribute ? texts.Get("gang.sign") : TownSupplier.Cards.Values.FirstOrDefault(c => c.Money == box) is { } card ? texts.Get(card.Texts + ".sign") : null);
             var drop = model.GetComponent<DeadDrop>();
             drop._deadDropId = box.Id;
             drop.BakedGUID = box.Guid;
@@ -56,7 +57,7 @@ internal static class TownDrops
             drop.LocalizedDescription = TownPeople.Tell(from.LocalizedDescription, $"grossetomod.drop.{box.Key}.where", texts.Get($"drop.{box.Key}.where"));
             drop.Region = (EMapRegion)(int)ClientBook.Region.Value;
             drop.Storage.BakedGUID = box.ContentsGuid;
-            drop.Storage.SlotCount = DeadDrops.Slots;
+            drop.Storage.SlotCount = box == DeadDrops.Port ? DeadDrops.PortSlots : DeadDrops.Slots;
             drop.Storage.DisplayRowCount = 2;
             var thing = model.GetComponent<NetworkObject>();
             // Not the one standing in the scene.
@@ -76,6 +77,24 @@ internal static class TownDrops
             network.ServerManager.Spawn(made, null, default);
         }
         log.Msg($"Town: {i} dead drops");
+    }
+
+    /// <summary>The crates are a thing of the town: here there is only what opens when one looks at them.</summary>
+    private static void Crate(GameObject model, Localizer texts)
+    {
+        foreach (var part in model.GetComponentsInChildren<MeshRenderer>(true)) part.enabled = false;
+        var hopper = model.transform.Find("Dead drop hopper");
+        // The group would turn them on again, and the sounds are those of a metal door.
+        Object.DestroyImmediate(hopper.GetComponent<LODGroup>());
+        Object.DestroyImmediate(hopper.GetComponent<Il2CppScheduleOne.Storage.StorageDoorAnimation>());
+        hopper.Find("dead drop hopper").GetComponent<BoxCollider>().enabled = false;
+        var (low, high) = Core.Map.PortCrates.Around;
+        var box = model.GetComponent<BoxCollider>();
+        box.center = new Vector3(low.X + high.X, low.Y + high.Y, low.Z + high.Z) / 2f;
+        box.size = new Vector3(high.X - low.X, high.Y - low.Y, high.Z - low.Z);
+        // Lit when there is something inside, as on the boxes of the game.
+        hopper.Find("Point Light").localPosition = new Vector3(0f, 1.1f, high.Z + 0.2f);
+        model.GetComponent<Il2CppScheduleOne.Storage.StorageEntity>().StorageEntityName = texts.Get("export.crate");
     }
 
     /// <summary>

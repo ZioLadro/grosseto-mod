@@ -8,30 +8,41 @@ using UnityEngine;
 
 namespace GrossetoMod.Game;
 
-/// <summary>The box where the gang wants its tribute.</summary>
-internal static class TributeBox
+/// <summary>A box of the town where somebody collects goods and leaves money: see <see cref="DropSpot"/>.</summary>
+internal sealed class DropBox
 {
-    public static Vector3 At => TownWorld.ToWorld(DeadDrops.Tribute.Wall);
+    public static readonly DropBox Tribute = new(DeadDrops.Tribute), Port = new(DeadDrops.Port);
 
-    private static DeadDrop? Find()
+    private readonly DropSpot _spot;
+
+    private DropBox(DropSpot spot) => _spot = spot;
+
+    public Vector3 At => TownWorld.ToWorld(_spot.Wall);
+
+    private DeadDrop? Find()
     {
         var all = DeadDrop.DeadDrops;
         for (var i = 0; i < all.Count; i++)
-            if (all[i] != null && all[i].DeadDropId == DeadDrops.Tribute.Id) return all[i];
+            if (all[i] != null && all[i].DeadDropId == _spot.Id) return all[i];
         return null;
     }
 
     /// <summary>Free of anybody's hands, and with room. Host only.</summary>
-    public static bool TryPay(int dollars)
+    public bool TryPay(int dollars)
     {
         if (Find() is not { } box || box.Storage.CurrentPlayerAccessor != null) return false;
         var cash = NetworkSingleton<MoneyManager>.Instance.GetCashInstance(dollars);
-        if (!box.Storage.CanItemFit(cash)) return false;
-        box.Storage.InsertItem(cash, true);
-        return true;
+        // In a slot of its own: where there is already some of the same, the game takes away instead of adding.
+        foreach (var slot in box.Storage.ItemSlots)
+        {
+            if (slot.ItemInstance != null || slot.IsLocked || slot.IsAddLocked) continue;
+            slot.SetStoredItem(cash, false);
+            return true;
+        }
+        return false;
     }
 
-    public static bool HasCash()
+    public bool HasCash()
     {
         if (Find() is not { } box) return false;
         foreach (var slot in box.Storage.ItemSlots)
@@ -39,7 +50,7 @@ internal static class TributeBox
         return false;
     }
 
-    private static List<(ItemSlot Slot, ProductItemInstance Goods)> Goods(string productId)
+    private List<(ItemSlot Slot, ProductItemInstance Goods)> Goods(string productId)
     {
         var found = new List<(ItemSlot, ProductItemInstance)>();
         // Not while somebody has it open.
@@ -50,10 +61,18 @@ internal static class TributeBox
     }
 
     /// <summary>Single doses, whatever the packaging.</summary>
-    public static int Count(string productId) => Goods(productId).Sum(g => g.Goods.Quantity * Math.Max(1, g.Goods.Amount));
+    public int Count(string productId) => Goods(productId).Sum(g => g.Goods.Quantity * Math.Max(1, g.Goods.Amount));
+
+    /// <summary>The average of the same doses, 0 to 4.</summary>
+    public double Quality(string productId)
+    {
+        var goods = Goods(productId);
+        var all = goods.Sum(g => g.Goods.Quantity * Math.Max(1, g.Goods.Amount));
+        return all == 0 ? 0 : goods.Sum(g => (double)GameApi.QualityOf(g.Goods) * g.Goods.Quantity * Math.Max(1, g.Goods.Amount)) / all;
+    }
 
     /// <summary>Whole packs: like the game's cartel, it keeps the change.</summary>
-    public static void Take(string productId, int units)
+    public void Take(string productId, int units)
     {
         foreach (var (slot, goods) in Goods(productId))
         {

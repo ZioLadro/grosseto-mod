@@ -94,6 +94,7 @@ public static class OldTown
         Stalls.AddServices(mesh, layout, rampart, lots);
         paint.Build(mesh);
         Stalls.AddSurgeon(mesh, rampart, lots);
+        PortCrates.Build(mesh);
         Hydrants.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || InAYard(p, 0.5f) || OnTheWay(p));
         Covered.Remove(mesh);
         mesh.Tufts.AddRange(Meadow.Sow(mesh, Edge(layout.OuterWall, Outside + 32f)));

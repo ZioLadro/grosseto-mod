@@ -18,7 +18,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.52.0";
+    public const string Version = "0.53.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -50,6 +50,7 @@ public sealed class GrossetoMelon : MelonMod
     private GangModule _gang = null!;
     private AttentionModule _attention = null!;
     private UndercoverModule _undercover = null!;
+    private ExportModule _export = null!;
     private bool _inGame;
 
     public override void OnInitializeMelon()
@@ -79,6 +80,7 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += AttentionSave.Reset;
         GameLifecycle.OnPreLoad += StrangerSave.Reset;
         GameLifecycle.OnPreLoad += TutorialSave.Reset;
+        GameLifecycle.OnPreLoad += ExportSave.Reset;
         GameLifecycle.OnPreLoad += PawnDesk.Forget;
         GameLifecycle.OnPreLoad += PaintYard.Forget;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
@@ -144,6 +146,8 @@ public sealed class GrossetoMelon : MelonMod
         _modules.Register(new TutorialModule(LoggerInstance, texts, _config, _session, () => _modules.Running));
         _streets = new StreetsModule(LoggerInstance, _config, _session, _map);
         _modules.Register(_streets, needs: ModuleId.Map);
+        _export = new ExportModule(LoggerInstance, texts, _config, _session);
+        _modules.Register(_export, needs: ModuleId.Map);
         _map.BusinessesOpen = () => _business.Open;
         _map.StationOpen = () => _police.Open;
         _probe = new NavMeshProbe(LoggerInstance, texts);
@@ -183,6 +187,7 @@ public sealed class GrossetoMelon : MelonMod
         _supplier.Dress();
         _gang.Dress();
         _undercover.Dress();
+        _export.Dress();
         _phone.Update();
         ItemPhotos.Update();
 

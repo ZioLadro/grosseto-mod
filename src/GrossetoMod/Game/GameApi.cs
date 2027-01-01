@@ -236,6 +236,9 @@ internal static class GameApi
     public static float ListedPrice(string productId) => Il2CppScheduleOne.Registry.GetItem(productId)?.TryCast<Il2CppScheduleOne.Product.ProductDefinition>() is { } product
         ? NetworkSingleton<Il2CppScheduleOne.Product.ProductManager>.Instance.GetPrice(product) : 0f;
 
+    /// <summary>What the game says one unit is worth, whatever the player asks for it.</summary>
+    public static float MarketValue(string productId) => Il2CppScheduleOne.Registry.GetItem(productId)?.TryCast<Il2CppScheduleOne.Product.ProductDefinition>()?.MarketValue ?? 0f;
+
     public static float Cash => Money.GetCashBalance();
 
     /// <summary>The bank account, shared by all the players.</summary>

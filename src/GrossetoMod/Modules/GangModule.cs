@@ -70,8 +70,8 @@ internal sealed class GangModule : IGameModule, IGangOutput
         {
             if (_current?.Now is not { } news) yield break;
             if (news.Waiting || news.Standing == Standing.Showdown) yield return (BossNpc.Meeting, news.Standing == Standing.Showdown ? "gang.mission" : "gang.meet");
-            if (news.Prize) yield return (TributeBox.At, "gang.prize");
-            if (news.Tribute) yield return (TributeBox.At, "gang.box");
+            if (news.Prize) yield return (DropBox.Tribute.At, "gang.prize");
+            if (news.Tribute) yield return (DropBox.Tribute.At, "gang.box");
             if (news.Dealer is { } corner) yield return (RivalNpc.PlaceOf(corner), "gang.dealer");
         }
     }
@@ -175,7 +175,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
         desk.Update(now, GameApi.Rank);
 
         Duel(desk, now);
-        if (state.PrizeThere && !TributeBox.HasCash()) state.PrizeThere = false;
+        if (state.PrizeThere && !DropBox.Tribute.HasCash()) state.PrizeThere = false;
         var there = desk.IsWaiting(now) || Time.time < _answeredAt + StaySeconds;
         if (!_duel.On && BossNpc.Find() is { IsReady: true } boss)
         {
@@ -183,9 +183,9 @@ internal sealed class GangModule : IGameModule, IGangOutput
             _crew.Escort(BossNpc.Meeting, boss.gameObject.transform.forward, there);
         }
 
-        if (state.Tribute is { } tribute && desk.Collect(TributeBox.Count(tribute.ProductId)) is > 0 and var units)
+        if (state.Tribute is { } tribute && desk.Collect(DropBox.Tribute.Count(tribute.ProductId)) is > 0 and var units)
         {
-            TributeBox.Take(tribute.ProductId, units);
+            DropBox.Tribute.Take(tribute.ProductId, units);
             _log.Msg($"Gang: {units} units of {tribute.ProductId} taken from the box");
         }
 
@@ -515,7 +515,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
         boss.SendTextMessage(_texts.Get("gang." + textKey, args), canRefuse ? new[] { boss.Refusal(_texts.Get("gang.stop")) } : null);
     }
 
-    bool IGangOutput.LeavePrize(int dollars) => dollars <= 0 || TributeBox.TryPay(dollars);
+    bool IGangOutput.LeavePrize(int dollars) => dollars <= 0 || DropBox.Tribute.TryPay(dollars);
 
     void IGangOutput.ClearReplies()
     {

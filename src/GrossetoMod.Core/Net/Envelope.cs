@@ -33,6 +33,8 @@ public enum MessageType : byte
     TutorialNews = 28,
     StreetAsk = 29,
     StreetNews = 30,
+    ExportAsk = 31,
+    Export = 32,
 }
 
 /// <summary>Outer frame of every mod message: "GR", protocol version, type, payload.</summary>

@@ -25,6 +25,7 @@ internal static class TownQuests
         for (var i = 0; quests != null && i < quests.Count; i++) Add(quests[i]);
         // Ours are not in the list that the game saves.
         foreach (var quest in Modules.TutorialModule.Missions) Add(quest);
+        if (Modules.ExportModule.Mission is { } load) Add(load);
         return marks;
     }
 
