@@ -1526,7 +1526,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Oggetti e tempo dat
 - [ ] una missione seguita dall'inizio alla fine senza comandi di prova: hashish e pasticche finali li ha creati un comando, non le presse
 - [ ] co-op
 
-### 23.4 Versione 0.51.1: interni a confronto con Hyland Point: fatta il 31 dicembre 2026, da approvare
+### 23.4 Versione 0.51.1: interni a confronto con Hyland Point: fatta il 31 dicembre 2026, approvata il 1 gennaio 2027
 
 Chiesta da chi gioca: mancava il tastierino per salvare, gli interruttori non si vedevano, in cucina c'erano cose per aria e mobili senza una parte.
 
@@ -1543,7 +1543,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [ ] salvare da laboratorio, officina e capannone (stesso oggetto)
 - [ ] co-op: a chi non è host il citofono deve dire che può farlo solo l'host
 
-### 23.5 Versione 0.52.0 (Q): ambiente: fatta il 31 dicembre 2026, da approvare
+### 23.5 Versione 0.52.0 (Q): ambiente: fatta il 31 dicembre 2026, approvata il 1 gennaio 2027
 
 Le strade di Grosseto sentono i colpi, e la mattina dopo sono come nuove.
 
