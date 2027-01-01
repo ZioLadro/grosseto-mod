@@ -1742,7 +1742,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Orari, spostamenti 
 - [ ] una notte intera senza saltare le ore
 - [ ] co-op
 
-### 23.13 Versione 0.60.0: prestazioni, da approvare
+### 23.13 Versione 0.60.0: prestazioni: fatta e approvata il 1 gennaio 2027
 
 - **Sintomo:** scatti continui nella partita vera dell'utente, appena iniziata, a Hyland Point come a Grosseto.
 - **Causa, nostra:** finché il grado è zero, i tutorial aspettano la fine della missione del gioco «On the Grind» e la cercavano fra tutti gli oggetti del mondo due volte al secondo. Ogni ricerca costa da 84 a 105 ms con il portatile in carica, fino a 170 ms a batteria. Lo slot di prova aveva già un grado più alto, perciò le misure precedenti non lo mostravano.
