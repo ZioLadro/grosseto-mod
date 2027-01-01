@@ -55,13 +55,14 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<int> _exportRank, _exportLeast, _exportMost, _exportSeized, _exportRest;
     private readonly MelonPreferences_Entry<int> _driverRank, _driverPay, _driverNear, _driverFar;
     private readonly MelonPreferences_Entry<Key> _dealerKey, _gangKey;
-    private readonly MelonPreferences_Entry<int> _gangUnits, _tributeLeast, _tributeMost, _tributeDays, _ambushLeast, _ambushMost;
+    private readonly MelonPreferences_Entry<int> _gangUnits, _tributeLeast, _tributeMost, _tributeDays, _ambushLeast, _ambushMost, _manUnits, _manCash, _gangDealerUnits, _gangDealerCash;
     private readonly MelonPreferences_Entry<int> _catsSales, _bossHealth, _bossPrize, _bossXp;
     private readonly MelonPreferences_Entry<int> _writingLeast, _writingMost, _muralLeast, _muralMost, _muralPayLeast, _muralPayMost;
     private readonly MelonPreferences_Entry<int> _sphinxHours, _siameseHours, _runAwayHours;
     private readonly MelonPreferences_Entry<int> _daysBetweenRaids, _raidCashPercent, _raidGoodsPercent, _raidWarningSeconds;
     private readonly MelonPreferences_Entry<float> _flatPrice, _workshopPrice, _garagePrice, _warehousePrice, _laundryPrice, _barPrice, _carWashPrice, _laundryCapacity, _barCapacity, _carWashCapacity;
     private readonly MelonPreferences_Entry<float> _bowlPrice;
+    private readonly MelonPreferences_Entry<float> _batteryHours, _batteryChargeHours, _powerbankRefillHours, _powerbankPrice;
     private readonly MelonPreferences_Entry<float> _catFoodPrice;
     private readonly MelonPreferences_Entry<float> _laptopPrice;
     private readonly MelonPreferences_Entry<int> _clientsMaxActive;
@@ -88,6 +89,10 @@ internal sealed class ModConfig
         _fannyPackPrice = category.CreateEntry("FannyPackPrice", 75f, description: "2 slots");
         _backpackPrice = category.CreateEntry("BackpackPrice", 300f, description: "4 slots");
         _duffelPrice = category.CreateEntry("DuffelBagPrice", 750f, description: "6 slots");
+        _batteryHours = category.CreateEntry("BatteryHours", 8f, description: "Game hours that a full phone lasts, from 1 to 48");
+        _batteryChargeHours = category.CreateEntry("BatteryChargeHours", 2f, description: "Game hours to charge it in a property of yours, from 0.25 to 24");
+        _powerbankRefillHours = category.CreateEntry("PowerbankRefillHours", 2f, description: "Game hours for a powerbank in your pockets to fill up again there, from 0.25 to 24");
+        _powerbankPrice = category.CreateEntry("PowerbankPrice", 200f);
         _vacuumPrice = category.CreateEntry("VacuumPrice", 400f);
         _vacuumCapacity = category.CreateEntry("VacuumCapacity", 60, description: "Pieces of litter that the vacuum cleaner holds. The game's trash grabber holds 20");
         _smgPrice = category.CreateEntry("SmgPrice", 6000f, description: "Submachine gun, before what the black market adds");
@@ -207,6 +212,10 @@ internal sealed class ModConfig
         _tributeDays = category.CreateEntry("GangTributeDays", 7, description: "Days from one tribute to the next");
         _ambushLeast = category.CreateEntry("GangAmbushLeastHours", 12, description: "In a war, the fewest game hours between two ambushes");
         _ambushMost = category.CreateEntry("GangAmbushMostHours", 48, description: "The most, when the gang is almost finished");
+        _manUnits = category.CreateEntry("GangPocketUnits", 12, description: "Units of product on each of the Maremmani at five in the afternoon. They sell them until four in the morning");
+        _manCash = category.CreateEntry("GangPocketCash", 400, description: "Dollars on each of them at four in the morning");
+        _gangDealerUnits = category.CreateEntry("GangDealerUnits", 30, description: "The same units on their dealer");
+        _gangDealerCash = category.CreateEntry("GangDealerCash", 1500, description: "The same dollars on their dealer");
         _writingLeast = category.CreateEntry("GangWritingLeastHours", 24, description: "In a war, the fewest game hours between two writings on the walls");
         _writingMost = category.CreateEntry("GangWritingMostHours", 48, description: "The most");
         _muralLeast = category.CreateEntry("MuralLeastDays", 2, description: "The fewest game days between two drawings that people of Grosseto ask you for. In co-op the host decides");
@@ -246,6 +255,8 @@ internal sealed class ModConfig
     public int BulletHoles => Math.Clamp(_bulletHoles.Value, 0, 300);
     public float HydrantSeconds => Math.Clamp(_hydrantSeconds.Value, 5f, 600f);
 
+    public float PowerbankPrice => Math.Max(1f, _powerbankPrice.Value);
+    public Core.Phone.BatteryRules Battery => new((int)(Math.Clamp(_batteryHours.Value, 1f, 48f) * 60f), (int)(Math.Clamp(_batteryChargeHours.Value, 0.25f, 24f) * 60f), (int)(Math.Clamp(_powerbankRefillHours.Value, 0.25f, 24f) * 60f));
     public float VacuumPrice => Math.Max(1f, _vacuumPrice.Value);
     public Core.Gear.Suction Vacuum => new(Math.Clamp(_vacuumCapacity.Value, 1, 500), Math.Clamp(_vacuumReach.Value, 1f, 6f), 25f);
     public int TutorialXp(string tutorial) => Math.Max(0, tutorial switch { "hash" => _hashTutorialXp.Value, "pills" => _pillsTutorialXp.Value, _ => _heroinTutorialXp.Value });
@@ -323,7 +334,8 @@ internal sealed class ModConfig
             int least = Math.Clamp(_tributeLeast.Value, 5, 500), hours = Math.Clamp(_ambushLeast.Value, 1, 1000);
             return new(Math.Max(0, _gangUnits.Value), least, Math.Clamp(_tributeMost.Value, least, 500), Math.Clamp(_tributeDays.Value, 4, 100), hours, Math.Clamp(_ambushMost.Value, hours, 1000),
                 Math.Clamp(_bossHealth.Value, 50, 5000), Math.Clamp(_bossPrize.Value, 0, 1000000), Math.Clamp(_bossXp.Value, 0, 100000),
-                Math.Clamp(_writingLeast.Value, 1, 1000), Math.Clamp(_writingMost.Value, Math.Clamp(_writingLeast.Value, 1, 1000), 1000));
+                Math.Clamp(_writingLeast.Value, 1, 1000), Math.Clamp(_writingMost.Value, Math.Clamp(_writingLeast.Value, 1, 1000), 1000),
+                Math.Clamp(_manUnits.Value, 0, 60), Math.Clamp(_manCash.Value, 0, 100000), Math.Clamp(_gangDealerUnits.Value, 0, 80), Math.Clamp(_gangDealerCash.Value, 0, 100000));
         }
     }
     public Core.Driver.DriverRules Driver => new(Math.Clamp(_driverRank.Value, 0, 10), Math.Clamp(_driverPay.Value, 0, 100000), Math.Clamp(_driverNear.Value, 1, 1440), Math.Clamp(_driverFar.Value, 1, 2880));

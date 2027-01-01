@@ -870,5 +870,15 @@
   "driver.port.done": "Everything is in the crate outside Porta Vecchia.",
   "driver.port.rest": "The crate outside Porta Vecchia is full. The rest is still in the van: tell me where to take it.",
   "driver.poor": "You haven't paid me for today, and there aren't ${0} in your bank.",
-  "driver.bye": "All right, I'm off. Write if you need me."
+  "driver.bye": "All right, I'm off. Write if you need me.",
+  "battery.title": "Phone",
+  "battery.low": "Battery at {0}%",
+  "battery.off": "Battery dead: switched off",
+  "battery.full": "Battery already full",
+  "battery.level": "Battery at {0}%",
+  "battery.off.hint": "It charges in a property of yours, or with a powerbank.",
+  "powerbank.name": "Powerbank",
+  "powerbank.description": "Hold it and keep the left button pressed to charge your phone. It is enough for one whole charge, and fills up again in your pocket, in a property of yours.",
+  "powerbank.use": "Charge the phone",
+  "powerbank.empty": "The powerbank is empty"
 }

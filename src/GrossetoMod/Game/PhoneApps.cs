@@ -20,6 +20,10 @@ internal sealed class PhoneApps
     internal sealed record App(string Name, Sprite? Icon, Button Button, GameObject? Notices, TextMeshProUGUI? Count);
 
     private static bool _elsewhere;
+
+    /// <summary>The phone is open only to lend an app to the laptop.</summary>
+    public static bool OnLaptop { get; private set; }
+
     private RectTransform? _taken;
     private (int Index, Vector2 Low, Vector2 High, Vector2 At, Vector2 Size, Quaternion Turn, Vector3 Scale) _before;
 
@@ -66,6 +70,7 @@ internal sealed class PhoneApps
     public bool Open(App app)
     {
         if (!Singleton<GameplayMenu>.InstanceExists || app.Button == null) return false;
+        OnLaptop = true;
         var menu = Singleton<GameplayMenu>.Instance;
         if (menu.CurrentScreen != GameplayMenu.EGameplayScreen.Phone) menu.SetScreen(GameplayMenu.EGameplayScreen.Phone);
         if (!menu.IsOpen) menu.Open();
@@ -113,6 +118,13 @@ internal sealed class PhoneApps
         GiveBack();
         CloseApp();
         if (PhoneOpen) Singleton<GameplayMenu>.Instance.Close();
+        OnLaptop = false;
+    }
+
+    /// <summary>However it was closed: the next time it opens it is in the hand.</summary>
+    public static void Settle()
+    {
+        if (!PhoneOpen) OnLaptop = false;
     }
 
     /// <summary>This list closes when one clicks outside it, and looks for the mouse with the phone's camera.</summary>

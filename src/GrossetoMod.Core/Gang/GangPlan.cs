@@ -9,6 +9,11 @@ public static class GangPlan
     /// <summary>A known place of the town: high up, and with only one way in.</summary>
     public const string MeetingPlace = "Cassero Senese";
 
+    /// <summary>None of them is about by day: they come out at five in the afternoon and go home at four.</summary>
+    public const int NightFrom = 17 * 60, NightUntil = 4 * 60, NightMinutes = GameClock.Day - NightFrom + NightUntil;
+
+    public static bool IsNight(int minute) => minute % GameClock.Day is >= NightFrom or < NightUntil;
+
     /// <summary>The boss is there from nine in the evening to three.</summary>
     public const int From = 21 * 60, Until = 3 * 60;
 
@@ -31,9 +36,6 @@ public static class GangPlan
         ("Chiasso degli Zuavi", new(20f, 80f), false),
     };
 
-    /// <summary>The men walk the walls from nine in the evening to four.</summary>
-    public const int PatrolFrom = 21 * 60, PatrolUntil = 4 * 60;
-
     /// <summary>Where they walk, all the way round the top of the walls: known places of the town, each next to the one before.</summary>
     public static readonly IReadOnlyList<string> Rounds = new[]
     {
@@ -41,9 +43,6 @@ public static class GangPlan
         "ramp 4, top", "Cassero Senese", "ramp 5, top", "ramp 6, top", "Monumento ai caduti", "Bastione Rimembranza", "Bastione Garibaldi", "Monumento a Giuseppe Garibaldi",
         "ramp 7, top", "Bastione Mulino a Vento", "Monumento a Giuseppe Mazzini", "ramp 8, top", "Porta Corsica, on top", "ramp 9, top",
     };
-
-    /// <summary>Their dealer sells from five in the afternoon to one.</summary>
-    public const int DealerFrom = 17 * 60, DealerUntil = 1 * 60;
 
     /// <summary>Where the dealer stands, one bastion a day, looking at the town: known places of it.</summary>
     public static readonly IReadOnlyList<string> Corners = new[]
@@ -53,10 +52,6 @@ public static class GangPlan
 
     /// <summary>Whoever writes begins between nine in the evening and one: it takes two or three hours.</summary>
     public static bool IsWritingTime(int minute) => minute % GameClock.Day is >= 21 * 60 or < 1 * 60;
-
-    public static bool IsPatrolTime(int minute) => minute % GameClock.Day is >= PatrolFrom or < PatrolUntil;
-
-    public static bool IsDealerTime(int minute) => minute % GameClock.Day is >= DealerFrom or < DealerUntil;
 
     /// <summary>Never the same corner two days running. What starts in the evening belongs to that evening.</summary>
     public static int CornerOf(int minute) => (GameClock.DayOf(minute) - (minute % GameClock.Day < 12 * 60 ? 1 : 0) + Corners.Count) % Corners.Count;

@@ -33,6 +33,7 @@ public enum ModuleId : uint
     Streets = 16777216,
     Export = 33554432,
     Driver = 67108864,
+    Battery = 134217728,
 }
 
 public interface IGameModule

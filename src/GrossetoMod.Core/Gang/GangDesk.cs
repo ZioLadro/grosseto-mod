@@ -12,9 +12,11 @@ namespace GrossetoMod.Core.Gang;
 /// <param name="Prize">Dollars that the boss leaves behind.</param>
 /// <param name="PrizeXp">For beating him.</param>
 /// <param name="WritingLeastHours">Between two writings on the walls.</param>
+/// <param name="ManUnits">On each of the men as they come out, see <see cref="Pockets"/>.</param>
+/// <param name="ManCash">On each of them before dawn.</param>
 public sealed record GangRules(int Units = 60, int TributeLeast = 10, int TributeMost = 40, int TributeDays = 7, int AmbushLeastHours = 12, int AmbushMostHours = 48,
     int BossHealth = 300, int Prize = 5000, int PrizeXp = 500,
-    int WritingLeastHours = 24, int WritingMostHours = 48)
+    int WritingLeastHours = 24, int WritingMostHours = 48, int ManUnits = 12, int ManCash = 400, int DealerUnits = 30, int DealerCash = 1500)
 {
     /// <summary>The game's own numbers, out of <see cref="GangState.Most"/>.</summary>
     public const int AmbushWon = 100, ClientWon = 75, DealerBeaten = 100;
@@ -233,12 +235,12 @@ public sealed class GangDesk
         return tribute.Units;
     }
 
-    public bool AmbushReady(int now) => AtWar && now >= State.NextAmbush;
+    public bool AmbushReady(int now) => AtWar && now >= State.NextAmbush && GangPlan.IsNight(now);
 
     public void AmbushSprung(int now) => State.NextAmbush = now + _rules.AmbushDelay(State.Influence, _random.NextDouble());
 
     /// <summary>Something of the players' can disappear.</summary>
-    public bool TheftReady(int now) => AtWar && State.NextTheft != 0 && now >= State.NextTheft;
+    public bool TheftReady(int now) => AtWar && State.NextTheft != 0 && now >= State.NextTheft && GangPlan.IsNight(now);
 
     public void Stolen(int now) => State.NextTheft = now + _rules.AmbushDelay(State.Influence, _random.NextDouble());
 
@@ -254,7 +256,7 @@ public sealed class GangDesk
     public void WritingGone(bool covered) => Lose(covered ? GangRules.WritingCovered : GangRules.WritingCleaned);
 
     /// <summary>Two men walk the town.</summary>
-    public bool PatrolOut(int now) => AtWar && now >= State.NextPatrol && GangPlan.IsPatrolTime(now);
+    public bool PatrolOut(int now) => AtWar && now >= State.NextPatrol && GangPlan.IsNight(now);
 
     public void PatrolOver(int now, bool won)
     {
@@ -263,7 +265,7 @@ public sealed class GangDesk
     }
 
     /// <summary>One of <see cref="GangPlan.Corners"/>, or null when their dealer is not at work.</summary>
-    public int? DealerAt(int now) => AtWar && now >= State.DealerBack && GangPlan.IsDealerTime(now) ? GangPlan.CornerOf(now) : null;
+    public int? DealerAt(int now) => AtWar && now >= State.DealerBack && GangPlan.IsNight(now) ? GangPlan.CornerOf(now) : null;
 
     public void DealerBeaten(int now)
     {

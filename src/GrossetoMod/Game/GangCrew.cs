@@ -183,6 +183,7 @@ internal sealed class GangCrew
             man.Movement.Warp(points[i]);
             // The same men are used again and again: they would still go where they had been sent the last time.
             man.Movement.Stop();
+            GangPockets.Fill(man, GangPockets.Man);
             men.Add(man);
         }
         return men;
@@ -226,6 +227,7 @@ internal sealed class GangCrew
             if (!Fighting && Pool is { } pool && pool.UnspawnedGoonCount >= Fewest && Elsewhere() is { } start) _patrol.AddRange(Call(start));
             return false;
         }
+        foreach (var man in _patrol) GangPockets.Trade(man);
         if (Fighting) return false;
         // Whoever is attacked first does not wait to see somebody.
         var hit = _patrol.Any(m => !m.IsConscious || m.Behaviour.CombatBehaviour.Active);
@@ -384,5 +386,5 @@ internal sealed class GangCrew
     }
 
     public string Describe() => $"target {(_target == null ? "nobody" : _target.PlayerName)}, free {Pool?.UnspawnedGoonCount}; " + string.Join("; ", _fighting.Select(m => ("fights", m)).Concat(_leaving.Select(m => ("leaves", m))).Concat(_escort.Select(m => ("escort", m))).Concat(_patrol.Select(m => ("walks", m)))
-        .Where(x => x.m != null).Select(x => $"{x.Item1} {x.m.Movement.FootPosition - TownWorld.Origin} health {x.m.Health.Health:0} active {x.m.Behaviour.activeBehaviour?.Name}"));
+        .Where(x => x.m != null).Select(x => $"{x.Item1} {x.m.Movement.FootPosition - TownWorld.Origin} health {x.m.Health.Health:0} has {GangPockets.Describe(x.m)} active {x.m.Behaviour.activeBehaviour?.Name}"));
 }

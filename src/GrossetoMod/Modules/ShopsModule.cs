@@ -76,6 +76,7 @@ internal sealed class ShopsModule : IGameModule
             StationItems.AutoPressId or StationItems.PressId or StationItems.SieveId or WeedScraps.Id => on.HasFlag(ModuleId.Hash),
             StationItems.PillPressId => on.HasFlag(ModuleId.Pills),
             _ when Core.Pills.BaseGrade.Of(DrugBase.Pills, id) != null => on.HasFlag(ModuleId.Pills),
+            Core.Phone.Powerbank.Id => on.HasFlag(ModuleId.Battery),
             Core.Gear.Suction.Id => on.HasFlag(ModuleId.Vacuum),
             LaptopItem.Id => on.HasFlag(ModuleId.VideoPoker),
             PetItems.FoodId or PetItems.BowlId => on.HasFlag(ModuleId.Pets),
@@ -84,7 +85,7 @@ internal sealed class ShopsModule : IGameModule
         foreach (var shop in TownShops.Goods) _counters[shop] = NewCounter(shop);
         // Same goods and same prices as in Hyland Point: the lists are read from its shops.
         var food = TownShop.SoldBy("gas_mart_west", i => i.Category == EItemCategory.Ingredient).Concat(TownShop.SoldBy("gas_mart_central", i => i.Category == EItemCategory.Ingredient))
-            .Concat(new[] { PetItems.FoodId, PetItems.BowlId }).Distinct().Where(Sellable);
+            .Concat(new[] { PetItems.FoodId, PetItems.BowlId, Core.Phone.Powerbank.Id }).Distinct().Where(Sellable);
         var furniture = TownShop.SoldBy("handy_hanks", i => i.Category is EItemCategory.Furniture or EItemCategory.Storage or EItemCategory.Decoration or EItemCategory.Lighting)
             .Where(id => !id.StartsWith("grossetomod:"))
             .Concat(new[] { LaptopItem.Id, Core.Gear.Suction.Id, StationItems.SieveId, StationItems.PressId, StationItems.PillPressId }).Distinct().Where(Sellable);

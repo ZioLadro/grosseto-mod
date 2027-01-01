@@ -1690,3 +1690,30 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Merce, spostamenti 
 - [ ] la fine naturale di MDMA e hashish, 4 e 3 minuti: usa lo stesso meccanismo
 - [ ] un cliente o un dipendente che consuma da solo
 - [ ] co-op
+
+### 23.11 Versione 0.58.0: nomi, notte dei Maremmani e batteria: fatta il 1 gennaio 2027, da approvare
+
+- **Nomi:** anche le macchine della mod hanno il nome inglese (Laptop, Sieve, Manual Press, Automatic Press, Pill Press, Street Vacuum). Borse, armi e oggetti per i gatti restano in italiano.
+- **Maremmani, regola:** ronde, spacciatore, imboscate, furti e scritte solo tra le 17:00 e le 4:00. L'incontro con Show Bib resta tra le 21:00 e le 3:00.
+- **Tasche, del gioco:** inventario dei personaggi, schermata per frugarli, prodotti e qualità degli spacciatori del cartello. **Nostro:** quanta merce e quanti soldi secondo l'ora. Le vendite si vedono ogni 30 minuti di gioco, mai con un giocatore a meno di 4 metri.
+- **Batteria, del gioco:** il telefono, la sua barra in alto con carattere e colori, le notifiche, il cerchio e il suggerimento di quando si consuma qualcosa. **Nostro:** la carica, la sua icona, lo schermo spento, perché il gioco non ha niente di simile.
+- **Scelte dell'utente:** powerbank riutilizzabile; da spento è bloccato tutto tranne la torcia; powerbank in vendita nelle due città. È un'altra aggiunta accettata a Hyland Point, e la batteria vale ovunque.
+- **Powerbank:** copia del caricatore della pistola, l'oggetto del gioco che porta un numero. Si riempie solo nelle tasche del giocatore.
+- **Co-op:** ogni giocatore ha la sua carica; le salva tutte l'host, con i messaggi 35 e 36.
+- **Minimappa:** resta anche a telefono spento, perché non fa parte del telefono.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore, spostamenti e carica iniziale con comandi di prova:
+- [x] Maremmani: nessuno alle 16:28, ronda e spacciatore dalle 17:03, via alle 4:00
+- [x] tasche lette alle 17, 19:30, 22, 24, 1:30 e 3:35: spacciatore da 23 dosi e $63 a 3 dosi e $1.118, un uomo da 11 dosi e $20 a 2 dosi e $335
+- [x] consumo nel tempo, avviso e telefono che si spegne
+- [x] da spento: icone, numeri e tasto della mappa bloccati; pagina Personaggio e torcia funzionano
+- [x] mappa e messaggi aperti dal Laptop con il telefono spento
+- [x] ricarica nel camper a Hyland Point e nell'appartamento a Grosseto: 2 ore
+- [x] powerbank usato con il mouse, vuotato in parte e riempito di nuovo in casa
+- [x] powerbank comprato con il mouse al Gas-Mart; presente nell'elenco del Mercato Coperto
+- [x] carica e powerbank salvati e ricaricati
+- [x] partita salvata con powerbank caricata senza la mod: il telefono torna quello del gioco, i powerbank si perdono
+- [x] `Battery` spento e riacceso nel menu della mod, con la carica conservata
+- [x] tasche di un uomo battuto aperte e svuotate con il mouse: $21 e 6 dosi di Meth. Il gioco lascia frugare solo dal lato della schiena, anche a Hyland Point
+- [ ] una notte intera senza saltare le ore
+- [ ] co-op

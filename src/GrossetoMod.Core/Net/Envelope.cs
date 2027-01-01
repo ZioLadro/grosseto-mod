@@ -37,6 +37,8 @@ public enum MessageType : byte
     Export = 32,
     DriverAsk = 33,
     Driver = 34,
+    BatteryAsk = 35,
+    Battery = 36,
 }
 
 /// <summary>Outer frame of every mod message: "GR", protocol version, type, payload.</summary>

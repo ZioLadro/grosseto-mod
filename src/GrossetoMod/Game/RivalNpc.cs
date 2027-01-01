@@ -1,15 +1,11 @@
 using GrossetoMod.Core.Gang;
 using GrossetoMod.UI;
-using Il2CppScheduleOne.Cartel;
 using Il2CppScheduleOne.Dialogue;
-using Il2CppScheduleOne.Money;
-using Il2CppScheduleOne.Product;
 using S1API.Entities;
 using S1API.Entities.Appearances.CustomizationFields;
 using S1API.Entities.Appearances.FaceLayerFields;
 using UnityEngine;
 using static GrossetoMod.Game.Palette;
-using Object = UnityEngine.Object;
 
 namespace GrossetoMod.Game;
 
@@ -19,9 +15,6 @@ namespace GrossetoMod.Game;
 /// </summary>
 public sealed class RivalNpc : NPC
 {
-    /// <summary>What the game puts in the pockets of the cartel's own dealers.</summary>
-    private const int FewestKinds = 2, MostKinds = 4, MostOfAKind = 10, LeastCash = 50, MostCash = 300;
-
     /// <summary>The id is written into save files: never change it.</summary>
     internal static ClientLook Look => new("maremmani_dealer", "Il Buttero")
     {
@@ -63,7 +56,7 @@ public sealed class RivalNpc : NPC
     /// <returns>Whether he is there.</returns>
     internal bool Stand(int corner)
     {
-        return Townsfolk.Stand(this, PlaceOf(corner), FacingOf(corner), Stock);
+        return Townsfolk.Stand(this, PlaceOf(corner), FacingOf(corner), () => GangPockets.Fill(this.ToS1(), GangPockets.Dealer));
     }
 
     /// <summary>The game only makes him complain about the first blows. Host only.</summary>
@@ -77,23 +70,6 @@ public sealed class RivalNpc : NPC
     internal void Leave(bool atOnce = false)
     {
         if (Townsfolk.Vanish(this, atOnce)) this.ToS1().Inventory.Clear();
-    }
-
-    /// <summary>What he sells, packed: whoever beats him can take it.</summary>
-    private void Stock()
-    {
-        var pockets = this.ToS1().Inventory;
-        pockets.Clear();
-        if (Object.FindObjectOfType<CartelDealer>(true) is { } model && model != null && model.RandomProducts is { Length: > 0 } products)
-            for (var kinds = UnityEngine.Random.Range(FewestKinds, MostKinds + 1); kinds > 0; kinds--)
-            {
-                var goods = products[UnityEngine.Random.Range(0, products.Length)].GetDefaultInstance(UnityEngine.Random.Range(1, MostOfAKind + 1)).Cast<ProductItemInstance>();
-                goods.SetQuality(model.ProductQuality);
-                goods.SetPackaging(model.DefaultPackaging);
-                if (pockets.CanItemFit(goods)) pockets.InsertItem(goods, true);
-            }
-        var cash = Il2CppScheduleOne.DevUtilities.NetworkSingleton<MoneyManager>.Instance.GetCashInstance(UnityEngine.Random.Range(LeastCash, MostCash + 1));
-        if (pockets.CanItemFit(cash)) pockets.InsertItem(cash, true);
     }
 
     protected override void ConfigurePrefab(NPCPrefabBuilder builder) =>

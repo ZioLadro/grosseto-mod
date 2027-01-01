@@ -124,6 +124,9 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 85. Uno dei due prende una pasticca, poi dell'eroina, poi dell'hash. Solo chi la prende vede colori e palpebre e cambia passo; **l'altro** gli vede cambiare gli occhi. Scambiatevi. Dopo 4 minuti (pasticca), 2 (eroina) e 3 (hash) è tutto normale per entrambi.
 86. Offrite una pasticca e dell'eroina a un cliente: occhi, espressione e passo cambiano allo stesso modo su entrambi i PC.
 87. **Chi non è host** dipinge il muro di Via Galilei, accanto a La Lunaria: l'altro vede lo stesso disegno.
+88. Dopo le 17:00, in guerra con i Maremmani: battete un uomo della ronda e frugategli le tasche da **chi non è host**. Merce e soldi sono gli stessi su entrambi i PC, e presi da uno non ci sono più per l'altro.
+89. Ognuno ha la **sua** batteria: chi resta in casa si ricarica, l'altro no. **Chi non è host** esce e rientra nella partita: ritrova la carica che aveva.
+90. **Chi non è host** compra un powerbank, lo usa, lo mette in un contenitore: l'altro lo prende e vede la stessa percentuale.
 
 ## Dopo
 

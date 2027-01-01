@@ -96,7 +96,9 @@ internal sealed class GangModule : IGameModule, IGangOutput
         _answeredAt = float.MinValue;
         if (!Guest)
         {
-            _desk = new GangDesk(GangSave.State, _config.Gang, this, new System.Random(), () => GameApi.ProductsOnSale().Select(p => new Product(p.Id, p.Name)).ToList());
+            var rules = _config.Gang;
+            (GangPockets.Man, GangPockets.Dealer) = (new(rules.ManUnits, rules.ManCash), new(rules.DealerUnits, rules.DealerCash));
+            _desk = new GangDesk(GangSave.State, rules, this, new System.Random(), () => GameApi.ProductsOnSale().Select(p => new Product(p.Id, p.Name)).ToList());
             _desk.Resume(GameApi.Minute);
             PartnerPatches.UnitsSold += Count;
             _patrons.KeptAway = IsKeptAway;
@@ -133,6 +135,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
             if (!Guest && BossNpc.Find() is { IsReady: true } boss) boss.Show(false);
             if (!Guest && RivalNpc.Find() is { IsReady: true } rival) rival.Leave(true);
         }
+        GangPockets.Forget();
         EndSale(null, false);
         _robbed = null;
         _spotted = null;
@@ -347,6 +350,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
         }
         _corner = here;
         var there = rival.Stand(here);
+        GangPockets.Trade(rival.ToS1());
         if (_spotted == null && rival.IsVisible && GameApi.AnyPlayer(p => Vector3.Distance(p, rival.Feet) < Noticed)) _spotted = here;
         if (_buyer != null) Sell(desk, now, rival, there);
         else if (there && desk.SaleReady(now)) Tempt(desk, now, rival, here);
@@ -533,7 +537,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
     public string Describe()
     {
         var s = GangSave.State;
-        return $"{s.Standing}, influence {s.Influence}, {s.Sold} units sold, meet by {s.MeetBy}, tribute {(s.Tribute is { } t ? $"{t.Units} {t.ProductId} by {t.Due}{(t.Late ? " late" : "")}" : $"from {s.NextTribute}")}, ambush from {s.NextAmbush}, theft from {s.NextTheft}, writing from {s.NextWriting}, patrol from {s.NextPatrol}, dealer back {s.DealerBack} sells from {s.NextSale} buyer {_buyer?.Look.ClientId}, now {GameApi.Minute}; {_crew.Describe()}; {_writer.Describe()}; {_duel.Describe()}";
+        return $"{s.Standing}, influence {s.Influence}, {s.Sold} units sold, meet by {s.MeetBy}, tribute {(s.Tribute is { } t ? $"{t.Units} {t.ProductId} by {t.Due}{(t.Late ? " late" : "")}" : $"from {s.NextTribute}")}, ambush from {s.NextAmbush}, theft from {s.NextTheft}, writing from {s.NextWriting}, patrol from {s.NextPatrol}, dealer back {s.DealerBack} sells from {s.NextSale} buyer {_buyer?.Look.ClientId} has {(RivalNpc.Find() is { IsReady: true } rival ? GangPockets.Describe(rival.ToS1()) : "")}, now {GameApi.Minute}; {_crew.Describe()}; {_writer.Describe()}; {_duel.Describe()}";
     }
 
     /// <summary>One step on: enough sales, then an ambush at once. Host only.</summary>

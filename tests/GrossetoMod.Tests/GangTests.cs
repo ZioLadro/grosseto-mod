@@ -114,7 +114,7 @@ public static class GangTests
         Check.True(!desk.Answer(At(5, 13), false), "answered to nobody");
         Check.True(desk.Answer(At(5, 22), false), "nobody was waiting");
         Check.Equal(Standing.War, desk.State.Standing);
-        Check.True(!desk.AmbushReady(At(6, 9)) && desk.AmbushReady(At(6, 10)), "the first ambush is not twelve hours later");
+        Check.True(!desk.AmbushReady(At(6, 9)) && !desk.AmbushReady(At(6, 16)) && desk.AmbushReady(At(6, 17)), "the first ambush is not the evening after");
         (desk, phone) = Truce();
         desk.Break(At(6, 12));
         Check.Equal(Standing.War, desk.State.Standing);
@@ -180,16 +180,16 @@ public static class GangTests
         var (desk, phone) = Truce();
         Check.True(!desk.TheftReady(At(50, 22)) && !desk.PatrolOut(At(50, 22)) && desk.DealerAt(At(50, 22)) == null, "no peace in the truce");
         desk.Break(At(6, 12));
-        Check.True(!desk.TheftReady(At(6, 23)) && desk.TheftReady(At(7, 12)), "thefts do not begin between 12 and 24 hours later");
+        Check.True(!desk.TheftReady(At(6, 23)) && !desk.TheftReady(At(7, 12)) && desk.TheftReady(At(7, 17)), "thefts do not begin between 12 and 24 hours later");
         desk.Stolen(At(7, 12));
-        Check.True(!desk.TheftReady(At(7, 23)) && desk.TheftReady(At(8, 12)), "the next theft");
-        Check.True(!desk.PatrolOut(At(6, 20)) && desk.PatrolOut(At(6, 21)) && desk.PatrolOut(At(7, 3)) && !desk.PatrolOut(At(7, 4)), "wrong hours of the patrol");
+        Check.True(!desk.TheftReady(At(7, 23)) && desk.TheftReady(At(8, 17)), "the next theft");
+        Check.True(!desk.PatrolOut(At(6, 16)) && desk.PatrolOut(At(6, 17)) && desk.PatrolOut(At(7, 3)) && !desk.PatrolOut(At(7, 4)), "wrong hours of the patrol");
         desk.PatrolOver(At(6, 22), false);
         Check.True(!desk.PatrolOut(At(7, 0)) && desk.PatrolOut(At(7, 1)), "the same men are not back later");
         desk.PatrolOver(At(7, 1), true);
-        Check.True(!desk.PatrolOut(At(7, 3)) && desk.PatrolOut(At(7, 21)), "beaten men are not back the next night");
+        Check.True(!desk.PatrolOut(At(7, 3)) && desk.PatrolOut(At(7, 17)), "beaten men are not back the next night");
         Check.Equal(950, desk.State.Influence);
-        Check.True(desk.DealerAt(At(6, 16)) == null && desk.DealerAt(At(6, 17)) != null && desk.DealerAt(At(7, 1)) == null, "wrong hours of the dealer");
+        Check.True(desk.DealerAt(At(6, 16)) == null && desk.DealerAt(At(6, 17)) != null && desk.DealerAt(At(7, 3)) != null && desk.DealerAt(At(7, 4)) == null, "wrong hours of the dealer");
         desk.DealerBeaten(At(7, 18));
         Check.Equal(850, desk.State.Influence);
         Check.True(desk.DealerAt(At(7, 19)) == null && desk.DealerAt(At(8, 19)) == null && desk.DealerAt(At(9, 18)) != null, "not away for two days");
@@ -221,9 +221,36 @@ public static class GangTests
         var (desk, _) = Open(new GangState { Standing = Standing.War });
         Check.True(!desk.TheftReady(At(5, 12)), "at once");
         desk.Update(At(5, 12), 0);
-        Check.True(!desk.TheftReady(At(5, 23)) && desk.TheftReady(At(6, 12)), "never");
+        Check.True(!desk.TheftReady(At(5, 23)) && desk.TheftReady(At(6, 17)), "never");
         desk.Update(At(5, 13), 0);
         Check.True(!desk.WritingReady(At(5, 23)) && desk.WritingReady(At(7, 22)), "no writings");
+    }
+
+    public static void TheNightTurnsGoodsIntoMoney()
+    {
+        var size = new Pockets(20, 1000);
+        Check.Equal((20, 50), size.At(At(5, 17), 1));
+        Check.Equal((2, 1000), size.At(At(6, 4), 1));
+        Check.Equal((15, 38), size.At(At(5, 17), 0));
+        for (var hour = 17; hour < 28; hour++)
+        {
+            var (now, later) = (size.At(At(5, 0) + hour * 60, 0.5), size.At(At(5, 0) + (hour + 1) * 60, 0.5));
+            Check.True(later.Units < now.Units && later.Cash > now.Cash, $"at {hour}: {now} then {later}");
+        }
+        // Little by little it comes to the same, more or less.
+        var (units, cash) = size.At(At(5, 17), 1);
+        var last = At(5, 17);
+        for (var minute = last + 30; minute <= At(6, 4); minute += 30)
+        {
+            var (sold, earned) = size.Sell(units, last, minute);
+            if (sold == 0) continue;
+            last = minute;
+            Check.True(sold >= 0 && sold <= units, "sells what he does not have");
+            (units, cash) = (units - sold, cash + earned);
+        }
+        Check.True(units is >= 1 and <= 4 && cash is > 850 and < 1110, $"{units} units and {cash} dollars");
+        Check.Equal((0, 0), size.Sell(0, At(5, 17), At(6, 3)));
+        Check.Equal((0, 0), size.Sell(9, At(6, 4), At(6, 17)));
     }
 
     public static void TheDealerStaysOnTheSameCornerForTheEvening()
