@@ -25,6 +25,6 @@ public sealed class RaidNews
         news = read ?? new RaidNews();
         return read is { PlaceCode: not null, PlaceName: not null } && Enum.IsDefined(read.Step)
             && (read.Step != RaidStep.Report
-                || read.Report is { PlaceName: not null, Goods: not null, Clues: not null, Messages: not null, Causes: not null } && read.Report.Goods.All(g => g is { Name: not null }));
+                || read.Report is { PlaceName: not null, Goods: not null, Causes: not null } && read.Report.Goods.All(g => g is { Name: not null }));
     }
 }

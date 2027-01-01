@@ -46,9 +46,11 @@ public sealed class RivalNpc : NPC
     /// <summary>Not fighting, running away or on the ground.</summary>
     internal bool IsCalm => IsConscious && this.ToS1().Behaviour.activeBehaviour == null;
 
-    internal static Vector3 PlaceOf(int corner) => TownWorld.ToWorld(new System.Numerics.Vector3(GangPlan.Corners[corner].At.X, 0.1f, GangPlan.Corners[corner].At.Y));
+    private static (string Name, System.Numerics.Vector3 At, float Degrees) Corner(int number) => TownPlan.Map.Places.First(p => p.Name == GangPlan.Corners[number]);
 
-    private static Vector3 FacingOf(int corner) => Quaternion.Euler(0f, GangPlan.Corners[corner].Degrees, 0f) * Vector3.forward;
+    internal static Vector3 PlaceOf(int corner) => TownWorld.ToWorld(Corner(corner).At);
+
+    private static Vector3 FacingOf(int corner) => Quaternion.Euler(0f, Corner(corner).Degrees, 0f) * Vector3.forward;
 
     internal static Vector3 InFrontOf(int corner) => PlaceOf(corner) + FacingOf(corner) * 1.3f;
 

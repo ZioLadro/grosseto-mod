@@ -181,8 +181,8 @@ public static class AttentionTests
         Check.Equal(ModuleId.Map | ModuleId.Surgeon, copy.Modules);
     }
 
-    /// <summary>A year in which every client is served and every trap believed. Returns when the raids were, and the highest level.</summary>
-    private static (List<(int Minute, bool Noticed)> Raids, double Top, double WatchedDays) Year(int seed, int places, bool careless)
+    /// <summary>A year in which every client is served. Returns when the raids were, and the highest level.</summary>
+    private static (List<int> Raids, double Top, double WatchedDays) Year(int seed, int places, bool careless)
     {
         const int days = 364;
         var random = new Random(seed);
@@ -206,7 +206,7 @@ public static class AttentionTests
             desk.Sold(place, minute, watched || random.Next(100) < 10);
             return true;
         };
-        List<(int, bool)> raids = new();
+        List<int> raids = new();
         double top = 0, watchedDays = 0;
         for (var minute = 7 * 60; minute < days * GameClock.Day; minute += 5)
         {
@@ -214,8 +214,8 @@ public static class AttentionTests
             town.Step(minute);
             if (sting.RaidDue(minute))
             {
-                raids.Add((minute, trouble.Raid!.Causes.Count > 0));
-                desk.Raided(trouble.Raid.PlaceCode);
+                raids.Add(minute);
+                desk.Raided(trouble.Raid!.PlaceCode);
                 sting.RaidDone(0, Array.Empty<LostGoods>(), minute);
                 sting.ReportRead();
             }
@@ -226,22 +226,21 @@ public static class AttentionTests
         return (raids, top, watchedDays / days);
     }
 
-    public static void NeverMoreThanOneRaidAWeekTrapsIncluded()
+    public static void NeverMoreThanOneRaidAWeek()
     {
         foreach (var (places, careless) in new[] { (1, false), (1, true), (3, false), (8, true) })
         {
-            int noticed = 0, trapped = 0;
+            var noticed = 0;
             double top = 0, watched = 0;
             for (var seed = 1; seed <= 6; seed++)
             {
                 var (raids, highest, days) = Year(seed, places, careless);
                 for (var i = 1; i < raids.Count; i++)
-                    Check.True(raids[i].Minute - raids[i - 1].Minute >= 7 * GameClock.Day, $"seed {seed}: two raids in {(raids[i].Minute - raids[i - 1].Minute) / (double)GameClock.Day:0.0} days");
-                noticed += raids.Count(r => r.Noticed);
-                trapped += raids.Count(r => !r.Noticed);
+                    Check.True(raids[i] - raids[i - 1] >= 7 * GameClock.Day, $"seed {seed}: two raids in {(raids[i] - raids[i - 1]) / (double)GameClock.Day:0.0} days");
+                noticed += raids.Count;
                 (top, watched) = (Math.Max(top, highest), watched + days / 6);
             }
-            Console.WriteLine($"  {places} places{(careless ? ", careless" : "")}: {noticed / 312.0:0.00} raids a week for attention, {trapped / 312.0:0.00} for traps, highest level {top:0}, watched {watched * 100:0}% of the days");
+            Console.WriteLine($"  {places} places{(careless ? ", careless" : "")}: {noticed / 312.0:0.00} raids a week, highest level {top:0}, watched {watched * 100:0}% of the days");
             Check.True(noticed > 0 || places > 1, "attention never brings a raid");
         }
     }

@@ -162,12 +162,14 @@ public static class GangTests
     {
         var town = PoliceTests.Town.Value;
         Check.True(town.Places.Any(p => p.Name == GangPlan.MeetingPlace), "no meeting place");
-        var free = new Obstacles(town.Solid);
+        var (free, above) = (new Obstacles(town.Solid), OnTheWalls(town));
+        Check.True(GangPlan.Ambushes.Count(a => a.OnWalls) > GangPlan.Ambushes.Count * 0.75, "not mostly on the walls");
         var kept = town.Places.Where(p => p.Name.EndsWith(", door") || p.Name.StartsWith("shop") || p.Name == PoliceHouse.PlaceName || p.Name == "Piazza Dante").ToList();
         for (var i = 0; i < GangPlan.Ambushes.Count; i++)
         {
-            var (name, at) = GangPlan.Ambushes[i];
-            Check.True(free.Free(at), $"{name}: inside a wall");
+            var (name, at, onWalls) = GangPlan.Ambushes[i];
+            Check.True(onWalls == Walls.Value.IsOnTop(at), $"{name}: wrong height");
+            Check.True((onWalls ? above : free).Free(at), $"{name}: inside a wall");
             foreach (var place in kept) Check.True(Vector2.Distance(new(place.At.X, place.At.Z), at) > GangPlan.Reach + 5f, $"{name}: at {place.Name}");
             for (var k = i + 1; k < GangPlan.Ambushes.Count; k++) Check.True(Vector2.Distance(at, GangPlan.Ambushes[k].At) > GangPlan.Reach, $"{name}: next to {GangPlan.Ambushes[k].Name}");
         }
@@ -249,17 +251,33 @@ public static class GangTests
         Check.True(!GangRules.WorthStealing(1, 500, 999) && !GangRules.WorthStealing(2, 199, 999) && !GangRules.WorthStealing(2, 200, 359) && GangRules.WorthStealing(2, 200, 360), "worth stealing");
     }
 
-    public static void TheCornersHaveRoomInFrontAndNoDoorNearby()
+    private static readonly Lazy<Rampart> Walls = new(() => Rampart.Plan(MapLayout.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "map.json")), OldTown.Scale)));
+
+    /// <summary>What stands on top of the walls, as if that were the ground.</summary>
+    private static Obstacles OnTheWalls(MapMesh town) => new(town.Solid.Select(p => p - Vector3.UnitY * Rampart.Height).ToList());
+
+    public static void TheMenAndTheDealerStayOnTheWalls()
     {
         var town = PoliceTests.Town.Value;
-        var free = new Obstacles(town.Solid);
-        foreach (var name in GangPlan.Rounds) Check.True(town.Places.Any(p => p.Name == name), $"no {name}");
-        foreach (var (name, at, degrees) in GangPlan.Corners)
+        var above = OnTheWalls(town);
+        Vector2 At(string name)
         {
+            var place = town.Places.FirstOrDefault(p => p.Name == name);
+            Check.True(place.Name != null && place.At.Y > Rampart.Height - 0.5f, $"{name} is not on the walls");
+            return new Vector2(place.At.X, place.At.Z);
+        }
+        // All the way round: no long way through the town from one to the next, but for the gate without a vault.
+        for (var i = 0; i < GangPlan.Rounds.Count; i++)
+        {
+            var (from, to) = (At(GangPlan.Rounds[i]), At(GangPlan.Rounds[(i + 1) % GangPlan.Rounds.Count]));
+            Check.True(Vector2.Distance(from, to) < 145f, $"{Vector2.Distance(from, to):0} m from {GangPlan.Rounds[i]} to the next");
+        }
+        foreach (var name in GangPlan.Corners)
+        {
+            var at = At(name);
+            var degrees = town.Places.First(p => p.Name == name).Degrees;
             var way = new Vector2(MathF.Sin(degrees * MathF.PI / 180f), MathF.Cos(degrees * MathF.PI / 180f));
-            for (var step = -0.4f; step < 3f; step += 0.2f) Check.True(free.Free(at + way * step), $"{name}: something in the way");
-            foreach (var place in town.Places.Where(p => p.Name.EndsWith(", door") || p.Name.StartsWith("shop") || p.Name == PoliceHouse.PlaceName))
-                Check.True(Vector2.Distance(new(place.At.X, place.At.Z), at) > 12f, $"{name}: at {place.Name}");
+            for (var step = 0f; step < 2f; step += 0.2f) Check.True(above.Free(at + way * step), $"{name}: something in the way");
         }
     }
 

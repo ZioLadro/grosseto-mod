@@ -1,15 +1,10 @@
 using System.Text.Json;
-using GrossetoMod.Core.Clients;
 
 namespace GrossetoMod.Core.Net;
 
-/// <summary>Host to the others, whole every time: what the phone calls everybody, and how far things are with Dude.</summary>
+/// <summary>Host to the others, whole every time: how far things are with Dude.</summary>
 public sealed class PhoneState
 {
-    /// <summary>See <see cref="ClientsState.Saved"/>.</summary>
-    public List<string> Saved { get; set; } = new();
-    /// <summary>The digits of the spare numbers, in order.</summary>
-    public List<string> Lines { get; set; } = new();
     /// <summary>See <see cref="PartnerState"/>.</summary>
     public int PartnerSold { get; set; }
     public bool PartnerOffered { get; set; }
@@ -20,7 +15,7 @@ public sealed class PhoneState
     {
         var read = Json.Read<PhoneState>(data);
         state = read ?? new PhoneState();
-        return read is { Saved: not null, Lines: not null, PartnerSold: >= 0 } && !read.Saved.Contains(null!) && !read.Lines.Contains(null!);
+        return read is { PartnerSold: >= 0 };
     }
 }
 

@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **\*** del tastie
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.54.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.55.0».
 2. L'host preme * del tastierino, poi F7: Fedem chiede di venire a casa vostra. Il messaggio arriva sui telefoni di entrambi, con le tre risposte del gioco.
 3. **Chi non è host** accetta e sceglie la fascia oraria: l'appuntamento «A casa: ...» compare nel diario di entrambi, una volta sola.
 4. All'ora scelta Fedem cammina fino alla porta: entrambi lo vedete nello stesso punto, vestito allo stesso modo.
@@ -27,7 +27,7 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 8. Con un altro cliente ancora: chi non è host fa una controfferta dal telefono. La risposta e il prezzo nuovo si vedono su entrambi i PC.
 9. Con un cliente alla porta, chi non è host esce e rientra: ritrova il cliente e l'appuntamento, e può vendergli.
 10. L'host salva, uscite, ricaricate: gli appuntamenti a casa sono ancora nel diario.
-11. L'host va in una proprietà con uno scaffale, preme F2 e poi F3: entrambi sentono le sirene. Dopo 30 secondi, merce e contanti calano allo stesso modo su entrambi i PC e tutti e due vedono il riepilogo.
+11. L'host va in una proprietà con uno scaffale, preme F2 e poi F3: entrambi sentono le sirene. State fuori tutti e due, a più di 15 metri dalla porta. Dopo 30 secondi, merce e contanti calano allo stesso modo su entrambi i PC e tutti e due vedono il riepilogo.
 12. L'host preme Canc e va a Grosseto, poi Pag↓: è accanto a un gatto. L'altro lo raggiunge (Canc, poi Corso Carducci o San Francesco). Lo adotta e gli dà un nome: entrambi vedono lo stesso gatto, nello stesso posto e con lo stesso nome.
 13. **Chi non è host** apre la finestra del gatto e preme «Accarezza», «Seguimi» e «Dai cibo»: il gatto segue lui, e la lattina sparisce dal suo inventario.
 14. Chi non è host riempie una ciotola: l'host la vede piena. L'host preme Pag↑ più volte: gli avvisi arrivano a entrambi.
@@ -43,7 +43,7 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 24. Un cliente sbloccato ordina (sull'host, / del tastierino). **Chi non è host** accetta dal telefono, va al punto indicato e consegna: i soldi vanno a lui, e l'appuntamento sparisce dal diario di entrambi. Poi quel cliente deve poter ordinare di nuovo.
 25. Di sera bussate alla casa di un cliente: chi esce si vede su entrambi i PC, vestito allo stesso modo.
 26. L'host porta un cliente a relazione 5 (F5 per sceglierlo, + del tastierino): il numero diventa nome e ritratto su entrambi i telefoni. Chi non è host esce e rientra: il nome c'è ancora.
-27. L'host preme F4: a entrambi scrive lo stesso numero nuovo. **Chi non è host** risponde «Dimmi qualcosa che sai solo tu»: domanda e risposta compaiono a tutti e due, una volta sola.
+27. Aprite i messaggi: i clienti di Grosseto hanno nome e ritratto su tutti e due i PC, anche quelli che non vi hanno mai scritto.
 28. Di giorno, tutti e due al Mercato Coperto: vedete Norma nello stesso punto e vestita allo stesso modo. **Chi non è host** compra una banana: paga lui e la riceve lui.
 29. L'host preme 0 del tastierino: il Sottobanco apre. **Chi non è host** lo raggiunge: stessa merce, stessi prezzi e stesse quantità. Compra l'unico pezzo di una rarità: per l'host risulta esaurita.
 30. Chi non è host esce e rientra: al Sottobanco la rarità è ancora esaurita.
@@ -116,6 +116,8 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 77. **Chi non è host** rompe una vetrina e un idrante: l'altro vede lo stesso buco, le schegge e l'acqua. Poi sposta una panchina e ci spara contro: sta nello stesso punto su entrambi i PC. Chi entra a partita iniziata trova vetrina rotta e panchina spostata. Dopo aver dormito è tutto a posto per entrambi.
 78. Il Nostromo chiede un carico: il messaggio arrivi a tutti e due. **Chi non è host** risponde «Ci sto» e mette le dosi nella cassa fuori Porta Vecchia. Su entrambi i PC il diario passa da «Metti…» ad «Aspetta notizie della nave», poi a «Prendi i soldi dalla cassa», e si chiude quando uno dei due li prende. Chi entra a carico già partito vede la missione al punto giusto.
 79. Con Officina o Capannone comprati, **chi non è host** scrive a Gasolio «Vieni a caricare» e sceglie il posto. Su entrambi i PC il furgone si vede arrivare, e da fermo ha le porte aperte. Ci mette qualcosa uno e qualcosa l'altro; chi non è host scrive «Porta il carico» e sceglie la cassa per il porto. Il furgone riparte su tutti e due gli schermi, si ferma se uno dei due gli sta davanti, e nella cassa c'è tutto, una volta sola.
+80. Mettete merce in una proprietà di Grosseto e restate dentro tutti e due; l'host fa partire una retata (con `DebugMode`, F3). Arrivano sirena e agenti, e **tutti e due** venite arrestati, ognuno con il suo verbale. Ripetete con l'host lontano: viene arrestato solo **chi non è host**. Ripetete scappando: il resoconto si apre solo a inseguimento finito.
+81. In guerra con i Maremmani, di notte sulle mura: la ronda è negli stessi punti per tutti e due, e **chi non è host** viene aggredito quando lo vedono.
 
 ## Dopo
 

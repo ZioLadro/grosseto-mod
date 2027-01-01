@@ -5,7 +5,7 @@ using GrossetoMod.Core.Sting;
 /// Weeks played by a machine that says yes to everybody and always has the goods. The clients order as the game makes
 /// them: on their days, from their hour on, one offer at least 600 minutes after the last.
 /// </summary>
-public sealed class PlayedTown : IStingOutput
+public sealed class PlayedTown
 {
     private sealed record Deal(string Client, string? Place, int From, int Price);
 
@@ -20,7 +20,6 @@ public sealed class PlayedTown : IStingOutput
     public ClientsState State { get; } = new();
     public StingState Trouble { get; } = new();
     public StingDesk Sting { get; }
-    public int Traps { get; private set; }
     public int MostOpen { get; private set; }
     public int MostPerDay { get; private set; }
     public Dictionary<string, (int Town, int Home, int Money)> Sold { get; } = new();
@@ -34,7 +33,7 @@ public sealed class PlayedTown : IStingOutput
         _relation = relation;
         _places = places;
         _desk = new ClientDesk(State, 3, 8, 2, _random.Next);
-        Sting = new StingDesk(Trouble, this, new StingRules(), _random.Next) { Friends = () => 2 };
+        Sting = new StingDesk(Trouble, 4);
         foreach (var p in _profiles)
         {
             State.HomeVisits.Add(p.Id);
@@ -46,8 +45,6 @@ public sealed class PlayedTown : IStingOutput
     public void Step(int minute)
     {
         Sting.Tick(minute);
-        if (Trouble.Contact is { } contact)
-            Sting.Choose(contact.ChoosingPlace ? StingDesk.PlacePrefix + _places[_random.Next(_places.Length)].Code : StingDesk.Accept, new Surroundings(minute, _places));
         foreach (var deal in _deals.Where(d => minute >= d.From).ToList())
         {
             if (deal.Place != null && !Serve(deal.Place, minute, deal.From + 360)) continue;
@@ -60,18 +57,12 @@ public sealed class PlayedTown : IStingOutput
         {
             var days = OrderDays(p);
             if (!days.Contains(GameClock.DayOf(minute) % 7) || minute - _last[p.Id] < Math.Max(700, _desk.Rest(_profiles.Count)) || _deals.Any(d => d.Client == p.Id)) continue;
-            if (_desk.Full(minute, _deals.Count + (Trouble.Contact == null ? 0 : 1))) continue;
+            if (_desk.Full(minute, _deals.Count)) continue;
             _last[p.Id] = minute;
             _desk.Asked(minute);
             MostPerDay = Math.Max(MostPerDay, State.RequestsThatDay);
             var price = (int)((p.WeeklyBudgetMin + (p.BudgetOfAFriend - p.WeeklyBudgetMin) * _relation) / days.Count);
             var place = _desk.Home(p, minute, _places.Where(h => _deals.All(d => d.Place != h.Code)).ToList());
-            var order = new Order { ClientId = p.Id, ProductId = "ogkush", ProductName = "OG Kush", Quantity = 3, Price = price };
-            if (place != null && Sting.Divert(order, minute))
-            {
-                if (Trouble.Contact!.Police) Traps++;
-                continue;
-            }
             _deals.Add(new Deal(p.Id, place?.Code, GameClock.NextWindow(minute), price));
             MostOpen = Math.Max(MostOpen, _deals.Count);
         }
@@ -83,17 +74,5 @@ public sealed class PlayedTown : IStingOutput
         var orders = (int)Math.Round(p.OrdersPerWeekMin + (p.OrdersOfAFriend - p.OrdersPerWeekMin) * _relation);
         var every = Math.Max(1, (int)Math.Round(7.0 / orders));
         return Enumerable.Range(0, 7).Where(d => d % every == 0).ToList();
-    }
-
-    void IStingOutput.NewNumber(int line) { }
-    string IStingOutput.Say(int line, IReadOnlyList<Line> lines, IReadOnlyList<Choice> choices) => "";
-    void IStingOutput.ClearChoices(int line) { }
-    void IStingOutput.Reported(string clientId, bool police) { }
-
-    bool IStingOutput.Book(Order order, Place place)
-    {
-        if (_deals.Any(d => d.Client == order.ClientId || d.Place == place.Code)) return false;
-        _deals.Add(new Deal(order.ClientId, place.Code, order.ArrivalMinute, order.Price));
-        return true;
     }
 }

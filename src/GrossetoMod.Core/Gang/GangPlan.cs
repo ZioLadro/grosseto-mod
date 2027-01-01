@@ -15,42 +15,40 @@ public static class GangPlan
     /// <summary>How near a player must come to one of <see cref="Ambushes"/>, in metres.</summary>
     public const float Reach = 9f;
 
-    /// <summary>Narrow streets, away from the station, the bus, the shops and the places that can be bought.</summary>
-    public static readonly IReadOnlyList<(string Name, Vector2 At)> Ambushes = new (string, Vector2)[]
+    /// <summary>The walls are theirs: nearly all on top, away from the shops and the places that can be bought. Two below.</summary>
+    public static readonly IReadOnlyList<(string Name, Vector2 At, bool OnWalls)> Ambushes = new (string, Vector2, bool)[]
     {
-        ("Chiasso degli Zuavi", new(20f, 80f)),
-        ("behind the cathedral", new(-46f, 65f)),
-        ("Vicolo del Duomo", new(-7f, 71f)),
-        ("Piazza Innocenzo II", new(-4f, 57f)),
-        ("Via Garibaldi", new(29f, 110f)),
-        ("Via Goldoni", new(-109f, 92f)),
-        ("Via dell'Unione", new(60f, 20f)),
-        ("under the fortress", new(80f, 110f)),
-        ("behind San Francesco", new(60f, 130f)),
-        ("the west walls", new(-80f, 60f)),
+        ("the south-east walls", new(115.1f, -13.6f), true),
+        ("the walls above Bastione Maiano", new(146.4f, 15.3f), true),
+        ("the east walls", new(157.6f, 66.2f), true),
+        ("Porta alla Fortezza", new(173.2f, 104.2f), true),
+        ("the walls behind the Cassero", new(116.8f, 152.7f), true),
+        ("the north-east walls", new(82.7f, 185.2f), true),
+        ("the west walls", new(-114.2f, 105.2f), true),
+        ("the walls above Via Amiata", new(-105.7f, 10.6f), true),
+        ("Porta Corsica", new(-75.3f, -7.9f), true),
+        ("under the fortress", new(80f, 110f), false),
+        ("Chiasso degli Zuavi", new(20f, 80f), false),
     };
 
-    /// <summary>The men walk the town from nine in the evening to four.</summary>
+    /// <summary>The men walk the walls from nine in the evening to four.</summary>
     public const int PatrolFrom = 21 * 60, PatrolUntil = 4 * 60;
 
-    /// <summary>Where they walk, in any order: known places of the town.</summary>
+    /// <summary>Where they walk, all the way round the top of the walls: known places of the town, each next to the one before.</summary>
     public static readonly IReadOnlyList<string> Rounds = new[]
     {
-        "Via Garibaldi", "Misericordia", "Pozzo dello Spedale", "San Francesco", "Corso Carducci", "San Pietro", "Via Mazzini", "Chiesa dei Bigi", "Pozzo della Bufala",
+        "Bastione Cavallerizza", "Porta Vecchia, on top", "ramp 0, top", "ramp 1, top", "ramp 2, top", "Bastione Maiano", "ramp 3, top", "Porta alla Fortezza, on top",
+        "ramp 4, top", "Cassero Senese", "ramp 5, top", "ramp 6, top", "Monumento ai caduti", "Bastione Rimembranza", "Bastione Garibaldi", "Monumento a Giuseppe Garibaldi",
+        "ramp 7, top", "Bastione Mulino a Vento", "Monumento a Giuseppe Mazzini", "ramp 8, top", "Porta Corsica, on top", "ramp 9, top",
     };
 
     /// <summary>Their dealer sells from five in the afternoon to one.</summary>
     public const int DealerFrom = 17 * 60, DealerUntil = 1 * 60;
 
-    /// <summary>Where the dealer stands, one corner a day, with a wall behind him.</summary>
-    public static readonly IReadOnlyList<(string Name, Vector2 At, float Degrees)> Corners = new (string, Vector2, float)[]
+    /// <summary>Where the dealer stands, one bastion a day, looking at the town: known places of it.</summary>
+    public static readonly IReadOnlyList<string> Corners = new[]
     {
-        ("Via Mazzini", new(-82.3f, 110.6f), 90f),
-        ("Misericordia", new(64.3f, 70.6f), 0f),
-        ("San Pietro", new(-35.6f, 149.8f), 270f),
-        ("Pozzo dello Spedale", new(43.8f, 149.7f), 180f),
-        ("Chiesa dei Bigi", new(-7.1f, 132.1f), 270f),
-        ("San Francesco", new(9.3f, 163.4f), 270f),
+        "Bastione Garibaldi", "Bastione Maiano", "Bastione Mulino a Vento", "Bastione Rimembranza", "Bastione Cavallerizza",
     };
 
     /// <summary>Whoever writes begins between nine in the evening and one: it takes two or three hours.</summary>

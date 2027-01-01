@@ -41,9 +41,6 @@ internal static class Portrait
         MelonLoader.MelonCoroutines.Start(PhotoStudio.TakeSoon(model, face.Film, e => MelonLoader.MelonLogger.Warning($"[GrossetoMod] No portrait of {saveId}: {e.Message}")));
     }
 
-    /// <summary>A grey outline for a number that is not in the address book.</summary>
-    public static Sprite Unknown() => ToSprite(Outline());
-
     private static Il2CppStructArray<Color> Outline()
     {
         var pixels = new Il2CppStructArray<Color>(Size * Size);

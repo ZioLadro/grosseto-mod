@@ -50,7 +50,6 @@ internal sealed class ClientsModule : IGameModule
     private readonly HashSet<string> _reportedMissing = new();
     private readonly HashSet<string> _notDressable = new();
     private readonly Session _session;
-    private readonly PhoneBook _phone;
     private readonly Queue<(ulong sender, MessageType type, byte[] payload)> _mail = new();
     private readonly Dictionary<ulong, byte[]?> _watchers = new();
     /// <summary>Clients on their way to a door that is ready for them.</summary>
@@ -63,17 +62,16 @@ internal sealed class ClientsModule : IGameModule
     private AudioClip? _knock;
     private int _debugClient;
     private float _nextTick, _nextAsk, _startedAt, _nextDressing;
-    private bool _guest, _settled, _drafting;
+    private bool _guest, _settled;
     /// <summary>Debug: comes home whatever the rules say.</summary>
     private string? _forced;
 
-    public ClientsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session, PhoneBook phone)
+    public ClientsModule(MelonLogger.Instance log, Localizer texts, ModConfig config, Session session)
     {
         _log = log;
         _texts = texts;
         _config = config;
         _session = session;
-        _phone = phone;
         // Handled in OnUpdate, where an error stops this module and not the whole channel.
         _session.Received += (sender, type, payload) => { if (_desk != null || _guest) _mail.Enqueue((sender, type, payload)); };
         _debugClient = Math.Max(0, _profiles.ToList().FindIndex(p => p.Id == "fedem"));
@@ -115,9 +113,6 @@ internal sealed class ClientsModule : IGameModule
 
     public ModuleId Id => ModuleId.Clients;
 
-    /// <summary>Set by the police module: takes some requests to come home over. True: the client stays silent.</summary>
-    public Func<Order, int, bool>? Divert { get; set; }
-
     /// <summary>Clients who are not clients any more.</summary>
     public Func<string, bool> Retired { get; set; } = _ => false;
 
@@ -133,7 +128,7 @@ internal sealed class ClientsModule : IGameModule
     /// <summary>Clients who wait for the answer to something else: another message would take the buttons away.</summary>
     public Func<string, bool> IsAsked { get; set; } = _ => false;
 
-    /// <summary>Friends with nothing open with the players: they can write about something else. Not those who have not said who they are yet. Host only.</summary>
+    /// <summary>Friends with nothing open with the players: they can write about something else. Only the best of them. Host only.</summary>
     public IEnumerable<string> FreeToWrite() => _desk == null || !_settled ? Enumerable.Empty<string>()
         : _guests.Values.Where(g => g.Npc.Relationship.IsUnlocked && ClientsSave.State.Saved.Contains(g.Id) && !g.Npc.HasAppointment && g.Id != Elsewhere).Select(g => g.Id);
 
@@ -194,10 +189,7 @@ internal sealed class ClientsModule : IGameModule
             if (type == MessageType.AskPhone) _watchers[sender] = null;
         }
         else if (sender == _session.HostId && type == MessageType.Phone && PhoneState.TryDecode(payload, out var state))
-        {
             Told = state;
-            _phone.Receive(state);
-        }
     }
 
     /// <summary>The whole state to who has just asked, and to everybody else when it changes.</summary>
@@ -206,7 +198,6 @@ internal sealed class ClientsModule : IGameModule
         if (_watchers.Count == 0) return;
         var data = new PhoneState
         {
-            Saved = ClientsSave.State.Saved, Lines = StingSave.State.Lines.Select(l => l.Digits).ToList(),
             PartnerSold = PartnerSave.State.Sold, PartnerOffered = PartnerSave.State.Offered,
         }.Encode();
         foreach (var (player, last) in _watchers.ToList())
@@ -296,22 +287,6 @@ internal sealed class ClientsModule : IGameModule
         GameApi.Notify(_texts.Get("clients.relation", npc.Look.Name, npc.Relationship.Delta.ToString("0.0")));
     }
 
-    /// <summary>Debug: what the chosen client would ask for.</summary>
-    public Order? DebugDraft()
-    {
-        var id = _profiles[_debugClient].Id;
-        if (_desk == null || ClientNpc.Find(id)?.AsCustomer is not { } customer) return null;
-        _drafting = true;
-        try
-        {
-            return customer.TryGenerateContract(null) is { } offer ? OrderFrom(id, offer) : null;
-        }
-        finally
-        {
-            _drafting = false;
-        }
-    }
-
     /// <summary>For the game's own requests. A dealer's customers do not write to the player, so they do not count.</summary>
     private bool MayAsk(string id)
     {
@@ -322,23 +297,16 @@ internal sealed class ClientsModule : IGameModule
         return customer.TimeSinceLastDealOffered >= _desk.Rest(friends) && !_desk.Full(GameApi.Minute, Open());
     }
 
-    /// <summary>Requests and appointments with the players, unknown numbers included.</summary>
-    private int Open() => _guests.Values.Count(g => g.Npc.HasAppointment) + (StingSave.State.Contact == null ? 0 : 1);
+    /// <summary>Requests and appointments with the players.</summary>
+    private int Open() => _guests.Values.Count(g => g.Npc.HasAppointment);
 
     /// <summary>The game has made an offer for the player: this says where.</summary>
     private bool Arrange(string id, ContractInfo offer)
     {
-        if (_desk == null || _drafting || !_guests.TryGetValue(id, out var guest)) return true;
+        if (_desk == null || !_guests.TryGetValue(id, out var guest)) return true;
         var minute = GameApi.Minute;
         var free = FreePlaces();
         if ((_forced == id ? free.FirstOrDefault() : _desk.Home(ClientBook.Of(id), minute, free)) is not { } place) return true;
-        if (_forced != id && Divert?.Invoke(OrderFrom(id, offer), minute) == true)
-        {
-            // The game must believe that the client has written, or it would try again in a minute.
-            guest.Npc.AsCustomer!.TimeSinceLastDealOffered = 0;
-            _desk.Asked(minute);
-            return false;
-        }
         HomeDoors.Move(offer, place.Code);
         _log.Msg($"{id} would come to {place.Code}");
         return true;
@@ -353,28 +321,6 @@ internal sealed class ClientsModule : IGameModule
         return places.Where(p => !HomeDoors.Expected(p.Code) && !offered.Contains(p.Code)).ToList();
     }
 
-    private static Order OrderFrom(string id, ContractInfo offer)
-    {
-        var wanted = offer.Products.entries[0];
-        return new Order
-        {
-            ClientId = id, ProductId = wanted.ProductID, ProductName = ClientNpc.NameOfProduct(wanted.ProductID),
-            Quantity = wanted.Quantity, MinQuality = (int)wanted.Quality, Price = (int)offer.Payment,
-        };
-    }
-
-    /// <summary>An appointment agreed through an unknown number. Host only.</summary>
-    public bool Book(Order order, Place place)
-    {
-        if (!_guests.TryGetValue(order.ClientId, out var guest) || guest.Npc.HasAppointment || guest.Npc.AsCustomer is not { } customer || HomeDoors.Expected(place.Code)) return false;
-        var goods = new ProductList();
-        goods.entries.Add(new ProductList.Entry(order.ProductId, (EQuality)order.MinQuality, order.Quantity));
-        var offer = new ContractInfo(order.Price, goods, HomeDoors.IdOf(place.Code), new QuestWindowConfig { IsEnabled = true }, true, 1, 0, false);
-        customer.OfferedContractInfo = offer;
-        var time = order.ArrivalMinute % GameClock.Day;
-        return customer.ContractAccepted(DealWindowInfo.GetWindow(time / 60 * 100 + time % 60), true, null) != null;
-    }
-
     /// <summary>A message without an answer from a customer at least this friendly. Host only.</summary>
     /// <returns>False if this is not the moment: ask again.</returns>
     public bool TellWhenFree(string clientId, float relation, string textKey)
@@ -385,17 +331,14 @@ internal sealed class ClientsModule : IGameModule
         return true;
     }
 
-    /// <summary>Clients write when they start or stop coming home, and when they say who they are. Not while they wait for an answer: these messages have no buttons.</summary>
+    /// <summary>Clients write when they start or stop coming home. Not while they wait for an answer: these messages have no buttons.</summary>
     private void TellRelations()
     {
         foreach (var guest in _guests.Values)
         {
             if (!guest.Npc.Relationship.IsUnlocked || guest.Npc.HasAppointment || IsAsked(guest.Id)) continue;
             foreach (var news in _config.HomeVisits.Follow(ClientsSave.State, guest.Id, guest.Npc.Relationship.Delta))
-            {
-                if (news == RelationNews.Introduce) _phone.Refresh();
                 Write(guest, news.ToString().ToLowerInvariant());
-            }
         }
     }
 

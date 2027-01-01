@@ -1,14 +1,16 @@
 namespace GrossetoMod.Core.Clients;
 
 /// <summary>What a change of the relation makes a client write. The names, in lower case, are text keys.</summary>
-public enum RelationNews { Visits, Suspended, Back, Introduce }
+public enum RelationNews { Visits, Suspended, Back }
 
 /// <summary>
-/// Who comes to the player's door: friends only, and only while they stay friends. And who has given the player a name
-/// to save with the number. Relations go from 0 to 5.
+/// Who comes to the player's door: friends only, and only while they stay friends. And who has been a friend to the full.
+/// Relations go from 0 to 5.
 /// </summary>
-public sealed record HomeVisits(float OpenAt, float SuspendBelow, float SavedAt = 5f)
+public sealed record HomeVisits(float OpenAt, float SuspendBelow)
 {
+    private const float Full = 5f;
+
     /// <summary>Follows the relation. Each piece of news comes out once: whoever calls this must write it.</summary>
     public List<RelationNews> Follow(ClientsState state, string clientId, float relation)
     {
@@ -27,11 +29,7 @@ public sealed record HomeVisits(float OpenAt, float SuspendBelow, float SavedAt 
             state.VisitsSuspended.Add(clientId);
             news.Add(RelationNews.Suspended);
         }
-        if (relation >= SavedAt - 0.001f && !state.Saved.Contains(clientId))
-        {
-            state.Saved.Add(clientId);
-            news.Add(RelationNews.Introduce);
-        }
+        if (relation >= Full - 0.001f && !state.Saved.Contains(clientId)) state.Saved.Add(clientId);
         return news;
     }
 

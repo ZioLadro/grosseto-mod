@@ -2,6 +2,7 @@ using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Law;
 using Il2CppScheduleOne.Map;
 using Il2CppScheduleOne.NPCs.Behaviour;
+using Il2CppScheduleOne.PlayerScripts;
 using Il2CppScheduleOne.Police;
 using Il2CppScheduleOne.Property;
 using MelonLoader;
@@ -11,9 +12,9 @@ using UnityEngine.AI;
 namespace GrossetoMod.Game;
 
 /// <summary>
-/// Officers who go to a property and leave again. They ignore the players. Host only. In Hyland Point they come from
-/// the station or, when it is empty, from the foot patrols, and are for show only. In Grosseto they leave the station
-/// there, by car if there is one, and the seizure waits for them.
+/// Officers who go to a property, arrest whoever is there and leave again. On the way they ignore the players. Host only.
+/// In Hyland Point they come from the station or, when it is empty, from the foot patrols. In Grosseto they leave the
+/// station there, by car if there is one, and the seizure waits for them.
 /// </summary>
 internal sealed class RaidCrew
 {
@@ -22,6 +23,9 @@ internal sealed class RaidCrew
     private const float Hurry = 2.4f;
     /// <summary>What they cover before the seizure, with some seconds to spare.</summary>
     private const float LongestWay = 55f;
+
+    /// <summary>Who is this near to the door of the raided place, in metres, answers for it.</summary>
+    private const float AtPlace = 12f, SameFloor = 4f;
 
     /// <summary>From the car to the door and, on the way back, before they get in wherever they are.</summary>
     private const float OnFootSeconds = 8f, OnFootSpeed = 3.2f, BackSeconds = 25f;
@@ -37,8 +41,10 @@ internal sealed class RaidCrew
     }
     private float _nextOrder;
     private Property? _property;
-    private bool _town, _riding, _leaving;
-    private float _leavingSince;
+    private bool _town, _riding, _leaving, _hunting;
+    /// <summary>To be caught as soon as the officers see the players again, and whether anything was found.</summary>
+    private (List<Player> Players, bool Found)? _accused;
+    private float _leavingSince, _huntingSince;
 
     /// <summary>They really have to get there.</summary>
     public bool FromTown => _town;
@@ -54,7 +60,7 @@ internal sealed class RaidCrew
     {
         // Still on their way back from the one before.
         if (_crew.Count > 0) Finish();
-        (_town, _riding, _leaving, ByCar, Trip, _property) = (false, false, false, false, 0f, property);
+        (_town, _riding, _leaving, _hunting, ByCar, Trip, _property) = (false, false, false, false, false, 0f, property);
         try
         {
             if (TownWorld.IsInside(property.transform.position) && SendFromTown(property)) return;
@@ -120,6 +126,74 @@ internal sealed class RaidCrew
         }
     }
 
+    /// <summary>Inside the place, or in front of its door.</summary>
+    public static bool IsAt(Property property, Player player)
+    {
+        if (player == null || !player.Health.IsAlive || player.IsArrested) return false;
+        if (player.CurrentProperty != null && player.CurrentProperty.PropertyCode == property.PropertyCode) return true;
+        var away = player.PlayerBasePosition - (property.SpawnPoint != null ? property.SpawnPoint.position : property.transform.position);
+        return Mathf.Abs(away.y) < SameFloor && new Vector2(away.x, away.z).magnitude < AtPlace;
+    }
+
+    /// <summary>Whoever is at the place is arrested, or only searched if nothing was found there: from here on it is the game's own pursuit.</summary>
+    /// <returns>How many players.</returns>
+    public int Arrest(Property property, bool found)
+    {
+        var there = new List<Player>();
+        for (var i = 0; i < Player.PlayerList.Count; i++)
+            if (IsAt(property, Player.PlayerList[i])) there.Add(Player.PlayerList[i]);
+        var officers = _crew.Select(m => m.Officer).Where(o => o != null && o.IsConscious && !o.IsInVehicle && !o.isInBuilding).ToList();
+        if (there.Count == 0 || officers.Count == 0) return 0;
+        foreach (var officer in officers)
+        {
+            officer.Movement.SpeedController.SetSpeedMultiplier(1f);
+            officer.SetIgnorePlayers(false);
+        }
+        _accused = (there, found);
+        _hunting = true;
+        _huntingSince = Time.time;
+        return there.Count;
+    }
+
+    /// <summary>The order to see the players travels like any other message: a pursuit begun before it arrives ends at once.</summary>
+    private void Chase()
+    {
+        if (_accused is not { } accused) return;
+        var officers = _crew.Select(m => m.Officer).Where(o => o != null && o.IsConscious && !o.IsInVehicle && !o.isInBuilding).ToList();
+        if (officers.Any(o => o.IgnorePlayers) && Time.time < _huntingSince + 1f) return;
+        _accused = null;
+        _huntingSince = Time.time;
+        var there = accused.Players.Where(p => p != null && p.Health.IsAlive && !p.IsArrested).ToList();
+        if (there.Count == 0 || officers.Count == 0) return;
+        if (accused.Found)
+        {
+            foreach (var player in there.Where(p => p.CrimeData.CurrentPursuitLevel == EPursuitLevel.None)) player.CrimeData.SetPursuitLevel(EPursuitLevel.Arresting);
+            officers[0].DialogueHandler.ShowWorldspaceDialogue("Police/arrest");
+            for (var i = 0; i < officers.Count; i++) officers[i].BeginFootPursuit_Networked(there[i % there.Count].PlayerCode, false);
+        }
+        else
+            for (var i = 0; i < Math.Min(officers.Count, there.Count); i++)
+                if (there[i].CrimeData.CurrentPursuitLevel == EPursuitLevel.None) officers[i].ConductBodySearch(there[i]);
+    }
+
+    /// <summary>Back to being a crew, once nobody runs after anybody.</summary>
+    private bool StillHunting()
+    {
+        if (!_hunting) return false;
+        Chase();
+        // The game takes a moment to begin.
+        if (Time.time < _huntingSince + 2f || _crew.Any(m => m.Officer != null && m.Officer.IsConscious && (m.Officer.PursuitBehaviour.Enabled || m.Officer.BodySearchBehaviour.Enabled))) return true;
+        _hunting = false;
+        foreach (var officer in _crew.Select(m => m.Officer).Where(o => o != null))
+        {
+            officer.SetIgnorePlayers(true);
+            officer.Movement.SpeedController.SetSpeedMultiplier(Hurry);
+        }
+        _leavingSince = Time.time;
+        if (_leaving && !_town) Release();
+        return false;
+    }
+
     private static Member? Recruit(PoliceStation? station)
     {
         if (station != null && station.OfficerPool.Count > 0 && station.PullOfficer() is { } ready && ready != null)
@@ -142,7 +216,7 @@ internal sealed class RaidCrew
 
     public void Update()
     {
-        if (_crew.Count == 0) return;
+        if (_crew.Count == 0 || StillHunting() || _crew.Count == 0) return;
         if (_riding)
         {
             if (!TownCars.RaidStops()) return;
@@ -208,12 +282,17 @@ internal sealed class RaidCrew
     }
 
     /// <summary>The save is closed and the officers with it.</summary>
-    public void Forget() => _crew.Clear();
+    public void Forget()
+    {
+        _crew.Clear();
+        _hunting = false;
+        _accused = null;
+    }
 
     /// <summary>Back to the station, as the game does with officers out of sight, or to the patrol.</summary>
     public void Dismiss()
     {
-        if (!_town)
+        if (!_town && !_hunting)
         {
             Release();
             return;
@@ -253,6 +332,7 @@ internal sealed class RaidCrew
             }
         }
         _crew.Clear();
-        _town = _riding = _leaving = false;
+        _town = _riding = _leaving = _hunting = false;
+        _accused = null;
     }
 }

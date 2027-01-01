@@ -34,7 +34,8 @@ internal sealed class Workbench
         _camera = false;
         if (PlayerSingleton<PlayerCamera>.InstanceExists)
         {
-            PlayerSingleton<PlayerCamera>.Instance.StopTransformOverride(CameraSeconds, false, true);
+            // The camera itself gives the view back when it has arrived: until then the game refuses it.
+            PlayerSingleton<PlayerCamera>.Instance.StopTransformOverride(CameraSeconds, true, true);
             PlayerSingleton<PlayerCamera>.Instance.StopFOVOverride(CameraSeconds);
         }
         if (Singleton<HUD>.InstanceExists) Singleton<HUD>.Instance.SetCrosshairVisible(true);

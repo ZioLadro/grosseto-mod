@@ -371,7 +371,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
         _patience = Time.time + BuyerSeconds;
         _buyer.LeaveTown();
         _buyer.ToS1().Movement.SetDestination(RivalNpc.InFrontOf(corner));
-        _log.Msg($"Gang: {id} goes to their dealer at {GangPlan.Corners[corner].Name}");
+        _log.Msg($"Gang: {id} goes to their dealer at {GangPlan.Corners[corner]}");
     }
 
     /// <summary>The client is on the way: whoever stops the dealer, or the client, also stops the sale.</summary>

@@ -13,7 +13,7 @@ namespace GrossetoMod.Game;
 
 /// <summary>
 /// The men of the gang: the thugs that the game keeps ready for its own cartel, borrowed for the time of an ambush or of
-/// the meeting, or for a walk in the town at night. The game shows them to everybody and never saves them. Host only.
+/// the meeting, or for a walk on the walls at night. The game shows them to everybody and never saves them. Host only.
 /// </summary>
 internal sealed class GangCrew
 {
@@ -21,11 +21,15 @@ internal sealed class GangCrew
     private const float Near = 8f, Far = 15f, PoliceMeters = 15f, LongAway = 40f, GaveUpSeconds = 12f;
     /// <summary>From this rank on, somebody may have a gun: the game's own rule.</summary>
     private const int Armed = 3;
-    /// <summary>How far the men who walk the town see, and somebody who crouches.</summary>
+    /// <summary>Above this, in metres, one is on top of the walls.</summary>
+    private const float Up = 3f;
+    /// <summary>How far the men who walk the walls see, and somebody who crouches.</summary>
     private const float Sight = 18f, SightLow = 8f;
 
     private readonly List<CartelGoon> _fighting = new(), _leaving = new(), _escort = new(), _patrol = new();
     private bool _walking;
+    /// <summary>The next of <see cref="GangPlan.Rounds"/>, and which way round.</summary>
+    private int _next, _way = 1;
     private Player? _target;
     private float _quietSince;
 
@@ -45,11 +49,9 @@ internal sealed class GangCrew
             if (!CanBeAttacked(player)) continue;
             var at = player.PlayerBasePosition;
             var here = new System.Numerics.Vector2(at.x - TownWorld.Origin.x, at.z - TownWorld.Origin.z);
-            // Not on the walls above.
-            if (at.y - TownWorld.Origin.y > 3f) continue;
-            foreach (var (name, spot) in GangPlan.Ambushes)
+            foreach (var (name, spot, onWalls) in GangPlan.Ambushes)
             {
-                if (System.Numerics.Vector2.Distance(here, spot) > GangPlan.Reach || PoliceNear(at)) continue;
+                if (onWalls != at.y - TownWorld.Origin.y > Up || System.Numerics.Vector2.Distance(here, spot) > GangPlan.Reach || PoliceNear(at)) continue;
                 var points = Hidden(player.PlayerBasePosition, UnityEngine.Random.Range(Fewest, Most + 1), Near, Far);
                 if (points.Count < Fewest) continue;
                 Attack(player, Call(points), shout, rank);
@@ -187,7 +189,7 @@ internal sealed class GangCrew
     }
 
     /// <summary>About once a second.</summary>
-    /// <returns>Whether a fight has just ended, how, and if it was with the men who walk the town.</returns>
+    /// <returns>Whether a fight has just ended, how, and if it was with the men who walk the walls.</returns>
     public (bool Over, bool Won, bool Patrol) Update()
     {
         SeeOff();
@@ -209,7 +211,7 @@ internal sealed class GangCrew
         return (true, won, _walking);
     }
 
-    /// <summary>Two men walk from one place of the town to another, at random, and attack the first player they see.</summary>
+    /// <summary>Two men walk round on top of the walls and attack the first player they see.</summary>
     /// <returns>Whether they have just attacked.</returns>
     public bool Patrol(bool wanted, string shout, int rank)
     {
@@ -239,17 +241,33 @@ internal sealed class GangCrew
         return false;
     }
 
-    /// <summary>Two points next to each other, in a place of the town where nobody would see them appear.</summary>
-    private static List<Vector3>? Elsewhere()
+    /// <summary>Two points next to each other, on the stretch of the walls nearest to the players where nobody would see them appear. They go towards them.</summary>
+    private List<Vector3>? Elsewhere()
     {
-        foreach (var name in GangPlan.Rounds.OrderBy(_ => UnityEngine.Random.value))
+        foreach (var (at, number) in GangPlan.Rounds.Select((name, i) => (At: PlaceOf(name), i)).OrderBy(r => NearestPlayer(r.At)))
         {
-            var at = PlaceOf(name);
-            if (TownOfficers.IsSeen(at) || GameApi.AnyPlayer(p => Vector3.Distance(p, at) < LongAway)) continue;
+            if (NearestPlayer(at) < LongAway || TownOfficers.IsSeen(at)) continue;
             if (NavMesh.SamplePosition(at, out var first, 2f, NavMesh.AllAreas) && NavMesh.SamplePosition(first.position + Vector3.right * 1.5f, out var second, 1f, NavMesh.AllAreas))
+            {
+                _way = NearestPlayer(PlaceOf(Round(number + 1))) < NearestPlayer(PlaceOf(Round(number - 1))) ? 1 : -1;
+                _next = number + _way;
                 return new List<Vector3> { first.position, second.position };
+            }
         }
         return null;
+    }
+
+    private static string Round(int number) => GangPlan.Rounds[(number % GangPlan.Rounds.Count + GangPlan.Rounds.Count) % GangPlan.Rounds.Count];
+
+    private static float NearestPlayer(Vector3 at)
+    {
+        var nearest = float.MaxValue;
+        GameApi.AnyPlayer(p =>
+        {
+            nearest = Math.Min(nearest, Vector3.Distance(p, at));
+            return false;
+        });
+        return nearest;
     }
 
     private static Vector3 PlaceOf(string name) => TownWorld.ToWorld(TownPlan.Map.Places.First(p => p.Name == name).At);
@@ -259,8 +277,8 @@ internal sealed class GangCrew
         var first = _patrol[0].Movement;
         if (!first.IsMoving)
         {
-            var places = GangPlan.Rounds.Select(PlaceOf).Where(p => Vector3.Distance(p, first.FootPosition) > 10f).ToList();
-            first.SetDestination(places[UnityEngine.Random.Range(0, places.Count)]);
+            if (Vector3.Distance(PlaceOf(Round(_next)), first.FootPosition) < 5f) _next += _way;
+            first.SetDestination(PlaceOf(Round(_next)));
         }
         for (var i = 1; i < _patrol.Count; i++)
             if (Vector3.Distance(_patrol[i].Movement.FootPosition, first.FootPosition) > 2.5f) _patrol[i].Movement.SetDestination(first.FootPosition - first.transform.forward * 1.3f);
@@ -344,8 +362,7 @@ internal sealed class GangCrew
             else if (!TownOfficers.IsSeen(at)) man.Despawn();
             else if (!man.Movement.IsMoving)
             {
-                var far = GangPlan.Ambushes.OrderByDescending(a => Vector3.Distance(TownWorld.ToWorld(new System.Numerics.Vector3(a.At.X, 0f, a.At.Y)), at)).First().At;
-                man.Movement.SetDestination(TownWorld.ToWorld(new System.Numerics.Vector3(far.X, 0f, far.Y)));
+                man.Movement.SetDestination(GangPlan.Rounds.Select(PlaceOf).OrderByDescending(p => Vector3.Distance(p, at)).First());
             }
         }
     }

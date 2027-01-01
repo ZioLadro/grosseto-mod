@@ -35,16 +35,15 @@ internal sealed class DealerModule : IGameModule
     private readonly Localizer _texts;
     private readonly ModConfig _config;
     private readonly ClientsModule _clients;
-    private readonly PhoneBook _phone;
     private PartnerNpc? _dealer;
     private DialogueController.DialogueChoice? _hire;
     private RelationCircle? _circle, _twinCircle;
     private bool _running, _restored, _freed, _dressFailed;
     private float _nextTick, _nextIdle, _readyAt, _hiredAt;
 
-    public DealerModule(MelonLogger.Instance log, Localizer texts, ModConfig config, ClientsModule clients, PhoneBook phone)
+    public DealerModule(MelonLogger.Instance log, Localizer texts, ModConfig config, ClientsModule clients)
     {
-        (_log, _texts, _config, _clients, _phone) = (log, texts, config, clients, phone);
+        (_log, _texts, _config, _clients) = (log, texts, config, clients);
         PartnerNpc.Fee = config.Partner.Fee;
         PartnerNpc.Cut = config.PartnerCut;
         clients.Retired = id => id == Partnership.Who && PartnerNpc.Find()?.Hired == true;

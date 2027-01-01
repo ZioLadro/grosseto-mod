@@ -13,31 +13,14 @@ public sealed class ClientsState
     /// <summary>Clients who have been good enough friends to come home, see <see cref="Clients.HomeVisits"/>.</summary>
     public List<string> HomeVisits { get; set; } = new();
     public List<string> VisitsSuspended { get; set; } = new();
-    /// <summary>Clients who have told the player who they are. For ever, whatever happens to the relation.</summary>
+    /// <summary>Clients whose relation has been as good as it gets: they ask for murals. For ever, whatever happens to the relation.</summary>
     public List<string> Saved { get; set; } = new();
 }
 
 public sealed record Place(string Code, string Name);
 
-/// <summary>A reply button. Text is used as it is when there is no key.</summary>
-public sealed record Choice(string Label, string TextKey, string Text = "");
-
 /// <summary>What the clients can see of the game right now.</summary>
 public sealed record Surroundings(int Minute, IReadOnlyList<Place> Places);
-
-/// <summary>What a client asks for from a number the player does not know. Saved with <see cref="Sting.StingState"/>.</summary>
-public sealed class Order
-{
-    public string ClientId { get; set; } = "";
-    public string ProductId { get; set; } = "";
-    public string ProductName { get; set; } = "";
-    public int Quantity { get; set; }
-    public int MinQuality { get; set; }
-    public int Price { get; set; }
-    public int ArrivalMinute { get; set; }
-    /// <summary>End of the time to answer.</summary>
-    public int DeadlineMinute { get; set; }
-}
 
 /// <summary>
 /// The game makes the clients order, bargain, wait and pay. This decides how many may write, and which of their

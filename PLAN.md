@@ -1225,7 +1225,7 @@ Fonte: bacheca Trello "Schedule I Roadmap", letta il 31 dicembre 2026. Fuori dal
 Parti che restano fuori dalla scheda "ambiente": semafori e cabine, che a Grosseto non ci sono; lampioni e recinzioni abbattibili, perché fanno parte dei blocchi unici della città. Si rivedono solo se la 0.52.0 va bene.
 
 In coda, solo se li vuoi:
-- **0.55.0** ricerca, filtri e ordine nell'app Prodotti: utile, ma vale anche a Hyland Point.
+- **(senza numero)** ricerca, filtri e ordine nell'app Prodotti: utile, ma vale anche a Hyland Point.
 - **Grind** su pochi bordi in centro: esperimento breve, con diritto di scartarlo.
 
 ### 22.4 Ordine e rischi
@@ -1239,7 +1239,7 @@ In coda, solo se li vuoi:
 1. Ordine delle versioni come in tabella.
 2. Le borse si aprono come un contenitore; non aggiungono caselle alla barra.
 3. Autista e agente in borghese sono personaggi nostri, non dipendenti o agenti di Hyland Point.
-4. App Prodotti e skateboard restano fuori finché non dici di sì.
+4. App Prodotti e skateboard restano fuori finché non dici di sì. Il negozio di skate è stato chiesto il 1 gennaio 2027: versione 0.56.0.
 
 ### 22.5 Versione 0.41.0, Ristrutturazione (L1): fatta il 31 dicembre 2026, approvata il 31 dicembre 2026
 
@@ -1618,4 +1618,30 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore anticipate con 
 - [x] posto dei furgoni scelto dal blocco note come destinazione di una rotta. Il gioco lo chiama con un numero in più di quello a terra, anche a Hyland Point
 - [ ] un magazziniere con armadietto e paga che segue da solo quella rotta
 - [ ] gli altri posti di carico di Hyland Point
+- [ ] co-op
+
+### 23.8 Versione 0.55.0: correzioni e regole nuove: fatta il 1 gennaio 2027, da approvare
+
+Chiesta il 1 gennaio 2027. La seconda parte (negozio di skate, macchinette per la spazzatura, scalette) è la 0.56.0.
+
+- **Mouse bloccato dopo setaccio e presse:** la telecamera tornava al suo posto in un quarto di secondo, e finché si muove il gioco ignora chi le chiede di riprendere a guardare. Ora è la telecamera stessa a farlo quando arriva.
+- **Maremmani sulle mura:** ronde su tutto il giro delle mura, spacciatore sui cinque bastioni, nove imboscate su undici in cima. Restano in città solo chi scrive sui muri e chi ruba dalle cassette, perché muri e cassette sono lì.
+- **Via i numeri sconosciuti e i messaggi trappola:** tolti del tutto, con i cambi di numero e le segnalazioni. I clienti hanno nome e ritratto da subito, come a Hyland Point. Gli sconosciuti per strada restano: non scrivono messaggi.
+- **Retate, del gioco:** sirena delle volanti, inseguimento, arresto, perquisizione, verbale e multa. **Nostro:** quando arriva la retata, chi sta dentro o a meno di 12 metri dalla porta, e una regola per i posti dove gli agenti non possono entrare, come il camper: se restano alla porta per 7 secondi e sei ancora dentro, ti prendono.
+- **Conseguenza:** ora le retate nascono solo dall'attenzione della polizia. Con quella parte spenta non ne arrivano.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore, merce e inizio di retate e imboscate con comandi di prova:
+- [x] errore del mouse riprodotto con la vecchia chiamata; visuale libera dopo setaccio, pressa manuale, pressa automatica e pressa per pasticche, e uscendo a metà del setaccio
+- [x] ronda in cima alle mura; imboscata in cima, con l'inseguimento lungo il camminamento
+- [x] un cliente sale dalla rampa e compra dallo spacciatore sul Bastione Garibaldi
+- [x] clienti con nome e ritratto nei messaggi; una partita con le vecchie conversazioni si carica senza errori
+- [x] retata al Capannone in auto: arresto, verbale, multa, uscita davanti alla stazione, resoconto dopo il verbale
+- [x] retata al camper di Hyland Point: sirena del gioco che si avvicina, arresto anche restando chiusi dentro
+- [x] retata dove non c'è nulla: solo la perquisizione
+- [x] lontano dalla porta al momento del sequestro: nessun arresto
+- [x] fuga a inseguimento iniziato: ricercato, rinforzi, poi ti perdono e si apre il resoconto
+- [x] partita salvata durante una retata e ricaricata: ricomincia dalle sirene
+- [x] la stessa partita caricata senza la mod
+- [x] la DLL del pacchetto caricata in gioco
+- [ ] una retata nata con i tempi veri, senza comandi
 - [ ] co-op

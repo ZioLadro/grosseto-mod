@@ -75,7 +75,7 @@ public static class GearTests
         Check.Equal(9, Bags.GamePockets);
         Check.Equal(4194304, (int)ModuleId.Smg);
         Check.Equal("grossetomod:smg,grossetomod:smgmag,25", $"{BurstGun.Id},{BurstGun.MagazineId},{BurstGun.Rounds}");
-        var hello = new Hello("0.54.0", ModuleId.Bags | ModuleId.Smg | ModuleId.Vacuum | ModuleId.Map, true);
+        var hello = new Hello("0.55.0", ModuleId.Bags | ModuleId.Smg | ModuleId.Vacuum | ModuleId.Map, true);
         Check.True(Hello.TryDecode(hello.Encode(), out var back) && back!.Modules == hello.Modules, "the new modules travel");
     }
 }

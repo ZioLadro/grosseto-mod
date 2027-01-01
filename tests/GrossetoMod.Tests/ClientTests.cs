@@ -73,9 +73,9 @@ public static class ClientTests
 
     public static void PhoneMessagesRoundTripAndGarbageIsRefused()
     {
-        Check.True(PhoneState.TryDecode(new PhoneState { Saved = { "gg" }, Lines = { "123", "" }, PartnerSold = 4 }.Encode(), out var read), "state unreadable");
-        Check.Equal("gg 123, 4", $"{read.Saved.Single()} {string.Join(",", read.Lines)} {read.PartnerSold}");
-        foreach (var bad in new[] { "", "null", "{", "[]", "{\"Lines\":null}", "{\"Saved\":[null]}", "{\"PartnerSold\":-1}" })
+        Check.True(PhoneState.TryDecode(new PhoneState { PartnerSold = 4, PartnerOffered = true }.Encode(), out var read), "state unreadable");
+        Check.Equal("4 True", $"{read.PartnerSold} {read.PartnerOffered}");
+        foreach (var bad in new[] { "", "null", "{", "[]", "{\"PartnerSold\":-1}" })
             Check.True(!PhoneState.TryDecode(System.Text.Encoding.UTF8.GetBytes(bad), out _), $"accepted state {bad}");
     }
 
@@ -95,21 +95,14 @@ public static class ClientTests
         }
     }
 
-    public static void NoTextGivesTheClientAway()
+    public static void EveryClientTellsAboutTheVisits()
     {
-        // From an unknown number the name would spoil the guessing.
         foreach (var language in new[] { "it", "en" })
         {
             var texts = Localizer.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Localization", language + ".json")));
             foreach (var profile in Profiles())
-            foreach (var (key, text) in texts.Where(t => t.Key.StartsWith(profile.Id + ".") && t.Key != profile.Id + ".introduce"))
-                Check.True(!System.Text.RegularExpressions.Regex.IsMatch(text, $@"\b{profile.Id}\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), $"{language}: {key} tells the name");
-            foreach (var profile in Profiles())
-            {
-                Check.True(texts[profile.Id + ".introduce"].Contains(profile.Id, StringComparison.OrdinalIgnoreCase), $"{language}: {profile.Id} never says who they are");
-                foreach (var news in Enum.GetNames<RelationNews>()) Check.True(texts.ContainsKey($"{profile.Id}.{news.ToLowerInvariant()}"), $"{language}: {profile.Id} has no {news}");
-                Check.True(texts[profile.Id + ".newNumber"].Contains("{0}"), $"{language}: {profile.Id} does not say the usual number");
-            }
+            foreach (var news in Enum.GetNames<RelationNews>())
+                Check.True(texts.ContainsKey($"{profile.Id}.{news.ToLowerInvariant()}"), $"{language}: {profile.Id} has no {news}");
         }
     }
 
@@ -207,18 +200,17 @@ public static class ClientTests
         Check.True(!HomeVisits.Comes(state, "gg"), "a stranger comes");
     }
 
-    public static void TheNumberBecomesANameForEver()
+    public static void TheBestFriendsAreRememberedForEver()
     {
         var state = new ClientsState();
         var rule = new HomeVisits(3f, 2.5f);
         rule.Follow(state, "fedem", 4.99f);
         Check.Equal(0, state.Saved.Count);
-        Check.Equal("Introduce", string.Join(",", rule.Follow(state, "fedem", 5f)));
+        // Nothing to write about it.
+        Check.Equal(0, rule.Follow(state, "fedem", 5f).Count);
         state = JsonSerializer.Deserialize<ClientsState>(JsonSerializer.Serialize(state))!;
-        foreach (var relation in new[] { 5f, 2f, 0f, 5f })
-            Check.True(!rule.Follow(state, "fedem", relation).Contains(RelationNews.Introduce) && state.Saved.Single() == "fedem", $"forgotten at {relation}");
-        // From nothing to everything at once: both messages, the name last.
-        Check.Equal("Visits,Introduce", string.Join(",", rule.Follow(state, "gg", 5f)));
+        foreach (var relation in new[] { 5f, 2f, 0f, 5f }) rule.Follow(state, "fedem", relation);
+        Check.Equal("fedem", string.Join(",", state.Saved));
     }
 
     public static void OldSavesKeepTheirVisits()

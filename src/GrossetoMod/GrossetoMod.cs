@@ -18,7 +18,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.54.0";
+    public const string Version = "0.55.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -39,7 +39,6 @@ public sealed class GrossetoMelon : MelonMod
     private VacuumModule _vacuum = null!;
     private SmgModule _smg = null!;
     private StreetsModule _streets = null!;
-    private PhoneBook _phone = null!;
     private ShopsModule _shops = null!;
     private ServicesModule _services = null!;
     private SurgeonModule _surgeon = null!;
@@ -86,10 +85,9 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += PawnDesk.Forget;
         GameLifecycle.OnPreLoad += PaintYard.Forget;
         GameLifecycle.OnPreLoad += () => _pets.RegisterItems("pre-load");
-        _phone = new PhoneBook(LoggerInstance, texts);
-        _clients = new ClientsModule(LoggerInstance, texts, _config, _session, _phone);
+        _clients = new ClientsModule(LoggerInstance, texts, _config, _session);
         _modules.Register(_clients, needs: ModuleId.Map);
-        _sting = new StingModule(LoggerInstance, texts, _config, _session, _clients, _phone);
+        _sting = new StingModule(LoggerInstance, texts, _config, _session);
         _modules.Register(_sting);
         _pets = new PetsModule(LoggerInstance, texts, _config, _session, _clients, _map);
         _modules.Register(_pets);
@@ -127,7 +125,7 @@ public sealed class GrossetoMelon : MelonMod
         _map.ShopOpen = shop => shop == Core.Shops.TownShops.Surgeon ? _surgeon.Open : Core.Shops.TownShops.Services.Contains(shop) ? _services.Open : _shops.Open;
         _police = new PoliceModule(LoggerInstance, texts, _config);
         _modules.Register(_police, needs: ModuleId.Map);
-        _dealer = new DealerModule(LoggerInstance, texts, _config, _clients, _phone);
+        _dealer = new DealerModule(LoggerInstance, texts, _config, _clients);
         _modules.Register(_dealer, needs: ModuleId.Clients);
         _supplier = new SupplierModule(LoggerInstance, texts, _config, () => _modules.Running);
         _modules.Register(_supplier, needs: ModuleId.Map);
@@ -194,7 +192,6 @@ public sealed class GrossetoMelon : MelonMod
         _undercover.Dress();
         _export.Dress();
         _driver.Dress();
-        _phone.Update();
         ItemPhotos.Update();
 
         if (!_config.DebugMode) return;
@@ -204,7 +201,6 @@ public sealed class GrossetoMelon : MelonMod
         if (GameApi.KeyPressed(_config.SaveKey)) LoggerInstance.Msg($"Debug save requested: {ClientsSave.RequestGameSave()}");
         if (GameApi.KeyPressed(_config.ClientKey)) _clients.DebugRequest();
         if (GameApi.KeyPressed(_config.NextClientKey)) _clients.DebugNextClient();
-        if (GameApi.KeyPressed(_config.TrapKey)) _sting.DebugTrap();
         if (GameApi.KeyPressed(_config.RaidKey)) _sting.DebugRaid();
         if (GameApi.KeyPressed(_config.StockKey)) _sting.DebugStock();
         if (GameApi.KeyPressed(_config.PetKey)) _pets.DebugVisit();
@@ -245,7 +241,6 @@ public sealed class GrossetoMelon : MelonMod
         _pills.ForgetPlacedItems();
         StationRecipes.Forget();
         _map.ForgetWorld();
-        _phone.Forget();
         _dealer.Forget();
         _supplier.Forget();
     }
