@@ -1565,7 +1565,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] un personaggio mandato contro una sedia e una panchina spostate: non si blocca, ci passa attraverso, perché il suo percorso è calcolato con le cose al loro posto
 - [ ] co-op
 
-### 23.6 Versione 0.53.0 (R1): vendite all'estero: fatta il 1 gennaio 2027, in attesa di approvazione
+### 23.6 Versione 0.53.0 (R1): vendite all'estero: fatta il 1 gennaio 2027, approvata il 1 gennaio 2027
 
 Il Nostromo, dal porto, compra a casse intere. Si consegna fuori Porta Vecchia e i soldi arrivano con la nave.
 
