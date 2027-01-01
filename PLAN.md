@@ -1620,7 +1620,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore anticipate con 
 - [ ] gli altri posti di carico di Hyland Point
 - [ ] co-op
 
-### 23.8 Versione 0.55.0: correzioni e regole nuove: fatta il 1 gennaio 2027, da approvare
+### 23.8 Versione 0.55.0: correzioni e regole nuove: fatta il 1 gennaio 2027, approvata il 1 gennaio 2027
 
 Chiesta il 1 gennaio 2027. La seconda parte (negozio di skate, macchinette per la spazzatura, scalette) è la 0.56.0.
 
@@ -1646,7 +1646,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore, merce e inizio
 - [ ] una retata nata con i tempi veri, senza comandi
 - [ ] co-op
 
-### 23.9 Versione 0.56.0: negozio di skate, macchinette e scalette: fatta il 1 gennaio 2027, da approvare
+### 23.9 Versione 0.56.0: negozio di skate, macchinette e scalette: fatta il 1 gennaio 2027, approvata il 1 gennaio 2027
 
 - **Negozio di skate, del gioco:** container, interno, tavole esposte, cartellini, saracinesca con l'orario, dialogo di vendita, prezzi, pagamento e trofeo. **Nostro:** il posto (fondo di Via Mazzini), il commesso, la scritta, la porta di ferro. La saracinesca è una copia che segue quella di Hyland Point, perché l'orario è lo stesso.
 - **Macchinette, del gioco:** sono copie dell'originale, registrate in rete come il bancomat. Il gioco non ne salva lo stato e nemmeno noi. Anche la scritta «Keep Hyland Point beautiful» è la sua. **Nostro:** i sei posti, contro un muro, lontani da portoni, finestre e manifesti.
