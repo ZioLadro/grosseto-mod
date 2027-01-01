@@ -26,10 +26,20 @@ internal sealed class GangCrew
     /// <summary>How far the men who walk the walls see, and somebody who crouches.</summary>
     private const float Sight = 18f, SightLow = 8f;
 
-    private readonly List<CartelGoon> _fighting = new(), _leaving = new(), _escort = new(), _patrol = new();
-    private bool _walking;
-    /// <summary>The next of <see cref="GangPlan.Rounds"/>, and which way round.</summary>
-    private int _next, _way = 1;
+    /// <summary>Metres between two patrols when one comes out.</summary>
+    private const float Apart = 120f;
+
+    private sealed class Group
+    {
+        public readonly List<CartelGoon> Men = new();
+        /// <summary>The next of <see cref="GangPlan.Rounds"/>, and which way round.</summary>
+        public int Next, Way = 1;
+    }
+
+    private readonly List<CartelGoon> _fighting = new(), _leaving = new(), _escort = new();
+    private readonly Group[] _patrols = Enumerable.Range(0, GangPlan.Patrols).Select(_ => new Group()).ToArray();
+    /// <summary>The patrol that is fighting, if it is one.</summary>
+    private int? _walking;
     private Player? _target;
     private float _quietSince;
 
@@ -55,7 +65,7 @@ internal sealed class GangCrew
                 var points = Hidden(player.PlayerBasePosition, UnityEngine.Random.Range(Fewest, Most + 1), Near, Far);
                 if (points.Count < Fewest) continue;
                 Attack(player, Call(points), shout, rank);
-                _walking = false;
+                _walking = null;
                 return name;
             }
         }
@@ -176,22 +186,26 @@ internal sealed class GangCrew
         var called = pool.SpawnMultipleGoons(points[0], Math.Min(points.Count, pool.UnspawnedGoonCount), true);
         for (var i = 0; i < called.Count; i++)
         {
-            var man = called[i];
-            if (man == null) continue;
-            // Their own timetable leads to a door of Hyland Point.
-            man.Behaviour.GetBehaviour("Follow Schedule")?.Disable();
-            man.Movement.Warp(points[i]);
-            // The same men are used again and again: they would still go where they had been sent the last time.
-            man.Movement.Stop();
-            GangPockets.Fill(man, GangPockets.Man);
+            if (called[i] is not { } man || man == null) continue;
+            SendOut(man, points[i]);
             men.Add(man);
         }
         return men;
     }
 
+    private static void SendOut(CartelGoon man, Vector3 at)
+    {
+        // Their own timetable leads to a door of Hyland Point.
+        man.Behaviour.GetBehaviour("Follow Schedule")?.Disable();
+        man.Movement.Warp(at);
+        // The same men are used again and again: they would still go where they had been sent the last time.
+        man.Movement.Stop();
+        GangPockets.Fill(man, GangPockets.Man);
+    }
+
     /// <summary>About once a second.</summary>
-    /// <returns>Whether a fight has just ended, how, and if it was with the men who walk the walls.</returns>
-    public (bool Over, bool Won, bool Patrol) Update()
+    /// <returns>Whether a fight has just ended, how, and with which patrol if it was with one.</returns>
+    public (bool Over, bool Won, int? Patrol) Update()
     {
         SeeOff();
         _fighting.RemoveAll(IsGone);
@@ -212,49 +226,73 @@ internal sealed class GangCrew
         return (true, won, _walking);
     }
 
-    /// <summary>Two men walk round on top of the walls and attack the first player they see.</summary>
-    /// <returns>Whether they have just attacked.</returns>
-    public bool Patrol(bool wanted, string shout, int rank)
+    /// <summary>Small groups walk round on top of the walls and attack the first player they see, one group at a time.</summary>
+    /// <param name="wanted">Whether a patrol is out now.</param>
+    /// <returns>Whether one has just attacked.</returns>
+    public bool Patrol(Func<int, bool> wanted, string shout, int rank)
     {
-        _patrol.RemoveAll(IsGone);
-        if (!wanted || !GameApi.AnyPlayer(TownWorld.IsInside))
+        var somebody = GameApi.AnyPlayer(TownWorld.IsInside);
+        var attacks = false;
+        for (var i = 0; i < _patrols.Length; i++) attacks |= Patrol(i, somebody && wanted(i), shout, rank);
+        return attacks;
+    }
+
+    private bool Patrol(int number, bool wanted, string shout, int rank)
+    {
+        var group = _patrols[number];
+        var men = group.Men;
+        men.RemoveAll(IsGone);
+        if (!wanted)
         {
-            Dismiss(_patrol);
+            Dismiss(men);
             return false;
         }
-        if (_patrol.Count == 0)
+        if (men.Count == 0)
         {
-            if (!Fighting && Pool is { } pool && pool.UnspawnedGoonCount >= Fewest && Elsewhere() is { } start) _patrol.AddRange(Call(start));
+            if (Pool is not { } pool || GangMen.Of(number) is not { Count: > 0 } free || Elsewhere(group, free.Count) is not { } start) return false;
+            for (var i = 0; i < free.Count; i++)
+            {
+                free[i].Spawn(pool, start[i]);
+                SendOut(free[i], start[i]);
+                men.Add(free[i]);
+            }
             return false;
         }
-        foreach (var man in _patrol) GangPockets.Trade(man);
-        if (Fighting) return false;
+        foreach (var man in men) GangPockets.Trade(man);
         // Whoever is attacked first does not wait to see somebody.
-        var hit = _patrol.Any(m => !m.IsConscious || m.Behaviour.CombatBehaviour.Active);
-        if (Spotted(hit) is { } player)
+        var hit = men.Any(m => !m.IsConscious || m.Behaviour.CombatBehaviour.Active);
+        if (Fighting)
         {
-            Attack(player, _patrol, shout, rank);
-            _patrol.Clear();
-            _walking = true;
+            if (!hit) Walk(group);
+            return false;
+        }
+        if (Spotted(men, hit) is { } player)
+        {
+            Attack(player, men, shout, rank);
+            men.Clear();
+            _walking = number;
             return true;
         }
-        if (hit) Dismiss(_patrol);
-        else Walk();
+        if (hit) Dismiss(men);
+        else Walk(group);
         return false;
     }
 
-    /// <summary>Two points next to each other, on the stretch of the walls nearest to the players where nobody would see them appear. They go towards them.</summary>
-    private List<Vector3>? Elsewhere()
+    /// <summary>Points next to each other, on the stretch of the walls nearest to the players where nobody would see them appear, away from the other patrols. The first goes towards the players, the others the same way round: they never bunch up.</summary>
+    private List<Vector3>? Elsewhere(Group group, int count)
     {
+        var others = _patrols.Where(p => p != group && p.Men.Count > 0).Select(p => p.Men[0].Movement.FootPosition).ToList();
         foreach (var (at, number) in GangPlan.Rounds.Select((name, i) => (At: PlaceOf(name), i)).OrderBy(r => NearestPlayer(r.At)))
         {
-            if (NearestPlayer(at) < LongAway || TownOfficers.IsSeen(at)) continue;
-            if (NavMesh.SamplePosition(at, out var first, 2f, NavMesh.AllAreas) && NavMesh.SamplePosition(first.position + Vector3.right * 1.5f, out var second, 1f, NavMesh.AllAreas))
-            {
-                _way = NearestPlayer(PlaceOf(Round(number + 1))) < NearestPlayer(PlaceOf(Round(number - 1))) ? 1 : -1;
-                _next = number + _way;
-                return new List<Vector3> { first.position, second.position };
-            }
+            if (NearestPlayer(at) < LongAway || TownOfficers.IsSeen(at) || others.Any(o => Vector3.Distance(o, at) < Apart)) continue;
+            if (!NavMesh.SamplePosition(at, out var first, 2f, NavMesh.AllAreas)) continue;
+            var points = new List<Vector3> { first.position };
+            for (var turn = 0; turn < 8 && points.Count < count; turn++)
+                if (NavMesh.SamplePosition(first.position + Quaternion.Euler(0f, turn * 45f, 0f) * Vector3.right * 1.5f, out var beside, 0.5f, NavMesh.AllAreas) && points.All(p => Vector3.Distance(p, beside.position) > 1f)) points.Add(beside.position);
+            if (points.Count < count) continue;
+            group.Way = _patrols.FirstOrDefault(p => p != group && p.Men.Count > 0) is { } ahead ? ahead.Way : NearestPlayer(PlaceOf(Round(number + 1))) < NearestPlayer(PlaceOf(Round(number - 1))) ? 1 : -1;
+            group.Next = number + group.Way;
+            return points;
         }
         return null;
     }
@@ -274,20 +312,22 @@ internal sealed class GangCrew
 
     private static Vector3 PlaceOf(string name) => TownWorld.ToWorld(TownPlan.Map.Places.First(p => p.Name == name).At);
 
-    private void Walk()
+    private static void Walk(Group group)
     {
-        var first = _patrol[0].Movement;
+        var men = group.Men;
+        var first = men[0].Movement;
         if (!first.IsMoving)
         {
-            if (Vector3.Distance(PlaceOf(Round(_next)), first.FootPosition) < 5f) _next += _way;
-            first.SetDestination(PlaceOf(Round(_next)));
+            if (Vector3.Distance(PlaceOf(Round(group.Next)), first.FootPosition) < 5f) group.Next += group.Way;
+            first.SetDestination(PlaceOf(Round(group.Next)));
         }
-        for (var i = 1; i < _patrol.Count; i++)
-            if (Vector3.Distance(_patrol[i].Movement.FootPosition, first.FootPosition) > 2.5f) _patrol[i].Movement.SetDestination(first.FootPosition - first.transform.forward * 1.3f);
+        // Behind him, each on one side.
+        for (var i = 1; i < men.Count; i++)
+            if (Vector3.Distance(men[i].Movement.FootPosition, first.FootPosition) > 2.5f) men[i].Movement.SetDestination(first.FootPosition - first.transform.forward * 1.3f + first.transform.right * (men.Count == 2 ? 0f : i == 1 ? -0.7f : 0.7f));
     }
 
     /// <summary>The player they see, or the nearest one if they have already been hit.</summary>
-    private Player? Spotted(bool hit)
+    private static Player? Spotted(List<CartelGoon> men, bool hit)
     {
         var players = Player.PlayerList;
         Player? nearest = null;
@@ -296,15 +336,15 @@ internal sealed class GangCrew
         {
             var player = players[i];
             if (hit ? player == null || !player.Health.IsAlive : !CanBeAttacked(player) || PoliceNear(player.PlayerBasePosition)) continue;
-            foreach (var man in _patrol.Where(m => m.IsConscious))
+            foreach (var man in men.Where(m => m.IsConscious))
             {
                 var away = Vector3.Distance(man.Movement.FootPosition, player.PlayerBasePosition);
                 if (away >= best || !hit && (away > (player.Crouched ? SightLow : Sight) || !Sees(man, player))) continue;
                 (nearest, best) = (player, away);
             }
         }
-        // Both on the ground before they could look around: it counts all the same.
-        if (nearest == null && hit && _patrol.All(m => !m.IsConscious)) nearest = Player.Local;
+        // All on the ground before they could look around: it counts all the same.
+        if (nearest == null && hit && men.All(m => !m.IsConscious)) nearest = Player.Local;
         return nearest;
     }
 
@@ -375,16 +415,16 @@ internal sealed class GangCrew
     public void Clear(bool worldIsOpen)
     {
         if (worldIsOpen)
-            foreach (var man in _fighting.Concat(_leaving).Concat(_escort).Concat(_patrol).Where(m => !IsGone(m)).ToList())
+            foreach (var man in _fighting.Concat(_leaving).Concat(_escort).Concat(_patrols.SelectMany(p => p.Men)).Where(m => !IsGone(m)).ToList())
                 if (man.IsConscious) man.Despawn();
                 else man.Health.Revive();
         _fighting.Clear();
         _leaving.Clear();
         _escort.Clear();
-        _patrol.Clear();
+        foreach (var patrol in _patrols) patrol.Men.Clear();
         _target = null;
     }
 
-    public string Describe() => $"target {(_target == null ? "nobody" : _target.PlayerName)}, free {Pool?.UnspawnedGoonCount}; " + string.Join("; ", _fighting.Select(m => ("fights", m)).Concat(_leaving.Select(m => ("leaves", m))).Concat(_escort.Select(m => ("escort", m))).Concat(_patrol.Select(m => ("walks", m)))
+    public string Describe() => $"target {(_target == null ? "nobody" : _target.PlayerName)}, free {Pool?.UnspawnedGoonCount}; " + string.Join("; ", _fighting.Select(m => ("fights", m)).Concat(_leaving.Select(m => ("leaves", m))).Concat(_escort.Select(m => ("escort", m))).Concat(_patrols.SelectMany((p, i) => p.Men.Select(m => ($"walks in {i}", m))))
         .Where(x => x.m != null).Select(x => $"{x.Item1} {x.m.Movement.FootPosition - TownWorld.Origin} health {x.m.Health.Health:0} has {GangPockets.Describe(x.m)} active {x.m.Behaviour.activeBehaviour?.Name}"));
 }

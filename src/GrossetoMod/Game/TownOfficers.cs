@@ -39,15 +39,16 @@ internal sealed class TownOfficers
 
     private static readonly List<NetworkObject> Models = new();
     private static GameObject? _shelf;
-    /// <summary>On foot, then one driver for each car, then the guards of the gates, then those of the checkpoint.</summary>
-    private const int FirstGuard = PatrolPlan.Most + CarPlan.Most, FirstCheck = FirstGuard + CurfewPlan.Guards, All = FirstCheck + CheckpointPlan.Officers;
+    /// <summary>On foot, then one driver for each car, then the guards of the gates, then those of the checkpoint, then the pairs of the curfew.</summary>
+    private const int FirstGuard = PatrolPlan.Most + CarPlan.Most, FirstCheck = FirstGuard + CurfewPlan.Guards, FirstNight = FirstCheck + CheckpointPlan.Officers;
     private static TownOfficers? _current;
 
     private readonly MelonLogger.Instance _log;
-    private readonly List<PoliceOfficer> _officers = new(), _guards = new(), _checks = new();
+    private readonly List<PoliceOfficer> _officers = new(), _guards = new(), _checks = new(), _night = new();
     private readonly CheckpointDuty _duty;
     private readonly Dictionary<string, SentryLocation> _posts = new();
     private readonly Pair[] _pairs = Enumerable.Range(0, PatrolPlan.Pairs).Select(_ => new Pair()).ToArray();
+    private readonly Pair[] _nightPairs = PatrolPlan.Night.Select(_ => new Pair()).ToArray();
     private readonly Dictionary<string, FootPatrolRoute> _routes = new();
     private readonly Dictionary<IntPtr, int> _waiting = new();
     private GameObject? _root;
@@ -83,7 +84,7 @@ internal sealed class TownOfficers
         // Nothing on it wakes up.
         _shelf.SetActive(false);
         var collection = network.GetPrefabObjects<SinglePrefabObjects>(Collection, true);
-        for (var i = 0; i < All; i++)
+        for (var i = 0; i < FirstNight + PatrolPlan.NightMost; i++)
         {
             var from = known[i * 3 % known.Count];
             var model = Object.Instantiate(from.gameObject, _shelf.transform);
@@ -110,10 +111,11 @@ internal sealed class TownOfficers
         }
         log.Msg($"Town: {Models.Count} officers can be called");
         TownCars.Prepare(log, collection, _shelf.transform);
+        GangMen.Prepare(log, collection, _shelf.transform);
     }
 
     /// <summary>The copy gets its own clothes when it wakes up: those it was wearing would hang on it twice.</summary>
-    private static void Undress(GameObject model)
+    public static void Undress(GameObject model)
     {
         foreach (var worn in model.GetComponentsInChildren<AvatarObject>(true)) Object.DestroyImmediate(worn.gameObject);
         foreach (var pinned in model.GetComponentsInChildren<AvatarAttachment>(true))
@@ -125,13 +127,14 @@ internal sealed class TownOfficers
     {
         Models.Clear();
         TownCars.Forget();
+        GangMen.Forget();
         if (InstanceFinder.NetworkManager is { } network && network != null) network.RemoveSpawnableCollection(Collection);
         if (_shelf != null) Object.Destroy(_shelf);
         _shelf = null;
     }
 
     /// <summary>Host only.</summary>
-    public void Start(int count, int guards, int checks)
+    public void Start(int count, int guards, int checks, int night)
     {
         _current = this;
         _atWork = true;
@@ -139,16 +142,19 @@ internal sealed class TownOfficers
         _officers.RemoveAll(o => o == null);
         _guards.RemoveAll(o => o == null);
         _checks.RemoveAll(o => o == null);
-        if (_officers.Count + _guards.Count + _checks.Count > 0) return;
+        _night.RemoveAll(o => o == null);
+        if (Everybody.Any()) return;
         for (var i = 0; i < Math.Min(count, PatrolPlan.Most); i++)
             if (Call(i) is { } officer) _officers.Add(officer);
         for (var i = 0; i < Math.Min(guards, CurfewPlan.Guards); i++)
             if (Call(FirstGuard + i) is { } guard) _guards.Add(guard);
         for (var i = 0; i < Math.Min(checks, CheckpointPlan.Officers); i++)
             if (Call(FirstCheck + i) is { } check) _checks.Add(check);
+        for (var i = 0; i < Math.Min(night, PatrolPlan.NightMost); i++)
+            if (Call(FirstNight + i) is { } late) _night.Add(late);
         // An order given before they are fully awake is taken as done and never carried out.
         _nextTick = Time.unscaledTime + SettleSeconds;
-        _log.Msg($"Police: {_officers.Count} officers and {_guards.Count + _checks.Count} guards in Grosseto, {PoliceOfficer.Officers.Count} in the game");
+        _log.Msg($"Police: {_officers.Count} officers, {_night.Count} more under curfew and {_guards.Count + _checks.Count} guards in Grosseto, {PoliceOfficer.Officers.Count} in the game");
     }
 
     /// <summary>The driver of a car.</summary>
@@ -167,14 +173,16 @@ internal sealed class TownOfficers
     public static IEnumerable<PoliceOfficer> Free() => _current == null ? Enumerable.Empty<PoliceOfficer>() : _current._officers.Where(o =>
         o != null && o.IsSpawned && o.IsConscious && !IsBusy(o) && (o.isInBuilding || !o.IsVisibleToAnyPlayer(false))).OrderBy(o => o.isInBuilding ? 0 : 1);
 
+    private IEnumerable<PoliceOfficer> Everybody => _officers.Concat(_guards).Concat(_checks).Concat(_night);
+
     /// <summary>Everybody inside, without waiting.</summary>
     public void Stop()
     {
         _atWork = false;
         if (_current == this) _current = null;
-        foreach (var pair in _pairs) End(pair);
+        foreach (var pair in _pairs.Concat(_nightPairs)) End(pair);
         foreach (var guard in _guards.Concat(_checks).Where(o => o != null)) Relieve(guard);
-        foreach (var officer in _officers.Concat(_guards).Concat(_checks).Where(o => o != null && o.IsSpawned && !o.isInBuilding && TownPeople.Station != null)) officer.EnterBuilding(null, TownPeople.Station, 0);
+        foreach (var officer in Everybody.Where(o => o != null && o.IsSpawned && !o.isInBuilding && TownPeople.Station != null)) officer.EnterBuilding(null, TownPeople.Station, 0);
         if (_root != null) Object.Destroy(_root);
         _root = null;
         _routes.Clear();
@@ -190,26 +198,31 @@ internal sealed class TownOfficers
         _nextTick = Time.unscaledTime + TickSeconds;
         for (var i = 0; i < _pairs.Length; i++)
         {
-            var pair = _pairs[i];
             var beat = PatrolPlan.Of(i, minute);
             if (i == 0 && beat != null && Modules.GraffitiModule.Round(minute) is { } painted) beat = painted;
-            if (beat?.Name != pair.Beat?.Name)
-            {
-                End(pair);
-                pair.Beat = beat;
-                if (beat != null) pair.Group = new PatrolGroup(RouteOf(beat));
-            }
-            foreach (var officer in _officers.Skip(i * PatrolPlan.PairSize).Take(PatrolPlan.PairSize))
-                if (officer != null && officer.IsSpawned) Direct(officer, pair);
+            Lead(_pairs[i], beat, _officers.Skip(i * PatrolPlan.PairSize).Take(PatrolPlan.PairSize));
         }
+        // The game does not always have a curfew: without it there are only the usual ones, and the gates are free.
+        var curfew = NetworkSingleton<CurfewManager>.Instance is { } law && law != null && law.IsEnabled;
+        for (var i = 0; i < _nightPairs.Length; i++) Lead(_nightPairs[i], curfew ? PatrolPlan.AtNight(i, minute) : null, _night.Skip(i * PatrolPlan.PairSize).Take(PatrolPlan.PairSize));
         for (var i = 0; i < _checks.Count; i++)
             if (_checks[i] != null && _checks[i].IsSpawned) Guard(_checks[i], CheckpointPlan.GateAt(minute) is { } check ? CheckpointPlan.PostOf(check, i) : null);
-        // The game does not always have a curfew: without it the gates are free.
-        var curfew = NetworkSingleton<CurfewManager>.Instance is { } law && law != null && law.IsEnabled;
         // By day they stand in front of the places people talk about. By name, so that a new one does not make them swap.
         var doors = Modules.AttentionModule.Watched(minute).Take(_guards.Count).OrderBy(code => code, StringComparer.Ordinal).ToList();
         for (var i = 0; i < _guards.Count; i++)
             if (_guards[i] != null && _guards[i].IsSpawned) Guard(_guards[i], curfew && CurfewPlan.Of(i, minute) is { } gate ? gate : i < doors.Count ? new CurfewPlan.Post(doors[i], new[] { Lookouts.NameOf(doors[i]) }) : null);
+    }
+
+    private void Lead(Pair pair, Beat? beat, IEnumerable<PoliceOfficer> officers)
+    {
+        if (beat?.Name != pair.Beat?.Name)
+        {
+            End(pair);
+            pair.Beat = beat;
+            if (beat != null) pair.Group = new PatrolGroup(RouteOf(beat));
+        }
+        foreach (var officer in officers)
+            if (officer != null && officer.IsSpawned) Direct(officer, pair);
     }
 
     /// <summary>One officer to one gate or door, the way the game posts its own.</summary>
@@ -329,6 +342,9 @@ internal sealed class TownOfficers
             _waiting.Remove(officer.Pointer);
             return;
         }
+        // The beats of the curfew begin far from the station.
+        var start = pair.Group.Route.Waypoints[pair.Group.CurrentWaypoint].position;
+        if (Vector3.Distance(officer.Movement.FootPosition, start) > LongWalk && !officer.IsVisibleToAnyPlayer(false) && !IsSeen(start)) officer.Movement.Warp(start);
         var waited = _waiting[officer.Pointer] = _waiting.GetValueOrDefault(officer.Pointer) + 1;
         if (waited % Patience == 0) patrol.Disable_Networked(null);
         else if (patrol.Enabled) return;
@@ -388,7 +404,7 @@ internal sealed class TownOfficers
     private int Answer(Player wanted, int asked)
     {
         var sent = 0;
-        foreach (var officer in _officers.Concat(_guards).Concat(_checks).Concat(TownCars.Resting()).Where(o => o != null && o.IsSpawned && o.IsConscious && !IsBusy(o)).OrderBy(o => o.isInBuilding ? 0f : Vector3.Distance(o.Movement.FootPosition, wanted.PlayerBasePosition)))
+        foreach (var officer in Everybody.Concat(TownCars.Resting()).Where(o => o != null && o.IsSpawned && o.IsConscious && !IsBusy(o)).OrderBy(o => o.isInBuilding ? 0f : Vector3.Distance(o.Movement.FootPosition, wanted.PlayerBasePosition)))
         {
             if (sent == asked) break;
             if (officer.isInBuilding && officer.CurrentBuilding != null) officer.ExitBuilding(officer.CurrentBuilding);
@@ -402,7 +418,7 @@ internal sealed class TownOfficers
     public static void Radio(Player wanted, int asked) => _current?.Answer(wanted, asked);
 
     /// <summary>For the log.</summary>
-    public string Describe() => string.Join("; ", _officers.Concat(_guards).Concat(_checks).Where(o => o != null).Select(o =>
+    public string Describe() => string.Join("; ", Everybody.Where(o => o != null).Select(o =>
         $"{o.ID} at {o.Movement.FootPosition - TownWorld.Origin} visible {o.isVisible} inside {o.isInBuilding} does {o.Behaviour.activeBehaviour?.Name} beat {o.FootPatrolBehaviour.Group?.Route?.RouteName} next {o.FootPatrolBehaviour.Group?.CurrentWaypoint} timetable {o.Behaviour.ScheduleManager?.ScheduleEnabled}"));
 
     [HarmonyPatch]

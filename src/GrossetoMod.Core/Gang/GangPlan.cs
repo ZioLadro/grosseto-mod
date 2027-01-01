@@ -44,6 +44,16 @@ public static class GangPlan
         "ramp 7, top", "Bastione Mulino a Vento", "Monumento a Giuseppe Mazzini", "ramp 8, top", "Porta Corsica, on top", "ramp 9, top",
     };
 
+    /// <summary>How many groups walk <see cref="Rounds"/> at the same time, three men and two in turn.</summary>
+    public const int Patrols = 4;
+
+    public static int SizeOf(int patrol) => patrol % 2 == 0 ? 3 : 2;
+
+    /// <summary>The first man of a patrol, and all of them together.</summary>
+    public static int FirstOf(int patrol) => Enumerable.Range(0, patrol).Sum(SizeOf);
+
+    public static readonly int PatrolMen = FirstOf(Patrols);
+
     /// <summary>Where the dealer stands, one bastion a day, looking at the town: known places of it.</summary>
     public static readonly IReadOnlyList<string> Corners = new[]
     {

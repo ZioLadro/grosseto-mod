@@ -147,13 +147,14 @@ public static class GangTests
     {
         var (desk, _) = Truce();
         desk.Update(At(6, 10), 0);
+        desk.State.PatrolsBack.AddRange(new[] { 0, At(7, 10) });
         desk.State.NextTheft = desk.State.NextPatrol = desk.State.DealerBack = desk.State.NextSale = At(7, 10);
         var left = desk.State.Tribute!.Due - At(6, 10);
         var saved = JsonSerializer.Deserialize<GangState>(JsonSerializer.Serialize(desk.State))!;
         var (again, _) = Open(saved);
         again.Resume(At(20, 10));
         Check.Equal(left, saved.Tribute!.Due - At(20, 10));
-        foreach (var later in new[] { saved.NextTheft, saved.NextPatrol, saved.DealerBack, saved.NextSale }) Check.Equal(At(21, 10), later);
+        foreach (var later in new[] { saved.PatrolsBack[1], saved.NextTheft, saved.NextPatrol, saved.DealerBack, saved.NextSale }) Check.Equal(At(21, 10), later);
         again.Update(At(20, 10), 0);
         Check.Equal(Standing.Truce, saved.Standing);
     }
@@ -178,24 +179,25 @@ public static class GangTests
     public static void TheWarHasThievesPatrolsAndADealer()
     {
         var (desk, phone) = Truce();
-        Check.True(!desk.TheftReady(At(50, 22)) && !desk.PatrolOut(At(50, 22)) && desk.DealerAt(At(50, 22)) == null, "no peace in the truce");
+        Check.True(!desk.TheftReady(At(50, 22)) && !desk.PatrolOut(At(50, 22), 0) && desk.DealerAt(At(50, 22)) == null, "no peace in the truce");
         desk.Break(At(6, 12));
         Check.True(!desk.TheftReady(At(6, 23)) && !desk.TheftReady(At(7, 12)) && desk.TheftReady(At(7, 17)), "thefts do not begin between 12 and 24 hours later");
         desk.Stolen(At(7, 12));
         Check.True(!desk.TheftReady(At(7, 23)) && desk.TheftReady(At(8, 17)), "the next theft");
-        Check.True(!desk.PatrolOut(At(6, 16)) && desk.PatrolOut(At(6, 17)) && desk.PatrolOut(At(7, 3)) && !desk.PatrolOut(At(7, 4)), "wrong hours of the patrol");
-        desk.PatrolOver(At(6, 22), false);
-        Check.True(!desk.PatrolOut(At(7, 0)) && desk.PatrolOut(At(7, 1)), "the same men are not back later");
-        desk.PatrolOver(At(7, 1), true);
-        Check.True(!desk.PatrolOut(At(7, 3)) && desk.PatrolOut(At(7, 17)), "beaten men are not back the next night");
-        Check.Equal(950, desk.State.Influence);
+        Check.True(!desk.PatrolOut(At(6, 16), 0) && desk.PatrolOut(At(6, 17), 0) && desk.PatrolOut(At(7, 3), 0) && !desk.PatrolOut(At(7, 4), 0), "wrong hours of the patrol");
+        desk.PatrolOver(At(6, 22), 2, false);
+        Check.True(!desk.PatrolOut(At(7, 0), 2) && desk.PatrolOut(At(7, 1), 2), "the same men are not back later");
+        desk.PatrolOver(At(7, 1), 2, true);
+        Check.True(!desk.PatrolOut(At(7, 3), 2) && desk.PatrolOut(At(7, 17), 2), "beaten men are not back the next night");
+        Check.True(new[] { 0, 1, 3 }.All(other => desk.PatrolOut(At(7, 1), other)), "the other patrols went home too");
+        Check.Equal(975, desk.State.Influence);
         Check.True(desk.DealerAt(At(6, 16)) == null && desk.DealerAt(At(6, 17)) != null && desk.DealerAt(At(7, 3)) != null && desk.DealerAt(At(7, 4)) == null, "wrong hours of the dealer");
         desk.DealerBeaten(At(7, 18));
-        Check.Equal(850, desk.State.Influence);
+        Check.Equal(875, desk.State.Influence);
         Check.True(desk.DealerAt(At(7, 19)) == null && desk.DealerAt(At(8, 19)) == null && desk.DealerAt(At(9, 18)) != null, "not away for two days");
-        Check.Equal("(1000, 950),(950, 850)", string.Join(",", phone.Lost));
+        Check.Equal("(1000, 975),(975, 875)", string.Join(",", phone.Lost));
         desk.State.Influence = 0;
-        Check.True(!desk.TheftReady(At(500, 22)) && !desk.PatrolOut(At(500, 22)) && desk.DealerAt(At(500, 22)) == null, "a beaten gang goes on");
+        Check.True(!desk.TheftReady(At(500, 22)) && !desk.PatrolOut(At(500, 22), 0) && desk.DealerAt(At(500, 22)) == null, "a beaten gang goes on");
     }
 
     public static void OneOfThemWritesOnTheWallsAtNight()
@@ -329,7 +331,7 @@ public static class GangTests
         Check.Equal("Showdown duel", $"{desk.State.Standing} {string.Join(",", phone.Said)}");
         Check.True(!desk.DuelReady(At(5, 20)) && desk.DuelReady(At(5, 21)) && desk.DuelReady(At(6, 2)) && !desk.DuelReady(At(6, 3)), "wrong hours");
         // Meanwhile the town is quiet, and there is nothing to agree on.
-        Check.True(!desk.AmbushReady(At(9, 22)) && !desk.PatrolOut(At(9, 22)) && !desk.TheftReady(At(9, 22)) && desk.DealerAt(At(9, 22)) == null, "the war goes on");
+        Check.True(!desk.AmbushReady(At(9, 22)) && !desk.PatrolOut(At(9, 22), 0) && !desk.TheftReady(At(9, 22)) && desk.DealerAt(At(9, 22)) == null, "the war goes on");
         Check.True(!desk.Answer(At(5, 22), true) && desk.State.Standing == Standing.Showdown, "a truce at the last moment");
     }
 
@@ -365,7 +367,7 @@ public static class GangTests
                 var now = At(day, hour);
                 again.Update(now, 5);
                 again.ClientWon();
-                Check.True(!again.IsWaiting(now) && !again.AmbushReady(now) && !again.TheftReady(now) && !again.PatrolOut(now) && again.DealerAt(now) == null, "somebody is still there");
+                Check.True(!again.IsWaiting(now) && !again.AmbushReady(now) && !again.TheftReady(now) && !again.PatrolOut(now, 0) && again.DealerAt(now) == null, "somebody is still there");
             }
         Check.Equal("farewell 5000 Beaten", $"{string.Join(",", phone.Said)} {phone.Prize} {again.State.Standing}");
     }

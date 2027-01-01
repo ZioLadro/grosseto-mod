@@ -24,8 +24,8 @@ public sealed record GangRules(int Units = 60, int TributeLeast = 10, int Tribut
     /// <summary>A writing that is cleaned away, one that is painted over, and the man stopped before he has finished.</summary>
     public const int WritingCleaned = 25, WritingCovered = 50, WriterStopped = 50;
 
-    /// <summary>Two men who were only walking are half an ambush.</summary>
-    public const int PatrolWon = 50;
+    /// <summary>One of the four patrols of a night: all of them are an ambush.</summary>
+    public const int PatrolWon = 25;
 
     /// <summary>Hours before the men go round again: the next night if beaten, the same one if whoever they were after got away.</summary>
     public const int PatrolBeatenHours = 12, PatrolLostHours = 3;
@@ -135,6 +135,7 @@ public sealed class GangDesk
             if (State.NextTheft != 0) State.NextTheft += off;
             if (State.NextWriting != 0) State.NextWriting += off;
             State.NextPatrol += off;
+            for (var i = 0; i < State.PatrolsBack.Count; i++) State.PatrolsBack[i] += off;
             State.DealerBack += off;
             State.NextSale += off;
             State.DuelFrom += off;
@@ -255,12 +256,13 @@ public sealed class GangDesk
     /// <param name="covered">Painted over, not only cleaned.</param>
     public void WritingGone(bool covered) => Lose(covered ? GangRules.WritingCovered : GangRules.WritingCleaned);
 
-    /// <summary>Two men walk the town.</summary>
-    public bool PatrolOut(int now) => AtWar && now >= State.NextPatrol && GangPlan.IsNight(now);
+    /// <summary>One of the patrols walks the walls.</summary>
+    public bool PatrolOut(int now, int patrol) => AtWar && now >= State.NextPatrol && now >= State.PatrolsBack.ElementAtOrDefault(patrol) && GangPlan.IsNight(now);
 
-    public void PatrolOver(int now, bool won)
+    public void PatrolOver(int now, int patrol, bool won)
     {
-        State.NextPatrol = now + (won ? GangRules.PatrolBeatenHours : GangRules.PatrolLostHours) * 60;
+        while (State.PatrolsBack.Count <= patrol) State.PatrolsBack.Add(0);
+        State.PatrolsBack[patrol] = now + (won ? GangRules.PatrolBeatenHours : GangRules.PatrolLostHours) * 60;
         if (won) Lose(GangRules.PatrolWon);
     }
 
@@ -319,6 +321,7 @@ public sealed class GangDesk
         State.Tribute = null;
         State.NextAmbush = now + _rules.AmbushLeastHours * 60;
         State.NextPatrol = State.DealerBack = State.NextSale = now;
+        State.PatrolsBack.Clear();
         Stolen(now);
         Wrote(now);
         _output.ClearReplies();

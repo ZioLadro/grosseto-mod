@@ -49,6 +49,20 @@ public static class PoliceTests
         Check.Equal(9 / PatrolPlan.MarketNight, nights);
     }
 
+    public static void TheCurfewHasMorePairsOnlyInItsHours()
+    {
+        for (var pair = 0; pair < PatrolPlan.Night.Count; pair++)
+        {
+            foreach (var hour in new[] { 5, 12, 20 }) Check.Equal<Beat?>(null, PatrolPlan.AtNight(pair, At(3, hour)));
+            foreach (var hour in new[] { 21, 0, 4 }) Check.Equal(PatrolPlan.Night[pair].Name, PatrolPlan.AtNight(pair, At(3, hour))?.Name);
+        }
+        Check.Equal<Beat?>(null, PatrolPlan.AtNight(PatrolPlan.Night.Count, At(3, 23)));
+        // The player must be able to count on the nights without a patrol at the market.
+        var market = Place("shop " + TownShops.Market);
+        foreach (var beat in PatrolPlan.Night)
+            foreach (var name in beat.Places) Check.True(Vector3.Distance(Place(name), market) > 40f, $"{beat.Name}: {name} is at the market");
+    }
+
     public static void EveryBeatUsesKnownPlaces()
     {
         foreach (var beat in PatrolPlan.Beats)

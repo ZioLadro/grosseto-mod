@@ -6,12 +6,15 @@ using HarmonyLib;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Map;
+using Il2CppScheduleOne.NPCs;
 using Il2CppScheduleOne.PlayerScripts;
 using Il2CppScheduleOne.UI.Phone;
 using Il2CppScheduleOne.UI.Phone.Map;
 using Il2CppTMPro;
 using MelonLoader;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -35,7 +38,9 @@ internal sealed class PhoneMap
     private readonly Func<IEnumerable<(POI? Marker, Vector3 At)>> _estates;
     private readonly Func<string, bool> _shopOpen;
     private readonly Func<bool> _stationOpen;
+    private readonly Func<IEnumerable<ClientNpc>> _potential;
     private readonly List<(Player player, RectTransform marker)> _players = new();
+    private readonly List<(ClientNpc Npc, RectTransform Marker)> _strangers = new();
     private Task<TownChart>? _drawing;
     private RectTransform? _dealer;
     private MapApp? _app;
@@ -49,8 +54,10 @@ internal sealed class PhoneMap
     private bool _town, _held, _failed;
 
     /// <param name="estates">The places for sale: the game's marker, to copy the icon from, and where they are.</param>
-    public PhoneMap(MelonLogger.Instance log, Localizer texts, Func<IEnumerable<(POI?, Vector3)>> estates, Func<string, bool> shopOpen, Func<bool> stationOpen)
+    /// <param name="potential">Whom the game would mark as potential customers.</param>
+    public PhoneMap(MelonLogger.Instance log, Localizer texts, Func<IEnumerable<(POI?, Vector3)>> estates, Func<string, bool> shopOpen, Func<bool> stationOpen, Func<IEnumerable<ClientNpc>> potential)
     {
+        _potential = potential;
         _log = log;
         _texts = texts;
         _estates = estates;
@@ -132,6 +139,7 @@ internal sealed class PhoneMap
         _shops.Clear();
         _homes.Clear();
         _drops.Clear();
+        _strangers.Clear();
         _dealer = null;
         _sprite = null;
         _picture = null;
@@ -149,6 +157,7 @@ internal sealed class PhoneMap
         if (town)
         {
             ShowDrops();
+            ShowStrangers();
             ShowHomes();
         }
         var gang = town ? Modules.GangModule.Influence : null;
@@ -260,6 +269,8 @@ internal sealed class PhoneMap
     private void Follow()
     {
         FollowDealer();
+        foreach (var (npc, mark) in _strangers)
+            if (mark != null && npc != null && npc.gameObject != null) mark.anchoredPosition = OnSheet(Around(npc));
         for (var i = _players.Count - 1; i >= 0; i--)
         {
             if (_players[i].player != null && _players[i].marker != null) continue;
@@ -298,6 +309,43 @@ internal sealed class PhoneMap
         }
         if (_dealer.gameObject.activeSelf != (working != null)) _dealer.gameObject.SetActive(working != null);
         if (working != null) _dealer.anchoredPosition = OnSheet(working.AsDealer.Movement.FootPosition);
+    }
+
+    /// <summary>The game's own marker of a potential customer, with its halo, portrait and words. As they are when the map opens.</summary>
+    private void ShowStrangers()
+    {
+        foreach (var (_, old) in _strangers)
+            if (old != null) Object.Destroy(old.gameObject);
+        _strangers.Clear();
+        if (!NetworkSingleton<NPCManager>.InstanceExists || NetworkSingleton<NPCManager>.Instance.PotentialCustomerPoIPrefab is not { } model || model == null) return;
+        foreach (var npc in _potential())
+        {
+            var marker = Object.Instantiate(model.UIPrefab, _sheet!.transform);
+            marker.name = "Potential " + npc.Look.ClientId;
+            var label = marker.transform.Find("MainLabel").GetComponent<TextMeshProUGUI>();
+            label.text = npc.ToS1().LongDisplayName;
+            marker.transform.Find("MainLabel/Subtitle").GetComponent<TextMeshProUGUI>().text = ENPCLabel.PotentialCustomer.GetName();
+            marker.transform.Find("IconContainer/Outline/Icon").GetComponent<Image>().sprite = npc.ToS1().MugshotSprite;
+            var words = label.gameObject;
+            words.SetActive(model.MainTextVisibility == POI.TextShowMode.Always);
+            if (model.MainTextVisibility == POI.TextShowMode.OnHover && marker.GetComponent<EventTrigger>() is { } hover && hover != null)
+                foreach (var (kind, shown) in new[] { (EventTriggerType.PointerEnter, true), (EventTriggerType.PointerExit, false) })
+                {
+                    var entry = new EventTrigger.Entry { eventID = kind };
+                    entry.callback.AddListener((UnityAction<BaseEventData>)(_ => words.SetActive(shown)));
+                    hover.triggers.Add(entry);
+                }
+            var rect = marker.GetComponent<RectTransform>();
+            rect.anchoredPosition = OnSheet(Around(npc));
+            _strangers.Add((npc, rect));
+        }
+    }
+
+    /// <summary>As in the game, near them and not exactly where they are.</summary>
+    private static Vector3 Around(ClientNpc npc)
+    {
+        var id = npc.ToS1().ID;
+        return npc.Position + Quaternion.Euler(0f, id[^1] % 36 * 10f, 0f) * Vector3.forward * Mathf.Clamp(id.Length * 1.5f, 1f, 10f);
     }
 
     private void ShowHomes()

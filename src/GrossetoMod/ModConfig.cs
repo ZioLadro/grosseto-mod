@@ -10,7 +10,7 @@ internal sealed class ModConfig
 {
     private readonly Dictionary<ModuleId, MelonPreferences_Entry<bool>> _modules = new();
     private readonly MelonPreferences_Entry<string> _language;
-    private readonly MelonPreferences_Entry<bool> _drugHighs;
+    private readonly MelonPreferences_Entry<bool> _flatGift, _drugHighs;
     private readonly MelonPreferences_Entry<float> _mdmaSpeed, _heroinSpeed;
     private readonly MelonPreferences_Entry<int> _renovationPercent, _surgeryPercent, _attentionPercent;
     private readonly MelonPreferences_Entry<string> _laptopWallpaper;
@@ -47,7 +47,7 @@ internal sealed class ModConfig
     private readonly MelonPreferences_Entry<int> _minimapZoom, _minimapSize;
     private readonly MelonPreferences_Entry<bool> _minimapTurns, _minimapPeople;
     private readonly MelonPreferences_Entry<Key> _marketKey, _policeKey;
-    private readonly MelonPreferences_Entry<int> _townOfficers, _curfewGuards, _townCars, _raidLongestSeconds, _supplierLeast, _supplierMost, _herbalistLeast, _herbalistMost;
+    private readonly MelonPreferences_Entry<int> _townOfficers, _curfewGuards, _curfewOfficers, _gangPatrols, _townCars, _raidLongestSeconds, _supplierLeast, _supplierMost, _herbalistLeast, _herbalistMost;
     private readonly MelonPreferences_Entry<int> _marketSurcharge, _marketNights, _marketShutMinutes, _marketPatrolMeters;
     private readonly MelonPreferences_Entry<float> _marketTip, _marketScrapPrice;
     private readonly MelonPreferences_Entry<int> _dealerUnits, _dealerFee, _dealerCut, _dealerLate;
@@ -139,6 +139,7 @@ internal sealed class ModConfig
         _sphinxHours = category.CreateEntry("SphinxHungerHours", 24, description: "Game hours from full to empty");
         _siameseHours = category.CreateEntry("SiameseHungerHours", 36, description: "Game hours from full to empty");
         _runAwayHours = category.CreateEntry("CatRunAwayHours", 24, description: "Game hours without any food before a cat runs away");
+        _flatGift = category.CreateEntry("FlatGift", true, description: "The flat in Grosseto belongs to the players from their first arrival in town. If false, it is for sale. In co-op the host decides");
         _flatPrice = category.CreateEntry("FlatPrice", 15000f, description: "The flat in Grosseto. In co-op the host's price counts");
         _workshopPrice = category.CreateEntry("WorkshopPrice", 25000f, description: "The workshop in Strada Corsini");
         _garagePrice = category.CreateEntry("GaragePrice", 45000f, description: "The garage in Via Colombo, with a loading dock");
@@ -191,6 +192,7 @@ internal sealed class ModConfig
         _raidLongestSeconds = category.CreateEntry("RaidLongestSeconds", 120, description: "In Grosseto the police really have to get there: real seconds after which the seizure starts anyway");
         _curfewGuards = category.CreateEntry("CurfewGuards", 2, description: "Officers who guard the gates of Grosseto under curfew, from 0 to 2: one gate stays free, another every night. In co-op the host decides");
         _checkpointOfficers = category.CreateEntry("CheckpointOfficers", 2, description: "Officers at the checkpoint of Grosseto, from 8 to 20 at one gate, another every day. From 0 to 2: 0 is no checkpoint. In co-op keep the host's value");
+        _curfewOfficers = category.CreateEntry("CurfewOfficers", 6, description: "More officers on foot in Grosseto, in pairs, only under curfew. From 0 to 6. In co-op the host decides");
         _policeRadioSeconds = category.CreateEntry("PoliceRadioSeconds", 10, description: "Real seconds of chase in Grosseto before an officer calls two more by radio. 0 is never");
         _strangersPercent = category.CreateEntry("StrangersPercent", 75, description: "Days out of 100 on which a stranger asks for goods in Grosseto");
         _undercoverPercent = category.CreateEntry("UndercoverPercent", 40, description: "Strangers out of 100 who are officers in plain clothes");
@@ -212,6 +214,7 @@ internal sealed class ModConfig
         _tributeDays = category.CreateEntry("GangTributeDays", 7, description: "Days from one tribute to the next");
         _ambushLeast = category.CreateEntry("GangAmbushLeastHours", 12, description: "In a war, the fewest game hours between two ambushes");
         _ambushMost = category.CreateEntry("GangAmbushMostHours", 48, description: "The most, when the gang is almost finished");
+        _gangPatrols = category.CreateEntry("GangPatrols", 4, description: "In a war, groups of two or three Maremmani on the walls at the same time, from 0 to 4");
         _manUnits = category.CreateEntry("GangPocketUnits", 12, description: "Units of product on each of the Maremmani at five in the afternoon. They sell them until four in the morning");
         _manCash = category.CreateEntry("GangPocketCash", 400, description: "Dollars on each of them at four in the morning");
         _gangDealerUnits = category.CreateEntry("GangDealerUnits", 30, description: "The same units on their dealer");
@@ -317,6 +320,8 @@ internal sealed class ModConfig
     public int TownCars => Math.Clamp(_townCars.Value, 0, Core.Police.CarPlan.Most);
     public int RaidLongestSeconds => Math.Clamp(_raidLongestSeconds.Value, 5, 600);
     public int CurfewGuards => Math.Clamp(_curfewGuards.Value, 0, Core.Police.CurfewPlan.Guards);
+    public int CurfewOfficers => Math.Clamp(_curfewOfficers.Value, 0, Core.Police.PatrolPlan.NightMost);
+    public int GangPatrols => Math.Clamp(_gangPatrols.Value, 0, Core.Gang.GangPlan.Patrols);
     public int TownOfficers => Math.Clamp(_townOfficers.Value, 0, Core.Police.PatrolPlan.Most);
     public Core.Shops.MarketRules Market => new(Math.Clamp(_marketSurcharge.Value, 0, 1000) / 100.0, Math.Clamp(_marketNights.Value, 1, 100), Math.Clamp(_marketShutMinutes.Value, 1, 1440));
     public float MarketPatrolMeters => Math.Clamp(_marketPatrolMeters.Value, 1, 200);
@@ -366,6 +371,7 @@ internal sealed class ModConfig
     public int SurgeryPercent => Math.Clamp(_surgeryPercent.Value, 0, Core.Looks.Surgery.MostPercent);
     public int RenovationPercent => Math.Clamp(_renovationPercent.Value, 0, Core.Homes.Rooms.MostPercent);
     /// <param name="code">See <see cref="Core.Map.Deed"/>.</param>
+    public bool FlatGift => _flatGift.Value;
     public float PriceOf(string code) => Math.Max(1f, code switch
     {
         "grossetomod_workshop" => _workshopPrice.Value,

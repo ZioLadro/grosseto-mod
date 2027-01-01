@@ -195,11 +195,11 @@ internal sealed class GangModule : IGameModule, IGangOutput
         var (over, won, walking) = _crew.Update();
         if (over)
         {
-            _log.Msg($"Gang: the {(walking ? "patrol" : "ambush")} is over, {(won ? "beaten" : "not beaten")}");
-            if (walking) desk.PatrolOver(now, won);
+            _log.Msg($"Gang: the {(walking != null ? "patrol" : "ambush")} is over, {(won ? "beaten" : "not beaten")}");
+            if (walking is { } patrol) desk.PatrolOver(now, patrol, won);
             else if (won) desk.AmbushWon();
         }
-        if (_crew.Patrol(desk.PatrolOut(now), _texts.Get("gang.patrol"), GameApi.Rank)) _log.Msg("Gang: the patrol attacks");
+        if (_crew.Patrol(i => i < _config.GangPatrols && desk.PatrolOut(now, i), _texts.Get("gang.patrol"), GameApi.Rank)) _log.Msg("Gang: the patrol attacks");
         Deal(desk, now);
         Steal(desk, now);
         Write(desk, now);
@@ -537,7 +537,7 @@ internal sealed class GangModule : IGameModule, IGangOutput
     public string Describe()
     {
         var s = GangSave.State;
-        return $"{s.Standing}, influence {s.Influence}, {s.Sold} units sold, meet by {s.MeetBy}, tribute {(s.Tribute is { } t ? $"{t.Units} {t.ProductId} by {t.Due}{(t.Late ? " late" : "")}" : $"from {s.NextTribute}")}, ambush from {s.NextAmbush}, theft from {s.NextTheft}, writing from {s.NextWriting}, patrol from {s.NextPatrol}, dealer back {s.DealerBack} sells from {s.NextSale} buyer {_buyer?.Look.ClientId} has {(RivalNpc.Find() is { IsReady: true } rival ? GangPockets.Describe(rival.ToS1()) : "")}, now {GameApi.Minute}; {_crew.Describe()}; {_writer.Describe()}; {_duel.Describe()}";
+        return $"{s.Standing}, influence {s.Influence}, {s.Sold} units sold, meet by {s.MeetBy}, tribute {(s.Tribute is { } t ? $"{t.Units} {t.ProductId} by {t.Due}{(t.Late ? " late" : "")}" : $"from {s.NextTribute}")}, ambush from {s.NextAmbush}, theft from {s.NextTheft}, writing from {s.NextWriting}, patrol from {s.NextPatrol} ({string.Join(" ", s.PatrolsBack)}), dealer back {s.DealerBack} sells from {s.NextSale} buyer {_buyer?.Look.ClientId} has {(RivalNpc.Find() is { IsReady: true } rival ? GangPockets.Describe(rival.ToS1()) : "")}, now {GameApi.Minute}; {_crew.Describe()}; {_writer.Describe()}; {_duel.Describe()}";
     }
 
     /// <summary>One step on: enough sales, then an ambush at once. Host only.</summary>

@@ -132,6 +132,13 @@ internal sealed class ClientsModule : IGameModule
     public IEnumerable<string> FreeToWrite() => _desk == null || !_settled ? Enumerable.Empty<string>()
         : _guests.Values.Where(g => g.Npc.Relationship.IsUnlocked && ClientsSave.State.Saved.Contains(g.Id) && !g.Npc.HasAppointment && g.Id != Elsewhere).Select(g => g.Id);
 
+    /// <summary>
+    /// The game's rule for its map: not customers yet, and known to somebody who is. Here also those who need no
+    /// introduction. On every PC.
+    /// </summary>
+    public IEnumerable<ClientNpc> Potential() => _desk == null && !_guest ? Enumerable.Empty<ClientNpc>() : _guests.Values.Select(g => g.Npc)
+        .Where(n => n.IsReady && !n.Relationship.IsUnlocked && (ClientBook.Of(n.Look.ClientId).IntroducedBy.Length == 0 || n.ToS1().RelationData.IsMutuallyKnown()) && TownWorld.IsInside(n.Position));
+
     /// <summary>Clients in the streets with nothing agreed with the players. Host only.</summary>
     public IEnumerable<ClientNpc> Idle() => _desk == null ? Enumerable.Empty<ClientNpc>() : _guests.Values.Select(g => g.Npc)
         .Where(n => n.IsReady && n.IsConscious && n.IsVisible && !n.ToS1().isInBuilding && !n.HasAppointment && !n.Dialogue.IsDialogueInProgress);

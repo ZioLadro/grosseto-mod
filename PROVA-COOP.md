@@ -127,6 +127,10 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 88. Dopo le 17:00, in guerra con i Maremmani: battete un uomo della ronda e frugategli le tasche da **chi non è host**. Merce e soldi sono gli stessi su entrambi i PC, e presi da uno non ci sono più per l'altro.
 89. Ognuno ha la **sua** batteria: chi resta in casa si ricarica, l'altro no. **Chi non è host** esce e rientra nella partita: ritrova la carica che aveva.
 90. **Chi non è host** compra un powerbank, lo usa, lo mette in un contenitore: l'altro lo prende e vede la stessa percentuale.
+91. In una partita senza l'appartamento di Via Galilei, arriva a Grosseto **prima chi non è host**: l'avviso compare a tutti e due e la porta si apre per entrambi.
+92. Con il coprifuoco, dopo le 21:00, tutti e due vedete le stesse coppie di agenti negli stessi punti. **Chi non è host** si fa inseguire e arrestare da una delle coppie nuove.
+93. In guerra, dopo le 17:00: le quattro ronde sono negli stessi punti per tutti e due. **Chi non è host** ne affronta una mentre l'host è lontano: le altre continuano a girare.
+94. Aprite la mappa di Grosseto: gli aloni «Potential Customer» sono gli stessi. Quando uno dei due sblocca quel cliente, alla riapertura l'alone è sparito per entrambi.
 
 ## Dopo
 

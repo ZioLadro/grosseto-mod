@@ -23,7 +23,20 @@ public static class PatrolPlan
         East = new("east", new[] { "San Francesco", "Pozzo dello Spedale", "Misericordia", "flat, door", "Piazza Dante", "Monumento ad Andrea da Grosseto" }),
         Market = new("market", new[] { "San Francesco", "Pozzo dello Spedale", "shop market", "Misericordia", "flat, door", "Piazza Dante", "Monumento ad Andrea da Grosseto" });
 
-    public static readonly IReadOnlyList<Beat> Beats = new[] { Corso, West, East, Market };
+    /// <summary>Only while there is a curfew: a pair for each part of the town that the others leave alone. None of them passes the market.</summary>
+    public static readonly IReadOnlyList<Beat> Night = new Beat[]
+    {
+        new("north", new[] { "Porta Nuova", "shop tattoo", "shop grocery", "wall carducci", "wall popolo" }),
+        new("under the east walls", new[] { "grossetomod_garage, lookout", "grossetomod_carwash, lookout", "wall saffi", "wall mura_est", "ramp 1, bottom" }),
+        new("under the west walls", new[] { "ramp 7, bottom", "grossetomod_warehouse, lookout", "wall goldoni", "Porta Corsica, inside", "ramp 8, bottom" }),
+    };
+
+    public static int NightMost => Night.Count * PairSize;
+
+    public static readonly IReadOnlyList<Beat> Beats = new[] { Corso, West, East, Market }.Concat(Night).ToArray();
+
+    /// <summary>The same as <see cref="Of"/> for the pairs of the curfew, in its hours.</summary>
+    public static Beat? AtNight(int pair, int minute) => minute % GameClock.Day is >= CurfewPlan.From or < CurfewPlan.Until ? Night.ElementAtOrDefault(pair) : null;
 
     /// <summary>Where a pair should be walking, or null if it stays at the station.</summary>
     /// <param name="minute">Absolute, see <see cref="GameClock"/>.</param>

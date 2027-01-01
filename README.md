@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, retate della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.58.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.59.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -23,7 +23,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
   - **Mercato Coperto**, Corso Carducci, 7:00-20:00: ingredienti per le miscele, cibo e ciotole per gatti, powerbank.
   - **Il Rigattiere**, Via Caroli, 9:00-19:00: arredi, contenitori, Laptop, Sieve, Manual Press, Pill Press, Street Vacuum, due bombolette di vernice al giorno e il prodotto per pulire i muri.
   - **Il Sottobanco**, in un vicolo vicino al Cassero, 22:00-4:00: Automatic Press, scarti di bassa qualità, base per pasticche in tre qualità e cinque rarità, scelte secondo il tuo grado, più tutto quello che vendono i mercati neri di Hyland Point (Oscar e Stan): Mixing Station Mk II, attrezzature, ingredienti, armi. Dal grado Hoodlum 5 il Talpa ti trova anche dipendenti, alle condizioni di Manny. Solo contanti, prezzi più alti del 25%, merce nuova ogni 3 notti. Non è sulla mappa: lo trovi da solo o te ne parla Blackmouth a relazione 2. Se passa una pattuglia chiude per un'ora di gioco.
-- **Polizia a Grosseto.** La stazione è a Porta Nuova. Quattro agenti fanno i loro giri a piedi: una coppia di giorno (9:00-13:00 e 15:00-19:00), due dalle 21:00 alle 4:00. Perquisiscono, fanno rispettare il coprifuoco, inseguono e arrestano come quelli di Hyland Point, e una notte su tre passano davanti al Sottobanco. Se ti arrestano a Grosseto, esci davanti a questa stazione. Due volanti girano fuori dalle mura: una di giorno (10:00-12:00 e 16:00-18:00), una dalle 20:30 alle 4:30 e l'altra dalle 22:00 alle 3:30. Se chi guida ti vede e sei ricercato, o in giro durante il coprifuoco, si ferma, scende e ti insegue a piedi. Quando il coprifuoco è attivo, dalle 21:00 alle 5:00 due guardie stanno a due delle tre porte (Porta Vecchia, Porta Corsica, Porta Nuova): la terza è libera, e cambia ogni notte. Il pannello in Piazza Dante dà gli stessi avvisi di quelli di Hyland Point.
+- **Polizia a Grosseto.** La stazione è a Porta Nuova. Quattro agenti fanno i loro giri a piedi: una coppia di giorno (9:00-13:00 e 15:00-19:00), due dalle 21:00 alle 4:00. Con il coprifuoco attivo, dalle 21:00 alle 5:00 escono altre tre coppie: una nelle strade a nord, due sotto le mura a est e a ovest. Perquisiscono, fanno rispettare il coprifuoco, inseguono e arrestano come quelli di Hyland Point, e una notte su tre passano davanti al Sottobanco. Se ti arrestano a Grosseto, esci davanti a questa stazione. Due volanti girano fuori dalle mura: una di giorno (10:00-12:00 e 16:00-18:00), una dalle 20:30 alle 4:30 e l'altra dalle 22:00 alle 3:30. Se chi guida ti vede e sei ricercato, o in giro durante il coprifuoco, si ferma, scende e ti insegue a piedi. Quando il coprifuoco è attivo, dalle 21:00 alle 5:00 due guardie stanno a due delle tre porte (Porta Vecchia, Porta Corsica, Porta Nuova): la terza è libera, e cambia ogni notte. Il pannello in Piazza Dante dà gli stessi avvisi di quelli di Hyland Point.
   - **Posto di controllo.** Ogni giorno dalle 8:00 alle 20:00 due agenti con barriere e coni stanno a una delle tre porte, mai la stessa del giorno prima. Chi passa a piedi viene perquisito con la schermata del gioco; se passi in auto guardano nel bagagliaio. Le altre due porte sono libere.
   - **Rinforzi via radio.** Se un agente a piedi ti insegue per più di 10 secondi si ferma a chiamare: altri due colleghi arrivano dalla stazione. La chiamata dura 4 secondi: se lo stendi prima, non parte. Una sola chiamata per inseguimento.
 - **Strade che sentono i colpi.** A Grosseto i proiettili lasciano il foro, le vetrine si frantumano, gli idranti saltano via con lo spruzzo, e panchine, sedie, bidoni, casse e sacchi si trascinano con E come i fusti di Hyland Point. Per rompere serve un'arma da fuoco o un colpo caricato con la mazza. Se un agente ti vede è vandalismo. Quando dormi torna tutto a posto.
@@ -38,7 +38,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
   - **Tregua**: ogni 7 giorni chiede una quantità di un prodotto che hai in vendita, da 10 a 40 dosi secondo il tuo grado. La metti nella cassetta SHOW BIB in Piazza Innocenzo II entro tre giorni, con un giorno di tolleranza. Se non paghi, o gli rispondi "Non pago più", è guerra.
   - **Orari e tasche**: i suoi uomini si vedono solo tra le 17:00 e le 4:00. All'inizio della serata hanno tanta merce e pochi soldi; più la notte avanza, più ne hanno venduta. Alle 17:00 uno di loro ha circa 12 dosi e pochi dollari, Il Buttero circa 30; verso le 4:00 restano una o due dosi e circa $400, a lui tre e circa $1.100.
   - **Guerra**: ogni 12-48 ore di gioco, ma solo in quell'orario, da due a quattro uomini possono aggredirti: quasi sempre sulle mura, raramente sotto la fortezza o nel Chiasso degli Zuavi. L'influenza della banda parte da 1000: scende di 100 quando li batti e di 75 per ogni nuovo cliente di Grosseto. La vedi in alto sulla mappa del telefono. A zero comincia l'ultima missione.
-    - **Ronde**: tra le 17:00 e le 4:00 due uomini girano sulle mura e ti aggrediscono se ti vedono. Da accovacciato ti notano solo da vicino. Batterli toglie 50 di influenza.
+    - **Ronde**: tra le 17:00 e le 4:00 quattro gruppi di due o tre uomini girano sulle mura, lontani uno dall'altro, e ti aggrediscono se ti vedono: un gruppo alla volta. Da accovacciato ti notano solo da vicino. Battere un gruppo toglie 25 di influenza, e per quella notte non torna; gli altri restano.
     - **Il Buttero**, il loro spacciatore: dalle 17:00 alle 4:00 vende su uno dei cinque bastioni, diverso ogni sera. Attira i tuoi clienti, prima quelli con cui hai meno confidenza. Quando lo vedi compare sulla mappa. Se lo batti perdono 100 di influenza, puoi frugargli le tasche e per due giorni non torna.
     - **Furti**: ogni 12-48 ore di gioco possono svuotare una cassetta di Grosseto in cui la merce è ferma da almeno sei ore, se non c'è nessuno vicino, oppure derubare Dude. Non toccano la cassetta del tributo né i nascondigli di Hyland Point.
   - **La notte di Show Bib**: quando la banda non ha più influenza il capo ti aspetta sul Cassero Senese, dalle 21:00 alle 3:00. La missione compare nel diario e sulle mappe. Comincia parlandogli o colpendolo: ha il triplo della vita di chiunque, due uomini ai lati e ne chiama altri tre quando è a metà. Vai armato. Se ti allontani troppo o vieni battuto, riprovi la notte dopo; in giocatore singolo, se muori, il gioco ricarica l'ultimo salvataggio. Quando lo batti la banda sparisce per sempre: guadagni 500 XP, quello che ha in tasca, $5.000 nella cassetta SHOW BIB e i suoi due gatti.
@@ -64,7 +64,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 
   | Proprietà | Prezzo | Caselle | Dipendenti | Banchine |
   |---|---|---|---|---|
-  | Appartamento, Via Galilei | $15.000 | 210 | 2 | 0 |
+  | Appartamento, Via Galilei | tuo dal primo arrivo in città | 210 | 2 | 0 |
   | Laboratorio, Strada Corsini | $25.000 | 303 | 3 | 0 |
   | Officina, Via Colombo | $45.000 | 499 | 6 | 1 |
   | Capannone, Via Mazzini | $80.000 | 1150 | 12 | 2 |
@@ -81,7 +81,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
   | Autolavaggio, Strada Colombo | $30.000 | $9.500 |
 
 - **Bancomat.** In Piazza Dante, accanto alla porta del palazzo Aldobrandeschi. Il limite settimanale dei versamenti è quello del gioco, uno solo per tutti i bancomat.
-- **Mappa.** La città è anche sulla mappa del telefono.
+- **Mappa.** La città è anche sulla mappa del telefono. Chi può diventare tuo cliente ha l'alone del gioco, con ritratto e scritta «Potential Customer»: chi non ha bisogno di presentazioni subito, gli altri quando conosci chi te li presenta.
 - **Minimappa.** A Grosseto, in alto a destra: la città vista dall'alto com'è costruita davvero, con tetti, alberi, auto parcheggiate e tavolini. Scrive piazze, monumenti, vie e, da vicino, i nomi dei negozi; sotto c'è il nome del posto in cui sei. Segna fermata, bancomat, negozi, stazione, le tue proprietà, appuntamenti, ritiri, tributo e spacciatore dei Maremmani. In verde i clienti che ti conoscono; entro 35 m anche agenti e volanti (blu) e uomini della banda (rosso). Con **N** passi da vicina a più larga, intera e spenta. Si nasconde con telefono e menu, e a Hyland Point non c'è.
 - **Pasticche.** La base si compra al Sottobanco, la Pill Press in ferramenta e dal Rigattiere. Con 5 dosi di base fai 10 pasticche; puoi aggiungere un ingrediente del gioco, che dà il suo effetto. Scegli il colore (sei) e lo stampo (sei), versa la base nella tramoggia, poi tieni giù la leva e lasciala quando la pressione è nel verde, cinque volte: una pressata perfetta alza di uno la qualità della base, una scarsa la abbassa. Ogni colore, stampo e ingrediente è un prodotto a sé, nella sezione MDMA dell'app Prodotti, e si imballa, si vende e si usa come gli altri. Non passano dalla stazione di miscelazione. Sei clienti di Grosseto le prendono volentieri e ognuno ha la sua preferita: chiedigliela, perché per quel colore paga il 10% in più, e un altro 10% per quello stampo. Per la polizia le pasticche sono droga pesante, e anche la base viene sequestrata.
 - **Borse.** Marsupio (2 caselle, $75), zaino (4, $300) e borsone (6, $750) sono in fondo all'elenco del Centro Confezioni Poli, nel colore che vuoi. Si indossano dalla pagina Personaggio, nella casella in più accanto alla giacca, una alla volta, e si vedono addosso. Con **B** apri e chiudi quella che indossi, come un contenitore del gioco. Non aggiungono caselle alla barra e non tengono contanti. Per toglierla, prima svuotala. La polizia ci guarda dentro: nelle perquisizioni, ai posti di controllo e quando ti arresta.
@@ -126,6 +126,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `SphinxHungerHours`, `SiameseHungerHours` | 24, 36 | ore di gioco da sazio a digiuno |
 | `CatRunAwayHours` | 24 | ore a digiuno prima della fuga |
 | `CatsSalesPercent` | 15 | quanto valgono in più le vendite con un gatto in casa, in percentuale (0 = niente) |
+| `FlatGift` | `true` | l'appartamento di Via Galilei è tuo dal primo arrivo; con `false` si compra a `FlatPrice` |
 | `FlatPrice`, `WorkshopPrice`, `GaragePrice`, `WarehousePrice` | 15000, 25000, 45000, 80000 | prezzi delle proprietà di Grosseto |
 | `LaundryPrice`, `BarPrice`, `CarWashPrice` | 8000, 15000, 30000 | prezzi delle attività di copertura |
 | `LaundryCapacity`, `BarCapacity`, `CarWashCapacity` | 4000, 6500, 9500 | quanto può riciclare insieme ogni attività |
@@ -158,6 +159,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `MarketTipRelation`, `MarketScrapPrice` | 2, 4 | relazione a cui Blackmouth te ne parla, e prezzo degli scarti prima del rincaro |
 | `TownOfficers` | 4 | agenti a piedi a Grosseto, da 0 a 4 |
 | `CurfewGuards` | 2 | guardie alle porte durante il coprifuoco, da 0 a 2; una porta resta sempre libera |
+| `CurfewOfficers` | 6 | agenti in più a piedi durante il coprifuoco, da 0 a 6, a coppie |
 | `CheckpointOfficers` | 2 | agenti al posto di controllo, da 0 a 2; con 0 non c'è |
 | `PoliceRadioSeconds` | 10 | secondi reali di inseguimento prima della chiamata via radio (0 = mai) |
 | `StrangersPercent`, `UndercoverPercent` | 75, 40 | giorni su 100 in cui si presenta uno sconosciuto, e quanti sconosciuti su 100 sono agenti |
@@ -170,6 +172,7 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `GangUnits` | 60 | unità vendute a Grosseto prima che i Maremmani ti scrivano |
 | `GangTributeLeast`, `GangTributeMost`, `GangTributeDays` | 10, 40, 7 | dosi del tributo al grado più basso e al più alto, e giorni tra due tributi |
 | `GangAmbushLeastHours`, `GangAmbushMostHours` | 12, 48 | ore di gioco tra due imboscate, e tra due furti |
+| `GangPatrols` | 4 | ronde dei Maremmani sulle mura, da 0 a 4 |
 | `GangPocketUnits`, `GangPocketCash` | 12, 400 | dosi che un uomo ha a inizio serata, e dollari che ne ricava in una notte |
 | `GangDealerUnits`, `GangDealerCash` | 30, 1500 | lo stesso per Il Buttero |
 | `GangBossHealth`, `GangBossPrize`, `GangBossXp` | 300, 5000, 500 | vita di Show Bib nell'ultima missione, dollari ed esperienza per averlo battuto |
@@ -199,6 +202,8 @@ Se Dude lavora per te, ritira prima merce e contanti: senza la mod si perdono al
 Poi cancella `Mods\GrossetoMod.dll` e, se vuoi, `UserData\GrossetoMod.cfg`.
 
 ## Aggiornare da una versione precedente
+
+Con la 0.59.0 l'appartamento di Via Galilei diventa tuo alla prima visita a Grosseto, anche in una partita già cominciata; se l'avevi già comprato non cambia niente. Per i tre numeri nuovi vedi `FlatGift`, `CurfewOfficers` e `GangPatrols`.
 
 Con la 0.58.0 il telefono ha una batteria: la prima volta parte carico. Le macchine della mod hanno il nome inglese anche nelle partite già cominciate. Per giocare senza batteria metti `EnableBattery` a `false`.
 

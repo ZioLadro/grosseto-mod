@@ -1717,3 +1717,27 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore, spostamenti e 
 - [x] tasche di un uomo battuto aperte e svuotate con il mouse: $21 e 6 dosi di Meth. Il gioco lascia frugare solo dal lato della schiena, anche a Hyland Point
 - [ ] una notte intera senza saltare le ore
 - [ ] co-op
+
+### 23.12 Versione 0.59.0: coprifuoco, ronde, alone dei clienti e appartamento in regalo: fatta il 1 gennaio 2027, da approvare
+
+- **Polizia nel coprifuoco, del gioco:** orario del coprifuoco (21:00-5:00), agenti, giri a piedi, controlli, inseguimento e arresto. **Nostro:** tre coppie in più con tre giri, a nord e sotto le mura a est e a ovest, lontane dal Sottobanco. Escono solo se il coprifuoco è attivo. Voce `CurfewOfficers`.
+- **Maremmani, del gioco:** lo scagnozzo del cartello, il suo aspetto, le tasche, il combattimento. Il gioco ne ha 5 in tutto, usati anche a Hyland Point. **Nostro:** dieci copie solo per le mura, in quattro gruppi da 3 e da 2 uomini, ad almeno 120 metri quando compaiono, tutti nello stesso verso: così non si ammassano. Attacca un gruppo alla volta, e ogni gruppo ha il suo riposo. Voce `GangPatrols`.
+- **Influenza:** un gruppo battuto toglie 25 e non più 50, perché adesso sono quattro.
+- **Ronde solo in guerra**, come prima: in tregua i Maremmani non girano.
+- **Alone, del gioco:** il segno «Potential Customer» con ritratto, scritta e colore, e la regola di chi si vede. **Nostro:** lo mettiamo sulla mappa di Grosseto, e vale subito per i clienti che non hanno bisogno di presentazioni, che nel gioco non esistono.
+- **Appartamento di Via Galilei:** del primo che arriva, cioè di tutti i giocatori, 3 secondi dopo l'arrivo. Chi l'aveva comprato non riceve rimborsi. Con `FlatGift` a `false` si compra come prima.
+- **Salvataggio:** le copie degli scagnozzi hanno il nome di quelli del gioco, così nella partita non resta niente di sconosciuto.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Orari, spostamenti e colpi con comandi di prova:
+- [x] coprifuoco attivo: le tre coppie nuove escono alle 21:05 dalla stazione e fanno i loro giri; 16 agenti in città, stazione compresa
+- [x] ronde alle 19:05 e alle 21:05: 10 uomini in quattro gruppi; i 5 del gioco restano liberi per imboscate e Hyland Point
+- [x] un gruppo attacca a vista; battuto, toglie 25 e non torna per la notte; gli altri tre continuano. Lo stesso se vince lui, con 3 ore di riposo
+- [x] tasche di un uomo delle ronde aperte con il tasto del gioco: 6 dosi e $130
+- [x] aloni sulla mappa di Grosseto uguali a quelli di Hyland Point, con nome e «Potential Customer» al passaggio del mouse; spariscono quando il cliente si sblocca
+- [x] appartamento assegnato 3 secondi dopo il primo arrivo, con avviso, segno di casa sulla mappa e interno illuminato
+- [x] `FlatGift` a `false`: cartello «For sale» e nessun regalo
+- [x] fotogrammi alle 21:30 in Piazza Dante: 17,1 ms con tutti, 16,9 ms senza polizia e Maremmani
+- [x] partita salvata con ronde e agenti fuori, caricata senza la mod; gli errori sono solo i dipendenti di Grosseto, che si perdono come già scritto nel README
+- [ ] inseguimento e arresto da parte delle coppie nuove
+- [ ] una notte intera senza saltare le ore
+- [ ] co-op

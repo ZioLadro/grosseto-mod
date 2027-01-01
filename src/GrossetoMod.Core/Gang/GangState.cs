@@ -36,8 +36,10 @@ public sealed class GangState
     public int NextTheft { get; set; }
     /// <summary>When one of them goes to write on a wall. 0 in a war that began before they did.</summary>
     public int NextWriting { get; set; }
-    /// <summary>When the men who walk the town at night are back.</summary>
+    /// <summary>From here on there are men on the walls.</summary>
     public int NextPatrol { get; set; }
+    /// <summary>When each of the patrols is back. Those that never fought are missing.</summary>
+    public List<int> PatrolsBack { get; set; } = new();
     /// <summary>When their dealer is back on his feet.</summary>
     public int DealerBack { get; set; }
     public int NextSale { get; set; }

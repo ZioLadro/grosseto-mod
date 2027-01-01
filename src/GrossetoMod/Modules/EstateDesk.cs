@@ -13,7 +13,7 @@ namespace GrossetoMod.Modules;
 /// <summary>Sells one of the places in the town and tells everybody who owns it. The host decides; the money is the shared bank account.</summary>
 internal sealed class EstateDesk
 {
-    private const float AskEvery = 5f;
+    private const float AskEvery = 5f, ArriveSeconds = 3f;
 
     private readonly MelonLogger.Instance _log;
     private readonly Localizer _texts;
@@ -22,6 +22,9 @@ internal sealed class EstateDesk
     private readonly FlatSale _sale = new();
     private readonly float _price, _capacity;
     private readonly Func<bool> _onSale;
+    /// <summary>Theirs as soon as a player arrives in town for the first time.</summary>
+    private readonly bool _gift;
+    private float _arrivedAt;
     private readonly string _named;
     private EstateDoor? _door;
     private bool _running, _told, _offered;
@@ -35,7 +38,7 @@ internal sealed class EstateDesk
     private readonly int _ownPercent;
     private int _percent;
 
-    public EstateDesk(MelonLogger.Instance log, Localizer texts, IEstate plan, float price, float capacity, Func<bool> onSale, Session session, int workPercent, Func<bool> works, Action<int, uint> paint)
+    public EstateDesk(MelonLogger.Instance log, Localizer texts, IEstate plan, float price, float capacity, bool gift, Func<bool> onSale, Session session, int workPercent, Func<bool> works, Action<int, uint> paint)
     {
         _rooms = Rooms.Of(plan.Deed.Code).ToList();
         (_ownPercent, _works, _paint) = (_percent = workPercent, works, paint);
@@ -45,7 +48,9 @@ internal sealed class EstateDesk
         _session = session;
         _price = price;
         _capacity = capacity;
-        _onSale = onSale;
+        // What everybody gets for nothing is not for sale before that.
+        _onSale = gift ? () => false : onSale;
+        _gift = gift;
         _named = texts.Get("estate." + plan.Deed.Code);
         _estate = new EstateProperty(log, plan, _price);
         _estate.Bought += OnBought;
@@ -106,6 +111,13 @@ internal sealed class EstateDesk
             _nextAsk = Time.unscaledTime + AskEvery;
             Ask(new FlatRequest { Code = _estate.Code });
         }
+        if (_gift && !Guest && !_estate.Owned && GameApi.AnyPlayer(TownWorld.IsInside))
+        {
+            // Not behind the black screen of the trip.
+            if (_arrivedAt == 0f) _arrivedAt = Time.unscaledTime;
+            if (Time.unscaledTime > _arrivedAt + ArriveSeconds) Give();
+        }
+        else _arrivedAt = 0f;
         if (_offered != _onSale()) _estate.Offer(_offered = !_offered);
         _door!.SetText(!_estate.Owned && !_offered ? _texts.Get("flat.closed") : _estate.Owned ? _texts.Get(_door.Open ? "flat.close" : "flat.open")
             : _texts.Get(_sale.Asking(Time.unscaledTime) ? "flat.confirm" : "flat.buy", Amount(_estate.Price), _named));
@@ -141,15 +153,28 @@ internal sealed class EstateDesk
     }
 
     /// <summary>Host only.</summary>
+    private void Give()
+    {
+        HandOver(SaleAnswer.Given);
+        Tell(SaleAnswer.Given);
+        _log.Msg($"{_estate.Name}: given to the players, owned {_estate.Owned}");
+    }
+
+    private void HandOver(SaleAnswer? news)
+    {
+        _estate.Own();
+        for (var i = 0; i < _estate.Plan.Switches.Count; i++) _estate.SetLight(i, true);
+        _session.SendToAll(MessageType.FlatNews, News(news).Encode());
+    }
+
+    /// <summary>Host only.</summary>
     private SaleAnswer Sell(bool paid)
     {
         var answer = FlatSale.Decide(_estate.Owned, paid ? float.MaxValue : GameApi.BankBalance, _estate.Price);
         if (answer == SaleAnswer.Sold)
         {
             if (!paid) GameApi.PayFromBank(_estate.Name, _estate.Price);
-            _estate.Own();
-            for (var i = 0; i < _estate.Plan.Switches.Count; i++) _estate.SetLight(i, true);
-            _session.SendToAll(MessageType.FlatNews, News().Encode());
+            HandOver(null);
         }
         // Two players at two counters: the second gets the money back.
         else if (paid) GameApi.PayFromBank(_estate.Name, -_estate.Price);

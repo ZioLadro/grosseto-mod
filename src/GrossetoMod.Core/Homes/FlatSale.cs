@@ -1,6 +1,6 @@
 namespace GrossetoMod.Core.Homes;
 
-public enum SaleAnswer { Sold, AlreadyOwned, NoMoney }
+public enum SaleAnswer { Sold, AlreadyOwned, NoMoney, Given }
 
 /// <summary>The rules for buying the flat, the same for the host and for the others.</summary>
 public sealed class FlatSale
