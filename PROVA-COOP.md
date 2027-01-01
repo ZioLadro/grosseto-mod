@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **\*** del tastie
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.56.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.57.0».
 2. L'host preme * del tastierino, poi F7: Fedem chiede di venire a casa vostra. Il messaggio arriva sui telefoni di entrambi, con le tre risposte del gioco.
 3. **Chi non è host** accetta e sceglie la fascia oraria: l'appuntamento «A casa: ...» compare nel diario di entrambi, una volta sola.
 4. All'ora scelta Fedem cammina fino alla porta: entrambi lo vedete nello stesso punto, vestito allo stesso modo.
@@ -118,10 +118,13 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 79. Con Officina o Capannone comprati, **chi non è host** scrive a Gasolio «Vieni a caricare» e sceglie il posto. Su entrambi i PC il furgone si vede arrivare, e da fermo ha le porte aperte. Ci mette qualcosa uno e qualcosa l'altro; chi non è host scrive «Porta il carico» e sceglie la cassa per il porto. Il furgone riparte su tutti e due gli schermi, si ferma se uno dei due gli sta davanti, e nella cassa c'è tutto, una volta sola.
 80. Mettete merce in una proprietà di Grosseto e restate dentro tutti e due; l'host fa partire una retata (con `DebugMode`, F3). Arrivano sirena e agenti, e **tutti e due** venite arrestati, ognuno con il suo verbale. Ripetete con l'host lontano: viene arrestato solo **chi non è host**. Ripetete scappando: il resoconto si apre solo a inseguimento finito.
 81. In guerra con i Maremmani, di notte sulle mura: la ronda è negli stessi punti per tutti e due, e **chi non è host** viene aggredito quando lo vedono.
+82. Aprite la stessa macchinetta per la spazzatura, a Grosseto. Lo sportello si apre per tutti e due; **chi non è host** butta dentro qualcosa, preme il pulsante e ritira i soldi: la banconota sparisce anche per l'host, e i soldi li prende solo chi la ritira.
+83. **Chi non è host** compra una tavola da Muretto Skate: paga lui, la tavola va a lui. La saracinesca è aperta o chiusa allo stesso modo per tutti e due.
+84. Salite tutti e due su un tetto da una scaletta: ognuno vede l'altro salire e camminare sulle tegole.
+85. Uno dei due prende una pasticca, poi dell'eroina, poi dell'hash. Solo chi la prende vede colori e palpebre e cambia passo; **l'altro** gli vede cambiare gli occhi. Scambiatevi. Dopo 4 minuti (pasticca), 2 (eroina) e 3 (hash) è tutto normale per entrambi.
+86. Offrite una pasticca e dell'eroina a un cliente: occhi, espressione e passo cambiano allo stesso modo su entrambi i PC.
+87. **Chi non è host** dipinge il muro di Via Galilei, accanto a La Lunaria: l'altro vede lo stesso disegno.
 
 ## Dopo
 
 Tenete da parte `MelonLoader\Latest.log` di **tutti e due** i PC, prima di riavviare il gioco: ogni avvio lo riscrive.
-82. Aprite la stessa macchinetta per la spazzatura, a Grosseto. Lo sportello si apre per tutti e due; **chi non è host** butta dentro qualcosa, preme il pulsante e ritira i soldi: la banconota sparisce anche per l'host, e i soldi li prende solo chi la ritira.
-83. **Chi non è host** compra una tavola da Muretto Skate: paga lui, la tavola va a lui. La saracinesca è aperta o chiusa allo stesso modo per tutti e due.
-84. Salite tutti e due su un tetto da una scaletta: ognuno vede l'altro salire e camminare sulle tegole.

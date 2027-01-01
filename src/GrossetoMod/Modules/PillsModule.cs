@@ -79,6 +79,7 @@ internal sealed class PillsModule : IGameModule
         if (!_stations.Registered) _stations.Register("late, saved presses may be missing");
         _stations.AddToShops(_session.AllowedModules(_config.EnabledModules).HasFlag(ModuleId.Shops | ModuleId.Map));
         NewProducts.SetLegalStatuses();
+        NewProducts.Rename(_products.NameOf);
         _running = PillProducts.Open = true;
         _refreshes = 4;
         _nextRefresh = Time.unscaledTime + RefreshSeconds;

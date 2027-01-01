@@ -49,8 +49,8 @@ internal sealed class WeedScraps
     {
         try
         {
-            _definition = Ensure(_definition, Id, "scraps", Portrait.WeedScraps);
-            _sifted = Ensure(_sifted, SiftedId, "sifted", Portrait.SiftedScraps);
+            _definition = Ensure(_definition, Id, "scraps", ScrapModels.Loose);
+            _sifted = Ensure(_sifted, SiftedId, "sifted", ScrapModels.Fine);
             _log.Msg($"Weed scraps registered ({moment})");
         }
         catch (Exception e)
@@ -59,16 +59,19 @@ internal sealed class WeedScraps
         }
     }
 
-    private QualityItemDefinition Ensure(QualityItemDefinition? known, string id, string texts, Func<Sprite> icon)
+    private QualityItemDefinition Ensure(QualityItemDefinition? known, string id, string texts, Action<GameObject> dress)
     {
         if (known != null)
         {
             ItemManager.EnsureItemRegistered(known);
             return known;
         }
+        var leaf = Il2CppScheduleOne.Registry.GetItem(Template).Cast<Il2CppScheduleOne.ItemFramework.StorableItemDefinition>();
+        var shelf = StationPieces.Remade("stored " + texts, leaf.StoredItem.gameObject, dress);
         var made = S1API.Items.Quality.QualityItemCreator.CloneFrom(Template)
             .WithBasicInfo(id, _texts.Get(texts + ".name"), _texts.Get(texts + ".description"), S1API.Items.ItemCategory.Ingredient)
-            .WithIcon(icon())
+            .WithIcon(ItemPhotos.Of(id, () => ScrapModels.Heap(id == SiftedId), 1.4f))
+            .WithStoredItem(shelf)
             .WithPricing(1f, 0.5f)
             .WithLegalStatus(LegalStatus.Legal)
             .WithStackLimit(StackLimit)
@@ -76,6 +79,8 @@ internal sealed class WeedScraps
             .WithDefaultQuality(Grade.Poor)
             .WithoutStationItem()
             .Build();
+        Il2CppScheduleOne.Registry.GetItem(id).Cast<Il2CppScheduleOne.ItemFramework.StorableItemDefinition>().Equippable =
+            StationPieces.Remade("held " + texts, leaf.Equippable.gameObject, dress).GetComponent<Il2CppScheduleOne.Equipping.Equippable>();
         GameApi.KeepLoaded(id);
         return made;
     }

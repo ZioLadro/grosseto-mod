@@ -294,7 +294,7 @@
   "pets.luck.off": "No cat at home: sales are back to their normal value.",
   "pets.luck.on": "A cat at home: every sale is worth {0}% more.",
   "pets.luck": "As long as a cat is at home, every sale is worth {0}% more.",
-  "scraps.name": "Weed scraps",
+  "scraps.name": "Weed Scraps",
   "scraps.description": "What is left after the harvest. With some weed it becomes hash.",
   "scraps.full": "No room for the weed scraps: they are lost.",
   "hash.kind": "Hashish",

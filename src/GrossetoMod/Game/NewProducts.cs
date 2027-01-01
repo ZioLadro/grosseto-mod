@@ -49,6 +49,14 @@ internal sealed class NewProducts
             if (Core.Pills.PillId.IsPill(all[i].ID) || HeroinProducts.IsHeroin(all[i].ID)) SetLegalStatus(all[i]);
     }
 
+    /// <summary>A save keeps the names its products were born with, in whatever language that was. Mixes have the name the player gave them.</summary>
+    public static void Rename(Func<string, string?> nameOf)
+    {
+        var all = Il2CppScheduleOne.DevUtilities.NetworkSingleton<ProductManager>.Instance.AllProducts;
+        for (var i = 0; i < all.Count; i++)
+            if (nameOf(all[i].ID) is { } name && all[i].Name != name) all[i]._productName = name;
+    }
+
     public static void SetLegalStatus(ProductDefinition product)
     {
         if (Il2CppScheduleOne.Registry.GetItem(AsIllegalAs) is { } model) product.legalStatus = model.legalStatus;

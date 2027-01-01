@@ -2,7 +2,7 @@
 
 Clienti che suonano alla porta, retate della polizia, due gatti, un video poker e il centro storico di Grosseto da visitare.
 
-Versione 0.56.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
+Versione 0.57.0, provata con Schedule I 0.4.9f5 (IL2CPP; le prime versioni anche con 0.4.8f10), MelonLoader 0.7.3 e S1API.Forked 3.3.0, in giocatore singolo. **Il co-op è scritto ma non è mai stato provato con due PC.** Con altre versioni del gioco la mod potrebbe non funzionare.
 
 ## Installazione
 
@@ -93,6 +93,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 
   L'hashish vale il doppio del suo weed, ne eredita gli effetti, si imballa, si vende e si usa. Mettilo in vendita dall'app Prodotti. I dipendenti non usano queste macchine. Puoi anche lavorarlo nella stazione di miscelazione del gioco: resta hashish, con gli effetti nuovi e il doppio del prezzo di un weed uguale.
 
+- **Effetti.** Chi le prende se ne accorge, come con le droghe del gioco. **MDMA**: colori vivi e aloni che pulsano con il battito, passo più svelto. **Eroina**: luce calda, bordi scuri, palpebre che calano ogni tanto, battito e passo lenti. **Hashish**: l'effetto della weed con una foschia ambrata. Vale anche per le persone: occhi, espressione e passo cambiano, e i dipendenti lavorano un po' più in fretta con l'MDMA e più piano con l'eroina.
+- **Nomi.** Sostanze e ingredienti si chiamano in inglese, come nel gioco: Weed Scraps, Sifted Scraps, Pill Base, Pink Star, Poppy Seed, Poppy Pod, Poppy Base, Heroin. Gli scarti hanno il modello di quelli che il gioco lascia a terra quando tagli la weed.
 - **Tutorial.** Tre missioni nel Diario insegnano a fare hashish, pasticche ed eroina, come quelle del gioco per la metanfetamina e i funghi. Partono con il primo scarto di weed, quando trovi il Sottobanco e quando la Speziala ti dà il numero, ma solo dopo le prime missioni del gioco. Ogni passo si spunta da solo quando compri la macchina o fai il lavoro; la stella sulla bussola, sulla mappa e sulla minimappa indica il negozio, e se sei nell'altra città la fermata dell'autobus. Alla fine danno 100, 150 e 300 XP. Se quella sostanza l'hai già fatta, la missione non parte. Dal Diario puoi toglierla dallo schermo, come le altre.
 
 ## Impostazioni
@@ -135,6 +137,8 @@ In co-op tutti devono avere gli stessi file: con versioni diverse la mod si speg
 | `PoppySeedPrice` | 180 | prezzo di un seme di papavero dalla Speziala |
 | `HeroinValue` | 160 | valore di un pezzo di eroina prima degli effetti |
 | `HeroinAddictiveness` | 0.9 | dipendenza che dà, da 0 a 1 |
+| `DrugHighs` | `true` | effetti di MDMA, eroina e hashish su di te e sulle persone |
+| `MdmaWalkSpeed`, `HeroinWalkSpeed` | 1.1, 0.85 | quanto cambia il tuo passo mentre fanno effetto |
 | `BagKey` | `B` | tasto che apre la borsa |
 | `FannyPackPrice`, `BackpackPrice`, `DuffelBagPrice` | 75, 300, 750 | prezzi delle borse |
 | `SmgPrice`, `SmgMagazinePrice` | 6000, 40 | prezzi di mitraglietta e caricatore, prima del rincaro |
@@ -188,6 +192,8 @@ Se Dude lavora per te, ritira prima merce e contanti: senza la mod si perdono al
 Poi cancella `Mods\GrossetoMod.dll` e, se vuoi, `UserData\GrossetoMod.cfg`.
 
 ## Aggiornare da una versione precedente
+
+Con la 0.57.0 pasticche ed eroina già fatte prendono il nome inglese da sole. I nomi che hai dato tu alle miscele restano quelli. Il muro da dipingere di Via Galilei si è spostato di 12 metri, perché prima era in un cortile chiuso.
 
 Con la 0.55.0 i clienti di Grosseto hanno nome e ritratto da subito. Le conversazioni con i numeri sconosciuti spariscono, e una retata nata da una trappola non arriva più.
 

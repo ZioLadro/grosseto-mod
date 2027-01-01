@@ -188,6 +188,12 @@ internal sealed class PillProducts
         return effects;
     }
 
+    private string NameOf(PillLook look, string ingredient) =>
+        NameOf(look) + (ingredient.Length > 0 && Il2CppScheduleOne.Registry.GetItem(ingredient) is { } added ? " + " + added.Name : "");
+
+    /// <summary>For the products of a save.</summary>
+    public string? NameOf(string productId) => PillId.LookOf(productId) is { } look ? NameOf(look, PillId.IngredientOf(productId)) : null;
+
     public string NameOf(PillLook look) => _texts.Get("pill.name", _texts.Get("pill.color." + look.Color), _texts.Get("pill.stamp." + look.Stamp));
 
     public bool CanTake(string ingredient) => EffectsOf(ingredient) != null;
@@ -203,8 +209,7 @@ internal sealed class PillProducts
         try
         {
             if (EffectsOf(ingredient) is not { } effects) throw new InvalidOperationException($"unknown effects of {ingredient}");
-            var name = NameOf(look);
-            if (ingredient.Length > 0) name += " + " + Il2CppScheduleOne.Registry.GetItem(ingredient).Name;
+            var name = NameOf(look, ingredient);
             var product = CustomProductItemCreator.CreateBuilder(id, _kind)
                 .WithName(name)
                 .WithDescription(_texts.Get("pill.description"))

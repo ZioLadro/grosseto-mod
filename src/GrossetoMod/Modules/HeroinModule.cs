@@ -46,6 +46,7 @@ internal sealed class HeroinModule : IGameModule
         _products.LookForBase();
         StationRecipes.Update();
         NewProducts.SetLegalStatuses();
+        NewProducts.Rename(_products.NameOf);
         _refreshes = 4;
         _nextRefresh = Time.unscaledTime + RefreshSeconds;
         _log.Msg("Module Heroin: started");

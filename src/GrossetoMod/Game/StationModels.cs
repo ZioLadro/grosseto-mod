@@ -69,6 +69,7 @@ internal static class StationModels
         for (var i = 0; i < 16; i++)
         {
             var leaf = Copy(dry, "Drying rack/drying rack/Line/GameObject/CocaLeaf/Coca Leaf/Coca leaf/Leaf", scraps, Vector3.zero);
+            ScrapModels.Put(leaf);
             leaf.localScale *= 0.55f;
             leaf.localRotation = Quaternion.Euler(80f + i % 3 * 10f, i * 67f, 0f) * leaf.localRotation;
             leaf.localPosition = new Vector3(-0.2f + i % 4 * 0.13f + i / 4 % 2 * 0.03f, i % 3 * 0.006f, -0.15f + i / 4 * 0.1f);

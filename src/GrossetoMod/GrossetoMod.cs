@@ -18,7 +18,7 @@ namespace GrossetoMod;
 internal static class BuildInfo
 {
     /// <summary>Host and clients must match. Keep in step with the csproj.</summary>
-    public const string Version = "0.56.0";
+    public const string Version = "0.57.0";
 }
 
 public sealed class GrossetoMelon : MelonMod
@@ -99,6 +99,7 @@ public sealed class GrossetoMelon : MelonMod
         GameLifecycle.OnPreLoad += () => _pills.RegisterItems("pre-load");
         _heroin = new HeroinModule(LoggerInstance, texts, _config);
         _modules.Register(_heroin);
+        DrugHighs.Use(_config.DrugHighs, _config.MdmaWalkSpeed, _config.HeroinWalkSpeed);
         GameLifecycle.OnPreLoad += () => _heroin.RegisterItems("pre-load");
         // With the module off too: what hangs and boils in a save must not be lost.
         GameLifecycle.OnPreLoad += PoppySave.Reset;
@@ -193,6 +194,7 @@ public sealed class GrossetoMelon : MelonMod
         _export.Dress();
         _driver.Dress();
         ItemPhotos.Update();
+        DrugHighs.Update();
 
         if (!_config.DebugMode) return;
         if (GameApi.KeyPressed(_config.NavMeshKey)) _probe.Toggle();

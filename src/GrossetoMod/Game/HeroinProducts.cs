@@ -186,6 +186,9 @@ internal sealed class HeroinProducts
         PoppyItems.Bake(plain);
     }
 
+    /// <summary>For the product of a save.</summary>
+    public string? NameOf(string productId) => productId == HeroinId.Plain ? _texts.Get("heroin.name") : null;
+
     /// <summary>It appears in the products app when somebody has it in their pocket.</summary>
     public void Discover()
     {

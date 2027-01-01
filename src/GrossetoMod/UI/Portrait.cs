@@ -74,27 +74,6 @@ internal static class Portrait
         return ToSprite(pixels);
     }
 
-    public static Sprite WeedScraps() => Draw((x, y) =>
-    {
-        // Loose leaves and stems in a small heap.
-        var clear = new Color(0f, 0f, 0f, 0f);
-        if (y < -0.62f || y > 0.5f - 1.1f * x * x) return clear;
-        var pattern = Mathf.Sin(x * 23f + y * 9f) + Mathf.Sin(y * 27f - x * 13f) + Mathf.Sin((x + y) * 17f);
-        if (pattern < -1.5f) return clear;
-        if (pattern > 1.7f) return new Color(0.72f, 0.62f, 0.36f);
-        return pattern > 0.2f ? new Color(0.45f, 0.62f, 0.27f) : new Color(0.3f, 0.46f, 0.19f);
-    });
-
-    public static Sprite SiftedScraps() => Draw((x, y) =>
-    {
-        // A smooth heap of fine grains.
-        var top = 0.35f - 1.15f * x * x;
-        if (y < -0.5f || y > top) return new Color(0f, 0f, 0f, 0f);
-        var grain = Mathf.Sin(x * 71f + y * 37f) * Mathf.Sin(y * 83f - x * 29f);
-        var light = 0.85f + 0.25f * (y + 0.5f) + (grain > 0.55f ? 0.18f : 0f);
-        return new Color(0.58f * light, 0.55f * light, 0.27f * light);
-    });
-
     public static Sprite Hash() => Draw((x, y) =>
     {
         // A slab seen from one corner: a lozenge for the top, and the two sides below it.

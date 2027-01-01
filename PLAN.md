@@ -1160,7 +1160,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova:
 - [x] fluidità nell'appartamento: 54, 63 e 63 fotogrammi al secondo con la città, 67, 71 e 76 senza; con la 0.39.0 erano 55 e 68
 - [x] mobili già piazzati al loro posto in appartamento, officina e capannone; dipendenti in fila nel capannone
 - [x] la stessa partita caricata senza la mod
-- [ ] un punto non si raggiunge a piedi, il muro da dipingere di via Galilei, almeno per i personaggi del gioco: succedeva già con la 0.39.0
+- [ ] un punto non si raggiunge a piedi, il muro da dipingere di via Galilei, almeno per i personaggi del gioco: succedeva già con la 0.39.0. Corretto nella 0.57.0
 - [ ] co-op
 
 ## 22. Funzioni dalla roadmap del gioco, richiesta del 31 dicembre 2026, ordine approvato il 31 dicembre 2026
@@ -1666,4 +1666,27 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore, spostamenti e 
 - [ ] le altre otto scalette, viste ma non salite (i test controllano che finiscano al bordo del tetto)
 - [ ] co-op
 
-**Da correggere:** il muro da dipingere «galilei» (dalla 0.35.0) è in un cortile chiuso fra quattro case, e a piedi non si raggiunge.
+Il muro da dipingere «galilei» (dalla 0.35.0) era in un cortile chiuso fra quattro case, e a piedi non si raggiungeva: spostato nella 0.57.0.
+
+### 23.10 Versione 0.57.0: effetti, scarti e nomi: fatta il 1 gennaio 2027
+
+- **Effetti, del gioco:** i momenti in cui iniziano e finiscono, durata, filtri dell'immagine, palpebre, pupille, espressioni, battito, distorsione della musica, pila delle velocità. **Nostro:** quali valori usare per MDMA, eroina e hashish, la pulsazione a tempo con il battito e le palpebre che calano, perché il gioco ha effetti solo per le sue cinque droghe.
+- **Persone:** occhi ed espressione cambiano con tutte e tre. MDMA: passo ×1,15 e lavoro ×1,1. Eroina: ×0,7 e ×0,75. Hashish: passo ×0,8, come la weed.
+- **Scarti, del gioco:** il modello è quello che cade a terra quando tagli la weed. **Nostro:** il colore secco dei Sifted Scraps.
+- **Nomi:** sostanze e ingredienti in inglese, come il resto del gioco. Le macchine e i testi restano in italiano. I prodotti già salvati cambiano nome da soli, le miscele con un nome scelto dal giocatore no.
+- **Muro di Via Galilei:** spostato di 12 metri nella stessa via. Ora a piedi si raggiungono tutti i 109 punti controllati.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Merce, spostamenti e ore con comandi di prova:
+- [x] pasticca consumata con il mouse: effetto, battito e passo
+- [x] eroina e hashish sul giocatore, inizio e fine; i valori tornano quelli di prima (avviati e tolti con un comando)
+- [x] le tre sostanze su un personaggio: occhi ed espressione; su due dipendenti: passo e lavoro, e ritorno a 1 (con un comando)
+- [x] scarti nelle due versioni: icona, in mano, modello da scaffale, setaccio
+- [x] nomi dei prodotti già salvati
+- [x] muro di Via Galilei dipinto a mano
+- [x] partita salvata durante l'effetto dell'eroina, caricata senza la mod
+- [x] eroina consumata con il mouse: dopo 2 minuti finisce da sola e tutto torna com'era
+- [x] partita salvata e ricaricata con la mod: nomi, scarti e disegno sul muro restano
+- [x] la DLL del pacchetto caricata in gioco
+- [ ] la fine naturale di MDMA e hashish, 4 e 3 minuti: usa lo stesso meccanismo
+- [ ] un cliente o un dipendente che consuma da solo
+- [ ] co-op

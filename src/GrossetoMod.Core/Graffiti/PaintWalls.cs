@@ -39,7 +39,7 @@ public static class PaintWalls
         new("fuligni", 3, new(-108.5f, 1.5f, 108.2f), -90f, 270, 270, "Passo Jago Fuligni"),
         new("sale", 4, new(31.41f, 1.65f, -65.59f), -35.2f, 450, 300, "Piazza del Sale"),
         new("saffi", 5, new(147.03f, 1.5f, 53.34f), 143.2f, 270, 270, "Via Aurelio Saffi"),
-        new("galilei", 6, new(30.4f, 1.5f, 3.75f), -108.8f, 270, 270, "Via Galilei"),
+        new("galilei", 6, new(34.17f, 1.5f, -7.25f), 74.2f, 270, 270, "Via Galilei"),
         new("goldoni", 7, new(-33.26f, 1.5f, 90.63f), 149.1f, 270, 270, "Via Goldoni"),
         new("mazzini", 8, new(-53.28f, 1.65f, -8.51f), -132.7f, 450, 300, "Via Mazzini"),
         new("popolo", 9, new(-1.32f, 1.65f, 212.65f), -100.2f, 450, 300, "Piazza del Popolo"),

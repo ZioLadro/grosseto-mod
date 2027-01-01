@@ -10,6 +10,8 @@ internal sealed class ModConfig
 {
     private readonly Dictionary<ModuleId, MelonPreferences_Entry<bool>> _modules = new();
     private readonly MelonPreferences_Entry<string> _language;
+    private readonly MelonPreferences_Entry<bool> _drugHighs;
+    private readonly MelonPreferences_Entry<float> _mdmaSpeed, _heroinSpeed;
     private readonly MelonPreferences_Entry<int> _renovationPercent, _surgeryPercent, _attentionPercent;
     private readonly MelonPreferences_Entry<string> _laptopWallpaper;
     private readonly MelonPreferences_Entry<bool> _debugMode;
@@ -160,6 +162,9 @@ internal sealed class ModConfig
         _heroinAddiction = category.CreateEntry("HeroinAddictiveness", 0.9f, description: "0 to 1. Of the game's own, meth has the most: 0.6");
         _heroinCookMinutes = category.CreateEntry("HeroinCookMinutes", 600, description: "Game minutes at the chemistry station. In co-op the same number for everybody");
         _pillPressPrice = category.CreateEntry("PillPressPrice", 1200f);
+        _drugHighs = category.CreateEntry("DrugHighs", true, description: "Hash, MDMA and heroin change how one sees and moves, as the drugs of the game do");
+        _mdmaSpeed = category.CreateEntry("MdmaWalkSpeed", 1.1f, description: "How fast the player walks on MDMA, 1 is as usual. 0.4 to 1.6");
+        _heroinSpeed = category.CreateEntry("HeroinWalkSpeed", 0.85f, description: "The same on heroin");
         _pillPrice = category.CreateEntry("PillValue", 60f, description: "Value of a pill before its effects are counted. Kinds already made keep their price");
         _pillShare = category.CreateEntry("ClientsPillShare", 0.5f, description: "How many orders of the clients who take pills are for pills, 0 to 1, when you also sell something else");
         _pillBonus = category.CreateEntry("ClientsPillBonus", 0.1f, description: "How much more those clients pay for their favorite color, and again for their favorite stamp: 0.1 is 10% more");
@@ -305,6 +310,9 @@ internal sealed class ModConfig
     public Core.Shops.MarketRules Market => new(Math.Clamp(_marketSurcharge.Value, 0, 1000) / 100.0, Math.Clamp(_marketNights.Value, 1, 100), Math.Clamp(_marketShutMinutes.Value, 1, 1440));
     public float MarketPatrolMeters => Math.Clamp(_marketPatrolMeters.Value, 1, 200);
     public float MarketTipRelation => _marketTip.Value;
+    public bool DrugHighs => _drugHighs.Value;
+    public float MdmaWalkSpeed => _mdmaSpeed.Value;
+    public float HeroinWalkSpeed => _heroinSpeed.Value;
     public float MarketScrapPrice => Math.Max(1f, _marketScrapPrice.Value);
     public Key DealerKey => _dealerKey.Value;
     public Key GangKey => _gangKey.Value;
