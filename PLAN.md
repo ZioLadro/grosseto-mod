@@ -1592,7 +1592,7 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Richieste, arrivo d
 - [ ] un carico intero con i tempi veri, senza comandi
 - [ ] co-op
 
-### 23.7 Versione 0.54.0 (R2): autista: fatta il 1 gennaio 2027, da approvare
+### 23.7 Versione 0.54.0 (R2): autista: fatta il 1 gennaio 2027, approvata il 1 gennaio 2027
 
 Gasolio ha un furgone. Gli si scrive dove caricare e dove portare la roba.
 
