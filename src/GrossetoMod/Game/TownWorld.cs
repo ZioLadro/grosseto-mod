@@ -89,7 +89,9 @@ internal sealed class TownWorld
     private bool _shown = true;
     private float _refreshAt;
     private GameObject? _ground;
-    private Mesh? _solid, _loose;
+    private Mesh? _solid, _loose, _roofs;
+    private MeshCollider? _tiles;
+    private TownShutter? _shutter;
 
     /// <summary>Known spots, relative to the town.</summary>
     public IReadOnlyList<(string Name, System.Numerics.Vector3 At, float Degrees)> Places { get; private set; } = Array.Empty<(string, System.Numerics.Vector3, float)>();
@@ -126,7 +128,7 @@ internal sealed class TownWorld
         var map = TownPlan.Map;
         var drawn = clock.ElapsedMilliseconds;
         // What can be moved has its own shape: here it would leave an invisible one behind.
-        var loose = map.LooseSolid.SelectMany(l => Enumerable.Range(l.From, l.Count)).ToHashSet();
+        var loose = map.LooseSolid.Concat(map.WalkersOnly).SelectMany(l => Enumerable.Range(l.From, l.Count)).ToHashSet();
         _solid = ToMesh(map.Solid.Where((_, i) => !loose.Contains(i)).Select(p => new Vector3(p.X, p.Y, p.Z)).ToList(), "GrossetoSolid");
         _loose = ToMesh(map.Solid.Where((_, i) => loose.Contains(i)).Select(p => new Vector3(p.X, p.Y, p.Z)).ToList(), "GrossetoLoose");
         _owned.Remove(_solid);
@@ -134,6 +136,9 @@ internal sealed class TownWorld
         _ground = new GameObject("GrossetoMod_Ground");
         _ground.transform.position = Origin;
         _ground.AddComponent<MeshCollider>().sharedMesh = _solid;
+        _roofs = ToMesh(map.Roofs.Select(p => new Vector3(p.X, p.Y, p.Z)).ToList(), "GrossetoRoofs");
+        _owned.Remove(_roofs);
+        (_tiles = _ground.AddComponent<MeshCollider>()).sharedMesh = _roofs;
         TownPhysics.Widen();
         Bake(_solid, _loose);
         _log.Msg($"Town: ground ready, {map.Solid.Count / 3} triangles, waited {drawn} ms for the shapes, {clock.ElapsedMilliseconds - drawn} ms for the rest");
@@ -149,8 +154,9 @@ internal sealed class TownWorld
         if (_ground != null) Object.Destroy(_ground);
         if (_solid != null) Object.Destroy(_solid);
         if (_loose != null) Object.Destroy(_loose);
+        if (_roofs != null) Object.Destroy(_roofs);
         _ground = null;
-        _solid = _loose = null;
+        _solid = _loose = _roofs = null;
     }
 
     public void Build()
@@ -171,6 +177,8 @@ internal sealed class TownWorld
             var known = TownProps.Pieces();
             AddProps(map, known);
             AddModels(map, known);
+            TownLadders.Raise(_log, _root.transform, map.Ladders);
+            _shutter = TownShutter.Hang(_log, _root.transform, SkateShack.Place);
             _skin.Report();
             _wild = new TownWild(_log, map, Origin, Own);
             _rain = new TownRain(_log, map, Own);
@@ -194,6 +202,7 @@ internal sealed class TownWorld
         if (_root.activeSelf != near) _root.SetActive(near);
         if (!near) return;
         if (_night != night) SetNight(night);
+        _shutter?.Follow();
         if (_shown && Camera.main is { } camera)
         {
             _wild?.Draw(camera);
@@ -462,8 +471,10 @@ internal sealed class TownWorld
         {
             var place = new Vector3(at.X, at.Y, at.Z);
             if (models.Place(_root!.transform, model, place, degrees) is not { } thing) continue;
-            var large = MathF.Max(model.Space.X, model.Space.Y) > 0.6f;
-            _props.Add(new Thing(thing.Holder, thing.Parts, place) { Within = large ? 40f : 22f, ShadowWithin = large ? 14f : 7f });
+            if (model == Models.BoardCatalog) BoardPrices.Write(_log, thing.Holder.transform);
+            var size = MathF.Max(model.Space.X, model.Space.Y);
+            var large = size > 0.6f;
+            _props.Add(new Thing(thing.Holder, thing.Parts, place) { Within = size > 2.8f ? 110f : large ? 40f : 22f, ShadowWithin = large ? 14f : 7f });
         }
         if (models.Missing.Count > 0) _log.Warning("Town: the game has no " + string.Join(", ", models.Missing) + ": left out");
     }
@@ -492,7 +503,7 @@ internal sealed class TownWorld
         if (walkers.Count == 0) throw new InvalidOperationException("the game has no kinds of walkers");
         var sources = new Il2CppSystem.Collections.Generic.List<NavMeshBuildSource>();
         foreach (var part in new[] { solid, loose }) sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = part, transform = Matrix4x4.TRS(Origin, Quaternion.identity, Vector3.one), area = 0 });
-        // Up to the walk on the walls. Roofs are not solid, so nobody will try to walk on them.
+        // Up to the walk on the walls. The roofs are left out: nobody will try to walk on them.
         const float size = OldTown.Reach * 2f;
         foreach (var (name, type) in walkers)
         {
@@ -511,6 +522,27 @@ internal sealed class TownWorld
             NavMeshBuilder.UpdateNavMeshDataAsync(later, NavMesh.GetSettingsByID(type), sources, bounds);
             _baking.Add(later);
         }
+    }
+
+    /// <summary>Whether the player stands on the tiles of a house.</summary>
+    public bool OnRoof(Vector3 player) =>
+        _tiles != null && player.y > Origin.y + 2.5f && Physics.Raycast(player + Vector3.up * 0.5f, Vector3.down, out var hit, 1.2f) && hit.collider.GetInstanceID() == _tiles.GetInstanceID();
+
+    /// <summary>Whether one gets from here to the bus stop on foot. Yes, if the game cannot tell.</summary>
+    public static bool HasWayOut(Vector3 player)
+    {
+        if (!GameApi.TryGetNpcAgentType(out var agentType)) return true;
+        var filter = new NavMeshQueryFilter { agentTypeID = agentType, areaMask = NavMesh.AllAreas };
+        if (!NavMesh.SamplePosition(ToWorld(PiazzaDante.Arrival), out var stop, 2f, filter)) return true;
+        var path = new NavMeshPath();
+        return NavMesh.SamplePosition(player, out var here, 0.8f, filter) && NavMesh.CalculatePath(here.position, stop.position, filter, path) && path.status == NavMeshPathStatus.PathComplete;
+    }
+
+    /// <summary>In front of the nearest ladder.</summary>
+    public static Vector3 NearestLadder(Vector3 player)
+    {
+        var ladder = TownPlan.Map.Ladders.MinBy(l => (ToWorld(l.Foot) - player).sqrMagnitude);
+        return ToWorld(ladder == null ? PiazzaDante.Arrival : Frame.Standing(ladder.Foot, ladder.Degrees).At(0f, 0.1f, 1.3f));
     }
 
     /// <summary>Whether somebody on foot gets from the bus stop to every known spot. For testing.</summary>

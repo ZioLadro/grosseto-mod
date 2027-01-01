@@ -75,6 +75,9 @@ internal sealed class MapModule : IGameModule
         _log.Msg("Module Map: started");
     }
 
+    private readonly RoofFall _fall = new();
+    private float _lookAt;
+
     public void OnUpdate()
     {
         _travel.Update();
@@ -87,6 +90,15 @@ internal sealed class MapModule : IGameModule
         if (!_town.Built) return;
         var player = GameApi.PlayerPosition;
         _town.Update(player, GameApi.IsDark);
+        if (Time.unscaledTime >= _lookAt && TownWorld.IsInside(player))
+        {
+            _lookAt = Time.unscaledTime + 0.25f;
+            if (_fall.Update(_town.OnRoof(player), player.y < TownWorld.Origin.y + 0.5f, () => TownWorld.HasWayOut(player), Time.unscaledTime))
+            {
+                GameApi.TeleportPlayer(TownWorld.NearestLadder(player));
+                GameApi.Notify(_texts.Get("map.fall"));
+            }
+        }
         // Nobody should get out of the town, but falling forever would ruin a game.
         if (TownWorld.IsInside(player) && player.y < TownWorld.Origin.y - 4f) GameApi.TeleportPlayer(TownWorld.ToWorld(PiazzaDante.Arrival));
     }
@@ -153,6 +165,14 @@ internal sealed class MapModule : IGameModule
         {
             _log.Error($"The town has no walls to paint: {e}");
         }
+        try
+        {
+            TownRecyclers.Prepare(_log);
+        }
+        catch (Exception e)
+        {
+            _log.Error($"The town has no recyclers: {e}");
+        }
     }
 
     /// <summary>The world is gone.</summary>
@@ -165,6 +185,7 @@ internal sealed class MapModule : IGameModule
         TownDrops.Forget();
         TownAtm.Forget();
         TownWalls.Forget();
+        TownRecyclers.Forget();
     }
 
     /// <summary>There and back, from anywhere.</summary>

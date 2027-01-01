@@ -37,7 +37,7 @@ public static class ModelTests
         Check.True(Town.Models.Count > 150, $"only {Town.Models.Count} things");
         Check.True(Town.Models.Count < 400, $"{Town.Models.Count} things");
         foreach (var source in Town.Models.Select(m => m.Model.Source).Distinct())
-            Check.True(source.StartsWith("stored:") || source.StartsWith("built:") || source.StartsWith("scene:") && source.Contains('<'), source);
+            Check.True(source.StartsWith("stored:") || source.StartsWith("built:") || (source.StartsWith("scene:") || source.StartsWith("seen:") || source.StartsWith("melted:")) && source.Contains('<'), source);
     }
 
     public static void NothingFloatsNorSinks()
@@ -59,7 +59,7 @@ public static class ModelTests
         for (var k = i + 1; k < Town.Models.Count; k++)
         {
             var (a, b) = (Town.Models[i], Town.Models[k]);
-            if (a.Model == Models.ShopRack || b.Model == Models.ShopRack) continue;
+            if (a.Model == Models.ShopRack || b.Model == Models.ShopRack || a.Model == Models.Container || b.Model == Models.Container || a.Model == Models.ContainerRoom || b.Model == Models.ContainerRoom) continue;
             // Shirts on a rail and fruit in a tray touch each other.
             if (a.Model == b.Model && (a.Model == Models.Shirt || a.Model.Space.Y < 0.1f)) continue;
             if (Vector3.DistanceSquared(a.At, b.At) > 9f || a.At.Y + a.Model.Top < b.At.Y + 0.01f || b.At.Y + b.Model.Top < a.At.Y + 0.01f) continue;

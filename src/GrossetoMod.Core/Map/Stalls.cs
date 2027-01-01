@@ -5,13 +5,16 @@ using static GrossetoMod.Core.Map.Shapes;
 namespace GrossetoMod.Core.Map;
 
 /// <summary>A shop of the mod: a door of the town with a counter in front of it.</summary>
-public sealed record ShopFront(string Shop, MapMesh.Door Door)
+/// <param name="Floor">How high the clerk stands over the street.</param>
+public sealed record ShopFront(string Shop, MapMesh.Door Door, float Floor = 0f)
 {
+    /// <summary>From the door to the clerk.</summary>
+    public const float Behind = 0.75f;
     /// <summary>Which way a customer looks from, 0 = north, clockwise.</summary>
     public float Degrees => MathF.Atan2(Door.Out.X, Door.Out.Z) * 180f / MathF.PI;
     public Frame Frame => Frame.Standing(Door.At, Degrees);
     /// <summary>Between the door and the counter.</summary>
-    public Vector3 Clerk => Frame.At(0f, 0f, 0.75f);
+    public Vector3 Clerk => Frame.At(0f, Floor, Behind);
     public Vector3 Customer => Frame.At(0f, 0f, Shop == TownShops.Market ? 2.4f : 3f);
     /// <summary>The front of the counter, for whoever looks at it.</summary>
     public Vector3 Counter => Frame.At(0f, 1f, Shop == TownShops.Market ? 1.83f : 2.15f);
@@ -162,6 +165,9 @@ public static class Stalls
             case TownShops.Paint:
                 Counter(mesh, f, Paint.SheetMetal);
                 PaintDesk(mesh, f);
+                break;
+            // It is a building of its own, see SkateShack.
+            case TownShops.Skate:
                 break;
             case TownShops.Surgeon:
                 Counter(mesh, f, Paint.PaleCounter);

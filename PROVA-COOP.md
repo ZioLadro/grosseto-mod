@@ -17,7 +17,7 @@ Tasti: **F5** sceglie il cliente di prova (si parte da Fedem). **\*** del tastie
 
 L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni passo.
 
-1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.55.0».
+1. Dopo il caricamento, su tutti e due i PC compare «... ha la mod Grosseto, versione 0.56.0».
 2. L'host preme * del tastierino, poi F7: Fedem chiede di venire a casa vostra. Il messaggio arriva sui telefoni di entrambi, con le tre risposte del gioco.
 3. **Chi non è host** accetta e sceglie la fascia oraria: l'appuntamento «A casa: ...» compare nel diario di entrambi, una volta sola.
 4. All'ora scelta Fedem cammina fino alla porta: entrambi lo vedete nello stesso punto, vestito allo stesso modo.
@@ -122,3 +122,6 @@ L'host invita l'altro dal menu e carica la partita. Segnate cosa succede a ogni 
 ## Dopo
 
 Tenete da parte `MelonLoader\Latest.log` di **tutti e due** i PC, prima di riavviare il gioco: ogni avvio lo riscrive.
+82. Aprite la stessa macchinetta per la spazzatura, a Grosseto. Lo sportello si apre per tutti e due; **chi non è host** butta dentro qualcosa, preme il pulsante e ritira i soldi: la banconota sparisce anche per l'host, e i soldi li prende solo chi la ritira.
+83. **Chi non è host** compra una tavola da Muretto Skate: paga lui, la tavola va a lui. La saracinesca è aperta o chiusa allo stesso modo per tutti e due.
+84. Salite tutti e due su un tetto da una scaletta: ognuno vede l'altro salire e camminare sulle tegole.

@@ -1645,3 +1645,25 @@ Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore, merce e inizio
 - [x] la DLL del pacchetto caricata in gioco
 - [ ] una retata nata con i tempi veri, senza comandi
 - [ ] co-op
+
+### 23.9 Versione 0.56.0: negozio di skate, macchinette e scalette: fatta il 1 gennaio 2027, da approvare
+
+- **Negozio di skate, del gioco:** container, interno, tavole esposte, cartellini, saracinesca con l'orario, dialogo di vendita, prezzi, pagamento e trofeo. **Nostro:** il posto (fondo di Via Mazzini), il commesso, la scritta, la porta di ferro. La saracinesca è una copia che segue quella di Hyland Point, perché l'orario è lo stesso.
+- **Macchinette, del gioco:** sono copie dell'originale, registrate in rete come il bancomat. Il gioco non ne salva lo stato e nemmeno noi. Anche la scritta «Keep Hyland Point beautiful» è la sua. **Nostro:** i sei posti, contro un muro, lontani da portoni, finestre e manifesti.
+- **Scalette, del gioco:** modello, salita, velocità e rumore. **Nostro:** i dieci posti e l'altezza. I tetti ora reggono il giocatore, ma sono fuori dai percorsi: nessun altro sale.
+- **Cortili chiusi:** ce ne sono parecchi tra le case, e dal tetto ci si può cadere. Solo dopo una caduta da un tetto, e se a piedi non si esce, dopo 5 secondi si torna alla scaletta più vicina.
+
+Provata in gioco sulla 0.4.9f5, un giocatore, slot di prova. Ore, spostamenti e spazzatura con comandi di prova:
+- [x] tavola comprata da Brando in contanti, con il dialogo del gioco
+- [x] saracinesca aperta di giorno e chiusa dopo le 18
+- [x] macchinetta: sportello, quattro pezzi, pulsante, $5 incassati, di nuovo pronta
+- [x] due scalette salite con i tasti, camminata sul tetto; da una anche la discesa
+- [x] caduta in un cortile chiuso: fuori dopo 5 secondi; caduta in strada: non succede nulla
+- [x] negozi spenti e riaccesi: Brando vende ancora. Trovato qui un errore, corretto: la scelta chiudeva il dialogo
+- [x] tutte le macchinette e le scalette guardate sul posto; spostate quelle davanti a portoni, manifesti e lampioni
+- [x] partita salvata con la tavola comprata, caricata senza la mod: la tavola resta
+- [x] la DLL del pacchetto caricata in gioco
+- [ ] le altre otto scalette, viste ma non salite (i test controllano che finiscano al bordo del tetto)
+- [ ] co-op
+
+**Da correggere:** il muro da dipingere «galilei» (dalla 0.35.0) è in un cortile chiuso fra quattro case, e a piedi non si raggiunge.

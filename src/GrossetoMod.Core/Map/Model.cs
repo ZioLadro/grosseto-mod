@@ -3,7 +3,7 @@ using System.Numerics;
 namespace GrossetoMod.Core.Map;
 
 /// <summary>A thing of Hyland Point that stands in a room or on a counter of the town.</summary>
-/// <param name="Source">"stored:" and an item as it lies on a shelf, "built:" and an item as it stands in a room (after the slash, only a piece of it), "scene:" and a piece of the map with the name of what it belongs to.</param>
+/// <param name="Source">"stored:" and an item as it lies on a shelf, "built:" and an item as it stands in a room (after the slash, only a piece of it), "scene:" and a piece of the map with the name of what it belongs to, and after another &lt; the name of what that stands in; "seen:" is the same without what the game hides, "melted:" a single piece that the game has merged with its surroundings.</param>
 /// <param name="Size">Width, height and depth, measured in the game after <paramref name="Turn"/> and before <paramref name="Scale"/>.</param>
 /// <param name="Turn">Degrees that bring its front forward.</param>
 public sealed record Model(string Source, Vector3 Size, float Turn = 0f, float Scale = 1f)
@@ -23,6 +23,8 @@ public static class Models
 
     private static Model Stored(string id, float x, float y, float z) => new("stored:" + id, new(x, y, z));
     private static Model Built(string id, float x, float y, float z, float turn = 0f) => new("built:" + id, new(x, y, z), turn);
+    /// <summary>A piece of the map without what the game keeps hidden in it.</summary>
+    private static Model Seen(string piece, string root, float x, float y, float z, float turn = 0f) => new($"seen:{piece}<{root}", new(x, y, z), turn);
     private static Model Scene(string piece, string root, float x, float y, float z, float turn = 0f) => new($"scene:{piece}<{root}", new(x, y, z), turn);
 
     public static readonly Model
@@ -47,5 +49,7 @@ public static class Models
         ShopRack = Scene("shop rack", "Shop Rack", 2f, 1.75f, 0.46f), Cap = Scene("Cap_LOD0", "Cap_LOD0", 0.28f, 0.15f, 0.39f), Mug = Scene("Mug", "mug", 0.18f, 0.14f, 0.13f),
         PigeonHoles = Scene("Office_Wallcabinet", "Office_Wallcabinet", 1.53f, 1.53f, 0.24f), Wheel = Scene("Tire", "muscle car wheel", 1.01f, 1.02f, 0.25f), TableLamp = Scene("Lamp_LOD0", "Lamp", 0.43f, 0.71f, 0.4f), IceBucket = Scene("IceBucket", "IceBucket", 0.18f, 0.17f, 0.17f), Cup = Scene("Cup", "Cup", 0.08f, 0.12f, 0.08f),
         Curtain = Scene("Curtain single", "Curtain single", 0.37f, 1.36f, 0.06f), LightSwitch = Scene("Cube.001", "modularswitch", 0.2f, 0.2f, 0.07f),
+        Container = new("melted:ShippingContainer<ShippingContainer<Shred shack<Shred Shack", new(8.05f, 3.37f, 3.2f), 90f), ContainerRoom = Seen("Interior", "Interior<Shred shack", 7.5f, 3.06f, 2.92f, 90f),
+        BoardCatalog = Seen("Paper", "Catalog", 1.8f, 1.57f, 0.2f),
         Pallet = Scene("BaseBoards", "Pallet Prop", 1.56f, 0.2f, 1.56f);
 }

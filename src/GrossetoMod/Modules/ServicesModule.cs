@@ -9,7 +9,7 @@ using UnityEngine;
 namespace GrossetoMod.Modules;
 
 /// <summary>
-/// Barber, clothes, tattoos, pawn shop and body shop. The screens, the prices and the payments are the game's, on every PC; the host only moves the clerks.
+/// Barber, clothes, tattoos, skateboards, pawn shop and body shop. The screens, the prices and the payments are the game's, on every PC; the host only moves the clerks.
 /// </summary>
 internal sealed class ServicesModule : IGameModule
 {
@@ -44,6 +44,7 @@ internal sealed class ServicesModule : IGameModule
         _clothes = TownShop.Open(TownShops.Clothes, _texts.Get("shop.clothes.name"), Boutique, null, TownShop.CopyOf(Boutique, price => price).Concat(_running().HasFlag(ModuleId.Bags) ? Core.Gear.Bags.All.Select(b => new ShopOffer(b.Id)) : Array.Empty<ShopOffer>()));
         Add(TownShops.Barber, "shop.barber.ask", () => Look(LooksScreen.OpenBarber()));
         Add(TownShops.Clothes, "shop.buy", () => _clothes?.Show());
+        _counters[TownShops.Skate] = new ShopCounter(_log, _texts, TownShops.Skate, "shop.skate.ask", "shop.closed", () => { }) { Met = clerk => SkateSeller.Teach(clerk, _log) };
         Add(TownShops.Tattoo, "shop.tattoo.ask", () => Look(LooksScreen.OpenTattoos()));
         Add(TownShops.Pawn, "shop.pawn.ask", Pawn);
         Add(TownShops.Paint, "shop.paint.ask", Paint, ("shop.paint.fetch", Fetch, () => PaintYard.Here() == null && PaintYard.Away() != null), ("shop.paint.back", SendBack, () => PaintYard.Here() != null));

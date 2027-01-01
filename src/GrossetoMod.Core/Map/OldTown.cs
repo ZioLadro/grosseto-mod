@@ -96,6 +96,11 @@ public static class OldTown
         Stalls.AddSurgeon(mesh, rampart, lots);
         PortCrates.Build(mesh);
         Hydrants.Build(mesh, layout, rampart, lots, p => monuments.Claims(p, 0.6f) || InAYard(p, 0.5f) || OnTheWay(p));
+        SkateShack.Build(mesh);
+        bool Busy(Vector2 p) => monuments.Claims(p, 0.6f) || InAYard(p, 0.5f) || OnTheWay(p);
+        HouseStyle? Plain(MapLayout.Lot lot) => PiazzaDante.Owns(lot.Id) || Monuments.Owns(lot.Id) || Monuments.Styles.ContainsKey(lot.Id) || Estates.Owns(lot.Id) || lot.Id == PoliceHouse.LotId || InTheWay(lot, rampart) ? null : Ordinary(lot);
+        Recyclers.Build(mesh, layout, rampart, lots, Plain, Busy);
+        Ladders.Build(mesh, layout, rampart, lots, Plain, Busy);
         Covered.Remove(mesh);
         mesh.Tufts.AddRange(Meadow.Sow(mesh, Edge(layout.OuterWall, Outside + 32f)));
         Bushes(mesh, rampart);

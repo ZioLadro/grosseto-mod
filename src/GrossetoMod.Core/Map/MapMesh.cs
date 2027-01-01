@@ -80,6 +80,24 @@ public sealed class MapMesh
     /// <summary>The first corner in <see cref="Solid"/> of what is loose, and how many there are. People walk round its place, but the ground must not keep its shape.</summary>
     public List<(int From, int Count)> LooseSolid { get; } = new();
 
+    /// <summary>What only whoever finds their way by themselves goes round: the player meets the real shape.</summary>
+    public List<(int From, int Count)> WalkersOnly { get; } = new();
+
+    public void BlockWalkers(Action block)
+    {
+        var before = Solid.Count;
+        block();
+        WalkersOnly.Add((before, Solid.Count - before));
+    }
+
+    /// <summary>The tiles one can stand on, three corners by three. Apart from <see cref="Solid"/>: nobody of the game looks for a way up there.</summary>
+    public List<Vector3> Roofs { get; } = new();
+
+    public List<RoofLadder> Ladders { get; } = new();
+
+    /// <summary>The machines that pay for rubbish, looking towards an angle.</summary>
+    public List<(Vector3 At, float Degrees)> Recyclers { get; } = new();
+
     /// <summary>The glass of the shop windows, in the order in which it was drawn.</summary>
     public List<Pane> Panes { get; } = new();
 

@@ -231,6 +231,19 @@ public sealed class SurgeonNpc : ClerkNpc
     };
 }
 
+/// <summary>Has fallen off every step of the town, and recommends most of them.</summary>
+public sealed class SkaterNpc : ClerkNpc
+{
+    internal override string Shop => TownShops.Skate;
+    internal override ClientLook Look => new("clerk_skate", "Brando")
+    {
+        Height = 1.01f, Weight = 0.2f, EyesOpen = 0.38f, Eyebrows = 0.9f,
+        Skin = new Color32(224, 176, 146, 255), Hair = new Color(0.5f, 0.33f, 0.16f), HairPath = HairStyle.MessyBob,
+        Face = new[] { (Face.SlightSmile, Color.black), (FacialHair.Goatee, DarkBrown) },
+        Clothes = new[] { ("tshirt", new Color(0.95f, 0.72f, 0.1f)), ("jorts", Denim), ("sneakers", Black), ("cap", new Color(0.55f, 0.14f, 0.16f)) },
+    };
+}
+
 /// <summary>Can tell the year of a car from its rust.</summary>
 public sealed class PainterNpc : ClerkNpc
 {

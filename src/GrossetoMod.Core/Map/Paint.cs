@@ -30,7 +30,7 @@ public static class Paint
         RedPlaster = Plaster | 0xBF5F4C, OrangePlaster = Plaster | 0xC96F45, PorticoWall = Plaster | 0xD8C9AE,
         Brick = Bricks | 0xBA6E50, DarkBrick = Bricks | 0x9A5540, ChurchBrick = Bricks | 0xAB775C, OldBrick = Bricks | 0xA67A62, OldDarkBrick = Bricks | 0x86604F, Cotto = Bricks | 0xA88068,
         Stone = Rock | 0xB3AA98, DarkStone = Rock | 0x8F887A, WarmStone = Rock | 0xCDBB9A, Marble = Polished | 0xF1ECE2, RoseMarble = Polished | 0xD9A79B, White = 0xF3F0EA,
-        Beam = Boards | 0x8A6A48, Wood = Boards | 0x6E4429, DarkWood = Boards | 0x40291C, Iron = 0x2F3230,
+        Beam = Boards | 0x8A6A48, Wood = Boards | 0x6E4429, DarkWood = Boards | 0x40291C, Iron = 0x2F3230, SkateYellow = 0xFFBC19,
         GreenShutter = 0x2F6B4F, BrownShutter = 0x6B3B2A, Tiles = Coppi | 0xB9694A, Glass = 0x35434D, LampGlass = 0xFFE9B8,
         Bronze = 0x5F5B47, Grass = Lawn | 0x76894F, Field = Lawn | 0x7C8A5A, Gravel = Pebbles | 0xAC9D84, Lane = Flags | 0x7F776E, Asphalt = Tar | 0x64666A, Trunk = 0x6B4E38,
         Paving = Pavers | 0x8F867C, PaleStrip = Slabs | 0xA79D90, Platform = Slabs | 0x9B9187, Leaf = 0x4E7F3F, DarkLeaf = 0x3B6632, Wheat = Sown | 0xB9A45E, Ploughed = Sown | 0x7D6244, Clover = Sown | 0x6B7F45, Stubble = Sown | 0x9C8F58, Vines = Sown | 0x5E7040, Woods = Sown | 0x3D5232, Scrub = Sown | 0x4E6239, Hay = Sown | 0xC2A75F, Pot = 0xB5613E, Canvas = 0xF2EBDD;

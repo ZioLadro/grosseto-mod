@@ -31,7 +31,7 @@ internal sealed class TownModels
         foreach (var source in wanted.Distinct())
         {
             var (from, name) = Split(source);
-            if (from == "scene")
+            if (from is "scene" or "seen" or "melted")
             {
                 var at = name.IndexOf('<');
                 var piece = name[..at];
@@ -102,8 +102,12 @@ internal sealed class TownModels
             {
                 if (_shapes.ContainsKey(source)) continue;
                 var root = filter.transform;
-                for (var i = 0; i < 5 && root != null && TownProps.Plain(root.name) != wanted; i++) root = root.parent;
-                if (root == null || TownProps.Plain(root.name) != wanted || Read(root, false) is not { Count: > 0 } parts) continue;
+                var names = wanted.Split('<');
+                for (var i = 0; i < 5 && root != null && TownProps.Plain(root.name) != names[0]; i++) root = root.parent;
+                var above = root;
+                foreach (var n in names) above = above != null && TownProps.Plain(above.name) == n ? above.parent ?? above : null;
+                if (root == null || above == null) continue;
+                if ((source.StartsWith("melted:") ? Thaw(filter) : Read(root, source.StartsWith("seen:"))) is not { Count: > 0 } parts) continue;
                 _shapes[source] = parts;
                 left--;
             }
@@ -112,7 +116,26 @@ internal sealed class TownModels
         Missing.AddRange(scene.Values.SelectMany(l => l).Select(l => l.Source).Where(s => !_shapes.ContainsKey(s)));
     }
 
-    /// <param name="prefab">Never shown by the game itself, so what is switched off there stays out. In the map whole shops are switched off from afar.</param>
+    /// <summary>A single piece that the game has merged with its surroundings, on its own again.</summary>
+    private List<Part> Thaw(MeshFilter filter)
+    {
+        var renderer = filter.GetComponent<MeshRenderer>();
+        if (renderer == null || filter.sharedMesh == null) return new List<Part>();
+        var shape = MeltedMesh.Copy(renderer, "GrossetoThawed");
+        if (renderer.isPartOfStaticBatch) _own(shape);
+        var root = filter.transform;
+        var turn = Quaternion.Inverse(Quaternion.Euler(0f, root.eulerAngles.y, 0f));
+        // So that it stands on the ground in the middle, like the others.
+        Vector3 low = Vector3.one * 1e6f, high = -low;
+        for (var i = 0; i < 8; i++)
+        {
+            var corner = turn * (root.TransformPoint(shape.bounds.center + Vector3.Scale(shape.bounds.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1))) - root.position);
+            (low, high) = (Vector3.Min(low, corner), Vector3.Max(high, corner));
+        }
+        return new List<Part> { new(shape, renderer.sharedMaterials.Select(Copy).ToArray(), -new Vector3((low.x + high.x) / 2f, low.y, (low.z + high.z) / 2f), turn * root.rotation, root.lossyScale) };
+    }
+
+    /// <param name="prefab">Without what is switched off. That is right for an item, which the game itself never shows. In the map whole shops are switched off from afar.</param>
     private List<Part> Read(Transform root, bool prefab)
     {
         var found = Pieces(root, prefab);
@@ -125,7 +148,8 @@ internal sealed class TownModels
     }
 
     /// <summary>The space of something in the map, from where it stands and turned as it is. Null if it is not whole.</summary>
-    public static Bounds? Measure(Transform root) => Pieces(root, false) is { Count: > 0 } found ? Box(root, found) : null;
+    /// <param name="seen">Without what the game keeps hidden in it.</param>
+    public static Bounds? Measure(Transform root, bool seen = false) => Pieces(root, seen) is { Count: > 0 } found ? Box(root, found) : null;
 
     private static List<(MeshFilter Filter, MeshRenderer Renderer)> Pieces(Transform root, bool prefab)
     {

@@ -42,6 +42,7 @@ public sealed record HouseStyle
 
 public static class TownHouse
 {
+    public const float EavesThickness = 0.14f;
     private const float PorticoDepth = 2.6f;
     private const float WallThickness = 0.5f;
 
@@ -134,9 +135,10 @@ public static class TownHouse
             if (ridge != null && Outline.IsTangled(ridge)) ridge = null;
         }
         ridge ??= outline.ToList();
-        const float thick = 0.14f;
+        const float thick = EavesThickness;
         Cap(mesh, eaves, y, underside, false);
         Shell(mesh, eaves, y, y + thick, Paint.Shade(tiles, 0.85f), false);
+        var first = mesh.Triangles.Count;
         var top = y + thick + (depth / 0.7f + overhang) * slope;
         for (var i = 0; i < outline.Count; i++)
         {
@@ -147,11 +149,15 @@ public static class TownHouse
             mesh.Face(towards, free(i) ? tiles : underside, a, c, d);
         }
         Cap(mesh, ridge, top, tiles, true);
+        Tread(mesh, first);
     }
+
+    /// <summary>One can stand on everything drawn since then.</summary>
+    private static void Tread(MapMesh mesh, int first) => mesh.Roofs.AddRange(mesh.Triangles.Skip(first).SelectMany(t => new[] { t.A, t.B, t.C }));
 
     private static float Length(IReadOnlyList<Vector2> p, int i) => (p[(i + 1) % p.Count] - p[i]).Length();
 
-    private static int Bays(float width, HouseStyle style) => width < 1.5f ? 0 : Math.Max(1, (int)MathF.Round(width / style.BayWidth));
+    public static int Bays(float width, HouseStyle style) => width < 1.5f ? 0 : Math.Max(1, (int)MathF.Round(width / style.BayWidth));
 
     private static void DrawArcade(Facade wall, HouseStyle style, Random random)
     {
@@ -358,7 +364,9 @@ public static class TownHouse
             TiledRoof(mesh, outline, style.Height + apart, style.Roof, Paint.Shade(style.Wall, 0.8f), i => sides[i] != Side.Blind);
             return;
         }
+        var first = mesh.Triangles.Count;
         Cap(mesh, outline, style.Height, style.Roof, true);
+        Tread(mesh, first);
         for (var i = 0; i < outline.Count; i++)
         {
             // Against a taller or equal neighbour the teeth would run across the roofs.

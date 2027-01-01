@@ -16,15 +16,15 @@ public sealed record ShopHours(int Open, int Close)
 public static class TownShops
 {
     /// <summary>Part of the names in save files and network messages: never change them.</summary>
-    public const string Grocery = "grocery", Furniture = "furniture", Market = "market", Barber = "barber", Clothes = "clothes", Tattoo = "tattoo", Pawn = "pawn", Paint = "paint", Surgeon = "surgeon";
+    public const string Grocery = "grocery", Furniture = "furniture", Market = "market", Barber = "barber", Clothes = "clothes", Tattoo = "tattoo", Pawn = "pawn", Paint = "paint", Surgeon = "surgeon", Skate = "skate";
 
     public static readonly IReadOnlyList<string> Goods = new[] { Grocery, Furniture, Market };
 
     /// <summary>They have the screens of Hyland Point, and a module of their own.</summary>
-    public static readonly IReadOnlyList<string> Services = new[] { Barber, Clothes, Tattoo, Pawn, Paint };
+    public static readonly IReadOnlyList<string> Services = new[] { Barber, Clothes, Tattoo, Pawn, Paint, Skate };
 
     /// <summary>In the order in which they were added: the numbers of their houses depend on it.</summary>
-    public static readonly IReadOnlyList<string> All = Goods.Concat(Services).Append(Surgeon).ToArray();
+    public static readonly IReadOnlyList<string> All = Goods.Concat(new[] { Barber, Clothes, Tattoo, Pawn, Paint, Surgeon, Skate }).ToArray();
 
     /// <summary>The black market is on no map.</summary>
     public static bool OnTheMap(string shop) => shop != Market;
@@ -39,6 +39,8 @@ public static class TownShops
         Tattoo => new(14 * 60, 22 * 60),
         Pawn => new(10 * 60, 18 * 60),
         Paint => new(8 * 60, 18 * 60),
+        // As on the sign of the one in Hyland Point, which comes along with its shutter.
+        Skate => new(6 * 60, 18 * 60),
         Surgeon => new(9 * 60, 17 * 60),
         _ => throw new ArgumentOutOfRangeException(nameof(shop), shop, "no such shop"),
     };

@@ -128,6 +128,7 @@ public static class ShopTests
         Check.True(From(Of(TownShops.Clothes), "Corso Carducci") < 5f, "the clothes are not on the Corso");
         foreach (var (shop, sign) in new[] { (TownShops.Barber, "Antica Barberia"), (TownShops.Clothes, "Centro Confezioni Poli"), (TownShops.Tattoo, "Asphalt Ink") })
             Check.True(Vector3.Distance(Of(shop).Door.At, Town.Value.ShopDoors[sign].At) < 1.1f, $"{shop} is not under its sign");
+        Check.True(From(Of(TownShops.Skate), "Via Mazzini") < 12f, "the skateboards are not at the end of Via Mazzini");
         Check.True(From(Of(TownShops.Pawn), "Strada Vinzaglio") < 5f, "the pawn shop is not in Strada Vinzaglio");
         Check.True(!Outline.Contains(layout.OuterWall, new(Of(TownShops.Paint).Customer.X, Of(TownShops.Paint).Customer.Z)), "the body shop is inside the walls");
         foreach (var f in Town.Value.Fronts)
