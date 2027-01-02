@@ -1772,7 +1772,7 @@ A batteria, con la 0.59.0, erano 20-25 in tutte e due le città.
 - [ ] la 0.60.0 a batteria
 - [ ] co-op
 
-### 23.14 Versione 0.61.0: negozio di coltivazione, spazzatura e gabbiani: da approvare
+### 23.14 Versione 0.61.0: negozio di coltivazione, spazzatura e gabbiani: fatta e approvata il 2 gennaio 2027
 
 - **Il Germoglio, del gioco:** schermata, carrello, pagamenti, gradi, merce e prezzi. L'elenco si legge dai due ferramenta di Hyland Point (coltivazione, confezioni, attrezzi, stazioni), con vasi, lampade e rastrelliere di Oscar. **Nostro:** il banco in Via Aldobrandeschi, l'insegna, la commessa Ersilia, l'orario 8:00-20:00. Gli arredi restano al Rigattiere.
 - **Posto del negozio:** scelto per ultimo, a città finita, lontano dalle strade delle auto della polizia. Nessun cliente ha cambiato casa.
